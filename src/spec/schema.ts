@@ -47,12 +47,13 @@ const voiceoverSchema = z
     voice: z.string().optional(),
     /**
      * The voice of `npm run voiceover -- build`; picks below belong to it. `say` is the free placeholder (timing and
-     * caption tests only, never a final render). `takes`: alternatives made for a sentence whose intonation is
-     * flagged. `budget`: characters this video may spend in all; past it the build stops and asks.
+     * caption tests only, never a final render); `voxcpm` reads on this Mac with no credits (`voice`: a reference in
+     * ~/tools/voxcpm-voices). `takes`: alternatives made for a sentence whose intonation is flagged. `budget`:
+     * characters this video may spend in all; past it the build stops and asks.
      */
     tts: z
       .object({
-        provider: z.enum(["elevenlabs", "azure", "say"]).default("elevenlabs"),
+        provider: z.enum(["elevenlabs", "azure", "voxcpm", "say"]).default("elevenlabs"),
         voice: z.string(),
         model: z.string().optional(),
         takes: z.number().int().min(0).max(6).default(3),

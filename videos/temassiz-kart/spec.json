@@ -91,7 +91,29 @@
     "tts": {
       "provider": "say",
       "voice": "Yelda"
-    }
+    },
+    "picks": [
+      {
+        "sentence": "Bobin, mıknatıs gibi bir alan yayıyor; alanın yönü saniyede milyonlarca kez değişiyor.",
+        "seed": 0
+      },
+      {
+        "sentence": "Telefonunun kablosuz şarjı da böyle çalışıyor.",
+        "seed": 0
+      },
+      {
+        "sentence": "Alan bir an zayıflıyor: ütüyü prize taktığında lambanın titremesi gibi.",
+        "seed": 0
+      },
+      {
+        "sentence": "Kartın cevabı bu titremelerde saklı.",
+        "seed": 0
+      },
+      {
+        "sentence": "Yani kartın kendi feneri yok; okuyucuya bir yük olup bir hafifleyerek cevap veriyor.",
+        "seed": 0
+      }
+    ]
   },
   "marks": {
     "panelIn": [

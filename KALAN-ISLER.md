@@ -124,7 +124,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
-- Seslendirme: VoxCPM2 `anlatici-b4` seçildi; şablon sesi, tempo ve PR kararı bekliyor (aşağıda "Seslendirme v2 Aşama B").
+- Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
+  "Seslendirme v2 Aşama B").
 - Görsel pilot (Blender + Remotion): plan onayı bekliyor (aşağıda "Görsel pilot").
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
@@ -239,7 +240,7 @@ Kullanıcı üç taslağı kare kare inceledi (PR #5 merge edildi). Bulunanlar o
 
 ## Taslak sesli videolar
 
-Otomatik modda gerçek TTS olmadan bitmiş videolar. `feat/voxcpm` merge edilip şablon sesi yazılınca (Aşama B) her biri için
+Otomatik modda gerçek TTS olmadan bitmiş videolar. `feat/voxcpm` merge edilince (Aşama B; şablon sesi yazıldı) her biri için
 `/aciklayici-video gerçek ses <slug>`:
 1. ses değişir;
 2. `timing.json` ve cümleye bağlı her şey kayar;
@@ -395,11 +396,15 @@ referans yapılmadı (kullanıcı kuralı). ElevenLabs kredisi bitti (2026-11-19
   Batuhan Altınova. Hepsi yalnız ElevenLabs servisinde, kredisiyle kullanılır. Ücretsiz plan ticari değil ve başlıkta
   "elevenlabs.io" ister. Önizlemeleri VoxCPM referansı yapmak yasak: gerçek kişilerin sesi.
 
-Bekleyen (kullanıcıya sor):
+Kararlar (kullanıcı 2026-12-12):
 
-- `videos/sablon/spec.json` `voiceover.tts` = `{ "provider": "voxcpm", "voice": "anlatici-b4" }` olsun mu? Otomatik mod
-  yeni videolarda gerçek sesi oradan alır.
-- `feat/voxcpm`: push, PR ve `/pr-review` kullanıcı isteyince.
+- `videos/sablon/spec.json` `voiceover.tts` = `{ "provider": "voxcpm", "voice": "anlatici-b4" }`: otomatik mod yeni
+  videolarda gerçek sesi oradan alır. Şemaya `voxcpm` eklendi.
+- Temassız kartta ana okumalar kullanılır: `voiceover.picks` 5, 8, 17, 19 ve 21. cümle için `seed: 0`. Bunlar
+  denemede tonlama ölçümüyle alternatife geçen cümlelerdi; 13 ve 22 zaten ana okumada. Gerçek ses build'i önbellekten
+  gelir (aynı metin ve ses), yeniden üretim gerekmez.
+
+Bekleyen: `feat/voxcpm` için push, PR ve `/pr-review` kullanıcı isteyince.
 
 Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video gerçek ses <slug>`:
 
