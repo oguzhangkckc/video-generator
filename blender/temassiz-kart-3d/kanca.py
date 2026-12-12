@@ -1,27 +1,29 @@
-"""Temassız kart, kanca (0–6.5 s): a warm café counter, a card taps a payment terminal (green light), then the camera
-dives into the reader and lands top-down on its copper coil, matching the flow scene `pos` of the same video at 6.0 s.
+"""Temassız kart, kanca (0–6.5 s): a card held in a hand comes to a payment terminal on a stone counter, taps it
+(amount, then a check), pulls back; the camera dives into the reader, where the coil's magnetic field closes in loops
+around the wire, and lands top-down on the copper coil, matching the flow scene `pos` of the same video at 6.0 s.
 
 The card antenna, chip and coil radii come from the flow scene's own geometry (videos/temassiz-kart/spec.json), so the
 last frame and the 2D scene share one shape; the camera of frame 180 is solved so the coil lands where qa measured
-`pos` rc3 (out/temassiz-kart-3d/qa-samples.json, 2026-12-12).
+`pos` rc3 (out/temassiz-kart-3d/qa-samples.json, 2026-12-12). The look comes from the style kit (blender/kit).
 """
 import json
 import math
 import os
 import sys
 
-import bmesh
 import bpy
 from mathutils import Euler, Vector
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
-import common as c  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from kit import core as c  # noqa: E402
+from kit import style as s  # noqa: E402
 
 cfg = c.read_config()
 COL = cfg["colors"]
-FPS = 30
+P = s.PALETTE
 FRAMES = (0, 194)
 CONTACT = 102
+APPROVED = CONTACT + 7
 DIVE = (135, 180)
 HANDOFF = 180
 
@@ -34,11 +36,12 @@ Y_TAP = 0.055
 Z_COIL = Z_TOP - 0.002
 CARD_T = 0.00076
 Z_CARD_REST = Z_TOP + 0.0015 + CARD_T / 2
-SENSOR = 36.0
+Z_TOUCH = Z_TOP + 0.0007 + CARD_T / 2
 
 scene = c.reset_scene()
 c.setup_render(scene, cfg, samples=64)
 scene.frame_start, scene.frame_end = cfg["frames"] or FRAMES
+s.glow(scene)
 
 spec = json.load(open(os.path.join(cfg["root"], "videos/temassiz-kart/spec.json"), encoding="utf8"))
 pos = next(layer for layer in spec["layers"] if layer.get("id") == "pos")
@@ -52,161 +55,61 @@ def flow_local(points, z=0.0):
     return [(x * U, -y * U, z) for x, y in points]
 
 
-def asset(*parts):
-    return os.path.join(cfg["assets"], *parts)
+tap = Vector((0, Y_TAP - 0.012, Z_TOP + 0.012))
+reader = Vector((0, 0.005, Z_TOP + 0.004))
+screen_centre = Vector((0, -0.030, Z_TOP))
+coil_centre = Vector((0, Y_TAP, Z_COIL))
 
+world = s.world(scene, os.path.join(cfg["assets"], "warm_bar", "warm_bar_2k.exr"), cfg.get("hdriRotation", 80), flat=c.shown(COL["bgBottom"]))
+for f, flat, strength in ((0, 0.0, s.WORLD["strength"]), (DIVE[0] + 5, 0.0, s.WORLD["strength"]), (DIVE[0] + 32, 1.0, 1.0)):
+    s.key_world(world, f, flat, strength)
 
-def socket(node, name, kind, outputs=False):
-    """ShaderNodeMix repeats socket names per data type; pick the one of `kind` (RGBA, VALUE…)."""
-    return next(s for s in (node.outputs if outputs else node.inputs) if s.name == name and s.type == kind)
-
-
-def fade_emission(name, color, strength, visible=1.0):
-    """Emission that can fade out through a Mix with Transparent (node "fade": 1 shown, 0 gone)."""
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    nodes.clear()
-    out = nodes.new("ShaderNodeOutputMaterial")
-    em = nodes.new("ShaderNodeEmission")
-    em.name = "emit"
-    em.inputs["Color"].default_value = color
-    em.inputs["Strength"].default_value = strength
-    tr = nodes.new("ShaderNodeBsdfTransparent")
-    mix = nodes.new("ShaderNodeMixShader")
-    mix.name = "fade"
-    mix.inputs[0].default_value = visible
-    links.new(tr.outputs[0], mix.inputs[1])
-    links.new(em.outputs[0], mix.inputs[2])
-    links.new(mix.outputs[0], out.inputs[0])
-    return mat
-
-
-def fade(mat, frames_values):
-    for f, v in frames_values:
-        c.key_socket(mat, "fade", f, v)
-
-
-def extrude(name, outline, z0, thickness, mat):
-    """A flat slab from a closed 2D outline (x, y), bottom at z0."""
-    mesh = bpy.data.meshes.new(name)
-    bm = bmesh.new()
-    bottom = [bm.verts.new((p[0], p[1], z0)) for p in outline]
-    face = bm.faces.new(bottom)
-    ext = bmesh.ops.extrude_face_region(bm, geom=[face])
-    top = [v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)]
-    bmesh.ops.translate(bm, verts=top, vec=(0, 0, thickness))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = c.link(bpy.data.objects.new(name, mesh))
-    mesh.materials.append(mat)
-    return obj
-
-
-def import_gltf(path):
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=path)
-    return [o for o in bpy.data.objects if o not in before]
-
-
-world = bpy.data.worlds.new("world")
-world.use_nodes = True
-scene.world = world
-wn, wl = world.node_tree.nodes, world.node_tree.links
-wn.clear()
-coord = wn.new("ShaderNodeTexCoord")
-mapping = wn.new("ShaderNodeMapping")
-mapping.inputs["Rotation"].default_value = (0, 0, math.radians(cfg.get("hdriRotation", 80)))
-env = wn.new("ShaderNodeTexEnvironment")
-env.image = bpy.data.images.load(asset("warm_bar", "warm_bar_2k.exr"))
-mix = wn.new("ShaderNodeMix")
-mix.data_type = "RGBA"
-socket(mix, "B", "RGBA").default_value = c.shown(COL["bgBottom"])
-bg = wn.new("ShaderNodeBackground")
-out = wn.new("ShaderNodeOutputWorld")
-wl.new(coord.outputs["Generated"], mapping.inputs["Vector"])
-wl.new(mapping.outputs["Vector"], env.inputs["Vector"])
-wl.new(env.outputs["Color"], socket(mix, "A", "RGBA"))
-wl.new(socket(mix, "Result", "RGBA", outputs=True), bg.inputs["Color"])
-wl.new(bg.outputs["Background"], out.inputs["Surface"])
-factor = socket(mix, "Factor", "VALUE")
-for f, fac, strength in ((0, 0.0, 0.18), (DIVE[0] + 5, 0.0, 0.18), (DIVE[0] + 32, 1.0, 1.0)):
-    factor.default_value = fac
-    factor.keyframe_insert("default_value", frame=f)
-    bg.inputs["Strength"].default_value = strength
-    bg.inputs["Strength"].keyframe_insert("default_value", frame=f)
-
-wood = bpy.data.materials.new("counter")
-wood.use_nodes = True
-n, l = wood.node_tree.nodes, wood.node_tree.links
-bsdf = n.get("Principled BSDF")
-uv = n.new("ShaderNodeTexCoord")
-tile = n.new("ShaderNodeMapping")
-tile.inputs["Scale"].default_value = (3.0, 2.0, 1.0)
-l.new(uv.outputs["UV"], tile.inputs["Vector"])
-for file, sock, colorspace in (("diff_2k.jpg", "Base Color", "sRGB"), ("rough_2k.jpg", "Roughness", "Non-Color"), ("nor_gl_2k.jpg", None, "Non-Color")):
-    tex = n.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(asset("lacquered_cherry_wood", file))
-    tex.image.colorspace_settings.name = colorspace
-    l.new(tile.outputs["Vector"], tex.inputs["Vector"])
-    if sock:
-        l.new(tex.outputs["Color"], bsdf.inputs[sock])
-    else:
-        nm = n.new("ShaderNodeNormalMap")
-        nm.inputs["Strength"].default_value = 0.6
-        l.new(tex.outputs["Color"], nm.inputs["Color"])
-        l.new(nm.outputs["Normal"], bsdf.inputs["Normal"])
-if "Coat Weight" in bsdf.inputs:
-    bsdf.inputs["Coat Weight"].default_value = 0.35
-counter = c.plane("counter", 2.4, 1.6, wood)
+counter = c.plane("counter", 2.4, 1.6, s.stone("counter", P["counter"]))
 counter.location = (0, 0.45, 0)
 
-plate = import_gltf(asset("carved_wooden_plate", "carved_wooden_plate_1k.gltf"))
-for o in plate:
-    if o.parent is None:
-        o.location = (-0.25, 0.50, 0.0)
-bpy.context.view_layer.update()
-plate_top = max((o.matrix_world @ Vector(b)).z for o in plate if o.type == "MESH" for b in o.bound_box)
-for o in import_gltf(asset("croissant", "croissant_1k.gltf")):
-    if o.parent is None:
-        o.location = (-0.25, 0.50, plate_top - 0.004)
-        o.rotation_euler = (0, 0, math.radians(35))
-
-shell_mats = []
+xray = []
 
 
-def shell(name, color, rough=0.45, coat=0.0, metal=0.0):
-    mat = c.material(name, c.linear(color), rough=rough, coat=coat, metal=metal, alpha=1.0)
-    shell_mats.append(mat)
+def shell(name, color, gloss):
+    mat = s.plastic(name, color, gloss=gloss, alpha=1.0)
+    xray.append(mat)
     return mat
 
 
-body = c.rounded_box("terminal", (0.090, 0.224, Z_TOP), 0.006, mat=shell("shell", "#1B1E24", rough=0.38, coat=0.4))
+# Satin, not lacquered: a glossy top mirrored the card as a dark block under it.
+body = c.rounded_box("terminal", (0.090, 0.224, Z_TOP), 0.006, mat=shell("shell", P["device"], gloss=0.12))
 body.location = (0, 0.007, 0)
-c.curve("tapRing", [(0.020 * math.cos(a), Y_TAP + 0.020 * math.sin(a), Z_TOP + 0.0002) for a in (i * 2 * math.pi / 96 for i in range(97))], 0.0004, shell("tapRing", "#3A3F4A", rough=0.3))
-
-IDLE, GREEN = c.linear("#16294F"), c.linear("#2BE07A")
-screen_mat = fade_emission("screen", IDLE, 1.2)
-screen = c.plane("screen", 0.070, 0.040, screen_mat)
-screen.location = (0, -0.030, Z_TOP + 0.0003)
-check_mat = fade_emission("check", c.linear("#FFFFFF"), 6.0, visible=0.0)
-c.curve("check", [(-0.012, -0.030, Z_TOP + 0.0008), (-0.003, -0.039, Z_TOP + 0.0008), (0.014, -0.020, Z_TOP + 0.0008)], 0.0016, check_mat)
-for f, color, strength in ((0, IDLE, 1.2), (CONTACT + 3, IDLE, 1.2), (CONTACT + 7, GREEN, 3.0)):
-    c.key_socket(screen_mat, "emit", f, color, "Color")
-    c.key_socket(screen_mat, "emit", f, strength, "Strength")
-fade(check_mat, ((CONTACT + 5, 0.0), (CONTACT + 8, 1.0)))
-
-key_mat = shell("keys", "#3C424E", rough=0.45)
+c.curve("tapRing", [(0.020 * math.cos(a), Y_TAP + 0.020 * math.sin(a), Z_TOP + 0.0002) for a in (i * 2 * math.pi / 96 for i in range(97))], 0.0004, shell("tapRing", "#3B414B", gloss=0.2))
+key_mat = shell("keys", P["deviceKey"], gloss=0.2)
 for row in range(4):
     for col in range(3):
         k = c.rounded_box(f"key{row}{col}", (0.019, 0.0095, 0.003), 0.0016, segments=4, mat=key_mat)
         k.location = (-0.025 + col * 0.025, -0.063 - row * 0.0125, Z_TOP - 0.0006)
 
+GREEN = c.linear(P["ok"])
+screen_mat = s.screen("screen")
+screen = c.plane("screen", 0.070, 0.040, screen_mat)
+screen.location = (0, -0.030, Z_TOP + 0.0003)
+for f, color, strength in ((0, c.linear(P["screen"]), 1.0), (CONTACT + 3, c.linear(P["screen"]), 1.0), (APPROVED, GREEN, 2.2)):
+    c.key_socket(screen_mat, "emit", f, color, "Color")
+    c.key_socket(screen_mat, "emit", f, strength, "Strength")
+
+# A generic payment prompt (no payment brand, no contactless mark), replaced by a check once the card is read.
+inter = c.font()
+ui_mat = s.emission("screenText", c.linear(P["screenText"]), 1.4)
+s.fade(ui_mat, ((CONTACT + 2, 1.0), (CONTACT + 5, 0.0)))
+amount = c.text("amount", "₺85,00", 0.0115, inter, ui_mat, offset=0.00018)
+amount.location = (0, -0.0255, Z_TOP + 0.0005)
+prompt = c.text("prompt", "Kartı yaklaştırın", 0.0046, inter, ui_mat)
+prompt.location = (0, -0.0405, Z_TOP + 0.0005)
+check_mat = s.emission("check", c.linear("#FFFFFF"), 5.0, visible=0.0)
+c.curve("check", [(-0.012, -0.030, Z_TOP + 0.0008), (-0.003, -0.039, Z_TOP + 0.0008), (0.014, -0.020, Z_TOP + 0.0008)], 0.0016, check_mat)
+s.fade(check_mat, ((CONTACT + 5, 0.0), (CONTACT + 8, 1.0)))
+
 leds = []
 OFF = c.linear("#2A2F38")
 for i in range(4):
-    mat = fade_emission(f"led{i}", OFF, 0.3)
+    mat = s.emission(f"led{i}", OFF, 0.3)
     led = c.rounded_box(f"led{i}", (0.006, 0.0022, 0.0012), 0.0008, segments=3, mat=mat)
     led.location = (-0.0165 + i * 0.011, 0.1085, Z_TOP - 0.0002)
     on = CONTACT + 3 * i
@@ -215,13 +118,17 @@ for i in range(4):
         c.key_socket(mat, "emit", f, strength, "Strength")
     leds.append(mat)
 
-# The reader's inside wears the flow scene's own ground and card-footprint tones, so the handoff matches.
-floor_mat = fade_emission("floor", c.shown(COL["surface"]), 1.0)
-c.plane("floor", 0.086, 0.218, floor_mat).location = (0, 0.007, Z_COIL - 0.0012)
-skin_mat = fade_emission("cardSkin", c.shown(COL["skin"]), 1.0)
-extrude("cardSkin", [(p[0], Y_TAP + p[1]) for p in flow_local(regions["card"])], Z_COIL - 0.0010, 0.0001, skin_mat)
+# Deep inside the reader, so the field loops show their halves below the coil; the flow scene's own ground tone.
+floor_mat = s.emission("floor", c.shown(COL["surface"]), 1.0)
+c.plane("floor", 0.086, 0.218, floor_mat).location = (0, 0.007, 0.002)
+# The card footprint of the flow scene, faded in once the field has gone (it would hide the loops' lower halves).
+skin_mat = s.emission("cardSkin", c.shown(COL["skin"]), 1.0, visible=0.0)
+c.extrude("cardSkin", [(p[0], Y_TAP + p[1]) for p in flow_local(regions["card"])], Z_COIL - 0.0010, 0.0001, skin_mat)
+s.fade(skin_mat, ((DIVE[0] + 30, 0.0), (HANDOFF - 2, 1.0)))
 
-copper = c.material("copper", c.linear("#C27A4A"), rough=0.28, metal=1.0, emission=c.linear(COL["secondary"]), strength=0.0)
+copper = s.metal("copper", "#C27A4A", rough=0.28)
+copper_bsdf = copper.node_tree.nodes.get("Principled BSDF")
+copper_bsdf.inputs["Emission Color"].default_value = c.linear(COL["secondary"])
 turns, steps = 3, 288
 r_in, r_out = ring_r["rc1"], ring_r["rc3"]
 spiral = []
@@ -231,187 +138,199 @@ for i in range(steps + 1):
     spiral.append((r * math.sin(a), Y_TAP + r * math.cos(a), Z_COIL))
 spiral.append((0.003, Y_TAP - r_out - 0.006, Z_COIL))
 c.curve("coil", spiral, 0.00032, copper, resolution=3)
-coil_bsdf = copper.node_tree.nodes.get("Principled BSDF")
-# The handoff settles on the flow scene's own tones (rings ≈ #3C87A0, antenna ≈ #73624F measured at 6.67 s) so the
-# cross-fade swaps style without a flash.
-for f, s in ((0, 0.0), (DIVE[0] + 15, 0.0), (DIVE[0] + 33, 1.6), (HANDOFF, 0.4), (FRAMES[1], 0.4)):
-    coil_bsdf.inputs["Emission Strength"].default_value = s
-    coil_bsdf.inputs["Emission Strength"].keyframe_insert("default_value", frame=f)
+# The current is shown as the coil lighting up in the diagram stage; the hand-off settles on the flow scene's own tones
+# (rings ≈ #3C87A0, antenna ≈ #73624F measured at 6.67 s) so the cross-fade swaps style without a flash.
+for f, strength in ((0, 0.0), (DIVE[0] + 15, 0.0), (DIVE[0] + 33, 1.6), (HANDOFF, 0.4), (FRAMES[1], 0.4)):
+    c.key(copper_bsdf.inputs["Emission Strength"], "default_value", f, strength)
 
-# Field lines of a current loop: up through the coil, over the wire, down outside it (the half above the reader).
-# Seen from straight above they collapse into radial spokes the flow scene does not have: they show while the camera
-# is oblique and are gone (transparent, not black) before the top-down handoff.
-field_mat = fade_emission("field", c.linear(COL["secondary"]), 7.0, visible=0.0)
-fade(field_mat, ((DIVE[0] + 10, 0.0), (DIVE[0] + 18, 1.0), (DIVE[0] + 27, 1.0), (DIVE[0] + 37, 0.0)))
-for li, (r_i, r_o, h) in enumerate(((0.012, 0.024, 0.007), (0.009, 0.030, 0.012), (0.006, 0.038, 0.017), (0.003, 0.046, 0.022))):
+
+def ellip(m):
+    """Complete elliptic integrals K(m), E(m) (m = k²) by the arithmetic-geometric mean."""
+    a, b, total, p = 1.0, math.sqrt(1.0 - m), m / 2, 1.0
+    while abs(a - b) > 1e-13:
+        cn = (a - b) / 2
+        a, b = (a + b) / 2, math.sqrt(a * b)
+        p *= 2
+        total += p / 2 * cn * cn
+    k = math.pi / (2 * a)
+    return k, k * (1 - total)
+
+
+def loop_field(radius, rho, z):
+    """Direction of the field of a circular current loop at (rho, z) (Simpson, Lane, Immer, Youngquist 2001, NTRS 20010038494, eq. 24–25)."""
+    a2 = radius**2 + rho**2 + z**2 - 2 * radius * rho
+    b2 = radius**2 + rho**2 + z**2 + 2 * radius * rho
+    k, e = ellip(1 - a2 / b2)
+    bz = ((radius**2 - rho**2 - z**2) * e + a2 * k) / (2 * a2 * math.sqrt(b2))
+    brho = 0.0 if rho < 1e-9 else z * ((radius**2 + rho**2 + z**2) * e - a2 * k) / (2 * a2 * math.sqrt(b2) * rho)
+    n = math.hypot(brho, bz)
+    return brho / n, bz / n
+
+
+def field_line(radius, rho0, step):
+    """A closed field line in the (rho, z) half-plane through (rho0, 0) inside the loop, in the field's direction: up
+    through the coil, over the wire, down outside it, back under. Traced over the top (RK4), mirrored below."""
+    top = [(rho0, 0.0)]
+    r, z = rho0, 0.0
+    while True:
+        k1 = loop_field(radius, r, z)
+        k2 = loop_field(radius, r + step / 2 * k1[0], z + step / 2 * k1[1])
+        k3 = loop_field(radius, r + step / 2 * k2[0], z + step / 2 * k2[1])
+        k4 = loop_field(radius, r + step * k3[0], z + step * k3[1])
+        nr = r + step / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0])
+        nz = z + step / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])
+        if nz < 0 and len(top) > 3:
+            top.append((r + z / (z - nz) * (nr - r), 0.0))
+            break
+        r, z = nr, nz
+        top.append((r, z))
+    return top + [(rr, -zz) for rr, zz in reversed(top[1:-1])]
+
+
+R_LOOP = ring_r["rc2"]
+FIELD_FADE = ((DIVE[0] + 8, 0.0), (DIVE[0] + 16, 1.0), (DIVE[0] + 28, 1.0), (DIVE[0] + 38, 0.0))
+for li, seed in enumerate((0.55, 0.68, 0.82)):
+    line = field_line(R_LOOP, seed * R_LOOP, R_LOOP / 250)
+    line = line[:: max(1, len(line) // 160)]
+    length = sum(math.dist(line[i], line[i - 1]) for i in range(len(line)))
+    mat = s.flow_material(f"field{li}", c.linear(COL["secondary"]), 7.0, dashes=max(2, round(length / 0.006)))
+    s.fade(mat, FIELD_FADE)
+    s.flow(mat, DIVE[0] + 6, HANDOFF, marks_per_second=1.6)
     for k in range(8):
         phi = 2 * math.pi * (k + 0.5 * (li % 2)) / 8
-        pts = []
-        for i in range(61):
-            t = math.pi * (1 - i / 60)
-            rho, z = (r_i + r_o) / 2 + (r_o - r_i) / 2 * math.cos(t), h * math.sin(t)
-            pts.append((rho * math.sin(phi), Y_TAP + rho * math.cos(phi), Z_COIL + z))
-        line = c.curve(f"field{li}{k}", pts, 0.00022, field_mat, resolution=2)
-        start = DIVE[0] + 10 + 2 * li + (k % 3)
-        c.key(line.data, "bevel_factor_end", start, 0.0)
-        c.key(line.data, "bevel_factor_end", start + 16, 1.0)
+        pts = [(rho * math.sin(phi), Y_TAP + rho * math.cos(phi), Z_COIL + z) for rho, z in line]
+        c.tube(f"field{li}{k}", pts, 0.00022, mat, sides=6)
 
-# The card is the viewer's colour (STYLE: orange = you).
-card_mat = c.material("card", c.linear("#E9A24A"), rough=0.6, coat=0.08, alpha=1.0)
-card = extrude("card", flow_local(regions["card"]), -CARD_T / 2, CARD_T, card_mat)
+# The card is plastic: lit, never self-lit. Dark graphite with a faint printed line pattern; no brand, no logo.
+card_mat = s.plastic("card", P["card"], gloss=0.55, lines=(P["cardLines"], 38.0), alpha=1.0)
+card = c.extrude("card", flow_local(regions["card"]), -CARD_T / 2, CARD_T, card_mat)
 chip_pts = flow_local(regions["chip"])
 xs, ys = [p[0] for p in chip_pts], [p[1] for p in chip_pts]
 cx, cy, hw, hh = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
-chip = extrude("chip", chip_pts, CARD_T / 2 - 0.00005, 0.00012, c.material("chip", c.linear("#D9B35A"), rough=0.62, metal=0.7))
+chip = c.extrude("chip", chip_pts, CARD_T / 2 - 0.00005, 0.00012, s.metal("chip", P["chip"], rough=0.32))
 chip.parent = card
-seam_mat = c.material("seam", (0.05, 0.04, 0.02, 1), rough=0.6)
+seam_mat = s.principled("seam", (0.05, 0.045, 0.035, 1), rough=0.6)
 zs = CARD_T / 2 + 0.0001
 for a, b in (((cx - hw * 0.8, cy), (cx + hw * 0.8, cy)), ((cx - hw * 0.33, cy - hh * 0.8), (cx - hw * 0.33, cy + hh * 0.8)), ((cx + hw * 0.33, cy - hh * 0.8), (cx + hw * 0.33, cy + hh * 0.8))):
     c.curve("chipSeam", [(a[0], a[1], zs), (b[0], b[1], zs)], 0.00008, seam_mat).parent = card
 
-antenna_mat = fade_emission("antenna", c.linear(COL["you"]), 1.0, visible=0.0)
-fade(antenna_mat, ((DIVE[0] + 10, 0.0), (DIVE[0] + 28, 0.75), (HANDOFF - 8, 0.75), (HANDOFF, 0.12)))
+# Inside the card the antenna (the viewer's orange, an accent) lights up only in the X-ray, and mostly after the third
+# title (until 5.5 s) has left the band its top run crosses.
+antenna_mat = s.emission("antenna", c.linear(COL["you"]), 1.0, visible=0.0)
+s.fade(antenna_mat, ((DIVE[0] + 16, 0.0), (DIVE[0] + 30, 0.75), (HANDOFF - 8, 0.75), (HANDOFF, 0.12)))
 for pid in ("cc1", "cc2", "cc3", "leadL", "leadR"):
     c.curve(f"antenna_{pid}", flow_local(paths[pid]), 0.00016, antenna_mat, closed=pid.startswith("cc")).parent = card
-edge_mat = fade_emission("cardEdge", c.linear("#FFFFFF"), 0.5, visible=0.0)
-fade(edge_mat, ((DIVE[0] + 18, 0.0), (DIVE[0] + 34, 1.0)))
+edge_mat = s.emission("cardEdge", c.linear("#FFFFFF"), 0.5, visible=0.0)
+s.fade(edge_mat, ((DIVE[0] + 18, 0.0), (DIVE[0] + 34, 1.0)))
 c.curve("cardEdge", flow_local(regions["card"]), 0.00012, edge_mat, closed=True).parent = card
 
+# Held in a hand: it comes in tilted, taps the reader and rests on it until the check, then is pulled back a little.
+# In the X-ray it settles again over the coil, where the flow scene shows it.
+LIFTED = ((0.004, Y_TAP + 0.006, Z_TOUCH + 0.011), (7, 2, -3))
 for f, loc, rot in (
     (0, (0.022, Y_TAP + 0.020, Z_TOP + 0.050), (28, 8, -14)),
     (60, (0.010, Y_TAP + 0.010, Z_TOP + 0.024), (14, 4, -7)),
-    (CONTACT - 8, (0.002, Y_TAP + 0.002, Z_TOP + 0.007), (2.5, 0.8, -1)),
-    (CONTACT, (0, Y_TAP, Z_CARD_REST), (0, 0, 0)),
-    (CONTACT + 6, (0, Y_TAP, Z_CARD_REST + 0.0012), (0, 0, 0)),
-    (CONTACT + 12, (0, Y_TAP, Z_CARD_REST), (0, 0, 0)),
+    (CONTACT - 8, (0.002, Y_TAP + 0.002, Z_TOP + 0.006), (3, 1, -1.5)),
+    (CONTACT, (0, Y_TAP, Z_TOUCH), (0, 0, 0)),
+    (CONTACT + 10, (0, Y_TAP, Z_TOUCH), (0, 0, 0)),
+    (CONTACT + 26, *LIFTED),
+    (DIVE[0] + 4, *LIFTED),
+    (DIVE[0] + 26, (0, Y_TAP, Z_CARD_REST), (0, 0, 0)),
+    (HANDOFF, (0, Y_TAP, Z_CARD_REST), (0, 0, 0)),
 ):
     card.location = loc
-    card.rotation_euler = Euler([math.radians(a) for a in rot])
+    card.rotation_euler = Euler([math.radians(v) for v in rot])
     card.keyframe_insert("location", frame=f)
     card.keyframe_insert("rotation_euler", frame=f)
 
-for mat in shell_mats:
+# A hand is never still: slow noise on every channel while the card is held in the air, none while it rests.
+for fc in c.fcurves(card):
+    rotation = fc.data_path == "rotation_euler"
+    for i, (start, end) in enumerate(((0, CONTACT - 2), (CONTACT + 12, DIVE[0] + 8))):
+        n = fc.modifiers.new("NOISE")
+        n.scale = 34.0
+        n.strength = 0.045 if rotation else 0.0014
+        n.phase = 7.0 * fc.array_index + 31.0 * i + (13.0 if rotation else 0.0)
+        n.use_restricted_range = True
+        n.frame_start, n.frame_end = start, end
+        n.blend_in, n.blend_out = (0, 6) if i == 0 else (8, 8)
+
+for mat in xray:
     c.key_socket(mat, "alpha", DIVE[0] + 3, 1.0)
     c.key_socket(mat, "alpha", DIVE[0] + 20, 0.0)
 for mat in (screen_mat, check_mat, *leds):
-    fade(mat, ((DIVE[0], 1.0), (DIVE[0] + 10, 0.0)))
+    s.fade(mat, ((DIVE[0], 1.0), (DIVE[0] + 10, 0.0)))
 c.key_socket(card_mat, "alpha", DIVE[0] + 6, 1.0)
 c.key_socket(card_mat, "alpha", DIVE[0] + 24, 0.0)
 
-
-def area(name, loc, target, energy, size, color):
-    light = bpy.data.lights.new(name, "AREA")
-    light.energy, light.size, light.color = energy, size, color
-    o = c.link(bpy.data.objects.new(name, light))
-    o.location = loc
-    c.look_at(o, target)
-    for f, e in ((0, energy), (DIVE[0] + 6, energy), (DIVE[0] + 26, energy * 0.15)):
+for light in s.three_point(tap, ground=[counter]).values():
+    for f, e in ((0, light.energy), (DIVE[0] + 6, light.energy), (DIVE[0] + 26, light.energy * 0.15)):
         c.key(light, "energy", f, e)
-    return o
 
-
-area("key", (-0.30, -0.12, 0.42), (0, Y_TAP - 0.02, Z_TOP), cfg.get("keyLight", 3.5), 0.35, (1.0, 0.82, 0.62))
-area("rim", (0.18, 0.40, 0.20), (0, Y_TAP, Z_TOP), 1.5, 0.25, (1.0, 0.72, 0.45))
-area("fill", (0.35, -0.30, 0.20), (0, 0, Z_TOP), 1.2, 0.5, (0.75, 0.85, 1.0))
-
-cam_data = bpy.data.cameras.new("cam")
-cam_data.sensor_fit = "VERTICAL"
-cam_data.sensor_height = SENSOR
-cam = c.link(bpy.data.objects.new("cam", cam_data))
-scene.camera = cam
-focus = c.link(bpy.data.objects.new("focus", None))
-cam_data.dof.use_dof = True
-cam_data.dof.focus_object = focus
-
-coil_centre = Vector((0, Y_TAP, Z_COIL))
-
-
-def orbit(dist, az, el, target):
-    a, e = math.radians(az), math.radians(el)
-    return Vector(target) + dist * Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+cam, focus = s.camera(scene)
 
 
 def solved(frame, lens):
     """Top-down camera over the coil so its outer turn (r = rc3) lands on TARGET's centre and radius."""
     t = TARGET[frame]
     k = t["r"] / ring_r["rc3"]
-    d = (c.HEIGHT * lens / SENSOR) / k
+    d = (c.HEIGHT * lens / s.SENSOR) / k
     return Vector((coil_centre.x - (t["c"][0] - c.WIDTH / 2) / k, coil_centre.y - (c.HEIGHT / 2 - t["c"][1]) / k, Z_COIL + d))
 
 
-tap = Vector((0, Y_TAP - 0.012, Z_TOP + 0.012))
 # After the tap the camera tilts toward the screen so the green approval stays above the caption band (y 1442–1514).
-reader = Vector((0, 0.005, Z_TOP + 0.004))
-for f, loc, target, lens, fstop in (
-    (0, orbit(0.400, 20, 20, tap), tap, 50, 2.2),
-    (70, orbit(0.360, 15, 24, tap), tap, 50, 2.2),
-    (CONTACT - 6, orbit(0.340, 14, 27, reader), reader, 50, 2.2),
-    (DIVE[0], orbit(0.310, 10, 36, reader), reader, 50, 2.4),
-    (DIVE[0] + 15, orbit(0.200, 22, 46, coil_centre), coil_centre, 50, 4.0),
-    (DIVE[0] + 28, orbit(0.150, 28, 52, coil_centre), coil_centre, 55, 7.0),
-    (HANDOFF, solved(HANDOFF, 70), None, 70, 8.0),
-    (FRAMES[1], solved(FRAMES[1], 70), None, 70, 8.0),
+for f, loc, target, lens in (
+    (0, s.orbit(0.400, 20, 20, tap), tap, "hero"),
+    (70, s.orbit(0.360, 15, 24, tap), tap, "hero"),
+    (CONTACT - 6, s.orbit(0.340, 14, 27, reader), reader, "hero"),
+    (DIVE[0], s.orbit(0.310, 10, 36, reader), reader, "hero"),
+    (DIVE[0] + 15, s.orbit(0.200, 22, 46, coil_centre), coil_centre, (50, 4.0)),
+    (DIVE[0] + 28, s.orbit(0.150, 28, 52, coil_centre), coil_centre, (55, 7.0)),
+    (HANDOFF, solved(HANDOFF, 70), None, "diagram"),
+    (FRAMES[1], solved(FRAMES[1], 70), None, "diagram"),
 ):
-    cam.location = loc
-    if target is None:
-        cam.rotation_euler = (0, 0, 0)
-    else:
-        c.look_at(cam, target)
-    cam.keyframe_insert("location", frame=f)
-    cam.keyframe_insert("rotation_euler", frame=f)
-    c.key(cam_data, "lens", f, lens)
-    c.key(cam_data.dof, "aperture_fstop", f, fstop)
+    s.key_camera(cam, f, loc, target, lens)
 
-def behind(sx, sy, depth):
-    """World point `depth` metres along the frame-0 camera ray through pixel (sx, sy): background bokeh is placed in
-    screen space so it stays clear of the title band (y 140–310) and of the card."""
-    scene.frame_set(0)
-    tr, br, bl, tl = cam_data.view_frame(scene=scene)
-    p = tl + (tr - tl) * (sx / c.WIDTH) + (bl - tl) * (sy / c.HEIGHT)
-    return cam.matrix_world @ (p * (depth / -p.z))
-
-
-bulb = fade_emission("bulb", c.linear(COL["streetLight"]), 40.0)
-for i, (sx, sy, depth) in enumerate(((110, 500, 1.5), (300, 400, 2.4), (40, 700, 1.1), (990, 560, 1.7), (830, 420, 2.8))):
-    mesh = bpy.data.meshes.new(f"bulb{i}")
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=0.012)
-    bm.to_mesh(mesh)
-    bm.free()
-    o = c.link(bpy.data.objects.new(f"bulb{i}", mesh))
-    o.location = behind(sx, sy, depth)
-    mesh.materials.append(bulb)
-
+# Focus pulls follow the story: the card (cover), the screen asking for it, the card coming in, the approval.
 follow = focus.constraints.new("COPY_LOCATION")
 follow.target = card
-focus.location = coil_centre
-for f, inf in ((0, 1.0), (DIVE[0], 1.0), (DIVE[0] + 15, 0.0)):
-    c.key(follow, "influence", f, inf)
+for f, on_card in ((0, 1.0), (24, 1.0), (50, 0.0), (58, 0.0), (84, 1.0), (CONTACT, 1.0), (CONTACT + 8, 0.0)):
+    c.key(follow, "influence", f, on_card)
+for f, where in ((0, screen_centre), (DIVE[0], screen_centre), (DIVE[0] + 15, coil_centre)):
+    c.key(focus, "location", f, where)
 
-# qa cannot see inside a clip: these per-frame boxes are what it could read.
+# Props are placed in screen space at frame 60: the camera's tilt toward the reader lifts the background ~450 px by the
+# third title, and from there they stay below the title band (y 140–316) until the dive.
+PLACED_AT = 60
+bulb = s.emission("bulb", c.linear(P["bokeh"]), 14.0)
+for i, (sx, sy, depth) in enumerate(((50, 600, 1.1), (140, 700, 1.6), (1000, 620, 1.7), (900, 560, 2.6), (1040, 760, 2.2))):
+    o = c.lathe(f"bulb{i}", [(0.0, -0.012), *((0.012 * math.sin(math.pi * j / 8), -0.012 * math.cos(math.pi * j / 8)) for j in range(1, 8)), (0.0, 0.012)], segments=16, mat=bulb)
+    o.location = c.ray_point(scene, cam, sx, sy, frame=PLACED_AT, depth=depth)
+
+# A dark stoneware cup on its saucer where the café's background was: neutral, and dark enough behind white text.
+porcelain = s.ceramic("stoneware", P["stoneware"], gloss=0.1)
+cup_at = c.ray_point(scene, cam, 20, 700, frame=PLACED_AT, z=0.0)
+saucer = c.lathe("saucer", [(0.0, 0.0), (0.048, 0.0), (0.070, 0.008), (0.074, 0.011), (0.070, 0.011), (0.050, 0.004), (0.0, 0.004)], mat=porcelain)
+cup = c.lathe("cup", [(0.0, 0.004), (0.028, 0.004), (0.036, 0.012), (0.042, 0.060), (0.043, 0.075), (0.040, 0.075), (0.039, 0.062), (0.033, 0.014), (0.0, 0.012)], mat=porcelain)
+handle = c.curve("cupHandle", [(0.040 + 0.016 * math.sin(math.pi * j / 16), 0.0, 0.040 + 0.017 * math.cos(math.pi * j / 16)) for j in range(17)], 0.0042, porcelain)
+for o in (saucer, cup, handle):
+    o.location = cup_at
+    o.rotation_euler = (0, 0, math.radians(200))
+
 coil_ring = [Vector((r_out * math.sin(a), Y_TAP + r_out * math.cos(a), Z_COIL)) for a in (i * 2 * math.pi / 72 for i in range(72))]
-boxes = []
-for f in range(FRAMES[0], FRAMES[1] + 1):
-    scene.frame_set(f)
-    depsgraph = bpy.context.evaluated_depsgraph_get()
-    boxes.append({
-        "frame": f,
-        "t": round(f / FPS, 4),
-        "elements": {
-            "coil": c.screen_box(scene, cam, coil_ring),
-            "card": c.screen_box(scene, cam, c.object_points(card, depsgraph)),
-            "terminal": c.screen_box(scene, cam, c.object_points(body, depsgraph)),
-            "screen": c.screen_box(scene, cam, c.object_points(screen, depsgraph)),
-        },
-    })
-os.makedirs(cfg["out"], exist_ok=True)
-with open(os.path.join(cfg["out"], "boxes.json"), "w", encoding="utf8") as fh:
-    json.dump({"size": [c.WIDTH, c.HEIGHT], "fps": FPS, "target": TARGET, "frames": boxes}, fh)
-print("boxes", os.path.join(cfg["out"], "boxes.json"))
-with open(os.path.join(cfg["out"], "post.json"), "w", encoding="utf8") as fh:
-    json.dump({"vignetteOff": [DIVE[0], DIVE[0] + 40]}, fh)
-
-c.report_frame_times()
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(cfg["out"], "kanca.blend"))
-scene.render.filepath = os.path.join(cfg["out"], "frames", "f_")
-bpy.ops.render.render(animation=True)
+c.write_boxes(
+    scene,
+    cam,
+    FRAMES,
+    {
+        "card": lambda dg: c.object_points(card, dg),
+        "terminal": lambda dg: c.object_points(body, dg),
+        "screen": lambda dg: c.object_points(screen, dg),
+        "coil": lambda dg: coil_ring,
+    },
+    # The screen starts fading out with the X-ray at DIVE, so from there the subject is the card over the coil.
+    lambda f: ("medium" if f < DIVE[0] + 10 else "close", ["card", "screen"] if f < DIVE[0] else ["card", "coil"]),
+    cfg["out"],
+)
+s.post(cfg, vignette_off=[DIVE[0], DIVE[0] + 40])
+c.render(scene, cfg, "kanca")

@@ -22,7 +22,7 @@ export const LAYERS: { [K in Layer["type"]]: LayerComponent<K> } = {
   model3d: ({ layer, name }) => <Model3D layer={layer} name={name} />,
   flow: ({ layer, video, name }) => <Flow layer={layer} curve={video.curve} name={name} />,
   trace: ({ layer, video, name }) => <Trace layer={layer} curve={video.curve} name={name} />,
-  footage: ({ layer }) => <Footage layer={layer} />,
+  footage: ({ layer, name }) => <Footage layer={layer} name={name} />,
   haze: ({ layer }) => <Haze layer={layer} />,
   speedLines: ({ layer }) => <SpeedLines layer={layer} />,
   signalPass: ({ layer }) => <SignalPass layer={layer} />,

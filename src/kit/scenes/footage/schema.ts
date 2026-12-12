@@ -2,8 +2,8 @@ import { z } from "zod";
 import { windowSchema, type Kit } from "../../../spec/primitives.ts";
 
 /**
- * A pre-rendered full-frame clip (a Blender shot) drawn like a scene, below every overlay. It reports nothing to qa:
- * the checks that need scene elements do not see inside it.
+ * A pre-rendered full-frame clip (a Blender shot) drawn like a scene, below every overlay. qa measures its subject
+ * size and edge from the boxes the shot script wrote (`<shot>.boxes.json`); the other scene checks do not see inside it.
  */
 export const footageSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R>) =>
   z

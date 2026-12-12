@@ -4,11 +4,13 @@ import { layerName } from "../../spec/scenes";
 import { CX, HEIGHT, WIDTH } from "../format";
 import type { Layout } from "../layout";
 import { ramp, windowAlpha } from "../time";
-import { MONO, SANS } from "../theme";
+import { COLOR, MONO, SANS } from "../theme";
 import { counterOpacity, counterText, speedLabel } from "./Counter";
+import { captionHidden } from "./HookTitle";
 import { LINE, labelBox, textWidth as width, type Box } from "./geometry";
 
-export type QaBox = Box & { kind: string; id: string; text: string; size?: number };
+/** `color`: the dimmest colour the text is drawn in, for the check of what shows behind it (scripts/lib/legibility.mjs). */
+export type QaBox = Box & { kind: string; id: string; text: string; size?: number; color?: string };
 
 /** Only fully faded-in text counts in qa; an overlap during a 0.3 s crossfade is not a layout error. */
 export const SETTLE = 0.3;
@@ -52,6 +54,7 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
     const bottom = Math.min(118, fitText({ text: title.bottom, withinWidth: contentWidth, fontFamily: SANS, fontWeight: 800 }).fontSize);
     const w = Math.max(width(title.top, SANS, 46, 600, "0.04em"), width(title.bottom, SANS, bottom, 800));
     add("title", `titles[${i}]`, `${title.top} / ${title.bottom}`, CX - w / 2, title.y, w, 46 * LINE + bottom * 1.02);
+    out[out.length - 1].color = COLOR.you;
   });
   if (s.counter) {
     const c = s.counter;
@@ -83,12 +86,13 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
 
   const ms = t * 1000;
   const page = video.pages.find((p, i) => ms >= p.startMs + 120 && ms < Math.min(video.pages[i + 1]?.startMs ?? Infinity, p.endMs + s.captions.lingerMs));
-  if (page) {
+  if (page && !captionHidden(s.titles, t, page.startMs / 1000)) {
     const text = page.tokens.map((token) => token.text).join(" ");
     const size = s.captions.size;
     const w = width(text, SANS, size, 800);
     const h = size * LINE;
-    out.push({ kind: "caption", id: "captions", text, size, x1: CX - w / 2, y1: HEIGHT * s.captions.y - h / 2, x2: CX + w / 2, y2: HEIGHT * s.captions.y + h / 2 });
+    // The spoken word is white; the grey words still to come are a preview and are not held to the contrast limit.
+    out.push({ kind: "caption", id: "captions", text, size, color: COLOR.text, x1: CX - w / 2, y1: HEIGHT * s.captions.y - h / 2, x2: CX + w / 2, y2: HEIGHT * s.captions.y + h / 2 });
   }
   return out;
 };

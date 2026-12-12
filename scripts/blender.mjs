@@ -3,10 +3,10 @@
 //   node scripts/blender.mjs smoke                       → one EEVEE frame, proves headless rendering works
 //   node scripts/blender.mjs <slug> <shot> [--frames a-b] [--preview]
 //     → out/<slug>/blender/<shot>/frames/f_####.png, boxes.json, render-time.json
-//     → public/videos/<slug>/blender/<shot>.mp4 (whole shot only; Remotion reads clips from public/)
+//     → public/videos/<slug>/blender/<shot>.mp4 and <shot>.boxes.json (whole shot only; Remotion reads public/)
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "./lib/args.mjs";
 import { ROOT, SLUG, ffmpeg, outDir, publicDir } from "./lib/video.mjs";
@@ -14,14 +14,14 @@ import { ROOT, SLUG, ffmpeg, outDir, publicDir } from "./lib/video.mjs";
 const ASSETS = path.join(ROOT, "out", "blender-assets");
 const FPS = 30;
 /**
- * EEVEE has no bloom: bright channels (≥ 60 %) are blurred and screened back on, so emission glows in its own colour.
- * The graph runs in planar RGB: in YUV, blend would screen the chroma planes too and tint the whole frame magenta.
- * A shot's post.json may close the vignette over `vignetteOff` [from, to] frames (a hand-off to a flat 2D ground).
+ * The glow is already in the frames (the kit's compositor bloom on the emission pass); the encode adds only the kit's
+ * vignette (post.json `vignette`), opened over `vignetteOff` [from, to] frames for a hand-off to a flat 2D ground.
  */
 const grade = (post) => {
+  const { angle = "PI/5", aspect = "1" } = post.vignette ?? {};
   const [a, b] = post.vignetteOff ?? [Infinity, Infinity];
-  const angle = Number.isFinite(a) ? `'PI/5*(1-min(1,max(0,(n-${a})/${b - a})))'` : "PI/5";
-  return `format=gbrp,split[base][hi];[hi]colorlevels=rimin=0.6:gimin=0.6:bimin=0.6,gblur=sigma=22[glow];[base][glow]blend=all_mode=screen:all_opacity=0.65,vignette=angle=${angle}:eval=frame,format=yuv420p`;
+  const shaped = Number.isFinite(a) ? `'${angle}*(1-min(1,max(0,(n-${a})/${b - a})))'` : angle;
+  return `vignette=angle=${shaped}:aspect=${aspect}:eval=frame,format=yuv420p`;
 };
 
 let bin = null;
@@ -113,8 +113,10 @@ const encode = (slug, name, dir) => {
   mkdirSync(path.dirname(clip), { recursive: true });
   const started = performance.now();
   ffmpeg("-framerate", String(FPS), "-start_number", "0", "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
+  // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
+  copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
   const count = readdirSync(frames).filter((f) => /^f_\d{4}\.png$/.test(f)).length;
-  console.log(`${path.relative(ROOT, clip)}: ${count} frames`);
+  console.log(`${path.relative(ROOT, clip)}: ${count} frames, boxes`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
 };
 

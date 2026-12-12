@@ -7,6 +7,15 @@ import { ramp, sec, useTime } from "../time";
 
 type Props = Spec["titles"][number];
 
+const underTitle = (titles: Spec["titles"], t: number) => titles.some((title) => t >= title.from && t < title.to);
+
+/**
+ * Captions give way to the hook titles, so the same words never show twice: none while a title is up, and none for a
+ * caption page whose sentence began under a title (it would repeat the title once it leaves).
+ */
+export const captionHidden = (titles: Spec["titles"], t: number, pageStart: number) =>
+  underTitle(titles, t) || underTitle(titles, pageStart);
+
 export const HookTitle: React.FC<Props> = ({ top, bottom, from, to, y }) => {
   const t = useTime();
   const { fps } = useVideoConfig();

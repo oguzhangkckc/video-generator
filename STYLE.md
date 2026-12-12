@@ -39,6 +39,10 @@ kullanılır.
 - İlk 5 saniyede **2'şer saniyelik 3 başlık** (`titles`), birlikte tek bir **soru** kurar. İlk başlık 0. karede
   okunur durumdadır (kapak görseli). Başlık varsayılan olarak y 560'tadır; sahnenin öznesi (örneğin bir veri
   çizgisi) başlık ile altyazı arasına %35'iyle sığmıyorsa başlık yukarı alınır (`titles[].y`).
+- **Kanca başlığı ekrandayken altyazı gizlenir.** Başlık zaten söylenen cümleyi taşır; ikisi aynı sözü iki kez yazmaz.
+  Başlığın altında başlayan cümlenin altyazısı başlık gidince de çıkmaz; altyazı başlıklardan sonraki ilk cümleyle
+  döner. Kural her videoda geçerlidir (`captionHidden`, `src/kit/overlays/HookTitle.tsx`); qa da o sürede altyazı
+  kutusu saymaz.
 - **İlk 3 saniye kapaktır ve kare kare temiz olur:** hiçbir yazı (belirirken bile) başka bir yazıya, altyazı bandına
   ya da güvenli alana girmez; önemli öğe örtülmez, özne ≥ %35, kare ≤ %40 boş, ve bunlar tek bir karede bile bozulmaz.
   qa bu aralığı her 2 karede bir payısız ölçer ("Kapak" satırı) ve kare 0'ı `out/<slug>/cover.png` olarak kaydeder.
@@ -211,6 +215,10 @@ Sıra her zaman aynıdır:
   başlık, panel ve altyazıdan uzak tutar, gerekirse uzaklaşarak çizgiyi küçültür. Veri şeridinde ölçek (`pxPerY`)
   kendiliğinden küçülür: çizgi, tepe etiketleri ve parantezleriyle kameranın en yakın çekiminde bile panele sığar; ölçek
   katman boyunca sabittir.
+- **Başlığın ve altyazının arkası karanlık kalır.** Yazının arkasında sahnenin çizdiği görüntünün parlak ucu (kutudaki
+  piksellerin %90'ı ondan koyu) ile yazının en soluk rengi (başlıkta turuncu, altyazıda söylenen kelimenin beyazı)
+  arasında en az **3:1** karşıtlık olur (WCAG 2.2, büyük yazı). qa her 0,5 sn'de yazısız bir kare çizip ölçer
+  ("Yazı zemini"); altında kalan her an hata.
 
 ## Kompozisyon
 
@@ -226,6 +234,9 @@ Sıra her zaman aynıdır:
   serbest. Kameranın arkasında kalan öğe görünmüyor sayılır.
 - Görüntü **0,3 sn'den uzun donmaz** (render üzerinde ölçülür).
 - Kasıtlı bir yakın plan (`kind: "close"`) değilse özne kare kenarında kırpılmaz (uyarı).
+- **Blender klibi** (`footage`) özne boyuna ve kenar kırpmasına girer: Blender betiği her karede nesnelerin ekran
+  kutusunu, öznesini ve çekim türünü yazar (`<shot>.boxes.json`). Öteki ölçümler (önemli öğe, bağlam, kapak, siluet,
+  geçiş eşleşmesi, boş alan) klibin içini henüz görmez.
 - **Bağlam:** seslendirmede bir yer ya da öğe adı geçiyorsa (`say` takma adları) o öğe cümlenin en az yarısı boyunca
   karede ve üst yazıların dışında görünür (hata). Konum sözü ("köşe", "üst", "yörünge"…) geçip hiçbir öğeye bağlı
   değilse uyarı. **Görsele gönderen isimler** ("çizgi", "yazı", "tepe", "düzlük", "eğri", "grafik", "şema", "şerit",
@@ -248,6 +259,24 @@ Sıra her zaman aynıdır:
   döngü o düzeyde kalır. Fark yalnız renkle verilmez; abartılı çizilen değişiklik için not konur.
 - qa: etiket teması, yan yana okunma, çizgiyi kesme, kılavuzun başka etikete değmesi, panelden taşma ve çizilen
   genliğin bildirilen `drop`'a inmemesi hatadır.
+
+## 3D görsel dil
+
+Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orada, burada yalnız ilkeler:
+
+- **Ortam soğuk ya da nötr,** turuncu yalnız vurgu (başlık, kartın anteni). Tezgâh nötr taş, arka plan koyu; HDRI
+  yalnız yansıma ve yumuşak fon verir (doygunluğu düşük, soğuk tonlu).
+- **Gerçek nesne ışık yaymaz.** Kart, cihaz, fincan plastik, metal ya da seramiktir ve ışıkla görünür. Işık yalnız
+  gerçekten ışık yayandan çıkar (durum ışığı, ekran, ampul, şema çizgisi) ve **parıltı yalnız ona** uygulanır
+  (emisyon geçişinden bloom). Logo, marka, tescilli simge yoktur; desen silik ve özgündür.
+- **Üç nokta ışık:** net bir ana ışık, özneyi arka plandan ayıran kenar ışığı, yumuşak dolgu. Kenar ışığı yalnız
+  özneye düşer, zemine düşmez (`ground`, light linking). Yoksa öznenin arkasındaki zemini yalayıp parlatır ve kamera
+  eğildiğinde o parlak zemin başlığın arkasına girer. Alt üçte bir karanlığa gömülmez; vinyet karenin biçimini izler
+  ve altyazı bandında görüntüyü ~%94'te bırakır.
+- **Kamera:** dikey 36 mm sensör; üç ayar: kahraman (50 mm, f/2.2), yaklaşma (55 mm, f/4), şema (70 mm, f/8). Netlik
+  hikâyeyi izler (kart, onu isteyen ekran, onay); okunması gereken yazı (ekrandaki tutar) net bir anda gösterilir.
+- **Fizik doğru çizilir:** alan çizgileri kapalı halkadır, yönleri akışla gösterilir; hesap ve kaynağı `sources`'ta.
+- Arka plan nesneleri ekran uzayında, kamera hareketinin tamamı hesaba katılarak başlık bandının dışına konur.
 
 ## Ses
 

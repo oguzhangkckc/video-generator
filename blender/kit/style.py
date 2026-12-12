@@ -1,0 +1,337 @@
+"""The 3D visual language of the footage shots (STYLE.md "3D görsel dil"). A new shot starts from these values:
+
+- Surroundings are cool or neutral; the project's orange (`you`) is only an accent (titles, the card antenna).
+- Real objects are lit, never self-lit: plastic, metal, ceramic, stone. Only what really emits light emits (a status
+  light, a screen, a bulb, a diagram line), and only that glows: the bloom reads the emission pass alone.
+- Three-point light: a clear key, a rim that separates the subject from the background, a soft fill.
+- One camera body (36 mm sensor, vertical) with three lens / depth-of-field presets.
+"""
+import json
+import math
+import os
+
+import bpy
+from mathutils import Vector
+
+from . import core as c
+
+PALETTE = {
+    "backdrop": "#141920",
+    "counter": "#5B626C",
+    "ceramic": "#ECECE8",
+    "stoneware": "#3E454F",
+    "device": "#1F2329",
+    "deviceKey": "#353B45",
+    "card": "#2B3038",
+    "cardLines": "#3A414C",
+    "chip": "#B8A273",
+    "screen": "#0E1828",
+    "screenText": "#F2F5FA",
+    "ok": "#2BE07A",
+    "bokeh": "#D7E3F5",
+}
+
+# Offsets from the subject in metres for a camera in front of it (on -y, looking toward +y); energy in W.
+LIGHTS = {
+    "key": {"offset": (-0.30, -0.16, 0.42), "energy": 4.5, "size": 0.35, "color": (1.0, 0.97, 0.93)},
+    "rim": {"offset": (0.14, 0.40, 0.16), "energy": 3.2, "size": 0.10, "color": (0.84, 0.91, 1.0)},
+    "fill": {"offset": (0.42, -0.36, 0.20), "energy": 1.6, "size": 0.60, "color": (0.90, 0.94, 1.0)},
+}
+
+# The HDRI only gives reflections and a soft background: low, desaturated and cooled.
+WORLD = {"strength": 0.22, "saturation": 0.12, "tint": "#C8D4E6"}
+
+# lens mm, f-stop: hero = the object in its place (shallow), detail = moving in, diagram = flat, all in focus.
+SENSOR = 36.0
+LENSES = {"hero": (50, 2.2), "detail": (55, 4.0), "diagram": (70, 8.0)}
+
+# Bloom on the emission pass only, so a lit object never gets a halo.
+GLOW = {"strength": 0.9, "size": 0.55, "threshold": 0.0}
+
+# ffmpeg vignette (scripts/blender.mjs): frame-shaped, so the bottom third keeps ~94 % at the caption band.
+VIGNETTE = {"angle": "PI/5", "aspect": "9/16"}
+
+
+def plastic(name, color, gloss=0.5, lines=None, alpha=None):
+    """Plastic: roughness and clear coat from `gloss` (0 satin … 1 polished). lines=(hex, count): a fine printed
+    pattern of wavy lines over the UVs (no logo, no brand), a few percent of contrast."""
+    mat = principled(name, c.linear(color), rough=0.6 - 0.42 * gloss, coat=0.55 * gloss, alpha=alpha)
+    if lines:
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        bsdf = nodes.get("Principled BSDF")
+        uv = nodes.new("ShaderNodeTexCoord")
+        wave = nodes.new("ShaderNodeTexWave")
+        wave.wave_type = "BANDS"
+        wave.bands_direction = "DIAGONAL"
+        wave.wave_profile = "SIN"
+        wave.inputs["Scale"].default_value = lines[1]
+        wave.inputs["Distortion"].default_value = 3.0
+        wave.inputs["Detail"].default_value = 1.0
+        wave.inputs["Detail Scale"].default_value = 0.6
+        sharp = nodes.new("ShaderNodeValToRGB")
+        sharp.color_ramp.elements[0].position = 0.82
+        sharp.color_ramp.elements[1].position = 0.97
+        mix = nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        c.socket(mix, "A", "RGBA").default_value = c.linear(color)
+        c.socket(mix, "B", "RGBA").default_value = c.linear(lines[0])
+        links.new(uv.outputs["UV"], wave.inputs["Vector"])
+        links.new(wave.outputs["Fac"], sharp.inputs["Fac"])
+        links.new(sharp.outputs["Color"], c.socket(mix, "Factor", "VALUE"))
+        links.new(c.socket(mix, "Result", "RGBA", outputs=True), bsdf.inputs["Base Color"])
+    return mat
+
+
+def metal(name, color, rough=0.35, alpha=None):
+    return principled(name, c.linear(color), rough=rough, metal=1.0, alpha=alpha)
+
+
+def ceramic(name, color=PALETTE["ceramic"], gloss=0.8):
+    """Glazed (gloss 1) to unglazed stoneware (0). A glossy rim catches bright highlights: keep it out of the title."""
+    return principled(name, c.linear(color), rough=0.55 - 0.35 * gloss, coat=0.6 * gloss)
+
+
+def stone(name, color, scale=18.0):
+    """A neutral counter: honed stone, a soft noise of ±6 % in colour and roughness, no strong reflection."""
+    mat = principled(name, c.linear(color), rough=0.55)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    noise = nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 6.0
+    ramp = nodes.new("ShaderNodeValToRGB")
+    r, g, b, _ = c.linear(color)
+    ramp.color_ramp.elements[0].color = (r * 0.88, g * 0.88, b * 0.88, 1)
+    ramp.color_ramp.elements[1].color = (r * 1.12, g * 1.12, b * 1.12, 1)
+    links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    rough = nodes.new("ShaderNodeMapRange")
+    rough.inputs["To Min"].default_value = 0.48
+    rough.inputs["To Max"].default_value = 0.62
+    links.new(noise.outputs["Fac"], rough.inputs["Value"])
+    links.new(rough.outputs["Result"], bsdf.inputs["Roughness"])
+    return mat
+
+
+def principled(name, color, rough=0.5, metal=0.0, coat=0.0, alpha=None):
+    """Principled material. alpha: a Value node named "alpha" the shot keyframes (dithered transparency, the X-ray)."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes = mat.node_tree.nodes
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = color
+    bsdf.inputs["Roughness"].default_value = rough
+    bsdf.inputs["Metallic"].default_value = metal
+    if coat:
+        bsdf.inputs["Coat Weight"].default_value = coat
+        bsdf.inputs["Coat Roughness"].default_value = 0.08
+    if alpha is not None:
+        value = nodes.new("ShaderNodeValue")
+        value.name = "alpha"
+        value.outputs[0].default_value = alpha
+        mat.node_tree.links.new(value.outputs[0], bsdf.inputs["Alpha"])
+    return mat
+
+
+def emission(name, color, strength, visible=1.0):
+    """What really gives light (a status light, a bulb, a diagram line). Node "emit" holds colour and strength,
+    node "fade" (1 shown, 0 gone) mixes it with Transparent: strength 0 would render black, not invisible."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    out = nodes.new("ShaderNodeOutputMaterial")
+    em = nodes.new("ShaderNodeEmission")
+    em.name = "emit"
+    em.inputs["Color"].default_value = color
+    em.inputs["Strength"].default_value = strength
+    tr = nodes.new("ShaderNodeBsdfTransparent")
+    mix = nodes.new("ShaderNodeMixShader")
+    mix.name = "fade"
+    mix.inputs[0].default_value = visible
+    links.new(tr.outputs[0], mix.inputs[1])
+    links.new(em.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], out.inputs[0])
+    return mat
+
+
+def screen(name, color=PALETTE["screen"], strength=1.0):
+    """A display: an unlit emissive panel (it glows a little, like a real backlight), fadable like `emission`."""
+    return emission(name, c.linear(color), strength)
+
+
+def fade(mat, frames_values):
+    for f, v in frames_values:
+        c.key_socket(mat, "fade", f, v)
+
+
+def flow_material(name, color, strength, dashes, duty=0.35, base=0.25, visible=0.0):
+    """Emission marks moving along a tube's UV u (core.tube): `dashes` per loop, `duty` of each lit, the rest at
+    `base` × strength. Node "phase" (Value) is keyframed by `flow`; the marks move toward growing u."""
+    mat = emission(name, color, strength, visible)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    uv = nodes.new("ShaderNodeTexCoord")
+    sep = nodes.new("ShaderNodeSeparateXYZ")
+    phase = nodes.new("ShaderNodeValue")
+    phase.name = "phase"
+    count = nodes.new("ShaderNodeMath")
+    count.operation = "MULTIPLY"
+    count.inputs[1].default_value = dashes
+    shift = nodes.new("ShaderNodeMath")
+    shift.operation = "SUBTRACT"
+    frac = nodes.new("ShaderNodeMath")
+    frac.operation = "FRACT"
+    lit = nodes.new("ShaderNodeMapRange")
+    lit.interpolation_type = "SMOOTHSTEP"
+    lit.inputs["From Min"].default_value = 1 - duty
+    lit.inputs["From Max"].default_value = 1.0
+    lit.inputs["To Min"].default_value = base * strength
+    lit.inputs["To Max"].default_value = strength
+    links.new(uv.outputs["UV"], sep.inputs[0])
+    links.new(sep.outputs["X"], count.inputs[0])
+    links.new(count.outputs[0], shift.inputs[0])
+    links.new(phase.outputs[0], shift.inputs[1])
+    links.new(shift.outputs[0], frac.inputs[0])
+    links.new(frac.outputs[0], lit.inputs["Value"])
+    links.new(lit.outputs["Result"], nodes["emit"].inputs["Strength"])
+    return mat
+
+
+def flow(mat, start, end, marks_per_second):
+    """Move a flow_material's marks at a constant speed between two frames."""
+    fps = bpy.context.scene.render.fps
+    c.key_socket(mat, "phase", start, 0.0)
+    c.key_socket(mat, "phase", end, (end - start) / fps * marks_per_second)
+    c.linear_keys(mat.node_tree)
+
+
+def world(scene, hdri, rotation_deg, flat=None):
+    """The studio: an HDRI, desaturated and cooled (WORLD), for reflections and a soft background. flat: a colour the
+    world can turn into (socket "flat" of the returned nodes, 0 HDRI … 1 flat), for a hand-off to a 2D ground."""
+    w = bpy.data.worlds.new("world")
+    w.use_nodes = True
+    scene.world = w
+    nodes, links = w.node_tree.nodes, w.node_tree.links
+    nodes.clear()
+    coord = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.inputs["Rotation"].default_value = (0, 0, math.radians(rotation_deg))
+    env = nodes.new("ShaderNodeTexEnvironment")
+    env.image = bpy.data.images.load(hdri)
+    grey = nodes.new("ShaderNodeHueSaturation")
+    grey.inputs["Saturation"].default_value = WORLD["saturation"]
+    tint = nodes.new("ShaderNodeMix")
+    tint.data_type = "RGBA"
+    tint.blend_type = "MULTIPLY"
+    c.socket(tint, "Factor", "VALUE").default_value = 1.0
+    c.socket(tint, "B", "RGBA").default_value = c.linear(WORLD["tint"])
+    to_flat = nodes.new("ShaderNodeMix")
+    to_flat.data_type = "RGBA"
+    c.socket(to_flat, "Factor", "VALUE").default_value = 0.0
+    c.socket(to_flat, "B", "RGBA").default_value = flat or (0, 0, 0, 1)
+    bg = nodes.new("ShaderNodeBackground")
+    bg.inputs["Strength"].default_value = WORLD["strength"]
+    out = nodes.new("ShaderNodeOutputWorld")
+    links.new(coord.outputs["Generated"], mapping.inputs["Vector"])
+    links.new(mapping.outputs["Vector"], env.inputs["Vector"])
+    links.new(env.outputs["Color"], grey.inputs["Color"])
+    links.new(grey.outputs["Color"], c.socket(tint, "A", "RGBA"))
+    links.new(c.socket(tint, "Result", "RGBA", outputs=True), c.socket(to_flat, "A", "RGBA"))
+    links.new(c.socket(to_flat, "Result", "RGBA", outputs=True), bg.inputs["Color"])
+    links.new(bg.outputs["Background"], out.inputs["Surface"])
+    return {"strength": bg.inputs["Strength"], "flat": c.socket(to_flat, "Factor", "VALUE")}
+
+
+def key_world(world_nodes, frame, flat, strength):
+    for sock, value in ((world_nodes["flat"], flat), (world_nodes["strength"], strength)):
+        sock.default_value = value
+        sock.keyframe_insert("default_value", frame=frame)
+
+
+def three_point(target, scale=1.0, rig=None, ground=()):
+    """Key, rim and fill area lights aimed at `target` (LIGHTS); returns {name: light datablock} to animate.
+
+    The rim skips the `ground` objects (light linking, a flag on a set): standing low behind the subject it rakes across
+    the surface behind it, and once the camera tilts down that lit surface sits behind the titles."""
+    out = {}
+    for name, spec in (rig or LIGHTS).items():
+        light = bpy.data.lights.new(name, "AREA")
+        light.energy, light.size, light.color = spec["energy"] * scale, spec["size"], spec["color"]
+        o = c.link(bpy.data.objects.new(name, light))
+        o.location = Vector(target) + Vector(spec["offset"])
+        c.look_at(o, target)
+        if name == "rim" and ground:
+            skip = bpy.data.collections.new("rim_skips")
+            for g in ground:
+                skip.objects.link(g)
+            for entry in skip.collection_objects:
+                entry.light_linking.link_state = "EXCLUDE"
+            o.light_linking.receiver_collection = skip
+        out[name] = light
+    return out
+
+
+def camera(scene):
+    """The camera body (SENSOR, vertical fit) with depth of field on a focus empty the shot moves or constrains."""
+    data = bpy.data.cameras.new("cam")
+    data.sensor_fit = "VERTICAL"
+    data.sensor_height = SENSOR
+    cam = c.link(bpy.data.objects.new("cam", data))
+    scene.camera = cam
+    focus = c.link(bpy.data.objects.new("focus", None))
+    data.dof.use_dof = True
+    data.dof.focus_object = focus
+    return cam, focus
+
+
+def orbit(dist, az, el, target):
+    """A camera position `dist` metres from `target`, `az` degrees round from the front (-y), `el` degrees up."""
+    a, e = math.radians(az), math.radians(el)
+    return Vector(target) + dist * Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
+
+
+def key_camera(cam, frame, location, target, lens):
+    """target None: looking straight down. lens: a LENSES name or (mm, f-stop)."""
+    mm, fstop = LENSES[lens] if isinstance(lens, str) else lens
+    cam.location = location
+    if target is None:
+        cam.rotation_euler = (0, 0, 0)
+    else:
+        c.look_at(cam, target)
+    cam.keyframe_insert("location", frame=frame)
+    cam.keyframe_insert("rotation_euler", frame=frame)
+    c.key(cam.data, "lens", frame, mm)
+    c.key(cam.data.dof, "aperture_fstop", frame, fstop)
+
+
+def glow(scene, strength=GLOW["strength"], size=GLOW["size"]):
+    """Bloom from the emission pass added onto the image (compositor): lit surfaces never get a halo."""
+    scene.view_layers[0].use_pass_emit = True
+    ng = bpy.data.node_groups.new("glow", "CompositorNodeTree")
+    ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    layers = ng.nodes.new("CompositorNodeRLayers")
+    layers.scene = scene
+    bloom = ng.nodes.new("CompositorNodeGlare")
+    bloom.inputs["Type"].default_value = "Bloom"
+    bloom.inputs["Threshold"].default_value = GLOW["threshold"]
+    bloom.inputs["Strength"].default_value = strength
+    bloom.inputs["Size"].default_value = size
+    add = ng.nodes.new("ShaderNodeMix")
+    add.data_type = "RGBA"
+    add.blend_type = "ADD"
+    c.socket(add, "Factor", "VALUE").default_value = 1.0
+    out = ng.nodes.new("NodeGroupOutput")
+    ng.links.new(layers.outputs["Image"], c.socket(add, "A", "RGBA"))
+    ng.links.new(layers.outputs["Emission"], bloom.inputs["Image"])
+    ng.links.new(bloom.outputs["Glare"], c.socket(add, "B", "RGBA"))
+    ng.links.new(c.socket(add, "Result", "RGBA", outputs=True), out.inputs[0])
+    scene.compositing_node_group = ng
+    scene.render.use_compositing = True
+
+
+def post(cfg, vignette_off=None):
+    """The encode's grade (scripts/blender.mjs): the vignette, opened over `vignette_off` [from, to] frames when the
+    shot hands off to a flat 2D ground."""
+    os.makedirs(cfg["out"], exist_ok=True)
+    with open(os.path.join(cfg["out"], "post.json"), "w", encoding="utf8") as fh:
+        json.dump({"vignette": VIGNETTE, **({"vignetteOff": vignette_off} if vignette_off else {})}, fh)

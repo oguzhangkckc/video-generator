@@ -5545,7 +5545,7 @@
       },
       "to": {
         "cue": "Kasadaki",
-        "offset": -0.2
+        "offset": -0.8
       },
       "y": 140
     }
@@ -6011,6 +6011,15 @@
       "accessed": "2026-11-27",
       "status": "simplified",
       "note": "ABD patenti 7.926.719. 'Düğme' anahtarlanan yük; 'daha çok enerji çekiyor' dirençli yük modülasyonu için sadeleştirme; gerçek düşüş şeritteki kadar büyük değil. Kartın düğmeye basıp bırakması da Mors'a benzetildi."
+    },
+    {
+      "id": "loop-field",
+      "claim": "Bir akım halkasının manyetik alanı halkanın içinden eksen boyunca geçer ve teli dolanarak kapanır (∇·B = 0: çizgilerin başı ya da sonu yoktur); halkanın her noktadaki alanı tam eliptik integrallerle hesaplanır",
+      "value": "kapalı alan çizgileri",
+      "url": "https://ntrs.nasa.gov/api/citations/20010038494/downloads/20010038494.pdf",
+      "accessed": "2026-12-12",
+      "status": "simplified",
+      "note": "J. Simpson, J. Lane, C. Immer, R. Youngquist, \"Simple Analytic Expressions for the Magnetic Field of a Circular Current Loop\" (NASA, 2001), denklem 24–25. 3D kancadaki çizgiler bu denklemlerle izlendi (blender/temassiz-kart-3d/kanca.py). Okuyucunun 3 sarımlı düz bobini orta yarıçapta (rc2) tek halkayla temsil edildi; alan durağan akımla çizildi (gerçek alan 13,56 MHz'te salınır, yakın alanda biçim aynıdır). Çizgilerin akışı alanın yönünü gösterir, hızı fiziksel değildir."
     }
   ],
   "credits": [
@@ -6039,7 +6048,8 @@
       "kind": "font",
       "author": "Rasmus Andersson",
       "license": "SIL Open Font License 1.1",
-      "url": "https://github.com/rsms/inter"
+      "url": "https://github.com/rsms/inter",
+      "note": "3D sahnedeki ekran yazıları da Inter (Blender'la gelen kopya)"
     },
     {
       "item": "JetBrains Mono (yazı tipi)",
@@ -6062,10 +6072,10 @@
       "license": "Projeye ait, prosedürel; gerçek görüntü verisi içermez"
     },
     {
-      "item": "3D kanca sahnesi: POS cihazı, kart, bobin ve alan çizgileri",
+      "item": "3D kanca sahnesi: ödeme cihazı ve ekran arayüzü, kart, bobin, alan çizgileri, tezgâh ve fincan",
       "kind": "model",
-      "author": "Bu proje (Blender, bpy betiği blender/temassiz-kart-3d/kanca.py)",
-      "license": "Projeye ait; marka ya da logo içermez"
+      "author": "Bu proje (Blender, bpy betiği blender/temassiz-kart-3d/kanca.py ve stil kiti blender/kit)",
+      "license": "Projeye ait; marka, logo ya da tescilli temassız simgesi içermez"
     },
     {
       "item": "Blender",
@@ -6080,27 +6090,6 @@
       "author": "Greg Zaal, Jarod Guest (Poly Haven)",
       "license": "CC0 1.0 (atıf gerekmez, verildi)",
       "url": "https://polyhaven.com/a/warm_bar"
-    },
-    {
-      "item": "Lacquered Cherry Wood dokusu (tezgâh)",
-      "kind": "texture",
-      "author": "Jenelle van Heerden, Rico Cilliers (Poly Haven)",
-      "license": "CC0 1.0 (atıf gerekmez, verildi)",
-      "url": "https://polyhaven.com/a/lacquered_cherry_wood"
-    },
-    {
-      "item": "Croissant (model)",
-      "kind": "model",
-      "author": "Greg Zaal, Dario Barresi (Poly Haven)",
-      "license": "CC0 1.0 (atıf gerekmez, verildi)",
-      "url": "https://polyhaven.com/a/croissant"
-    },
-    {
-      "item": "Carved Wooden Plate (model)",
-      "kind": "model",
-      "author": "Jan Martens (Poly Haven)",
-      "license": "CC0 1.0 (atıf gerekmez, verildi)",
-      "url": "https://polyhaven.com/a/carved_wooden_plate"
     }
   ],
   "transitions": [

@@ -93,9 +93,7 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
             {s.notes.map((note, i) => (
               <NoteLabel key={`note-${i}`} note={note} />
             ))}
-            {s.titles.map((title, i) => (
-              <HookTitle key={`title-${i}`} {...title} />
-            ))}
+            {qa?.text === false ? null : s.titles.map((title, i) => <HookTitle key={`title-${i}`} {...title} />)}
             {s.darken ? <Darken darken={s.darken} /> : null}
             {s.countdown ? <Countdown countdown={s.countdown} /> : null}
             {s.concept ? <ConceptCard concept={s.concept} /> : null}
@@ -108,7 +106,7 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
                 conceptAt={s.concept?.at}
               />
             ) : null}
-            <Karaoke pages={video.pages} captions={s.captions} />
+            {qa?.text === false ? null : <Karaoke pages={video.pages} captions={s.captions} titles={s.titles} />}
           </>
         )}
         {qa?.probe ? <QaProbe video={video} /> : null}

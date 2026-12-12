@@ -218,7 +218,11 @@ export const coverFindings = ({ samples, labelAlign = () => "left", titled = tru
 };
 
 /** The scene the viewer is looking at: the topmost full-frame layer that is mostly visible. */
-const mainScene = (sample) => [...sample.scene.layers].reverse().find((l) => l.type !== "strip" && l.opacity >= 0.5 && l.subject);
+/** The scene on top. A Blender clip (footage) counts only for the subject size and edge checks (`withFootage`) for now. */
+const mainScene = (sample, withFootage = false) => {
+  const main = [...sample.scene.layers].reverse().find((l) => l.type !== "strip" && l.opacity >= 0.5 && l.subject);
+  return main?.type === "footage" && !withFootage ? undefined : main;
+};
 
 /**
  * samples: [{ t, boxes, scene: { zones, layers }, empty }] at `step` s apart; labelAlign(id) → the label's align;
@@ -349,7 +353,7 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
         }
       }
     }
-    const main = mainScene(s);
+    const main = mainScene(s, true);
     if (main) {
       const b = main.subject;
       const over = Math.max((0 - b.x1) / W, (b.x2 - W) / W, (0 - b.y1) / H, (b.y2 - H) / H);
@@ -372,7 +376,7 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
   warnings.push(...cropped.list().map((m) => `kenar: ${m}`));
 
   const subjectSeries = samples.map((s) => {
-    const main = mainScene(s);
+    const main = mainScene(s, true);
     const b = main && clip(main.subject);
     return { t: s.t, v: b ? Math.max(0, b.y2 - b.y1) / H : 1, layer: main?.layer };
   });

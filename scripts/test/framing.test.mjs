@@ -272,3 +272,22 @@ test("a globe satellite drawn before its glow is measured; drawn under the capti
   const named = composition({ samples: [behind], step: 0.25, labelAlign: () => "left", phrases: [{ text: "otuzdan fazla uydu dönüyor.", start: 9.9, end: 10.1 }] });
   assert.ok(named.errors.some((e) => e.startsWith("bağlam") && e.includes("earth.hero")), named.errors.join("\n"));
 });
+
+test("composition: a Blender clip counts for subject size and edge, not for the silhouette check", () => {
+  const clip = (subject, kind = "medium") => scene({ layer: "kanca3d", type: "footage", shot: { kind }, subject });
+  const small = { x1: 400, y1: 800, x2: 700, y2: 1100 };
+  const cropped = { x1: -200, y1: 300, x2: 900, y2: 1500 };
+  const run = (layer) =>
+    composition({ samples: Array.from({ length: 13 }, (_, i) => sample(i * 0.25, [layer])), step: 0.25, labelAlign: () => "left", phrases: [], sections: [{ id: "kanca", window: [0, 3] }] });
+  assert.ok(run(clip(small)).errors.some((e) => e.startsWith("özne: ") && e.includes("kanca3d")), "subject size");
+  assert.ok(run(clip(cropped)).warnings.some((w) => w.startsWith("kenar: ") && w.includes("kanca3d")), "edge");
+  assert.ok(!run(clip(cropped, "close")).warnings.some((w) => w.startsWith("kenar")), "a close shot may crop");
+  assert.ok(!run(clip(cropped)).warnings.some((w) => w.startsWith("siluet")), "silhouette not bound yet");
+  assert.equal(run(scene({ subject: cropped })).warnings.filter((w) => w.startsWith("siluet")).length, 1, "a 2D scene still is");
+});
+
+test("cover: a Blender clip's subject is not measured on the cover yet", () => {
+  const small = { x1: 400, y1: 800, x2: 700, y2: 1100 };
+  const samples = [0, 1 / 15].map((t) => sample(t, [scene({ layer: "kanca3d", type: "footage", subject: small })], { strict: [], band: null }));
+  assert.ok(!coverFindings({ samples, labelAlign: () => "left", titled: false }).some((e) => e.includes("öznesi")));
+});

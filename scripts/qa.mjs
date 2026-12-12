@@ -14,6 +14,7 @@ import { GROUND_KEY } from "../src/kit/ground.ts";
 import { quantityMismatches } from "../src/spec/quantities.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
+import { backdropFindings, backdropLuminance } from "./lib/legibility.mjs";
 import { flagText } from "./lib/review.mjs";
 import { speechReport } from "./lib/speech.mjs";
 import { ROOT, duration, isPlaceholderVoice, loadSpec, loadTiming, outDir, readPcm, renderFile, requireSlug } from "./lib/video.mjs";
@@ -84,7 +85,7 @@ const probe = async (frame, qa, output) => {
     puppeteerInstance: instance,
     chromiumOptions,
     overwrite: true,
-    scale: qa.probe ? 0.25 : 1,
+    scale: qa.probe || qa.text === false ? 0.25 : 1,
     onBrowserLog: ({ text }) => {
       if (text.startsWith("QA_BOXES ")) logs.boxes = JSON.parse(text.slice(9));
       if (text.startsWith("QA_SPEC ")) logs.spec = JSON.parse(text.slice(8));
@@ -128,6 +129,16 @@ const emptyShare = (png) => {
   return empty / ((W / C) * (H / C));
 };
 
+/** What shows behind each title and caption box: a frame rendered without them, read at probe size. */
+const behind = (png, boxes) => {
+  const [W, H, S] = [270, 480, 0.25];
+  const { stdout } = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", png, "-vf", `scale=${W}:${H}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], {
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  if (stdout.length < W * H * 3) return [];
+  return boxes.map(({ id, kind, text, color, ...box }) => ({ id, kind, text, color, backdrop: backdropLuminance(stdout, W, H, S, box) }));
+};
+
 /** STYLE "Kapak": the first seconds, every COVER.every frames, judged with no grace; frame 0 saved as cover.png. */
 const COVER = { seconds: 3, every: 2 };
 const cover = async (tmp, first, last, labelAlign) => {
@@ -166,7 +177,14 @@ const layout = async () => {
       await probe(frame, { probe: false, ground: true }, full);
       empty = emptyShare(full);
     }
-    if (scene) samples.push({ t: boxes.t, boxes: boxes.boxes, band: boxes.band, scene, empty });
+    const texts = boxes.boxes.filter((b) => b.color);
+    let shown = null;
+    if (i % 2 === 0 && texts.length) {
+      const bare = path.join(tmp, "bare.png");
+      await probe(frame, { probe: false, text: false }, bare);
+      shown = behind(bare, texts);
+    }
+    if (scene) samples.push({ t: boxes.t, boxes: boxes.boxes, band: boxes.band, scene, empty, ...(shown ? { behind: shown } : {}) });
     for (const b of boxes.boxes) {
       if (b.x2 > SAFE_RIGHT + 0.5) unsafe.add(`${b.id}:right`, boxes.t, `${b.id} "${b.text}" reaches x ${Math.round(b.x2)} (right safe area starts at ${SAFE_RIGHT})`);
       if (b.y2 > SAFE_BOTTOM + 0.5) unsafe.add(`${b.id}:bottom`, boxes.t, `${b.id} "${b.text}" reaches y ${Math.round(b.y2)} (bottom safe area starts at ${SAFE_BOTTOM})`);
@@ -196,7 +214,7 @@ const layout = async () => {
     sections: (first.spec?.sections ?? []).filter((s) => inRange(s.window[0]) && inRange(s.window[1])),
   });
   for (const f of first.spec?.findings ?? []) errors.push(f.replace(/^transitions: /, "geçiş: ").replace(/^camera: /, "kamera: "));
-  errors.push(...found.errors);
+  errors.push(...found.errors, ...backdropFindings(samples));
   warnings.push(...found.warnings);
   if (inRange(0)) errors.push(...(await cover(tmp, first, last, labelAlign)));
   rmSync(tmp, { recursive: true, force: true });
@@ -337,6 +355,7 @@ const rows = [
     ["Eylem (anlatılan hareket çiziliyor)", "eylem"],
     ["Kapak (ilk 3 sn, kare kare)", "kapak"],
     ["Altyazı (sabit boyut)", "altyazı"],
+    ["Yazı zemini (başlık, altyazı ≥ 3:1)", "yazı zemini"],
     ["Bağlam planı (özne bütün ≥ 1 sn)", "siluet"],
     ["Kavram kartı (koyu zemin)", "kart"],
     ["Geçişler", "geçiş"],
