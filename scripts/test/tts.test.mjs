@@ -4,7 +4,11 @@ import { ssmlFor, wordsFromBoundaries } from "../lib/tts/azure.mjs";
 import { elevenlabs } from "../lib/tts/elevenlabs.mjs";
 import { spreadWords } from "../lib/tts/say.mjs";
 import { cacheKey, overspend } from "../lib/tts/spend.mjs";
+import { voxcpm } from "../lib/tts/voxcpm.mjs";
 import { voiceFiles } from "../lib/video.mjs";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const request = (over = {}) => ({ text: "Kalbin sağ üst köşesi.", voice: "v", model: "m", seed: 7, speed: 1, previous: "Önce.", next: "Sonra.", ...over });
 
@@ -51,4 +55,22 @@ test("a placeholder voice-over never takes the names of the real one", () => {
   const draft = voiceFiles("demo", { draft: true });
   assert.ok(real.timing.endsWith("videos/demo/timing.json") && real.audio === "videos/demo/vo.wav");
   assert.ok(draft.timing.endsWith("videos/demo/timing.draft.json") && draft.audio === "videos/demo/vo.draft.wav");
+});
+
+test("voxcpm: free and local; re-recording a voice makes its takes new, editing a neighbour does not", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "voxcpm-voices-"));
+  process.env.VOXCPM_VOICES = dir;
+  writeFileSync(path.join(dir, "anlatici.wav"), "take one");
+  writeFileSync(path.join(dir, "anlatici.txt"), "Yıllar önce.");
+  const r = request({ voice: "anlatici" });
+  const before = cacheKey(voxcpm, r);
+  assert.equal(before, cacheKey(voxcpm, request({ voice: "anlatici", previous: "Başka.", next: "" })));
+  assert.notEqual(before, cacheKey(voxcpm, request({ voice: "anlatici", seed: 8 })));
+  writeFileSync(path.join(dir, "anlatici.wav"), "take two");
+  assert.notEqual(before, cacheKey(voxcpm, r), "the reference's bytes are in the key");
+  assert.equal(voxcpm.cost(r), 0);
+  assert.ok(voxcpm.seconds(r) > 0);
+  assert.throws(() => cacheKey(voxcpm, request({ voice: "anlatici", speed: 1.1 })), /--speed/);
+  assert.throws(() => cacheKey(voxcpm, request({ voice: "yok" })), /voices --provider voxcpm/);
+  delete process.env.VOXCPM_VOICES;
 });

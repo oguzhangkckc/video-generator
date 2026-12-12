@@ -1,0 +1,134 @@
+// VoxCPM2 (OpenBMB, Apache-2.0) on this Mac: no account, no credits. A voice is a reference clip with its transcript
+// in the voices folder; a designed voice is frozen into one, so every sentence sounds like the same speaker. Takes
+// are read by one long-lived Python worker (scripts/voxcpm.py) and timed with Whisper (scripts/lib/whisper.mjs).
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import readline from "node:readline";
+import { ROOT, duration } from "../video.mjs";
+import { matchScript, transcribeWords } from "../whisper.mjs";
+
+export const MODEL = "openbmb/VoxCPM2";
+const TOOLS = path.join(os.homedir(), "tools");
+const GENERATION = { cfg: 2.0, steps: 10 };
+/**
+ * Generation plus Whisper per character on an M4 (MPS): 0.55 s on a full build (43 takes, 2345 characters) with the
+ * memory under pressure; with free memory about a third of that. The estimate errs long.
+ */
+const SECONDS_PER_CHAR = 0.55;
+
+export const voicesDir = () => process.env.VOXCPM_VOICES ?? path.join(TOOLS, "voxcpm-voices");
+const python = () => process.env.VOXCPM_PYTHON ?? path.join(TOOLS, "voxcpm-env/bin/python");
+
+/** The reference clip, its transcript and what it is (voices/<name>.wav, .txt, .json). */
+export const voiceFiles = (voice) => {
+  const base = path.join(voicesDir(), voice);
+  const files = { wav: `${base}.wav`, txt: `${base}.txt`, meta: `${base}.json` };
+  if (!existsSync(files.wav) || !existsSync(files.txt)) {
+    throw new Error(`voxcpm: no voice "${voice}" (${base}.wav + .txt) — npm run voiceover -- voices --provider voxcpm`);
+  }
+  return files;
+};
+
+export const listVoices = () =>
+  existsSync(voicesDir())
+    ? readdirSync(voicesDir())
+        .filter((f) => f.endsWith(".wav"))
+        .map((f) => {
+          const name = f.slice(0, -4);
+          const meta = path.join(voicesDir(), `${name}.json`);
+          return { name, source: existsSync(meta) ? JSON.parse(readFileSync(meta, "utf8")).source : "" };
+        })
+    : [];
+
+const digest = (file) => createHash("sha1").update(readFileSync(file)).digest("hex");
+
+const onlyNormalSpeed = (speed) => {
+  if (speed !== undefined && speed !== 1) throw new Error("voxcpm reads at its reference's pace: --speed is not supported");
+};
+
+let worker = null;
+
+/** Keeps the process alive only while a take is pending, so a finished build exits without closing the worker. */
+const hold = (w, on) => {
+  for (const handle of [w.child, w.child.stdin, w.child.stdout, w.child.stderr]) (on ? handle.ref : handle.unref)?.call(handle);
+};
+
+const startWorker = () => {
+  const child = spawn(python(), ["-I", path.join(ROOT, "scripts/voxcpm.py")], {
+    env: { ...process.env, HF_HOME: process.env.HF_HOME ?? path.join(TOOLS, "voxcpm-env/hf"), HF_HUB_OFFLINE: process.env.HF_HUB_OFFLINE ?? "1" },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  const w = { child, pending: new Map(), next: 1, stderr: "" };
+  const failAll = (error) => {
+    for (const { reject } of w.pending.values()) reject(error);
+    w.pending.clear();
+    worker = null;
+  };
+  w.ready = new Promise((resolve, reject) => {
+    w.pending.set(0, { resolve, reject });
+  });
+  child.stderr.on("data", (d) => (w.stderr = (w.stderr + d).slice(-4000)));
+  child.on("error", (e) =>
+    failAll(new Error(e.code === "ENOENT" ? `voxcpm: no Python at ${python()} (README "Ses": uv venv ~/tools/voxcpm-env)` : e.message)),
+  );
+  child.on("exit", (code) => failAll(new Error(`voxcpm worker exited (${code}):\n${w.stderr}`)));
+  readline.createInterface({ input: child.stdout }).on("line", (line) => {
+    const msg = JSON.parse(line);
+    const id = msg.ready ? 0 : msg.id;
+    const waiting = w.pending.get(id);
+    if (!waiting) return;
+    w.pending.delete(id);
+    if (msg.ready) console.log(`  voxcpm: model ${msg.load_s} s'de yüklendi (${msg.device})`);
+    if (msg.ready || msg.ok) waiting.resolve(msg);
+    else waiting.reject(new Error(`voxcpm: ${msg.error}`));
+    if (!w.pending.size) hold(w, false);
+  });
+  return w;
+};
+
+const generate = async (job) => {
+  worker ??= startWorker();
+  const w = worker;
+  hold(w, true);
+  await w.ready;
+  hold(w, true);
+  const id = w.next++;
+  const done = new Promise((resolve, reject) => w.pending.set(id, { resolve, reject }));
+  w.child.stdin.write(`${JSON.stringify({ id, ...job })}\n`);
+  return done;
+};
+
+export const voxcpm = {
+  id: "voxcpm",
+  placeholder: false,
+  ext: "wav",
+  defaults: {},
+  /** The reference's bytes are in the key: re-recording or re-designing a voice makes its takes new. */
+  key: (r) => {
+    onlyNormalSpeed(r.speed);
+    const { wav, txt } = voiceFiles(r.voice);
+    return { model: MODEL, voice: r.voice, reference: `${digest(wav)}:${digest(txt)}`, text: r.text, seed: r.seed, ...GENERATION };
+  },
+  cost: () => 0,
+  /** Local generation time instead of a bill. */
+  seconds: (r) => r.text.length * SECONDS_PER_CHAR,
+  synthesize: async (r) => {
+    onlyNormalSpeed(r.speed);
+    const { wav, txt } = voiceFiles(r.voice);
+    const dir = mkdtempSync(path.join(os.tmpdir(), "voxcpm-"));
+    try {
+      const out = path.join(dir, "take.wav");
+      await generate({ text: r.text, ref: wav, prompt_text: readFileSync(txt, "utf8").trim(), seed: r.seed, out, ...GENERATION });
+      // r.text is the spoken form, so its words are the ones take() counts.
+      const script = r.text.split(" ");
+      const { heard } = await transcribeWords(out, { workDir: dir, lang: "tr", prompt: r.text });
+      const { timed } = matchScript(script, heard, duration(out));
+      return { audio: readFileSync(out), words: timed.map(({ text, start, end }) => ({ text, start, end })) };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  },
+};
