@@ -7,7 +7,7 @@
     "tts": {
       "provider": "voxcpm",
       "voice": "anlatici-b4",
-      "tempo": 1
+      "tempo": 1.08
     },
     "sections": [
       {
