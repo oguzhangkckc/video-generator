@@ -127,8 +127,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
-- Blender yolu (aşağıda "Blender pilotu", `feat/blender-pilot`, merge edilmedi): devam edilecek mi? Edilecekse önce
-  qa'nın Blender katmanını görmesi (görünen maske → SceneReport) mi, yoksa sıradaki sahneler mi?
+- Blender yolu: kullanıcı "devam" dedi (2026-12-12). Önce kanca iyileştirildi ve stil kiti çıktı (aşağıda "Pilot
+  v2"); sıradaki sahnelere geçmeden v2'nin onayı bekleniyor. Dal hâlâ merge edilmedi.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
@@ -138,9 +138,10 @@ main'le SSIM 1,000000).
 
 - **Kurulum:** Blender 5.3.1 (`brew install --cask blender`), EEVEE, bpy betikleri doğrudan.
   - `npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] [--encode]` (`scripts/blender.mjs`).
-  - Betikler `blender/lib/common.py` ve `blender/temassiz-kart-3d/kanca.py`'de.
-  - Varlıklar `blender/assets.json`'da: Poly Haven CC0 (Warm Bar HDRI, Lacquered Cherry Wood, Croissant, Carved
-    Wooden Plate), md5'li.
+  - Betikler `blender/kit/` (v2'de `blender/lib/common.py`'nin yerini aldı) ve
+    `blender/temassiz-kart-3d/kanca.py`'de.
+  - Varlıklar `blender/assets.json`'da, md5'li. v1'de Poly Haven CC0 Warm Bar HDRI, Lacquered Cherry Wood, Croissant
+    ve Carved Wooden Plate vardı. v2'de yalnız Warm Bar kaldı.
   - POS ve kart bpy ile kuruldu: markasız, EMVCo simgesi yok.
 - **Remotion:** yeni katman türü `footage` (`src/kit/scenes/footage/`).
   - `@remotion/media` `<Video muted>` ile çiziliyor.
@@ -196,10 +197,66 @@ main'le SSIM 1,000000).
     - 5,8 sn'de başlık anten çizgileriyle iç içe.
   - Eski: kapak bir slayt gibi, nesne yok. Tuş noktaları 1–5,8 sn boyunca altyazı ve "ŞEMA SADELEŞTİRİLDİ" notuyla
     çakışıyor.
-- **Açık kalanlar:**
+- **Açık kalanlar (v1; v2'de kapandı):**
   - 5,4–6,0 sn'de alan çizgileri 3. başlığın arkasından geçiyor (okunuyor ama sakin değil).
   - Parıltı, mat turuncu kartın çevresinde de hafif bir hale bırakıyor (ffmpeg eşiği kanal başına).
   - `metin.json` ve taslak ses orijinalden kopya.
+
+### Pilot v2: kanca iyileştirildi, stil kiti çıktı (2026-12-12, aynı dal, merge yok)
+
+- **Stil kiti:** `blender/kit/`. Sonraki sahneler buradan başlar; STYLE.md'de "3D görsel dil" bölümü var.
+  - `core.py`: altyapı. Render ayarları, anahtar kareler, basit gövdeler, Inter yazı, ekran uzayına yerleştirme,
+    `write_boxes`.
+  - `style.py`: palet, malzemeler (plastik, metal, seramik, taş, ekran, emisyon, akan çizgi), üç nokta ışık, kamera
+    ayarları, parıltı, vinyet.
+    - Kamera: kahraman 50 mm f/2.2, yaklaşma 55 mm f/4, şema 70 mm f/8.
+    - Parıltı yalnız emisyon geçişine uygulanan bloom.
+    - Vinyet kare biçimli; ffmpeg'de bundan başka işlem yok.
+- **Kanca:**
+  - Kart koyu, hafif parlak plastik; ince dalga desenli, emisyonsuz ve halesiz.
+  - Ortam soğuk. Turuncu yalnız başlıkta ve antende.
+  - Kruvasan yerine koyu, mat bir fincan var. Ampuller ekran uzayında, başlık bandının dışına yerleştirildi.
+  - "Kartın altındaki blok", terminal gövdesinin parlak yansımasıydı. Gövde saten yapıldı.
+  - Kart elde tutuluyormuş gibi geliyor: eğim, gürültüyle sallanma, dokunma, onaydan sonra hafifçe geri çekilme.
+  - Ekran markasız: "₺85,00 / Kartı yaklaştırın" (Inter), onaydan sonra onay işareti.
+  - Alan çizgileri akım halkasının kapalı halkaları; bobinden dışarı doğru akıyor. Kaynak: Simpson vd. 2001, NTRS
+    20010038494, denklem 24–25; spec'te `loop-field`.
+  - Pilotta 3. başlık 5,51 sn'de bitiyor (önceden 6,0); anten başlığın arkasına girmiyor.
+- **Sistem:**
+  - Kanca başlıkları ekrandayken altyazı gizli. Başlığın altında başlamış bir cümle de gösterilmiyor
+    (`captionHidden`, üç videoda geçerli).
+  - qa'da footage özne ve kenar kontrollerine bağlandı (Blender kutuları).
+  - Yeni "Yazı zemini" kontrolü var (başlık ve altyazı arkası ≥ 3:1).
+  - Ayrıntı: `out/temassiz-kart-3d/qa-blender.md`.
+- **qa ilk çalıştırmada iki gerçek sorun buldu:**
+  - 4,27–4,80 sn'de 3. başlığın arkası 2,1:1'di. Kenar ışığı tezgâhı yalıyordu; artık tezgâha düşmüyor (light
+    linking).
+  - Ekran kenarda kırpılıyordu; özne dalışın başında kart ve bobine geçti.
+  - Son durum: 1 hata (bilinen yanlış `match` hatası), 0 uyarı.
+  - Üç 2D videonun 0–8 sn'sinde yazı zemini temiz.
+- **Alt üçte bir:** ortalama Y değeri v1'de ~30, v2'de ~51–56 (16–235 ölçeğinde, kodlanmış videoda).
+- **Süre:**
+  - İlk v2 render'ı: 864 sn (4,42 sn/kare).
+  - Kenar ışığı düzeltmesinden sonraki tam render: 1.275 sn (6,53 sn/kare). Bellek sıkışıktı, başka bir oturum
+    whisper çalıştırıyordu.
+  - Kısmi render (145–194): 163 sn.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html`, üç sıra (eski / v1 / v2).
+- **Taslaklar:** `out/temassiz-kart-3d/kanca.draft.mp4`, `kanca-gecis.draft.mp4` (geçici `say` sesi).
+- **Sıfır bağlamlı alt ajan (aynı ölçütler, üç sıra, puansız), v2 için söyledikleri:**
+  - Kart gerçek bir kart gibi okunuyor: mat koyu yüzey, ince desen, kendi ışığı yok. Ekranın içeriği var.
+  - Işık soğuk. Kenar ışığı, masada gölge ve kartın altında temas gölgesi var.
+  - Kart, okuyucu ve zemin üçü de koyu:
+    - 4,5 sn'de kart okuyucunun üstünde neredeyse kayboluyor;
+    - kapakta kartın zeminle kontrastı düşük, göz karttan önce bulanık tutara gidebilir.
+  - Ekrandaki tutar 0, 1 ve 3 sn karelerinde bulanık; ₺ "$" gibi, 85 "55" gibi okunabiliyor.
+    - Elle bakıldı: tutar netlik ekrana geçtiğinde (~1,7–1,9 sn, kare 50–58) net, ₺ ayrı okunuyor.
+    - Kapakta ve kart netken bulanık.
+  - 5,8 sn'de çip neredeyse siyah.
+  - v1 ve v2 ortak: 5,8 sn'de kartın içinde görünen camgöbeği sarmal (okuyucunun bobini, tepeden kartın içinden
+    görülüyor) etiketsiz. Kartın ikinci anteni gibi okunabilir; eski şemada da aynı.
+  - Markaya benzerlik görmedi. "ÖLÇEKLİ DEĞİL" notu yalnız eskide var (v1/v2'de 6,0 sn'den sonra başlıyor).
+- **Açık kalanlar (v2):** yukarıdaki kart/okuyucu kontrastı, tutarın kısa netliği, koyu çip, bobinin etiketi;
+  footage'ın görünen maskesi (öneri). Sıradaki sahnelere geçmeden kullanıcı karar verir.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 
