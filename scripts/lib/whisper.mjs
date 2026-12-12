@@ -1,7 +1,7 @@
 // Word times for a recording with Whisper, run locally through whisper.cpp, matched to the script it reads: used by
 // scripts/align.mjs (a whole voice-over) and by TTS providers without their own alignment (one sentence at a time).
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { downloadWhisperModel, installWhisperCpp, transcribe } from "@remotion/install-whisper-cpp";
 import { ROOT, ffmpeg } from "./video.mjs";
@@ -35,10 +35,12 @@ const ensureWhisperRuns = () => {
 const prepared = new Set();
 const prepare = async (model, printOutput) => {
   if (prepared.has(model)) return;
-  await installWhisperCpp({ to: WHISPER_DIR, version: WHISPER_VERSION, printOutput });
+  // A first install or download takes minutes; it is shown even when the transcription itself is quiet.
+  const loud = printOutput || !existsSync(WHISPER_DIR);
+  await installWhisperCpp({ to: WHISPER_DIR, version: WHISPER_VERSION, printOutput: loud });
   ensureWhisperRuns();
   mkdirSync(MODEL_DIR, { recursive: true });
-  await downloadWhisperModel({ model, folder: MODEL_DIR, printOutput });
+  await downloadWhisperModel({ model, folder: MODEL_DIR, printOutput: loud || !existsSync(path.join(MODEL_DIR, `ggml-${model}.bin`)) });
   prepared.add(model);
 };
 
@@ -125,7 +127,8 @@ export const matchScript = (script, heard, audioEnd) => {
     let k = i;
     while (k < script.length && !anchor[k]) k++;
     const from = timed.length ? timed[timed.length - 1].end : (heard[0]?.start ?? 0);
-    const to = k < script.length ? anchor[k].start : Math.max(from, heard[heard.length - 1]?.end ?? audioEnd);
+    // Whisper's anchors can overlap; a gap that closes before it opens gets zero length, never a negative one.
+    const to = Math.max(from, k < script.length ? anchor[k].start : (heard[heard.length - 1]?.end ?? audioEnd));
     const total = script.slice(i, k).reduce((s, w) => s + weight(w), 0);
     let cursor = from;
     for (let n = i; n < k; n++) {

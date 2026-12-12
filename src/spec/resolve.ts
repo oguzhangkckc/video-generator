@@ -304,7 +304,13 @@ const checkTimeline = (raw: RawSpec, spec: Spec, curve: (name: string) => CurveF
 /** The final card's text needs dark ground: the label panel, or a dim this dark by the time the card appears. */
 const CARD_DARKEN = 0.6;
 
+/** VoxCPM2's terms: AI-made speech is labelled as such. */
+const VOXCPM_CREDIT = { kind: "voice", item: "Seslendirme: VoxCPM2 (yapay ses)", author: "OpenBMB", license: "Apache-2.0" };
+
 const check = (spec: Spec) => {
+  if (spec.voiceover.tts?.provider === "voxcpm" && !spec.credits.some((c) => c.kind === "voice" && c.item.includes("VoxCPM2"))) {
+    fail("credits", `a voxcpm voice needs ${JSON.stringify(VOXCPM_CREDIT)}`);
+  }
   const scenes = sceneFindings(spec);
   if (scenes.length) fail("scenes", scenes.join("\n  "));
   const card = spec.concept;

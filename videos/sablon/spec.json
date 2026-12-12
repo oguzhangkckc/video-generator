@@ -92,6 +92,7 @@
     { "id": "kaynak-1", "claim": "[İddia: ekrandaki ya da zaman çizelgesindeki değer]", "value": "[değer]", "url": "https://example.org/kaynak", "accessed": "2026-11-18", "status": "verified" }
   ],
   "credits": [
+    { "item": "Seslendirme: VoxCPM2 (yapay ses)", "kind": "voice", "author": "OpenBMB", "license": "Apache-2.0" },
     { "item": "Inter (yazı tipi)", "kind": "font", "author": "Rasmus Andersson", "license": "SIL Open Font License 1.1", "url": "https://github.com/rsms/inter" },
     { "item": "JetBrains Mono (yazı tipi)", "kind": "font", "author": "JetBrains", "license": "SIL Open Font License 1.1", "url": "https://github.com/JetBrains/JetBrainsMono" },
     { "item": "Remotion", "kind": "code", "author": "Remotion AG", "license": "Remotion License (3 kişiden büyük şirketler için şirket lisansı gerekir)", "url": "https://www.remotion.dev/license" }

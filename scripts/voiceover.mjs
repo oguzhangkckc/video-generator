@@ -77,6 +77,7 @@ const spend = async (ctx, requests, label) => {
     const minutes = todo.reduce((s, r) => s + provider.seconds(r), 0) / 60;
     console.log(`  tahmini üretim süresi: ≈ ${Math.max(1, Math.round(minutes))} dk (bu Mac'te, ücretsiz; boş belleğe göre değişir)`);
   }
+  if (todo.length && provider.preflight && !ctx.offline) provider.preflight(todo);
   if (!todo.length || !chars) return;
   if (ctx.offline) throw new Error(`--offline: ${todo.length} okuma önbellekte yok`);
   const remaining = provider.remaining ? await provider.remaining() : undefined;
@@ -230,7 +231,7 @@ const build = async (slug, voiceArg, flags) => {
   const tts = spec.voiceover.tts;
   let specChanged = false;
   if (tts?.provider !== provider.id || tts?.voice !== voice || tts?.model !== model) {
-    if (spec.voiceover.picks.length && tts) console.warn(`voice changed: the picks in spec.json were made for ${tts.provider}:${tts.voice}`);
+    if (spec.voiceover.picks.length && tts && !PROVIDERS[tts.provider]?.placeholder) console.warn(`voice changed: the picks in spec.json were made for ${tts.provider}:${tts.voice}`);
     json.voiceover.tts = { ...json.voiceover.tts, provider: provider.id, voice, ...(model ? { model } : {}) };
     if (!model) delete json.voiceover.tts.model;
     specChanged = true;
@@ -254,6 +255,7 @@ const build = async (slug, voiceArg, flags) => {
     speed,
     voice,
     model,
+    lang: spec.lang,
     stress: (sections[part.section].stress ?? []).map(spoken),
   });
 
@@ -267,8 +269,11 @@ const build = async (slug, voiceArg, flags) => {
   await spend(ctx, [...main, ...pickedFirst], "Ana okuma");
   if (flags.estimate) {
     const alternatives = parts.flatMap((p, i) => Array.from({ length: takes }, (_, k) => request(p, i, k + 1)));
-    const { chars } = estimate(provider, alternatives);
-    console.log(`Alternatifler: en fazla ${chars} karakter (yalnız tonlaması işaretlenen cümleler, cümle başına ${takes})`);
+    const { todo, chars } = estimate(provider, alternatives);
+    const most = provider.seconds
+      ? `≈ ${Math.max(1, Math.round(todo.reduce((s, r) => s + provider.seconds(r), 0) / 60))} dk üretim`
+      : `${chars} karakter`;
+    console.log(`Alternatifler: en fazla ${most} (yalnız tonlaması işaretlenen cümleler, cümle başına ${takes})`);
     return;
   }
   for (const [i, part] of parts.entries()) {
@@ -514,6 +519,7 @@ if (cmd === "voices") {
       speed,
       voice: v.id,
       model: flags.model ?? provider.defaults.model,
+      lang: spec.lang,
       stress: (section.stress ?? []).map(spoken),
       section: section.id,
     })),

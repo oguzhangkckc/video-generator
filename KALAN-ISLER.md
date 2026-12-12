@@ -1,6 +1,7 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-12 (`feat/voxcpm`: yerel ses VoxCPM2, main'e merge edilmedi; Blender görsel pilotu yalnız plan).
+Son güncelleme: 2026-12-12 (`feat/voxcpm`: yerel ses VoxCPM2, PR #8 merge; review düzeltmeleri `fix/voxcpm-review`;
+Blender görsel pilotu yalnız plan).
 `feat/genel-sahne-turleri` PR #1 (`55d38de`), `feat/sistem-kurallari` PR #2 (`40fe4f8`) ve `chore/nvmrc-ve-gitignore`
 PR #3 (`fab72e3`, `.nvmrc` + gitignore) main'e birleştirildi; yeni iş yeni branch'te.
 
@@ -119,7 +120,7 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   `out/demos-kurallar-once-sonra.png`.
 - Planda değişen: vurgu `*kelime*` yerine bölüm başına `stress` listesi (altyazı, sözlük ve qa'ya dokunmamak için).
   Azure canlı denenmedi (anahtar yok); SSML ve kelime zamanı birim testli.
-- `feat/voxcpm` (2026-12-12, merge edilmedi): `90d0faf` whisper.cpp dökümü ve senaryo eşleştirmesi
+- `feat/voxcpm` (2026-12-12, PR #8, `18e28fb`): `90d0faf` whisper.cpp dökümü ve senaryo eşleştirmesi
   `scripts/lib/whisper.mjs`'te (align çıktısı birebir aynı); `a9ba12b` `voxcpm` sağlayıcısı (yerel, kredisiz, süre tahmini).
 
 ## Bekleyen kararlar (kullanıcıya sor)
@@ -368,7 +369,7 @@ demo-trace temiz.
   (net ≈ 38 µs/gün: hız −7, kütleçekim +45; düzeltme fırlatmadan önce saat frekansına işlenir. Kaynaklar: Penn State
   GEOG 862 "The Satellite Clock", arXiv gr-qc/0507121).
 
-## Seslendirme v2 Aşama B: VoxCPM2 (2026-12-12, `feat/voxcpm`, merge edilmedi)
+## Seslendirme v2 Aşama B: VoxCPM2 (2026-12-12, `feat/voxcpm`, PR #8 merge)
 
 **Karar (kullanıcı 2026-12-12):** kanalın sesi VoxCPM2 ile yalnız tarif üzerinden tasarlanan `anlatici-b4`. Ses
 yerelde ve kredisiz üretiliyor. Gerçek bir kişinin sesi klonlanmadı; Instagram ya da başka bir yerden alınan kayıt
@@ -404,7 +405,9 @@ Kararlar (kullanıcı 2026-12-12):
   denemede tonlama ölçümüyle alternatife geçen cümlelerdi; 13 ve 22 zaten ana okumada. Gerçek ses build'i önbellekten
   gelir (aynı metin ve ses), yeniden üretim gerekmez.
 
-Bekleyen: `feat/voxcpm` için push, PR ve `/pr-review` kullanıcı isteyince.
+PR #8 merge'den sonra `/code-review` ile incelendi (14 bulgu); düzeltmeler `fix/voxcpm-review` dalında: ilk kurulumda
+model iner, `--estimate` ortamı ve sesi denetler, voxcpm sesinde yapay ses kredisi `check`'te zorunlu, Whisper
+eşleştirmesinde eksi süreli kelime yok.
 
 Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video gerçek ses <slug>`:
 
