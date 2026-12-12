@@ -6,7 +6,7 @@ import { spreadWords } from "../lib/tts/say.mjs";
 import { cacheKey, overspend } from "../lib/tts/spend.mjs";
 import { voxcpm } from "../lib/tts/voxcpm.mjs";
 import { voiceFiles } from "../lib/video.mjs";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -57,9 +57,20 @@ test("a placeholder voice-over never takes the names of the real one", () => {
   assert.ok(draft.timing.endsWith("videos/demo/timing.draft.json") && draft.audio === "videos/demo/vo.draft.wav");
 });
 
-test("voxcpm: free and local; re-recording a voice makes its takes new, editing a neighbour does not", () => {
+/** Points the voxcpm provider at a temporary voices folder (and, optionally, Python) for one test. */
+const voxcpmEnv = (t, env) => {
   const dir = mkdtempSync(path.join(os.tmpdir(), "voxcpm-voices-"));
-  process.env.VOXCPM_VOICES = dir;
+  const saved = { VOXCPM_VOICES: process.env.VOXCPM_VOICES, VOXCPM_PYTHON: process.env.VOXCPM_PYTHON };
+  Object.assign(process.env, { VOXCPM_VOICES: dir, ...env });
+  t.after(() => {
+    for (const [k, v] of Object.entries(saved)) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  return dir;
+};
+
+test("voxcpm: free and local; re-recording a voice makes its takes new, editing a neighbour does not", (t) => {
+  const dir = voxcpmEnv(t);
   writeFileSync(path.join(dir, "anlatici.wav"), "take one");
   writeFileSync(path.join(dir, "anlatici.txt"), "Yıllar önce.");
   const r = request({ voice: "anlatici" });
@@ -72,5 +83,13 @@ test("voxcpm: free and local; re-recording a voice makes its takes new, editing 
   assert.ok(voxcpm.seconds(r) > 0);
   assert.throws(() => cacheKey(voxcpm, request({ voice: "anlatici", speed: 1.1 })), /--speed/);
   assert.throws(() => cacheKey(voxcpm, request({ voice: "yok" })), /voices --provider voxcpm/);
-  delete process.env.VOXCPM_VOICES;
+});
+
+test("voxcpm: --estimate fails without the Python environment or the voice, before any worker starts", (t) => {
+  const dir = voxcpmEnv(t, { VOXCPM_PYTHON: path.join(os.tmpdir(), "no-such-voxcpm-env/bin/python") });
+  writeFileSync(path.join(dir, "anlatici.wav"), "take");
+  writeFileSync(path.join(dir, "anlatici.txt"), "Yıllar önce.");
+  assert.throws(() => voxcpm.preflight([request({ voice: "anlatici" })]), /no Python/);
+  process.env.VOXCPM_PYTHON = process.execPath;
+  assert.throws(() => voxcpm.preflight([request({ voice: "yok" })]), /no voice "yok"/);
 });

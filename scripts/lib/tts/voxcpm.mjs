@@ -21,6 +21,9 @@ const SECONDS_PER_CHAR = 0.55;
 
 export const voicesDir = () => process.env.VOXCPM_VOICES ?? path.join(TOOLS, "voxcpm-voices");
 const python = () => process.env.VOXCPM_PYTHON ?? path.join(TOOLS, "voxcpm-env/bin/python");
+const hfHome = () => process.env.HF_HOME ?? path.join(TOOLS, "voxcpm-env/hf");
+// Hugging Face's cache layout: once the model is here the worker runs offline (no update checks on every build).
+const modelCached = () => existsSync(path.join(hfHome(), "hub", `models--${MODEL.replace("/", "--")}`));
 
 /** The reference clip, its transcript and what it is (voices/<name>.wav, .txt, .json). */
 export const voiceFiles = (voice) => {
@@ -57,8 +60,10 @@ const hold = (w, on) => {
 };
 
 const startWorker = () => {
+  const cached = modelCached();
+  if (!cached) console.log(`  voxcpm: ${MODEL} ilk kez iniyor (~4,6 GB) → ${hfHome()}`);
   const child = spawn(python(), ["-I", path.join(ROOT, "scripts/voxcpm.py")], {
-    env: { ...process.env, HF_HOME: process.env.HF_HOME ?? path.join(TOOLS, "voxcpm-env/hf"), HF_HUB_OFFLINE: process.env.HF_HUB_OFFLINE ?? "1" },
+    env: { ...process.env, HF_HOME: hfHome(), HF_HUB_OFFLINE: process.env.HF_HUB_OFFLINE ?? (cached ? "1" : "0") },
     stdio: ["pipe", "pipe", "pipe"],
   });
   const w = { child, pending: new Map(), next: 1, stderr: "" };
@@ -74,7 +79,9 @@ const startWorker = () => {
   child.on("error", (e) =>
     failAll(new Error(e.code === "ENOENT" ? `voxcpm: no Python at ${python()} (README "Ses": uv venv ~/tools/voxcpm-env)` : e.message)),
   );
-  child.on("exit", (code) => failAll(new Error(`voxcpm worker exited (${code}):\n${w.stderr}`)));
+  // 'close' comes after stderr is drained, so the message carries the whole traceback.
+  child.on("close", (code) => failAll(new Error(`voxcpm worker exited (${code}):\n${w.stderr}`)));
+  child.stdin.on("error", (e) => failAll(new Error(`voxcpm worker is gone (${e.code ?? e.message}):\n${w.stderr}`)));
   readline.createInterface({ input: child.stdout }).on("line", (line) => {
     const msg = JSON.parse(line);
     const id = msg.ready ? 0 : msg.id;
@@ -101,6 +108,13 @@ const generate = async (job) => {
   return done;
 };
 
+/** What --estimate can know before the worker starts: the Python environment, the voice and the model download. */
+const preflight = (requests) => {
+  if (!existsSync(python())) throw new Error(`voxcpm: no Python at ${python()} (README "Ses": uv venv ~/tools/voxcpm-env)`);
+  for (const voice of new Set(requests.map((r) => r.voice))) voiceFiles(voice);
+  if (!modelCached()) console.log(`  voxcpm: model önbellekte yok, ilk build ${MODEL}'i indirir (~4,6 GB)`);
+};
+
 export const voxcpm = {
   id: "voxcpm",
   placeholder: false,
@@ -115,6 +129,7 @@ export const voxcpm = {
   cost: () => 0,
   /** Local generation time instead of a bill. */
   seconds: (r) => r.text.length * SECONDS_PER_CHAR,
+  preflight,
   synthesize: async (r) => {
     onlyNormalSpeed(r.speed);
     const { wav, txt } = voiceFiles(r.voice);
@@ -124,7 +139,7 @@ export const voxcpm = {
       await generate({ text: r.text, ref: wav, prompt_text: readFileSync(txt, "utf8").trim(), seed: r.seed, out, ...GENERATION });
       // r.text is the spoken form, so its words are the ones take() counts.
       const script = r.text.split(" ");
-      const { heard } = await transcribeWords(out, { workDir: dir, lang: "tr", prompt: r.text });
+      const { heard } = await transcribeWords(out, { workDir: dir, lang: r.lang ?? "tr", prompt: r.text });
       const { timed } = matchScript(script, heard, duration(out));
       return { audio: readFileSync(out), words: timed.map(({ text, start, end }) => ({ text, start, end })) };
     } finally {

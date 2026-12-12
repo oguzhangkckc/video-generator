@@ -178,7 +178,7 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   ```bash
   uv venv --python 3.11 ~/tools/voxcpm-env
   uv pip install --python ~/tools/voxcpm-env voxcpm
-  # model (~4,6 GB) ilk yüklemede ~/tools/voxcpm-env/hf altına iner; sonra çevrimdışı çalışır
+  # model (~4,6 GB) ilk build'de ~/tools/voxcpm-env/hf altına iner (--estimate bunu söyler); sonra çevrimdışı çalışır
   ```
 
   Her ses `~/tools/voxcpm-voices/<ad>.wav` + `<ad>.txt` (kaydın metni) + `<ad>.json` (`source`, `seed`) üçlüsüdür; repoya
@@ -186,9 +186,10 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   klonlanır: böylece cümleler aynı kişi gibi çıkar. Referans dosyası değişirse o sesin önbelleği yenilenir. Gerçek bir
   kişinin sesi izni olmadan referans yapılmaz. `scripts/voxcpm.py` modeli bir kez yükleyen işçidir (MPS; yükleme
   ≈ 20–50 sn, üretim konuşma süresinin ≈ 2–7 katı, boş belleğe göre; tepe bellek ≈ 14–16 GB). Ortam değişkenleri:
-  `VOXCPM_PYTHON`, `VOXCPM_VOICES`, `HF_HOME`. `credits`'e
-  `{ "kind": "voice", "item": "Seslendirme: VoxCPM2 (yapay ses)", "author": "OpenBMB", "license": "Apache-2.0" }`.
-  `--speed` desteklenmez; sığmayan bölüm için `--widen`.
+  `VOXCPM_PYTHON`, `VOXCPM_VOICES`, `HF_HOME`. `credits`'te
+  `{ "kind": "voice", "item": "Seslendirme: VoxCPM2 (yapay ses)", "author": "OpenBMB", "license": "Apache-2.0" }`
+  zorunlu (`npm run check`; şablonda var). `--speed` desteklenmez; sığmayan bölüm için `--widen`. Önbellek anahtarı
+  referansın özetini içerdiği için `--offline` yeniden kurulum (`pick`, `review`) da ses klasörünü ister.
 - **Telaffuz sözlüğü:** `src/spec/lexicon.ts`. Kısaltma, birim ve sembollerin okunuşu (QRS → "kü re se"); TTS'e ve
   Whisper eşleştirmesine okunuş, altyazıya yazılış gider. Sözlükte olmayan kısaltma `npm run check`'te hata verir.
 - **Ölçüm:** `scripts/lib/speech.mjs` (duraklama, sessizlik, kesim noktası, sessizlik ekleme) ve `scripts/prosody.py`

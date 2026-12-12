@@ -29,3 +29,12 @@ test("matchScript: a near spelling anchors, a different word and an extra word d
   assert.equal(timed[1].start, 1);
   assert.equal(timed[0].confidence, null);
 });
+
+test("matchScript: a missed word between overlapping anchors gets no negative length", () => {
+  const heard = [
+    { text: "a", start: 0, end: 1.0 },
+    { text: "c", start: 0.9, end: 1.5 },
+  ];
+  const { timed } = matchScript(["a", "bb", "c"], heard, 2);
+  assert.ok(timed.every((w) => w.end >= w.start), JSON.stringify(timed));
+});

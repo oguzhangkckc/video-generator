@@ -189,7 +189,8 @@ kapılardan yeniden geç ve Durak 2'yi yeniden göster.
 modda f'den başla; kayıt aynı `run-log`'da `gercek-ses` adımıyla sürer.
 
 1. Spec'teki `voiceover.tts`'in sağlayıcı, ses ve modelini `videos/sablon/spec.json`'dakiyle değiştir (taslakta
-   `say` / Yelda yazılıdır; `budget` kalır). Şablonda `tts` yoksa dur: sağlayıcı seçilmemiş.
+   `say` / Yelda yazılıdır; `budget` kalır). Şablonda `tts` yoksa dur: sağlayıcı seçilmemiş. `credits`'teki taslak ses
+   satırını şablondaki ses satırıyla değiştir (voxcpm'de `npm run check` bunu ister).
 2. `npm run voiceover -- build <slug> --estimate`. Bütçe kuralı f'deki gibi.
 3. `npm run voiceover -- build <slug>` (sığmazsa `--widen`): gerçek `timing.json` ve `vo.wav` yazılır, taslağın
    `timing.draft.json` ve `vo.draft.wav`'ı silinir; cümleye bağlı her şey kendiliğinden kayar. Bunları commit'le. Sabit saniyeli `marks`'ı yeni bölüm başlangıçlarına göre güncelle; konuşma süreyi aşıyorsa
@@ -422,7 +423,8 @@ gerekiyorsa zorunlu durma noktasıdır.
      → gerçek TTS yok, 2'ye geç
    - voxcpm: kredi ve bütçe yok; tahmin karakter yerine üretim süresi yazar. Build'den önce RAM kuralına bak (işçi
      ≈ 14–16 GB); bellek sıkışıksa dur ve kullanıcıya söyle. Ortam ya da ses yoksa (`~/tools/voxcpm-env`,
-     `~/tools/voxcpm-voices/<ses>`) hata verir → 2'ye geç
+     `~/tools/voxcpm-voices/<ses>`) `--estimate` hata verir → 2'ye geç. Model önbellekte yoksa `--estimate` ilk
+     build'in ~4,6 GB indireceğini yazar; otomatik modda indirmeden önce sor
    - video bütçesi aşılıyor → zorunlu durma noktası; `--over-budget`'ı yalnız kullanıcının onayıyla ver
    - bütçe içinde → sormadan `npm run voiceover -- build <slug>` (sığmazsa `--widen`). İşaretli cümlelerin
      alternatiflerinden en iyisini betik seçer; `review.html` Durak 2'de verilir.
@@ -431,6 +433,7 @@ gerekiyorsa zorunlu durma noktasıdır.
    commit'lenmez), render `npm run render -- <slug> --draft` → `out/<slug>.draft.mp4`, yayına uygun değil. Spec'e
    mutlak saniye yazma: sesle ilgili her an (`emits`, `flashes`, efektler dahil) bir cümleye bağlı olsun, gerçek ses
    gelince kendiliğinden kaysın.
+   `credits`'teki ses satırını taslak satırıyla değiştir (şablondan VoxCPM satırı gelir).
    `note "ses: taslak (say), sebep: …"` yaz ve slug'ı KALAN-ISLER'deki "Taslak sesli videolar" listesine ekle (slug,
    tarih, taslak dosyası, tahmini karakter). Bu her video için geçerli (`ekg` ve `gps` dahil): gerçek ses gelince
    `gerçek ses <slug>` zamanlamayı kendiliğinden yeniden kurar.

@@ -57,7 +57,7 @@ ${CSS}
 <body>
 <main>
 <h1>Ses seçimi · ${esc(slug)}</h1>
-<p class="intro">Her ses aynı bölümleri okuyor (${esc(provider)}, ${esc(model)}). Seçilen ses kanalın sesi olur:
+<p class="intro">Her ses aynı bölümleri okuyor (${esc(provider)}${model ? `, ${esc(model)}` : ""}). Seçilen ses kanalın sesi olur:
 <code>videos/sablon/spec.json</code> <code>voiceover.tts</code>.</p>
 ${sections.map((s) => `<p class="limits"><strong>${esc(s.id)}:</strong> ${esc(s.text)}</p>`).join("\n")}
 ${cards}
