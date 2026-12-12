@@ -138,6 +138,17 @@ test("after a round with errors the gate waits for the fixes to be logged", () =
   assert.equal(missingFix(events, "check"), false);
 });
 
+test("a loop that stopped is closed: the gate's next round is 1 and needs no fix first", () => {
+  const events = [];
+  for (const errors of [2, 2, 2]) {
+    if (events.length) events.push({ at: at(events.length), type: "fix", gate: "qa-layout", text: "hata", change: "deneme", why: "neden" });
+    events.push({ at: at(events.length), ...nextRound(events, { gate: "qa-layout", errors }) });
+  }
+  assert.equal(events.at(-1).verdict, "dur");
+  assert.equal(missingFix(events, "qa-layout"), false);
+  assert.equal(nextRound(events, { gate: "qa-layout", errors: 0 }).round, 1);
+});
+
 test("a placeholder voice renders only as the draft file", () => {
   assert.equal(renderFile("gps"), path.join(ROOT, "out", "gps.mp4"));
   assert.equal(renderFile("gps", { draft: true }), path.join(ROOT, "out", "gps.draft.mp4"));
