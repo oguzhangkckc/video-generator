@@ -382,7 +382,9 @@ referans yapılmadı (kullanıcı kuralı). ElevenLabs kredisi bitti (2026-11-19
 - **Tam video denemesi:** temassız kart, geçici kopya `voxcpm-tmp` (silindi; asıl spec değişmedi), `--widen`.
   - 43 okuma (22 cümle + 21 alternatif), 2.345 karakter, 21,7 dk. Bellek baskı altındaydı; tahmin buna göre
     0,55 sn/karakter.
-  - Konuşulan sürede 2,54 kelime/sn: qa hedefi 2,6–3,0, uyarı verir. Yelda taslağı 3,06.
+  - Konuşulan sürede 2,54 kelime/sn: qa hedefi 2,6–3,0, uyarı verir. Yelda taslağı 3,06. **Karar (kullanıcı
+    2026-12-12):** bu hız iyi; referans hızlandırılmaz, qa'nın hız uyarısı bu ses için beklenen. Kullanıcı ana
+    okumaları beğendi.
   - Cümle arası ortalama 0,65 sn, en kısa 0,49 sn.
   - Süre 72,1 → 86,2 sn.
   - Tonlama: son `vo.wav`'da 22 cümleden 5'i "sonu kesik" (sönüm 20–45 ms); Yelda taslağında 4. Ham okumalarda son
@@ -397,10 +399,6 @@ Bekleyen (kullanıcıya sor):
 
 - `videos/sablon/spec.json` `voiceover.tts` = `{ "provider": "voxcpm", "voice": "anlatici-b4" }` olsun mu? Otomatik mod
   yeni videolarda gerçek sesi oradan alır.
-- Tempo: b4 hedefin altında (2,54). Seçenekler:
-  - (a) uyarıyı kabul et;
-  - (b) referans kaydı tınısı değişmeden %5–8 hızlandır, sesi yeniden dondur (klon referansın temposunu alır); o sesin
-    önbelleği yenilenir.
 - `feat/voxcpm`: push, PR ve `/pr-review` kullanıcı isteyince.
 
 Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video gerçek ses <slug>`:
