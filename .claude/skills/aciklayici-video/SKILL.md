@@ -188,7 +188,7 @@ kapılardan yeniden geç ve Durak 2'yi yeniden göster.
 `gerçek ses <slug>`: KALAN-ISLER'deki "Taslak sesli videolar" listesinden bir video gerçek sesini alır. Otomatik
 modda f'den başla; kayıt aynı `run-log`'da `gercek-ses` adımıyla sürer.
 
-1. Spec'teki `voiceover.tts`'in sağlayıcı, ses ve modelini `videos/sablon/spec.json`'dakiyle değiştir (taslakta
+1. Spec'teki `voiceover.tts`'in sağlayıcı, ses, model ve `tempo`'sunu `videos/sablon/spec.json`'dakiyle değiştir (taslakta
    `say` / Yelda yazılıdır; `budget` kalır). Şablonda `tts` yoksa dur: sağlayıcı seçilmemiş. `credits`'teki taslak ses
    satırını şablondaki ses satırıyla değiştir (voxcpm'de `npm run check` bunu ister).
 2. `npm run voiceover -- build <slug> --estimate`. Bütçe kuralı f'deki gibi.
