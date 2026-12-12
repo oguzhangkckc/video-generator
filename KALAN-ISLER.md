@@ -185,6 +185,17 @@ main'le SSIM 1,000000).
   - `out/temassiz-kart-3d/kanca.draft.mp4` (0–6 sn)
   - `kanca-gecis.draft.mp4` (0–8,5 sn, geçiş dahil)
 - **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html` ve `sheet.png`.
+- **Sıfır bağlamlı alt ajanın bulguları** (TCAS stil özetiyle; puansız):
+  - Yeni: nesneler tanınıyor, alan derinliği var, 0→4,5 sn'de bir olay var (dokunmadan önceki an → yeşil onay).
+  - Yeni, ama kusurlu:
+    - Kart düz tonlu ve haleli; "kendi ışığını yayıyor" gibi okunuyor, bu da "PİL YOK" ile çelişebilir.
+    - Sıcak amber ortam, turuncu başlığı ve kartı aynı renk ailesine çekiyor.
+    - Kapakta temassız işareti zayıf; ödeme reklamına benzeme riski var.
+    - Kartın altında bir blok ya da yansıma görünüyor.
+    - 4,5 sn'de gri altyazının kontrastı düşük.
+    - 5,8 sn'de başlık anten çizgileriyle iç içe.
+  - Eski: kapak bir slayt gibi, nesne yok. Tuş noktaları 1–5,8 sn boyunca altyazı ve "ŞEMA SADELEŞTİRİLDİ" notuyla
+    çakışıyor.
 - **Açık kalanlar:**
   - 5,4–6,0 sn'de alan çizgileri 3. başlığın arkasından geçiyor (okunuyor ama sakin değil).
   - Parıltı, mat turuncu kartın çevresinde de hafif bir hale bırakıyor (ffmpeg eşiği kanal başına).
