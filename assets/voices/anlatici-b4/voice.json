@@ -3,10 +3,12 @@
   "provider": "voxcpm",
   "role": "kanalın kalıcı sesi (kullanıcı kararı 2026-12-12)",
   "synthetic": true,
-  "note": "Gerçek bir kişinin sesi değil: yalnız tarif ve tohumla tasarlandı. MPS üretimi bit düzeyinde tekrarlanmayabilir; kanal sesi bu klasördeki reference.wav'dır, her okuma ondan klonlanır.",
+  "note": "Gerçek bir kişinin sesi değil: yalnız tarif ve tohumla tasarlandı. Kanal sesi bu klasördeki reference.wav'dır, her okuma ondan klonlanır. Klonlama bu Mac'te belirlenimci: aynı metin ve tohum ayrı bir oturumda bayt bayt aynı okumayı verdi (2026-12-12, 4 okuma); model, voxcpm ya da torch sürümü değişirse okumalar değişebilir (npm run voice-check).",
   "design": {
     "model": "openbmb/VoxCPM2",
+    "revision": "7936080b41163874f38610f46f438e2c0757f9fd",
     "package": "voxcpm 2.0.3",
+    "torch": "2.15.0",
     "device": "mps",
     "control": "Older Turkish male narrator, very deep bass voice, warm and grave, dramatic storytelling with strong emphasis, measured pace",
     "text": "(<control>)<reference.txt>",

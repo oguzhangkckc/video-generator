@@ -13,6 +13,7 @@
     "render": "node scripts/render.mjs",
     "compare": "node scripts/compare.mjs",
     "voiceover": "node scripts/voiceover.mjs",
+    "voice-check": "uv run --quiet scripts/voice-consistency.py",
     "align": "node scripts/align.mjs",
     "sfx": "node scripts/sfx.mjs",
     "music": "node scripts/music.mjs",
