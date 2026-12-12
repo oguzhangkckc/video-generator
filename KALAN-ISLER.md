@@ -228,8 +228,8 @@ Kullanıcı üç taslağı kare kare inceledi (PR #5 merge edildi). Bulunanlar o
     bağlamını ve ses sunumunu (`public/`) bozacağı için seçilmedi.
   - run-log: aynı adım yeniden başlayınca açık kalan eski kayıt kapanır; arada bir durak başladıysa durağın başında
     ("durak-1 ile ara", bekleme çalışma sayılmaz), yoksa yeniden başlarken ("yeniden başladı").
-- **Kabul testi videosu üretildi (2026-11-28, Durak 2 onayı bekliyor):** `videos/temassiz-kart` (72,1 sn, taslak ses
-  `out/temassiz-kart.draft.mp4`). Kayıt `out/temassiz-kart/run-log.md`. Üç durma: c'de editör (kullanıcı "sorun
+- **Kabul testi videosu üretildi (2026-11-28; gerçek sesle Durak 2'de onaylandı 2026-12-12):** `videos/temassiz-kart`
+  (taslakta 72,1 sn, `out/temassiz-kart.draft.mp4`; gerçek seste 85,6 sn, `out/temassiz-kart.mp4`). Kayıt `out/temassiz-kart/run-log.md`. Üç durma: c'de editör (kullanıcı "sorun
   çıkarsa dur" dedi), e'de altyazı sığması (onaylı metin değişti; sistem açığı `a325788` ile kapandı). Kapılar:
   `check` 2 tur, `qa-layout` 3 + 1 tur, `qa` 1 tur; son qa 0 hata, 1 uyarı (Yelda hızı 3,06 kelime/sn). Spec
   `out/`'taki değil, oturumdaki bir üreteçle değerlerden yazıldı.
@@ -252,11 +252,14 @@ Bitince satır silinir.
 
 | Slug | Tarih | Taslak dosyası | Tahmini karakter |
 |---|---|---|---|
-| temassiz-kart | 2026-11-28 | `out/temassiz-kart.draft.mp4` | ≈ 1.160 (önerilen bütçe 1.700) |
 | gps | 2026-11-28 | `out/gps.draft.mp4` | ≈ 850 (önerilen bütçe 1.300) |
 | ekg | 2026-11-28 | `out/ekg.draft.mp4` | ≈ 895 (önerilen bütçe 1.350) |
 
 VoxCPM'de karakter ücretsizdir; süre ≈ karakter × 0,55 sn, alternatifler dahil temassız kartta 21,7 dk.
+
+**Gerçek sesi alan:** temassiz-kart (2026-12-12, VoxCPM2 `anlatici-b4`, Durak 2 onaylandı): `out/temassiz-kart.mp4`,
+85,6 sn, −14,2 LUFS. qa 0 hata, 8 uyarı: hız 2,56 kelime/sn (kullanıcı onaylı) ve 7 "sonu kesik" (seçilen ana
+okumalar). Ses efektleri ElevenLabs ücretsiz planından: ticari yayında değiştirilmeli.
 
 ## Metin kalitesi (2026-11-27, `feat/metin-kalitesi`)
 

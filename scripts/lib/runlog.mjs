@@ -86,7 +86,8 @@ export const missingFix = (events, gate) => {
   const i = events.findLastIndex((e) => e.type === "round" && e.gate === gate);
   if (i < 0) return false;
   const last = events[i];
-  if (last.errors === 0 && !last.drops) return false;
+  // A stopped loop is closed (as in openLoop): the user's answer decides what comes next, and the next round is 1.
+  if (last.verdict === "dur" || (last.errors === 0 && !last.drops)) return false;
   return !events.slice(i + 1).some((e) => e.type === "fix" && e.gate === gate);
 };
 
