@@ -223,8 +223,8 @@
       "visible": [
         {
           "out": [
-            6,
-            6.4
+            6.667,
+            7.067
           ]
         }
       ],
@@ -241,8 +241,8 @@
       "visible": [
         {
           "in": [
-            6,
-            6.4
+            6.667,
+            7.067
           ]
         }
       ],
@@ -5552,6 +5552,21 @@
   ],
   "labels": [
     {
+      "text": "OKUYUCUNUN BOBİNİ",
+      "at": {
+        "cue": "Kasadaki",
+        "offset": -0.7
+      },
+      "until": {
+        "cue": "Kasadaki",
+        "offset": 0.5
+      },
+      "top": 150,
+      "size": 44,
+      "bar": true,
+      "sound": "tick"
+    },
+    {
       "text": "BOBİN",
       "at": {
         "cue": "Kasadaki",
@@ -5860,7 +5875,7 @@
   "notes": [
     {
       "text": "ŞEMA SADELEŞTİRİLDİ · ÖLÇEKLİ DEĞİL",
-      "at": 6,
+      "at": 6.667,
       "until": "@end+0.4",
       "top": 1384
     },
@@ -6094,7 +6109,7 @@
   ],
   "transitions": [
     {
-      "at": 6,
+      "at": 6.667,
       "from": "kanca3d",
       "to": "pos",
       "kind": "match",

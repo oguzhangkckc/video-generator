@@ -4,9 +4,13 @@
 //   node scripts/blender.mjs <slug> <shot> [--frames a-b] [--preview]
 //     → out/<slug>/blender/<shot>/frames/f_####.png, boxes.json, render-time.json
 //     → public/videos/<slug>/blender/<shot>.mp4 and <shot>.boxes.json (whole shot only; Remotion reads public/)
+//   node scripts/blender.mjs <slug> <shot> --keys   (a fix round, blender/kit/README.md)
+//     → only the shot's key frames, into out/<slug>/blender/<shot>/keys/; the clip in public/ holds each key frame
+//       until the next one, so `npm run stills` at the key frames shows them with the overlays. Marked by
+//       <shot>.keys.json next to it: `npm run render` refuses it until the next whole render.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "./lib/args.mjs";
 import { ROOT, SLUG, ffmpeg, outDir, publicDir } from "./lib/video.mjs";
@@ -105,8 +109,7 @@ const smoke = async () => {
 };
 
 /** Graded H.264 of a shot's frames → public/videos/<slug>/blender/<name>.mp4; returns seconds taken. */
-const encode = (slug, name, dir) => {
-  const frames = path.join(dir, "frames");
+const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
   const postFile = path.join(dir, "post.json");
   const post = existsSync(postFile) ? JSON.parse(readFileSync(postFile, "utf8")) : {};
   const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
@@ -115,9 +118,30 @@ const encode = (slug, name, dir) => {
   ffmpeg("-framerate", String(FPS), "-start_number", "0", "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
   // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
   copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
+  if (path.basename(frames) === "frames") rmSync(keysMarker(clip), { force: true });
   const count = readdirSync(frames).filter((f) => /^f_\d{4}\.png$/.test(f)).length;
   console.log(`${path.relative(ROOT, clip)}: ${count} frames, boxes`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
+};
+
+const keysMarker = (clip) => clip.replace(/\.mp4$/, ".keys.json");
+
+/** A fix round's clip: every frame of the shot shows the last key frame at or before it (the first key before that). */
+const encodeKeys = (slug, name, dir) => {
+  const keys = readdirSync(path.join(dir, "keys")).map((f) => /^f_(\d{4})\.png$/.exec(f)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
+  const { frames } = JSON.parse(readFileSync(path.join(dir, "boxes.json"), "utf8"));
+  const held = path.join(dir, "held");
+  rmSync(held, { recursive: true, force: true });
+  mkdirSync(held);
+  for (const { frame } of frames) {
+    const key = keys.filter((k) => k <= frame).at(-1) ?? keys[0];
+    symlinkSync(path.join("..", "keys", `f_${String(key).padStart(4, "0")}.png`), path.join(held, `f_${String(frame - frames[0].frame).padStart(4, "0")}.png`));
+  }
+  const seconds = encode(slug, name, dir, held);
+  const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
+  writeFileSync(keysMarker(clip), `${JSON.stringify({ keys, at: new Date().toISOString() })}\n`);
+  console.log(`fix round: key frames ${keys.join(", ")} → npm run stills -- ${slug} ${keys.join(" ")} --out <dir>`);
+  return seconds;
 };
 
 /** --encode: re-grade the frames already rendered (after a post change) without running Blender. */
@@ -137,9 +161,11 @@ const shot = async (slug, name, flags) => {
   const dir = path.join(outDir(slug), "blender", name);
   const frames = path.join(dir, "frames");
   const range = flags.frames ? flags.frames.split("-").map(Number) : null;
-  if (!range) rmSync(frames, { recursive: true, force: true });
+  const keys = Boolean(flags.keys);
+  if (keys) rmSync(path.join(dir, "keys"), { recursive: true, force: true });
+  else if (!range) rmSync(frames, { recursive: true, force: true });
   mkdirSync(frames, { recursive: true });
-  const config = { root: ROOT, out: dir, assets: ASSETS, colors: projectColors(), fps: FPS, frames: range, preview: Boolean(flags.preview) };
+  const config = { root: ROOT, out: dir, assets: ASSETS, colors: projectColors(), fps: FPS, frames: range, preview: Boolean(flags.preview), keys };
   const { wall, frameTimes } = await runBlender(script, config);
 
   const timing = {
@@ -153,17 +179,19 @@ const shot = async (slug, name, flags) => {
       ? { mean: Number((frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length).toFixed(2)), max: Math.max(...frameTimes) }
       : null,
   };
-  if (!range && !config.preview) timing.encodeSeconds = encode(slug, name, dir);
-  writeFileSync(path.join(dir, range ? "render-time.partial.json" : "render-time.json"), `${JSON.stringify(timing, null, 2)}\n`);
+  if (keys) timing.encodeSeconds = encodeKeys(slug, name, dir);
+  else if (!range && !config.preview) timing.encodeSeconds = encode(slug, name, dir);
+  const timingFile = keys ? "render-time.keys.json" : range ? "render-time.partial.json" : "render-time.json";
+  writeFileSync(path.join(dir, timingFile), `${JSON.stringify(timing, null, 2)}\n`);
   console.log(`render: ${timing.frames} frames in ${timing.wallSeconds} s (mean ${timing.perFrame?.mean ?? "?"} s/frame)`);
 };
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { frames: "string", preview: "boolean", encode: "boolean" });
+const { positional, flags } = parseArgs(process.argv.slice(2), { frames: "string", preview: "boolean", encode: "boolean", keys: "boolean" });
 if (positional[0] === "fetch") await fetchAssets();
 else if (positional[0] === "smoke") await smoke();
 else if (positional.length === 2 && flags.encode) reencode(positional[0], positional[1]);
 else if (positional.length === 2) await shot(positional[0], positional[1], flags);
 else {
-  console.error("usage: npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] | <slug> <shot> --encode");
+  console.error("usage: npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] | <slug> <shot> --keys | <slug> <shot> --encode");
   process.exit(2);
 }

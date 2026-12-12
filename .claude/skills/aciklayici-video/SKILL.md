@@ -415,6 +415,13 @@ gerekiyorsa zorunlu durma noktasıdır.
 
    Otomatik: durma, f'ye geç; bunlar Durak 2'ye girer.
 
+**Blender klibi (`footage`) düzeltme turu (kalıcı kural, `blender/kit/README.md`):** turda videonun tamamı değil,
+yalnız 5 kilit kare render edilir: 0 / 1,8 / 3,4 / 4,5 / 5,8 sn (`npm run blender -- <slug> <shot> --keys`). Kareler
+`npm run stills -- <slug> 0s 1.8s 3.4s 4.5s 5.8s --out out/<slug>/<sürüm>/tur<N>` ile alınır, her tur ayrı klasöre.
+Kullanıcıya `scripts/compare-versions.mjs` karşılaştırma sayfasında, önceki sürümlerle satır satır gösterilir.
+Kareler tamam olunca tam render (`npm run blender -- <slug> <shot>`) bir kez alınır. Kilit kare klibi varken
+`npm run render` durur.
+
 ## f) Ses, müzik, render
 
 **Otomatik: ses.** Kullanıcı bir kayıt dosyası verdiyse aşağıdaki align yolunu izle. Vermediyse:

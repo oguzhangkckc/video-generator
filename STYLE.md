@@ -264,8 +264,11 @@ Sıra her zaman aynıdır:
 
 Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orada, burada yalnız ilkeler:
 
-- **Ortam soğuk ya da nötr,** turuncu yalnız vurgu (başlık, kartın anteni). Tezgâh nötr taş, arka plan koyu; HDRI
-  yalnız yansıma ve yumuşak fon verir (doygunluğu düşük, soğuk tonlu).
+- **Ön plan soğuk ya da nötr, arka plan sıcak:** sahne tek renk kalmaz; arkada bulanık sıcak bir pratik ışık
+  (lamba, pencere) soğuk ön planla zıtlık kurar. Turuncu yine yalnız vurgu (başlık, kartın anteni). Tezgâh nötr taş;
+  HDRI yalnız yansıma ve yumuşak fon verir (doygunluğu düşük, soğuk tonlu).
+- **Özne zeminden ayrılır:** koyu cihazın üstünde en net okunan şey özne (açık renk kart) olur. Havada tutulan
+  nesnenin altında, yaklaştıkça koyulaşan bir temas gölgesi vardır.
 - **Gerçek nesne ışık yaymaz.** Kart, cihaz, fincan plastik, metal ya da seramiktir ve ışıkla görünür. Işık yalnız
   gerçekten ışık yayandan çıkar (durum ışığı, ekran, ampul, şema çizgisi) ve **parıltı yalnız ona** uygulanır
   (emisyon geçişinden bloom). Logo, marka, tescilli simge yoktur; desen silik ve özgündür.

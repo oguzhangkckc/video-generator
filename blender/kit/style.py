@@ -1,6 +1,7 @@
 """The 3D visual language of the footage shots (STYLE.md "3D görsel dil"). A new shot starts from these values:
 
-- Surroundings are cool or neutral; the project's orange (`you`) is only an accent (titles, the card antenna).
+- The foreground is cool or neutral and the background holds a warm practical light (a lamp, out of focus) for a cool /
+  warm contrast; the project's orange (`you`) is only an accent (titles, the card antenna).
 - Real objects are lit, never self-lit: plastic, metal, ceramic, stone. Only what really emits light emits (a status
   light, a screen, a bulb, a diagram line), and only that glows: the bloom reads the emission pass alone.
 - Three-point light: a clear key, a rim that separates the subject from the background, a soft fill.
@@ -22,13 +23,14 @@ PALETTE = {
     "stoneware": "#3E454F",
     "device": "#1F2329",
     "deviceKey": "#353B45",
-    "card": "#2B3038",
-    "cardLines": "#3A414C",
-    "chip": "#B8A273",
+    "card": "#E4E1DA",
+    "cardLines": "#D0CCC3",
+    "chip": "#D2AC52",
     "screen": "#0E1828",
     "screenText": "#F2F5FA",
     "ok": "#2BE07A",
     "bokeh": "#D7E3F5",
+    "lamp": "#FFD9AE",
 }
 
 # Offsets from the subject in metres for a camera in front of it (on -y, looking toward +y); energy in W.
@@ -269,6 +271,144 @@ def three_point(target, scale=1.0, rig=None, ground=()):
             o.light_linking.receiver_collection = skip
         out[name] = light
     return out
+
+
+def table_lamp(name, base, height=0.11, shade=0.032, glow=4.0, energy=3.0, lit=(), color=PALETTE["lamp"]):
+    """A warm lamp standing on the set behind the subject (the cool / warm contrast): a dark base and stem, a glowing
+    shade the depth of field turns into a soft disc, and a bulb lighting only `lit` (light linking: the counter round it,
+    a cup). Place `base` on the surface in screen space (core.ray_point with z) so it shows above the surface and stays
+    clear of the title boxes for the whole camera move; the camera's move carries the background with it."""
+    dark = principled(f"{name}Body", c.linear(PALETTE["stoneware"]), rough=0.4)
+    base = Vector(base)
+    foot = c.lathe(f"{name}Foot", [(0.0, 0.0), (0.030, 0.0), (0.030, 0.006), (0.0, 0.008)], segments=32, mat=dark)
+    foot.location = base
+    c.curve(f"{name}Stem", [tuple(base + Vector((0, 0, 0.006))), tuple(base + Vector((0, 0, height - 0.05)))], 0.003, dark)
+    profile = [(shade * 0.62, 0.0), (shade, -0.055), (shade * 0.96, -0.055), (shade * 0.58, 0.0)]
+    top = c.lathe(f"{name}Shade", profile, segments=48, mat=emission(f"{name}Shade", c.linear(color), glow))
+    top.location = base + Vector((0, 0, height))
+    bulb = bpy.data.lights.new(f"{name}Bulb", "POINT")
+    bulb.energy, bulb.color, bulb.shadow_soft_size = energy, c.linear(color)[:3], 0.02
+    o = c.link(bpy.data.objects.new(f"{name}Bulb", bulb))
+    o.location = base + Vector((0, 0, height - 0.03))
+    if lit:
+        receivers = bpy.data.collections.new(f"{name}_lit")
+        for t in lit:
+            receivers.objects.link(t)
+        o.light_linking.receiver_collection = receivers
+    return top
+
+
+def kicker(name, targets, energy=1.0, size=0.04, color=(1.0, 0.92, 0.74)):
+    """A highlight light for a small metal part (a chip) that only `targets` receive (light linking); `aim` keeps it on
+    the camera's mirror direction: a metal shows what it reflects, and in a dark set that is black."""
+    light = bpy.data.lights.new(name, "AREA")
+    light.energy, light.size, light.color = energy, size, color
+    o = c.link(bpy.data.objects.new(name, light))
+    receivers = bpy.data.collections.new(f"{name}_receivers")
+    for t in targets:
+        receivers.objects.link(t)
+    o.light_linking.receiver_collection = receivers
+    return o
+
+
+def aim(light_obj, cam, part, distance, frames):
+    """Bake a kicker onto the camera's mirror direction of `part` (its local z the surface normal), frame by frame."""
+    scene = bpy.context.scene
+    for f in range(frames[0], frames[1] + 1):
+        scene.frame_set(f)
+        at = part.matrix_world.translation.copy()
+        normal = part.matrix_world.to_3x3() @ Vector((0.0, 0.0, 1.0))
+        light_obj.location = mirror_point(cam.matrix_world.translation, at, distance, normal)
+        c.look_at(light_obj, at)
+        light_obj.keyframe_insert("location", frame=f)
+        light_obj.keyframe_insert("rotation_euler", frame=f)
+    c.linear_keys(light_obj)
+
+
+def mirror_point(eye, point, distance, normal=(0.0, 0.0, 1.0)):
+    """Where a light must stand, `distance` from `point`, for a surface with `normal` there to reflect it to `eye`."""
+    n = Vector(normal).normalized()
+    v = (Vector(eye) - Vector(point)).normalized()
+    return Vector(point) + (2 * n.dot(v) * n - v) * distance
+
+
+def contact_shadow(name, caster, footprint, surface_z, frames, reach=0.09, darkest=0.9, clip=None, fade_out=None):
+    """A soft dark footprint under `caster` on a flat surface at `surface_z`, baked per frame from where the caster is:
+    dark and tight when it touches, faint and wide toward `reach` metres up, so a held object reads as in the air.
+    footprint: (x, y) of the caster's outline; clip: (cx, cy, half_w, half_h) of the surface, outside which nothing
+    shows (it would hang in the air past an edge); fade_out: (from, to) frames (an X-ray taking the surface away)."""
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    # Dithered transparency on a plane a fraction of a millimetre above the surface draws a seam line and grain.
+    mat.surface_render_method = "BLENDED"
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+
+    def vec(op, a, b=None):
+        n = nodes.new("ShaderNodeVectorMath")
+        n.operation = op
+        links.new(a, n.inputs[0])
+        if b is not None:
+            n.inputs[1].default_value = b
+        return n.outputs[0] if op != "LENGTH" else n.outputs["Value"]
+
+    def math_node(op, a, b):
+        n = nodes.new("ShaderNodeMath")
+        n.operation = op
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                links.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    soft = 0.3
+    uv = nodes.new("ShaderNodeTexCoord").outputs["UV"]
+    edge = vec("ABSOLUTE", vec("SUBTRACT", uv, (0.5, 0.5, 0.0)))
+    outside = vec("MAXIMUM", vec("SUBTRACT", vec("MULTIPLY", edge, (2.0, 2.0, 0.0)), (1 - soft, 1 - soft, 0.0)), (0.0, 0.0, 0.0))
+    distance = vec("LENGTH", vec("MULTIPLY", outside, (1 / soft, 1 / soft, 0.0)))
+    falloff = nodes.new("ShaderNodeMapRange")
+    falloff.interpolation_type = "SMOOTHSTEP"
+    falloff.inputs["To Min"].default_value, falloff.inputs["To Max"].default_value = 1.0, 0.0
+    links.new(distance, falloff.inputs["Value"])
+    alpha = nodes.new("ShaderNodeValue")
+    alpha.name = "alpha"
+    shade = math_node("MULTIPLY", falloff.outputs["Result"], alpha.outputs[0])
+    if clip:
+        cx, cy, hw, hh = clip
+        where = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(nodes.new("ShaderNodeNewGeometry").outputs["Position"], where.inputs[0])
+        inside_x = math_node("LESS_THAN", math_node("ABSOLUTE", math_node("SUBTRACT", where.outputs["X"], cx), 0.0), hw)
+        inside_y = math_node("LESS_THAN", math_node("ABSOLUTE", math_node("SUBTRACT", where.outputs["Y"], cy), 0.0), hh)
+        shade = math_node("MULTIPLY", shade, math_node("MULTIPLY", inside_x, inside_y))
+    dark = nodes.new("ShaderNodeEmission")
+    dark.inputs["Color"].default_value = (0, 0, 0, 1)
+    mix = nodes.new("ShaderNodeMixShader")
+    links.new(shade, mix.inputs[0])
+    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+    links.new(dark.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+
+    obj = c.plane(name, footprint[0] / (1 - soft), footprint[1] / (1 - soft), mat)
+    obj.visible_shadow = False
+    scene = bpy.context.scene
+    for f in range(frames[0], frames[1] + 1):
+        scene.frame_set(f)
+        m = caster.matrix_world
+        k = min(1.0, max(0.0, m.translation.z - surface_z) / reach)
+        gone = 0.0
+        if fade_out:
+            gone = min(1.0, max(0.0, (f - fade_out[0]) / (fade_out[1] - fade_out[0])))
+        obj.location = (m.translation.x, m.translation.y, surface_z)
+        obj.rotation_euler = (0.0, 0.0, m.to_euler().z)
+        obj.scale = (0.85 + 0.35 * k,) * 2 + (1.0,)
+        alpha.outputs[0].default_value = darkest * (1 - k) ** 0.8 * (1 - gone)
+        for path in ("location", "rotation_euler", "scale"):
+            obj.keyframe_insert(path, frame=f)
+        alpha.outputs[0].keyframe_insert("default_value", frame=f)
+    c.linear_keys(obj)
+    c.linear_keys(mat.node_tree)
+    return obj
 
 
 def camera(scene):

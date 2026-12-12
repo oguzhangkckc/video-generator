@@ -365,9 +365,20 @@ def write_boxes(scene, cam, frames, objects, shot, out_dir):
     print("boxes", path)
 
 
-def render(scene, cfg, name):
-    """Save the .blend next to the frames (to inspect a shot) and render the animation."""
-    report_frame_times()
+def render(scene, cfg, name, keys=()):
+    """Save the .blend next to the frames (to inspect a shot) and render the animation, or with cfg["keys"] (a fix
+    round, blender/kit/README.md) only the shot's key frames, into keys/ so the last full render stays whole."""
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(cfg["out"], f"{name}.blend"))
-    scene.render.filepath = os.path.join(cfg["out"], "frames", "f_")
-    bpy.ops.render.render(animation=True)
+    if not cfg.get("keys"):
+        report_frame_times()
+        scene.render.filepath = os.path.join(cfg["out"], "frames", "f_")
+        bpy.ops.render.render(animation=True)
+        return
+    if not keys:
+        raise SystemExit(f"{name}: no key frames (pass keys= to core.render)")
+    for f in keys:
+        scene.frame_set(f)
+        scene.render.filepath = os.path.join(cfg["out"], "keys", f"f_{f:04d}.png")
+        started = time.perf_counter()
+        bpy.ops.render.render(write_still=True)
+        print(f"frame_time {f} {time.perf_counter() - started:.3f}", flush=True)
