@@ -127,8 +127,10 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
-- Blender yolu: kullanıcı "devam" dedi (2026-12-12). Önce kanca iyileştirildi ve stil kiti çıktı (aşağıda "Pilot
-  v2"); sıradaki sahnelere geçmeden v2'nin onayı bekleniyor. Dal hâlâ merge edilmedi.
+- Blender yolu: kullanıcı "devam" dedi (2026-12-12). Kanca v3'e geldi (aşağıda "Pilot v3"); sıradaki sahnelere
+  geçmeden v3'ün onayı bekleniyor. Dal hâlâ merge edilmedi.
+- Pilot v3: gölge düzleminin çizgisi kitte düzeltildi ama render'da duruyor. 0–155. kareler yeniden render edilsin mi
+  (~11 dk; tek tam render kuralının dışında, bu yüzden soruluyor)? Yoksa sonraki turla mı gelsin?
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
@@ -257,6 +259,61 @@ main'le SSIM 1,000000).
   - Markaya benzerlik görmedi. "ÖLÇEKLİ DEĞİL" notu yalnız eskide var (v1/v2'de 6,0 sn'den sonra başlıyor).
 - **Açık kalanlar (v2):** yukarıdaki kart/okuyucu kontrastı, tutarın kısa netliği, koyu çip, bobinin etiketi;
   footage'ın görünen maskesi (öneri). Sıradaki sahnelere geçmeden kullanıcı karar verir.
+
+### Pilot v3: açık kart, sıcak arka plan, sade alan çizgileri (2026-12-13, aynı dal, merge yok)
+
+- **Çalışma şekli (kalıcı kural):** düzeltme turunda yalnız 5 kilit kare (0; 1,8; 3,4; 4,5; 5,8 sn) render edilir ve
+  karşılaştırma sayfasında gösterilir. Kareler tamam olunca tam render bir kez alınır. Kural
+  `blender/kit/README.md`'de ve SKILL.md'de (e) bölümünün sonu).
+  - `npm run blender -- <slug> <shot> --keys`: kilit kare klibi ve `<shot>.keys.json` işareti; işaret varken
+    `npm run render` durur.
+  - `scripts/compare-versions.mjs`: sürümler satır satır, `index.html` ve `sheet.png`.
+  - v3'te 4 kilit kare turu yapıldı (her biri ~30–60 sn); tam render bir kez: 217 kare 984 sn (4,52 sn/kare).
+- **Kanca:**
+  - Kart inci beyazı (#E4E1DA); koyu terminalin üstünde karenin en açık nesnesi.
+  - Temas gölgesi (`contact_shadow`): kart yaklaştıkça koyulaşan, terminalin üstüne kırpılan yumuşak leke; dalışta
+    söner.
+  - Ekran "85,00 TL". Odak önce kartta, temasta ekrana kayıyor; onay işareti keskin.
+  - Çip daha açık altın; yalnız çipe bağlı, kare kare aynasal noktaya konan küçük bir ışık (`kicker` + `aim`) 5,8
+    sn'de bile siyah görünmesini engelliyor.
+  - Tek etiket "OKUYUCUNUN BOBİNİ" (5,61–6,81 sn); sonraki 2D "BOBİN" 7,61'de, çakışmıyor. Kart saydamlaşırken
+    tezgâhtan 12 mm yukarıda duruyor; bobin altta ayrı derinlikte.
+  - Arka planda bulanık sıcak masa lambası (`table_lamp`, ışığı yalnız tezgâh ve fincana düşüyor). v2'nin ampulleri
+    hiç görünmüyordu: ışınla konmuşlardı ve tezgâhın altında kalmışlardı.
+  - Alan çizgileri 8 (2 halka × 4 yön), daha ince ve yavaş akışlı.
+  - Dalıştan sonraki son kare üç çeyrek açıdan: halkalar bobinin bir yanından çıkıp öbür yanına dönüyor. Vinç
+    ancak ondan sonra tepeye dönüyor. Bu yüzden `match` geçişi 6,0'dan **6,67 sn'ye** kaydı (Blender klibi 7,2 sn).
+    Eşleşme `boxes.json`'la doğrulandı: merkez farkı 0 px, yarıçap farkı ±%0,01.
+- **Sistem:**
+  - `scripts/compare.mjs` (SSIM aracı) yanlışlıkla üstüne yazılmıştı. Geri getirildi, sayfa betiği ayrı dosyada.
+  - STYLE.md "3D görsel dil": soğuk ön plan, sıcak arka plan, açık renk özne, temas gölgesi.
+- **qa (0–8 sn):** 1 hata (bilinen yanlış `match` hatası, 6,67 sn), 0 uyarı. Yazı zemini temiz. `npm test` 71/71,
+  `npm run check` temiz. Ayrıntı: `out/temassiz-kart-3d/qa-blender.md`.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html`, dört sıra (eski / v1 / v2 / v3), kilit
+  kareler.
+- **Taslaklar:** `kanca.draft.mp4` (6 sn), `kanca-gecis.draft.mp4` (8,5 sn), masaüstünde
+  `temassiz-kart-3d-kanca-v3.draft.mp4` ve `…-gecis-v3.draft.mp4` (geçici `say` sesi).
+- **Sıfır bağlamlı alt ajan (aynı 4 ölçüt, dört sıra, 20 kare, puansız), v3 için söyledikleri:**
+  - Beyaz kart karenin en açık nesnesi, kapakta ve 1,8 sn'de hemen tanınıyor. Kapakta "PİL YOK" görüntüyle
+    hemen eşleşiyor.
+  - Sıcak lamba arka planı ön plandan ayırıyor. 1,8 sn'de kartın gölgesi görülüyor. 4,5 sn'de yeşil ekran ışığı
+    terminale ve kartın altına yansıyor.
+  - 5,8 sn'de şema öğeleri gerçek sahnenin içinde; ortam korunuyor (v1/v2'de düz laciverde sert kopuş vardı).
+  - Kusurlar:
+    - 0 ve 1,8 sn'de terminalin üstünde, halkadan geçen ince düz bir çizgi. Doğrulandı: gölge düzleminin dithered
+      saydamlığı çiziyordu. Kitte düzeltildi (`BLENDED`, gölge düşürmüyor), deneme render'ında çizgi ve kumlanma
+      gidiyor. **Render edilmiş v3 klibinde ve taslaklarda hâlâ var** (tek tam render kuralı; 0–155 kareleri
+      yeniden render edilirse gider).
+    - Kapakta gölgeyi görmedi; "kartın havada mı olduğu belli değil, gölge ancak 1,8 sn'de geliyor".
+    - 3,4 ve 4,5 sn'de bulanık çip turuncu bir ışık lekesi gibi; kartın kendi ışığı varmış izlenimi verebilir.
+    - 5,8 sn'de etiket hiçbir öğeye bağlı değil, bobin soluk gri halkalar gibi; kartın altındaki lacivert yüzeyin
+      (röntgendeki terminal) ne olduğu anlaşılmıyor; sağdaki büyük halka sağ kenara değiyor.
+    - Ekrandaki yazı üç karede bulanık (tasarım gereği: temasa kadar kart net); "85,00 TL" seçiliyor.
+  - Dört sürümde ortak: başlıkta İ'nin noktası üst satırdaki harfe değiyor ("PİL" / "TEMASSIZ", "VERİYOR" /
+    "OKUYUCUYA"). Kapakta kartın alt köşesi terminalin üst ucuyla aynı hizada. Markaya benzerlik yok.
+- **Açık kalanlar (v3):** render'daki çizgi (yeniden render), kapakta daha belirgin gölge, temas anında çipin
+  parlaması, 5,8 sn'de etiketin bobine bağlanması (footage'a `pointTo` yok) ve röntgendeki terminal yüzeyi, başlık
+  satır arası (2D kit, bütün videolar).
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 
