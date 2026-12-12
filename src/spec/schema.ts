@@ -13,6 +13,7 @@ import {
 } from "../kit/overlays/schema.ts";
 import { cityMapSchema } from "../kit/scenes/city-map/schema.ts";
 import { flowSchema } from "../kit/scenes/flow/schema.ts";
+import { footageSchema } from "../kit/scenes/footage/schema.ts";
 import { globeSchema } from "../kit/scenes/globe/schema.ts";
 import { model3dSchema } from "../kit/scenes/model3d/schema.ts";
 import { traceSchema } from "../kit/scenes/trace/schema.ts";
@@ -33,6 +34,7 @@ const layerSchema = <T extends z.ZodType, R extends z.ZodType, N extends z.ZodTy
     model3dSchema(k),
     flowSchema(k),
     traceSchema(k),
+    footageSchema(k),
     hazeSchema(k),
     speedLinesSchema(k),
     signalPassSchema(k),

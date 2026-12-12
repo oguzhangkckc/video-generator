@@ -1,0 +1,167 @@
+// Blender shots for the footage layer (bpy scripts under blender/, never .blend files from outside).
+//   node scripts/blender.mjs fetch                       → assets of blender/assets.json into out/blender-assets/<id>/
+//   node scripts/blender.mjs smoke                       → one EEVEE frame, proves headless rendering works
+//   node scripts/blender.mjs <slug> <shot> [--frames a-b] [--preview]
+//     → out/<slug>/blender/<shot>/frames/f_####.png, boxes.json, render-time.json
+//     → public/videos/<slug>/blender/<shot>.mp4 (whole shot only; Remotion reads clips from public/)
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { parseArgs } from "./lib/args.mjs";
+import { ROOT, SLUG, ffmpeg, outDir, publicDir } from "./lib/video.mjs";
+
+const ASSETS = path.join(ROOT, "out", "blender-assets");
+const FPS = 30;
+/**
+ * EEVEE has no bloom: bright channels (≥ 60 %) are blurred and screened back on, so emission glows in its own colour.
+ * The graph runs in planar RGB: in YUV, blend would screen the chroma planes too and tint the whole frame magenta.
+ * A shot's post.json may close the vignette over `vignetteOff` [from, to] frames (a hand-off to a flat 2D ground).
+ */
+const grade = (post) => {
+  const [a, b] = post.vignetteOff ?? [Infinity, Infinity];
+  const angle = Number.isFinite(a) ? `'PI/5*(1-min(1,max(0,(n-${a})/${b - a})))'` : "PI/5";
+  return `format=gbrp,split[base][hi];[hi]colorlevels=rimin=0.6:gimin=0.6:bimin=0.6,gblur=sigma=22[glow];[base][glow]blend=all_mode=screen:all_opacity=0.65,vignette=angle=${angle}:eval=frame,format=yuv420p`;
+};
+
+let bin = null;
+const blenderBin = () => {
+  if (bin) return bin;
+  for (const candidate of [process.env.BLENDER, "blender", "/Applications/Blender.app/Contents/MacOS/Blender"].filter(Boolean)) {
+    if (spawnSync(candidate, ["--version"], { stdio: "ignore" }).status === 0) return (bin = candidate);
+  }
+  console.error("Blender not found: brew install --cask blender (or set BLENDER=/path/to/Blender)");
+  process.exit(2);
+};
+
+/** The project's colours, so the 3D coil, card antenna and navy ground hand off to the flow scene unchanged. */
+const projectColors = () => {
+  const theme = readFileSync(path.join(ROOT, "src/kit/theme.ts"), "utf8");
+  return Object.fromEntries([...theme.matchAll(/^\s+(\w+): "(#[0-9A-Fa-f]{6})",/gm)].map((m) => [m[1], m[2]]));
+};
+
+const md5 = (file) => createHash("md5").update(readFileSync(file)).digest("hex");
+
+const fetchAssets = async () => {
+  const manifest = JSON.parse(readFileSync(path.join(ROOT, "blender/assets.json"), "utf8"));
+  for (const [id, asset] of Object.entries(manifest)) {
+    for (const f of asset.files) {
+      const dest = path.join(ASSETS, id, f.path);
+      if (existsSync(dest) && md5(dest) === f.md5) continue;
+      mkdirSync(path.dirname(dest), { recursive: true });
+      const res = await fetch(f.url, { headers: { "User-Agent": "video-generator-blender-fetch" } });
+      if (!res.ok) throw new Error(`${f.url}: HTTP ${res.status}`);
+      writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+      if (md5(dest) !== f.md5) {
+        rmSync(dest);
+        throw new Error(`${id}/${f.path}: md5 does not match the manifest`);
+      }
+      console.log(`${id}/${f.path}`);
+    }
+  }
+  console.log(`assets ok → ${path.relative(ROOT, ASSETS)}`);
+};
+
+/** Runs a bpy script headless; returns wall seconds and Blender's own per-frame render times. */
+const runBlender = (script, config) =>
+  new Promise((resolve, reject) => {
+    const started = performance.now();
+    const args = ["-b", "--factory-startup", "--python-exit-code", "1", "-P", script, "--", JSON.stringify(config)];
+    const child = spawn(blenderBin(), args, { cwd: ROOT });
+    const frameTimes = [];
+    let tail = "";
+    const reader = () => {
+      let partial = "";
+      return (chunk) => {
+        const text = chunk.toString();
+        process.stdout.write(text);
+        tail = (tail + text).slice(-4000);
+        const lines = (partial + text).split("\n");
+        partial = lines.pop();
+        for (const line of lines) {
+          const m = line.match(/^frame_time (\d+) (\d+\.\d+)/);
+          if (m) frameTimes.push(Number(m[2]));
+        }
+      };
+    };
+    child.stdout.on("data", reader());
+    child.stderr.on("data", reader());
+    child.on("close", (code) => (code === 0 ? resolve({ wall: (performance.now() - started) / 1000, frameTimes }) : reject(new Error(`blender exited ${code}\n${tail}`))));
+  });
+
+/** Mean luma (0–255) of an image: a black frame means the GPU context or the lights failed. */
+const meanLuma = (png) => {
+  const { stderr } = spawnSync("ffmpeg", ["-hide_banner", "-i", png, "-vf", "signalstats,metadata=print:key=lavfi.signalstats.YAVG", "-f", "null", "-"], { encoding: "utf8" });
+  return Number(/YAVG=([\d.]+)/.exec(stderr)?.[1] ?? NaN);
+};
+
+const smoke = async () => {
+  const out = path.join(ROOT, "out", "blender-smoke.png");
+  rmSync(out, { force: true });
+  const { wall } = await runBlender(path.join(ROOT, "blender/smoke.py"), { out });
+  const luma = existsSync(out) ? meanLuma(out) : NaN;
+  console.log(`smoke: ${path.relative(ROOT, out)} in ${wall.toFixed(1)} s, mean luma ${luma.toFixed(1)}`);
+  if (!(luma > 5)) process.exitCode = 1;
+};
+
+/** Graded H.264 of a shot's frames → public/videos/<slug>/blender/<name>.mp4; returns seconds taken. */
+const encode = (slug, name, dir) => {
+  const frames = path.join(dir, "frames");
+  const postFile = path.join(dir, "post.json");
+  const post = existsSync(postFile) ? JSON.parse(readFileSync(postFile, "utf8")) : {};
+  const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
+  mkdirSync(path.dirname(clip), { recursive: true });
+  const started = performance.now();
+  ffmpeg("-framerate", String(FPS), "-start_number", "0", "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
+  const count = readdirSync(frames).filter((f) => /^f_\d{4}\.png$/.test(f)).length;
+  console.log(`${path.relative(ROOT, clip)}: ${count} frames`);
+  return Number(((performance.now() - started) / 1000).toFixed(1));
+};
+
+/** --encode: re-grade the frames already rendered (after a post change) without running Blender. */
+const reencode = (slug, name) => {
+  const dir = path.join(outDir(slug), "blender", name);
+  const timingFile = path.join(dir, "render-time.json");
+  if (!existsSync(timingFile)) throw new Error(`no full render yet: npm run blender -- ${slug} ${name}`);
+  const timing = JSON.parse(readFileSync(timingFile, "utf8"));
+  timing.encodeSeconds = encode(slug, name, dir);
+  writeFileSync(timingFile, `${JSON.stringify(timing, null, 2)}\n`);
+};
+
+const shot = async (slug, name, flags) => {
+  if (!SLUG.test(slug)) throw new Error(`bad slug "${slug}"`);
+  const script = path.join(ROOT, "blender", slug, `${name}.py`);
+  if (!existsSync(script)) throw new Error(`no ${path.relative(ROOT, script)}`);
+  const dir = path.join(outDir(slug), "blender", name);
+  const frames = path.join(dir, "frames");
+  const range = flags.frames ? flags.frames.split("-").map(Number) : null;
+  if (!range) rmSync(frames, { recursive: true, force: true });
+  mkdirSync(frames, { recursive: true });
+  const config = { root: ROOT, out: dir, assets: ASSETS, colors: projectColors(), fps: FPS, frames: range, preview: Boolean(flags.preview) };
+  const { wall, frameTimes } = await runBlender(script, config);
+
+  const timing = {
+    at: new Date().toISOString(),
+    blender: execFileSync(blenderBin(), ["--version"], { encoding: "utf8" }).split("\n")[0],
+    preview: config.preview,
+    range,
+    frames: frameTimes.length,
+    wallSeconds: Number(wall.toFixed(1)),
+    perFrame: frameTimes.length
+      ? { mean: Number((frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length).toFixed(2)), max: Math.max(...frameTimes) }
+      : null,
+  };
+  if (!range && !config.preview) timing.encodeSeconds = encode(slug, name, dir);
+  writeFileSync(path.join(dir, range ? "render-time.partial.json" : "render-time.json"), `${JSON.stringify(timing, null, 2)}\n`);
+  console.log(`render: ${timing.frames} frames in ${timing.wallSeconds} s (mean ${timing.perFrame?.mean ?? "?"} s/frame)`);
+};
+
+const { positional, flags } = parseArgs(process.argv.slice(2), { frames: "string", preview: "boolean", encode: "boolean" });
+if (positional[0] === "fetch") await fetchAssets();
+else if (positional[0] === "smoke") await smoke();
+else if (positional.length === 2 && flags.encode) reencode(positional[0], positional[1]);
+else if (positional.length === 2) await shot(positional[0], positional[1], flags);
+else {
+  console.error("usage: npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] | <slug> <shot> --encode");
+  process.exit(2);
+}

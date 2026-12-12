@@ -127,7 +127,68 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
-- Görsel pilot (Blender + Remotion): plan onayı bekliyor (aşağıda "Görsel pilot").
+- Blender yolu (aşağıda "Blender pilotu", `feat/blender-pilot`, merge edilmedi): devam edilecek mi? Edilecekse önce
+  qa'nın Blender katmanını görmesi (görünen maske → SceneReport) mi, yoksa sıradaki sahneler mi?
+
+## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
+
+Soru: başlık, altyazı ve ses Remotion'da kalırken, Blender'da render edilmiş bir alt katman şema görünümünü aşar
+mı, maliyeti ne? Kapsam 0–6 sn; ayrı kompozisyon `temassiz-kart-3d` (orijinal `temassiz-kart` değişmedi, kareleri
+main'le SSIM 1,000000).
+
+- **Kurulum:** Blender 5.3.1 (`brew install --cask blender`), EEVEE, bpy betikleri doğrudan.
+  - `npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] [--encode]` (`scripts/blender.mjs`).
+  - Betikler `blender/lib/common.py` ve `blender/temassiz-kart-3d/kanca.py`'de.
+  - Varlıklar `blender/assets.json`'da: Poly Haven CC0 (Warm Bar HDRI, Lacquered Cherry Wood, Croissant, Carved
+    Wooden Plate), md5'li.
+  - POS ve kart bpy ile kuruldu: markasız, EMVCo simgesi yok.
+- **Remotion:** yeni katman türü `footage` (`src/kit/scenes/footage/`).
+  - `@remotion/media` `<Video muted>` ile çiziliyor.
+  - `check`, video yoksa üreten komutu yazıp duruyor.
+  - Video `public/videos/<slug>/blender/` altında (gitignore'da) ve komutla yeniden üretiliyor.
+- **Sahne:**
+  - Sıcak ışıklı kafe tezgâhı, sığ alan derinliği.
+  - Kart yaklaşıyor; 3,4 sn'de temas: 4 yeşil ışık, yeşil onay ve `monitor-beep`.
+  - 4,5–6 sn röntgen dalışı: kart ve kasa saydamlaşıyor, bakır bobin ve akım halkası alan çizgileri görünüyor.
+  - Kare 180 tepeden bakıyor, `pos`'la `match` geçişi var.
+- **Eşleşme:** kare 180'de bobin merkezi 0,05 px, yarıçap %0,01 farkla oturuyor (sınır 15 px, %3).
+  - Zemin #111A38 ve kart içi #121C3F ekranda birebir çıkıyor. Khronos PBR Neutral koyu tonları kaydırdığı için
+    `common.shown()` bu düz yüzeylerde dönüşümün tersini alıyor.
+  - Son 8 karede anten ve bobin şemanın tonuna iniyor; çapraz geçişte parlama olmuyor.
+- **Süre:**
+
+  | İş | Süre |
+  |---|---|
+  | Blender tam kalite (1080×1920, 64 örnek, hareket bulanıklığı) | 4,3–6,5 sn/kare (en çok 12,3); 195 kare 18 dk |
+  | Önizleme (yarım çözünürlük, 16 örnek) | 0,5–3 sn/kare + ~4 sn kurulum |
+  | ffmpeg kodlama (parıltı + vinyet) | 15 sn |
+  | Remotion 6 sn / 8,5 sn | 13 sn / 16 sn |
+
+  Pilotta tam kalitede 409 kare render edildi (son 195'in 2,1 katı; üç düzeltme turu) ve ~40 önizleme karesi.
+- **72 sn tahmini (2.160 kare, bu Mac):**
+  - Yalnız render: 2,6–3,9 sa.
+  - Daha ağır sahnelerle (geniş plan, çok nesne, hacimsel ışık) 2–3 kat; aynı 2,1 kat tur payıyla 5,5–12 sa makine
+    süresi (gece işi).
+  - Baskın kalem modelleme, ışık ve animasyon işçiliği. Bu sahnenin nesneleri (terminal, kart, bobin, alan
+    çizgileri) videonun çoğunda yeniden kullanılabilir. Yeni gereken: antende akım, çipin uyanması, telefon şarjı
+    benzetmesi, final.
+- **qa** (`out/temassiz-kart-3d/qa-blender.md`, yeni kural yok):
+  - Footage qa'ya sahne raporu vermiyor. Özne, kenar, önemli öğe, siluet ve kamera 0–6 sn'de sessizce atlanıyor.
+  - Boş alan hep %0 çıkıyor.
+  - `say` ve `pointTo` Blender nesnelerine bağlanamıyor.
+  - `match` geçişi yanlış hata veriyor ("öğeler o anda ekranda değil").
+  - Yazının arkasındaki parlaklığı qa ölçmüyor. Elle ölçülünce iki sorun bulundu ve düzeltildi:
+    - başlık arkası luma 143'e çıkıyordu, HDRI döndürülünce 32–46'ya indi;
+    - yeşil onay ekranı altyazı bandına giriyordu, kamera temastan sonra ekrana eğildi.
+  - Öneri: Cryptomatte/nesne indeksi → görünen maske → SceneReport.
+- **Taslaklar** (geçici `say` sesi, yayına uygun değil):
+  - `out/temassiz-kart-3d/kanca.draft.mp4` (0–6 sn)
+  - `kanca-gecis.draft.mp4` (0–8,5 sn, geçiş dahil)
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html` ve `sheet.png`.
+- **Açık kalanlar:**
+  - 5,4–6,0 sn'de alan çizgileri 3. başlığın arkasından geçiyor (okunuyor ama sakin değil).
+  - Parıltı, mat turuncu kartın çevresinde de hafif bir hale bırakıyor (ffmpeg eşiği kanal başına).
+  - `metin.json` ve taslak ses orijinalden kopya.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 

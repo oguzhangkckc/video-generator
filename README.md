@@ -12,6 +12,9 @@ npm install
 npm run studio      # önizleme; videos/ altındaki her tarif "videolar" klasöründe ayrı kompozisyon
 ```
 
+`footage` katmanı (Blender'da render edilen sahne) için ayrıca: `brew install --cask blender`, sonra
+`npm run blender -- fetch` (varlıklar) ve `npm run blender -- smoke` (headless render denemesi).
+
 ## Yeni video
 
 Konuyu Claude Code'a verirseniz skill bütün akışı yürütür:
@@ -85,6 +88,8 @@ de kareler incelenebilir.
 | `npm run log -- <slug> start\|end <adım> \| round <check\|qa-layout\|qa> [--errors N] [--fixed] \| fix <kapı\|kontrol-listesi\|editor> "<hata>" --change … --why … \| stop \| user <adım> \| note \| show` | skill otomatik modunun kaydı: `out/<slug>/run-log.jsonl` → `run-log.md` (adım süreleri, düzeltme turları, düzeltmeler, duraklar, müdahaleler). `round` qa sayılarını `qa.json`'dan okur (kısmi çalıştırmayı tur saymaz), hatalı bir turdan sonra `fix` kaydı ister ve döngünün kararını yazar: `devam`, `temiz`, `İHLAL` (düzeltme `say`'e bağlı, o an söylenen bir öğenin ekranda kalma oranını düşürdü; `qa.json` `said`, aynı cümle zamanlamasında son kurala uyan turla karşılaştırılır) ya da `DUR` (iki tur üst üste azalmadı / 5 turda sıfıra inmedi / hata ancak söylenen öğeyi kaldırarak çözülüyor) |
 | `npm run models -- list` | 3D model kütüphanesini doğrular (lisans kaydı) ve parça adlarını listeler |
 | `npm run models -- pack <file.gltf> <id> [--max 1024] [--jpeg]` | glTF'i dokuları küçültülmüş tek GLB'ye paketler → `public/kit/models/<id>.glb` |
+| `npm run blender -- fetch` / `smoke` | `blender/assets.json`'daki CC0 varlıkları (Poly Haven) `out/blender-assets/<id>/`'e indirir, md5 doğrular / Blender'ın headless EEVEE render'ını tek kareyle sınar (`out/blender-smoke.png`, siyah değil). Blender: `$BLENDER`, PATH'teki `blender` ya da `/Applications/Blender.app` |
+| `npm run blender -- <slug> <shot> [--frames a-b] [--preview] [--encode]` | `blender/<slug>/<shot>.py` (bpy): kareler, `boxes.json` (adlandırılmış nesnelerin kare kare ekran kutuları), `render-time.json` → ffmpeg (parıltı + vinyet, `post.json`) → `public/videos/<slug>/blender/<shot>.mp4` (gitignore'da; aynı komut yeniden üretir). `--frames`/`--preview` (yarım çözünürlük, 16 örnek): yalnız deneme kareleri, video kodlanmaz; `--frames` tam kalitede bir aralığı yeniden render eder, sonra `--encode` var olan kareleri Blender'sız yeniden kodlar |
 | `npm run sfx -- --index` | efekt süre dizinini (`src/kit/audio/sfx-durations.json`) model çalıştırmadan yeniden yazar |
 
 ## Tarif formatı (`spec.json`)
@@ -143,6 +148,7 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 | `trace` | monitör/grafik çizgisi; kalem bir saat eğrisini izler (gerçek zaman ya da ağır çekim). Dalga biçimi parametre: `ecg` ön ayarı, `sine`, `square`, `saw`, `samples`. `parts` çizilirken adlandırılır: `marker: "leader"` (üstte, kılavuzla) ya da `"bracket"` (altta, köşeli parantezle). `panel: { top, height }` ile sahne değil, koyu zeminli veri şeridi. `say`: çizginin bütünü için sözler ("çizgi", "yazı"; parçaların kendi `say`'i var). `parts[].drop`: parçanın genlik anlamı (kararma ≈ 0,05, yük çukuru ≈ 0,35); qa çizilen genliği iki döngülük pencerede ölçer | `clock`, `waveform`, `grid`, `parts[]`, `penX`, `baselineY`, `anchorY`, `camera[]`, `beep`, `panel`, `say` |
 | ↳ `camera[]` (2D) | flow ve trace'in ortak düz kamerası (`camera2d`): `{ at, focus, zoom, rotate, easing, kind, subject }` + `drift` (asla donmaz). `kind`: wide/medium/close (yoksa zoom'dan); `subject`: çekimin konusu (qa ≥ %35). Kamera önemli öğeleri panel/şerit/altyazıdan kendiliğinden uzak tutar (`layout.framing`, `src/kit/framing.ts`) | `focus`: düğüm adı, `"pen"` / `"frame"` ya da `[x, y]` |
 | ↳ `transitions[]` | iki sahnenin örtüştüğü her an: `{ at, from, to, kind: "through" \| "match" \| "flash", via: { from, to }, why }`; `npm run check` beyansız geçişi ve gerekçesiz `flash`'ı reddeder. **Şekil eşleştirme:** `via` öğeleri o anda aynı yerde (qa ölçer) | katman adı: `id`, yoksa `tür#sıra` |
+| `footage` | Blender'da render edilmiş sessiz video (`npm run blender`), tam ekran alt katman; `check` dosya yoksa üreten komutu yazar. qa'ya sahne raporu vermez: özne, boş alan, `say` ve `match` geçişi bu katmanda ölçülmez (KALAN-ISLER "Blender pilotu") | `src` (`public/`'e göre), `visible[]`, `elements` |
 | `haze` | **nesnenin içinden geçme:** atmosfer pusu | `envelopes[]` |
 | `speedLines` | ışık hızı çizgileri | `envelope` |
 | `signalPass` | **halkanın içinden geçme:** bir küredeki 3D noktadan çıkıp kameradan geçen halkalar | `anchor` {`layer`, `point`}, `emits[]` |

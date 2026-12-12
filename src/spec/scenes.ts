@@ -11,12 +11,12 @@ export const layerName = (layer: Layer, index: number) => ("id" in layer && laye
 
 /** Full-frame scenes (a trace with a panel is a data strip, an overlay); effects such as haze are not scenes. */
 const isScene = (layer: Layer) =>
-  layer.type === "flow" || layer.type === "globe" || layer.type === "cityMap" || layer.type === "model3d" || (layer.type === "trace" && !layer.panel);
+  layer.type === "flow" || layer.type === "globe" || layer.type === "cityMap" || layer.type === "model3d" || (layer.type === "trace" && !layer.panel) || layer.type === "footage";
 
 /** When a scene is on screen, as [from, to] spans. */
 const spansOf = (layer: Layer): [number, number][] => {
   if (layer.type === "globe" || layer.type === "model3d") return [layer.window];
-  if (layer.type === "flow" || layer.type === "trace" || layer.type === "cityMap") {
+  if (layer.type === "flow" || layer.type === "trace" || layer.type === "cityMap" || layer.type === "footage") {
     return layer.visible.map((w) => [w.in ? w.in[0] : 0, w.out ? w.out[1] : Infinity]);
   }
   return [];
@@ -37,6 +37,7 @@ const elementIds = (layer: Layer): string[] | null => {
   if (layer.type === "trace") return ["pen", ...layer.parts.map((p) => `part:${p.text}`)];
   if (layer.type === "globe") return ["hero", "location"];
   if (layer.type === "cityMap") return ["marker"];
+  if (layer.type === "footage") return layer.elements;
   return null;
 };
 

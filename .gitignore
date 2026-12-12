@@ -3,9 +3,12 @@ out/
 # Placeholder voice-overs (macOS say, skill auto mode): never committed; a real voice-over replaces them.
 videos/*/timing.draft.json
 public/videos/*/vo.draft.wav
+# Blender shots: npm run blender -- <slug> <shot> renders them again (frames and assets stay under out/).
+public/videos/*/blender/
 .DS_Store
 *.log
 .env*
 .agents/
 .claude/skills/remotion-*
 skills-lock.json
+__pycache__/

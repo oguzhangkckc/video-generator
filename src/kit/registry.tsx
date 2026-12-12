@@ -3,6 +3,7 @@ import { layerName } from "../spec/scenes";
 import type { Layer, LayerOf } from "../spec/schema";
 import { CityMap } from "./scenes/city-map/CityMap";
 import { Flow } from "./scenes/flow/Flow";
+import { Footage } from "./scenes/footage/Footage";
 import { Globe } from "./scenes/globe/Globe";
 import { Model3D } from "./scenes/model3d/Model3D";
 import { Trace } from "./scenes/trace/Trace";
@@ -21,6 +22,7 @@ export const LAYERS: { [K in Layer["type"]]: LayerComponent<K> } = {
   model3d: ({ layer, name }) => <Model3D layer={layer} name={name} />,
   flow: ({ layer, video, name }) => <Flow layer={layer} curve={video.curve} name={name} />,
   trace: ({ layer, video, name }) => <Trace layer={layer} curve={video.curve} name={name} />,
+  footage: ({ layer }) => <Footage layer={layer} />,
   haze: ({ layer }) => <Haze layer={layer} />,
   speedLines: ({ layer }) => <SpeedLines layer={layer} />,
   signalPass: ({ layer }) => <SignalPass layer={layer} />,

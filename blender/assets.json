@@ -1,0 +1,48 @@
+{
+  "warm_bar": {
+    "kind": "hdri",
+    "page": "https://polyhaven.com/a/warm_bar",
+    "credit": "Warm Bar HDRI — Greg Zaal, Jarod Guest, Poly Haven",
+    "license": "CC0 1.0 (atıf gerekmez, verildi)",
+    "files": [
+      { "path": "warm_bar_2k.exr", "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/warm_bar_2k.exr", "md5": "f73663226438175994a831e0977f77fa" }
+    ]
+  },
+  "lacquered_cherry_wood": {
+    "kind": "texture",
+    "page": "https://polyhaven.com/a/lacquered_cherry_wood",
+    "credit": "Lacquered Cherry Wood dokusu — Jenelle van Heerden, Rico Cilliers, Poly Haven",
+    "license": "CC0 1.0 (atıf gerekmez, verildi)",
+    "files": [
+      { "path": "diff_2k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_diff_2k.jpg", "md5": "abffe0901084d6e0ef2455331e08cce7" },
+      { "path": "nor_gl_2k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_nor_gl_2k.jpg", "md5": "6917d694b4b79e49aa3379566231099e" },
+      { "path": "rough_2k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/lacquered_cherry_wood/lacquered_cherry_wood_rough_2k.jpg", "md5": "ed7d642b352a52dfdde4e60434118a27" }
+    ]
+  },
+  "croissant": {
+    "kind": "model",
+    "page": "https://polyhaven.com/a/croissant",
+    "credit": "Croissant — Greg Zaal, Dario Barresi, Poly Haven",
+    "license": "CC0 1.0 (atıf gerekmez, verildi)",
+    "files": [
+      { "path": "croissant_1k.gltf", "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/croissant/croissant_1k.gltf", "md5": "03127b1168ad97dd71f52032a286248f" },
+      { "path": "croissant.bin", "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/croissant/croissant.bin", "md5": "8d343f5c5ea635334c05bd74a7f13fab" },
+      { "path": "textures/croissant_diff_1k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/croissant/croissant_diff_1k.jpg", "md5": "4c60b005947f78e0b8049b017a5ce87d" },
+      { "path": "textures/croissant_nor_gl_1k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/croissant/croissant_nor_gl_1k.jpg", "md5": "adc1a59a97372d92926e40b06e35f39e" },
+      { "path": "textures/croissant_arm_1k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/croissant/croissant_arm_1k.jpg", "md5": "816e24b4ef3357893348ec279720786d" }
+    ]
+  },
+  "carved_wooden_plate": {
+    "kind": "model",
+    "page": "https://polyhaven.com/a/carved_wooden_plate",
+    "credit": "Carved Wooden Plate — Jan Martens, Poly Haven",
+    "license": "CC0 1.0 (atıf gerekmez, verildi)",
+    "files": [
+      { "path": "carved_wooden_plate_1k.gltf", "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/carved_wooden_plate/carved_wooden_plate_1k.gltf", "md5": "c4866bc4fcdf070b992f9b35acf8d13e" },
+      { "path": "carved_wooden_plate.bin", "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/carved_wooden_plate/carved_wooden_plate.bin", "md5": "70499c8019359d859577d9f7eef46091" },
+      { "path": "textures/carved_wooden_plate_diff_1k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/carved_wooden_plate/carved_wooden_plate_diff_1k.jpg", "md5": "f4c0f569c128db22906a209905cf3e90" },
+      { "path": "textures/carved_wooden_plate_nor_gl_1k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/carved_wooden_plate/carved_wooden_plate_nor_gl_1k.jpg", "md5": "b492a0465ff80fc5aff3433991fdc554" },
+      { "path": "textures/carved_wooden_plate_arm_1k.jpg", "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/carved_wooden_plate/carved_wooden_plate_arm_1k.jpg", "md5": "e9a523f6b0a9851b7b9e9855fa83f896" }
+    ]
+  }
+}
