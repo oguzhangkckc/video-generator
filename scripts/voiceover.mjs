@@ -1,5 +1,5 @@
-// Voice-over for one video from a text-to-speech provider (scripts/lib/tts): ElevenLabs, Azure Speech (SSML), or the
-// free macOS `say` placeholder. A human recording goes through npm run align instead.
+// Voice-over for one video from a text-to-speech provider (scripts/lib/tts): ElevenLabs, Azure Speech (SSML), VoxCPM2
+// on this Mac, or the free macOS `say` placeholder. A human recording goes through npm run align instead.
 //   node scripts/voiceover.mjs voices [--provider p]                       → voices and models to choose from
 //   node scripts/voiceover.mjs sample <slug> <voice[:Name]>... [--sections a,b] [--provider p]
 //                                          → out/<slug>/voice-samples/ + out/<slug>/voices.html (default: first section)
@@ -29,6 +29,7 @@ import { flagText, writeReview, writeVoiceSamples } from "./lib/review.mjs";
 import { PROSODY, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, trimToSound } from "./lib/speech.mjs";
 import { api } from "./lib/tts/elevenlabs.mjs";
 import { PROVIDERS, providerOf } from "./lib/tts/index.mjs";
+import { listVoices, voicesDir } from "./lib/tts/voxcpm.mjs";
 import { cacheDir, cacheKey, estimate, overspend, readLedger, record } from "./lib/tts/spend.mjs";
 import {
   ROOT,
@@ -71,7 +72,11 @@ const seedOf = (text) => parseInt(createHash("sha1").update(text).digest("hex").
 const spend = async (ctx, requests, label) => {
   const { provider } = ctx;
   const { todo, chars } = estimate(provider, requests);
-  console.log(`${label}: ${requests.length} okuma, ${requests.length - todo.length} önbellekte → ${todo.length} üretilecek, ${chars} karakter${provider.placeholder ? " (geçici ses, ücretsiz)" : ""}`);
+  console.log(`${label}: ${requests.length} okuma, ${requests.length - todo.length} önbellekte → ${todo.length} üretilecek, ${provider.seconds ? "yerel, ücretsiz" : `${chars} karakter`}${provider.placeholder ? " (geçici ses, ücretsiz)" : ""}`);
+  if (todo.length && provider.seconds) {
+    const minutes = todo.reduce((s, r) => s + provider.seconds(r), 0) / 60;
+    console.log(`  tahmini üretim süresi: ≈ ${Math.max(1, Math.round(minutes))} dk (bu Mac'te, ücretsiz; boş belleğe göre değişir)`);
+  }
   if (!todo.length || !chars) return;
   if (ctx.offline) throw new Error(`--offline: ${todo.length} okuma önbellekte yok`);
   const remaining = provider.remaining ? await provider.remaining() : undefined;
@@ -97,8 +102,11 @@ const fetchTake = async (ctx, request) => {
   const audioFile = path.join(dir, `${key}.${provider.ext}`);
   if (existsSync(meta)) return { key, dir, audio: readFileSync(audioFile), ...JSON.parse(readFileSync(meta, "utf8")) };
   if (ctx.offline) throw new Error(`--offline: not cached yet: "${request.text.slice(0, 60)}…"`);
-  console.log(`  üretiliyor (${provider.cost(request)} karakter): ${request.text.slice(0, 72)}`);
+  const size = provider.seconds ? `≈ ${Math.round(provider.seconds(request))} sn` : `${provider.cost(request)} karakter`;
+  console.log(`  üretiliyor (${size}): ${request.text.slice(0, 72)}`);
+  const started = Date.now();
   const res = await provider.synthesize(request);
+  ctx.madeSeconds = (ctx.madeSeconds ?? 0) + (Date.now() - started) / 1000;
   writeFileSync(audioFile, res.audio);
   writeFileSync(meta, JSON.stringify({ words: res.words, text: request.text, voice: request.voice }));
   record(ctx.slug, provider, provider.cost(request), request.text);
@@ -372,6 +380,7 @@ const build = async (slug, voiceArg, flags) => {
   if (!placeholder) for (const f of removeDraftVoice(slug)) console.log(`draft removed: ${path.relative(ROOT, f)}`);
   if (specChanged) writeFileSync(specFile, `${formatSpec(json)}\n`);
   console.log(`Bu videonun seslendirme harcaması: ${readLedger(slug).spent} karakter (out/${slug}/tts-ledger.json)`);
+  if (ctx.madeSeconds) console.log(`Bu çalıştırmada üretim süresi: ${(ctx.madeSeconds / 60).toFixed(1)} dk`);
 
   if (placeholder) console.log(`\nGeçici ses (${voice}): taslak, tonlama ölçülmedi. Render yalnız --draft ile → out/${slug}.draft.mp4, yayına uygun değil.`);
   else {
@@ -469,6 +478,11 @@ if (cmd === "voices") {
     console.log(spawnSync("say", ["-v", "?"], { encoding: "utf8" }).stdout.split("\n").filter((l) => /tr_TR/.test(l)).join("\n"));
   } else if (provider.id === "azure") {
     console.log("Turkish neural voices: tr-TR-EmelNeural (female), tr-TR-AhmetNeural (male)");
+  } else if (provider.id === "voxcpm") {
+    const voices = listVoices();
+    console.log(`VoxCPM2 voices in ${voicesDir()} (<name>.wav reference + .txt transcript):`);
+    for (const v of voices) console.log(`  ${v.name.padEnd(20)} ${v.source}`);
+    if (!voices.length) console.log("  none yet — README \"Ses\" says how to design or record one");
   } else {
     const models = await api("GET", "/models");
     console.log("Models with Turkish text-to-speech:");

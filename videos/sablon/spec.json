@@ -4,6 +4,10 @@
   "lang": "tr",
   "durationSec": 30,
   "voiceover": {
+    "tts": {
+      "provider": "voxcpm",
+      "voice": "anlatici-b4"
+    },
     "sections": [
       {
         "id": "kanca",

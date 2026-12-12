@@ -1,7 +1,6 @@
 # Kalan işler
 
-Son güncelleme: 2026-11-27 (skill otomatik modu, `feat/otomatik-mod`; öncesinde metin kalitesi, `feat/metin-kalitesi`
-merge).
+Son güncelleme: 2026-12-12 (`feat/voxcpm`: yerel ses VoxCPM2, main'e merge edilmedi; Blender görsel pilotu yalnız plan).
 `feat/genel-sahne-turleri` PR #1 (`55d38de`), `feat/sistem-kurallari` PR #2 (`40fe4f8`) ve `chore/nvmrc-ve-gitignore`
 PR #3 (`fab72e3`, `.nvmrc` + gitignore) main'e birleştirildi; yeni iş yeni branch'te.
 
@@ -120,10 +119,14 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   `out/demos-kurallar-once-sonra.png`.
 - Planda değişen: vurgu `*kelime*` yerine bölüm başına `stress` listesi (altyazı, sözlük ve qa'ya dokunmamak için).
   Azure canlı denenmedi (anahtar yok); SSML ve kelime zamanı birim testli.
+- `feat/voxcpm` (2026-12-12, merge edilmedi): `90d0faf` whisper.cpp dökümü ve senaryo eşleştirmesi
+  `scripts/lib/whisper.mjs`'te (align çıktısı birebir aynı); `a9ba12b` `voxcpm` sağlayıcısı (yerel, kredisiz, süre tahmini).
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
-- Seslendirme sağlayıcısı: aşağıda "Seslendirme v2 Aşama B".
+- Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
+  "Seslendirme v2 Aşama B").
+- Görsel pilot (Blender + Remotion): plan onayı bekliyor (aşağıda "Görsel pilot").
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 
@@ -237,7 +240,7 @@ Kullanıcı üç taslağı kare kare inceledi (PR #5 merge edildi). Bulunanlar o
 
 ## Taslak sesli videolar
 
-Otomatik modda gerçek TTS olmadan bitmiş videolar. Sağlayıcı seçilince (Aşama B) her biri için
+Otomatik modda gerçek TTS olmadan bitmiş videolar. `feat/voxcpm` merge edilince (Aşama B; şablon sesi yazıldı) her biri için
 `/aciklayici-video gerçek ses <slug>`:
 1. ses değişir;
 2. `timing.json` ve cümleye bağlı her şey kayar;
@@ -251,6 +254,8 @@ Bitince satır silinir.
 | temassiz-kart | 2026-11-28 | `out/temassiz-kart.draft.mp4` | ≈ 1.160 (önerilen bütçe 1.700) |
 | gps | 2026-11-28 | `out/gps.draft.mp4` | ≈ 850 (önerilen bütçe 1.300) |
 | ekg | 2026-11-28 | `out/ekg.draft.mp4` | ≈ 895 (önerilen bütçe 1.350) |
+
+VoxCPM'de karakter ücretsizdir; süre ≈ karakter × 0,55 sn, alternatifler dahil temassız kartta 21,7 dk.
 
 ## Metin kalitesi (2026-11-27, `feat/metin-kalitesi`)
 
@@ -363,35 +368,96 @@ demo-trace temiz.
   (net ≈ 38 µs/gün: hız −7, kütleçekim +45; düzeltme fırlatmadan önce saat frekansına işlenir. Kaynaklar: Penn State
   GEOG 862 "The Satellite Clock", arXiv gr-qc/0507121).
 
-## Seslendirme v2 Aşama B (ElevenLabs kredisi ya da Azure anahtarı bekliyor)
+## Seslendirme v2 Aşama B: VoxCPM2 (2026-12-12, `feat/voxcpm`, merge edilmedi)
 
-Hesapta kredi bitti (2026-11-19'da 4 kredi kalmıştı). Gereken ≈ 2.500–3.000 kredi. Ücretsiz plandaki ses ticari
-kullanılamaz; kullanıcıya hatırlat.
+**Karar (kullanıcı 2026-12-12):** kanalın sesi VoxCPM2 ile yalnız tarif üzerinden tasarlanan `anlatici-b4`. Ses
+yerelde ve kredisiz üretiliyor. Gerçek bir kişinin sesi klonlanmadı; Instagram ya da başka bir yerden alınan kayıt
+referans yapılmadı (kullanıcı kuralı). ElevenLabs kredisi bitti (2026-11-19'da 4 kredi kalmıştı); Azure anahtarı yok.
 
-- Seslendirme sağlayıcısı kararı bekliyor: ElevenLabs Starter (1 ay, ticari lisans) ya da Azure Speech F0 (gmail
-  hesabıyla pay-as-you-go aboneliği).
-- gps-pilot'taki 'yukarı' bağlam uyarısını, yeniden seslendirmeden önce senaryodan düzelt.
-- Sağlayıcı seçilince sesi (sağlayıcı, ses kimliği, model) `videos/sablon/spec.json` `voiceover.tts`'e yaz: otomatik
-  mod yeni videolarda gerçek sesi oradan alır. Sonra "Taslak sesli videolar" listesindeki her video için
-  `/aciklayici-video gerçek ses <slug>`. EKG ve gps de taslak ses alır ve gerçek sesi aynı yoldan alır (kullanıcı
-  2026-11-28); aşağıdaki plan gps-pilot için geçerli.
+- **Lisans:** Apache-2.0, ticari kullanım serbest. Taklit, dolandırıcılık ve dezenformasyon yasak; yapay ses etiketlenir.
+  `credits`: `{ "kind": "voice", "item": "Seslendirme: VoxCPM2 (yapay ses)", "author": "OpenBMB", "license": "Apache-2.0" }`.
+- **Kurulum proje dışında:** `~/tools/voxcpm-env` (Python 3.11, voxcpm 2.0.3, model 4,6 GB `hf/` altında) ve
+  `~/tools/voxcpm-voices/` (8 ses: `tasarim-a1..a4-tr`, `anlatici-b1..b4`). Ayrıntı README "Ses".
+- **`anlatici-b4`:** tarif "Older Turkish male narrator, very deep bass voice, warm and grave, dramatic storytelling with
+  strong emphasis, measured pace", tohum 14. Perde ≈ 113 Hz. Referans metni "Yıllar önce, küçük bir kasabada…".
+- **Tam video denemesi:** temassız kart, geçici kopya `voxcpm-tmp` (silindi; asıl spec değişmedi), `--widen`.
+  - 43 okuma (22 cümle + 21 alternatif), 2.345 karakter, 21,7 dk. Bellek baskı altındaydı; tahmin buna göre
+    0,55 sn/karakter.
+  - Konuşulan sürede 2,54 kelime/sn: qa hedefi 2,6–3,0, uyarı verir. Yelda taslağı 3,06. **Karar (kullanıcı
+    2026-12-12):** bu hız iyi; referans hızlandırılmaz, qa'nın hız uyarısı bu ses için beklenen. Kullanıcı ana
+    okumaları beğendi.
+  - Cümle arası ortalama 0,65 sn, en kısa 0,49 sn.
+  - Süre 72,1 → 86,2 sn.
+  - Tonlama: son `vo.wav`'da 22 cümleden 5'i "sonu kesik" (sönüm 20–45 ms); Yelda taslağında 4. Ham okumalarda son
+    kelimeden sonra 90–150 ms sessizlik var, yani işaret kesimden değil modelden geliyor. Kulakla dinlenecek:
+    `out/voxcpm-tmp/review.html`, `out/voxcpm-tmp/vo.wav`.
+  - Kelime zamanları 167/167. 8 kelimede 20–120 ms çakışma var; align'da da var (taslakta 23).
+- **ElevenLabs (yalnız ses listesi okundu, kredi harcanmadı):** Türkçe erkek anlatıcı adayları Nihat, Erman, Kaan,
+  Batuhan Altınova. Hepsi yalnız ElevenLabs servisinde, kredisiyle kullanılır. Ücretsiz plan ticari değil ve başlıkta
+  "elevenlabs.io" ister. Önizlemeleri VoxCPM referansı yapmak yasak: gerçek kişilerin sesi.
 
-0. Sağlayıcı seçimi: ElevenLabs (kredi) ya da Azure Speech (SSML; `.env`'e `AZURE_SPEECH_KEY`,
-   `AZURE_SPEECH_REGION` — hesabı kullanıcı açar, ücretsiz kotayı birlikte kontrol ederiz). Önce geçici sesle
-   (`--provider say`) zamanlama ve altyazı denenebilir; render yalnız `--draft`.
-1. Önce tahmin, kullanıcıya söyle, sonra üret (bütçe aşılırsa betik durur; kullanıcıya sor):
-   ```bash
-   npm run voiceover -- build ekg Xb7hH8MSUJpSbSDYk0k2 --widen --estimate
-   npm run voiceover -- build ekg Xb7hH8MSUJpSbSDYk0k2 --widen
-   npm run voiceover -- build gps-pilot Xb7hH8MSUJpSbSDYk0k2 --widen
-   ```
-2. `npm run review -- <slug>`: işaretli cümlelerin alternatiflerini dinletip seçtir.
-3. Kareler (`--sheet`), `npm run qa -- <slug>`, `npm run render -- <slug>`, her video için qa tablosu.
-4. gps-pilot'un sesi değişince regresyon referansı yeniden yenilenir (önce/sonra göster, onayla):
+Kararlar (kullanıcı 2026-12-12):
+
+- `videos/sablon/spec.json` `voiceover.tts` = `{ "provider": "voxcpm", "voice": "anlatici-b4" }`: otomatik mod yeni
+  videolarda gerçek sesi oradan alır. Şemaya `voxcpm` eklendi.
+- Temassız kartta ana okumalar kullanılır: `voiceover.picks` 5, 8, 17, 19 ve 21. cümle için `seed: 0`. Bunlar
+  denemede tonlama ölçümüyle alternatife geçen cümlelerdi; 13 ve 22 zaten ana okumada. Gerçek ses build'i önbellekten
+  gelir (aynı metin ve ses), yeniden üretim gerekmez.
+
+Bekleyen: `feat/voxcpm` için push, PR ve `/pr-review` kullanıcı isteyince.
+
+Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video gerçek ses <slug>`:
+
+1. Build'den önce RAM kuralı: işçi ≈ 14–16 GB tutar.
+2. `npm run review -- <slug>`: işaretli cümlelerin alternatifleri dinletilip seçtirilir.
+3. gps-pilot'un 'yukarı' bağlam uyarısı yeniden seslendirmeden önce senaryodan düzeltilir. Ses değişince regresyon
+   referansı yenilenir (önce/sonra göster, onayla):
    `npm run stills -- gps-pilot --every 10 --out out/baseline/frames` ve
    `npm run render -- gps-pilot && cp out/gps-pilot.mp4 out/baseline/gps-pilot.mp4`.
-5. EKG'nin sesli render'ını `~/Desktop/ekg.mp4`'e kopyala. Şu anki kopya sessiz render (2026-11-24, kılavuzlu
-   son hâl).
+4. EKG'nin sesli render'ı `~/Desktop/ekg.mp4`'e kopyalanır. Şu anki kopya sessiz render (2026-11-24).
+
+## Görsel pilot: Blender + Remotion (yalnız plan, 2026-12-12; kod yok)
+
+Temassız kart için: kanca + "alan" bölümü (≈ 26 sn) Blender'da 3–4 plan, gerisi bugünkü `flow` + `trace`.
+
+- **Yapı:**
+  - Yeni katman `footage` (`{ type, id, shot, range, say, subject, kind }`): Blender MP4'ünü sessiz oynatır; altyazı,
+    etiket ve `pointTo` üstüne biner.
+  - Sahneler kod: `blender/lib/` (ortak bpy, renkler `theme.ts`'ten) ve `blender/shots/<slug>/<plan>.py`; `.blend` elle
+    düzenlenmez.
+  - Komut `npm run shots -- <slug> [plan] [--preview]` → `public/videos/<slug>/shots/<plan>.mp4` + `report.json`.
+  - Önbellek anahtarı: betik, varlıklar ve parametreler.
+- **Zamanlama sesten:** plan parametreleri `marks`/`cue` ve `timing.json`'dan çözülür. Taslak seste önizleme, gerçek
+  seste son kalite.
+- **qa çizileni ölçer:** aynı kamerayla bir kimlik geçişi (Workbench, düz renk, 270×480). Nesne başına görünen kutu,
+  görünür oran ve `drawn` alanı `SceneReport` olarak kadraj panosuna gider; bugünkü bağlam, önemli öğe, özne ve boş
+  alan kontrolleri değişmeden çalışır.
+- **Kadraj:** %15 taşmalı render (1242×2208). Kadraj çözücüsünün `adjust`'ı 2D uygulanır, yeniden render gerekmez.
+- **Kamera:** tek kesintisiz yol. Son kare kuşbakışında, `flow` sahnesine `match` geçişiyle bağlanır.
+- **Planlar:**
+  1. kasa: terminal, el ve kart; dokunuşta ping.
+  2. bobin-alan: kabuk saydamlaşır, bobin ve alan çizgileri görünür.
+  3. kart-ici: halkalar, akım, çip uyanır, kuşbakışına iner.
+  4. titreme (isteğe bağlı): yük modülasyonu.
+- **Varlıklar (hepsi Sketchfab CC BY 4.0; indirmeden önce lisans yeniden kontrol edilip kullanıcıya gösterilir):**
+  - "GAME READY POS-TERMINAL ASSET" (Oxygen3D);
+  - "Hands model rigged" (SomeOne34321).
+  - Kart, bobin ve tezgâh kendimiz (ambientCG CC0). Logolar boyanır, atıfa "modified" yazılır.
+- **Blender:** 5.2 LTS önerilir (`brew install --cask blender`). EEVEE (`BLENDER_EEVEE`) macOS'ta `-b` ile başsız
+  çalışır. Remotion render'ıyla aynı anda çalıştırılmaz (RAM kuralı).
+- **Render süresi:** tahmin, ölçülmedi. Son kalite ≈ 15–30 dk, önizleme ≈ 3–6 dk. İlk iş, plan başına 10 karelik ölçüm.
+- **Ekran yazısı diyeti (`look: "film"`, yalnız o video):**
+  - aynı anda en fazla bir etiket;
+  - etiket 48 → 64 px, not 22 → 30 px;
+  - dürüstlük notu ilk göründüğünde 2 sn, bir kez;
+  - 2–3 sn'de bir yeni görsel olay;
+  - temassız kartta 20 etiket ≈ 8'e iner.
+- **Belgeler:**
+  - STYLE.md'ye "Film görünümü" bölümü (geçersiz kıldığı kurallar açıkça yazılır).
+  - SKILL d)'ye görünüm seçimi ve "kaynak" sütunu; yeni zorunlu durma: 3D varlık indirmeden lisans gösterilir.
+  - SKILL e)'ye `shots --preview`, f)'ye son kalite.
+  - README'ye kurulum ve `blender/assets/<id>.json`.
+- **Tahmini iş:** `footage` katmanı ve kimlik geçişi ≈ 1 gün, dört plan ≈ 1–2 gün, belgeler ve qa ≈ yarım gün.
 
 ## Geliştirme ortamı (2026-11-27)
 
