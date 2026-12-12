@@ -69,8 +69,8 @@ de kareler incelenebilir.
 | `npm run stills -- <slug> <kare\|12.5s>… [--every N] [--out dir] [--sheet] [--ground]` | still kareler (+ kare sayfası); `--ground`: zemin anahtar renkte, qa'nın boş alan ölçümünün gördüğü gibi |
 | `npm run align -- <slug> <ses> [--dry]` | whisper.cpp (yerel) ile kelime zamanları → `timing.json`, `vo.wav` |
 | `npm run align -- <slug> --timing [--dry]` | Whisper'sız: mevcut `timing.json`'un kelime zamanlarıyla `vo.wav`'daki kısa cümle aralarına sessizlik ekler |
-| `npm run voiceover -- build <slug> [ses] [--provider elevenlabs\|azure\|say] [--estimate] [--over-budget] [--widen] [--offline]` | Seslendirme: her cümle ayrı (komşuları bağlam), cümle başına önbellek (`out/tts-cache/`, bağlam anahtara girmez: yalnız değişen cümle yeniden ücretlenir), cümle aralarına STYLE duraklamaları, tonlaması işaretli cümleye `voiceover.tts.takes` alternatif → `timing.json`, `vo.wav`, `out/<slug>/review.html` (geçici seste `timing.draft.json`, `vo.draft.wav`: gitignore'da, commit'lenmez; gerçek ses onları siler). Göndermeden önce üretilecek okumaları, karakterleri ve hesapta kalanı yazar; `voiceover.tts.budget` aşılacaksa durur (`--over-budget` ile onay). `--estimate`: yalnız tahmin. `azure`: SSML (`<break>` duraklamalar, bölümün `stress` kelimeleri vurgulu; `.env`'de `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`). `say`: macOS Yelda, ücretsiz geçici ses — skill'in otomatik modunda gerçek TTS yokken taslak ses, 270 wpm (konuşulan sürede ≈ 2,7 kelime/sn; `scripts/lib/tts/say.mjs`), tonlama ölçülmez, render yalnız `--draft` ile. Sığmazsa tablo basar, `--widen` pencereleri genişletir |
-| `npm run voiceover -- voices [--provider p]` / `sample <slug> <ses[:Ad]>… [--sections a,b]` | seçilebilir sesler / ses örnekleri: her ses seçilen bölümleri (varsayılan ilk bölüm) okur → `out/<slug>/voice-samples/` ve karşılaştırma sayfası `out/<slug>/voices.html` (aynı tahmin ve bütçe yolundan) |
+| `npm run voiceover -- build <slug> [ses] [--provider elevenlabs\|azure\|voxcpm\|say] [--estimate] [--over-budget] [--widen] [--offline]` | Seslendirme: her cümle ayrı (komşuları bağlam), cümle başına önbellek (`out/tts-cache/`, bağlam anahtara girmez: yalnız değişen cümle yeniden ücretlenir), cümle aralarına STYLE duraklamaları, tonlaması işaretli cümleye `voiceover.tts.takes` alternatif → `timing.json`, `vo.wav`, `out/<slug>/review.html` (geçici seste `timing.draft.json`, `vo.draft.wav`: gitignore'da, commit'lenmez; gerçek ses onları siler). Göndermeden önce üretilecek okumaları, karakterleri ve hesapta kalanı yazar; `voiceover.tts.budget` aşılacaksa durur (`--over-budget` ile onay). `--estimate`: yalnız tahmin. `azure`: SSML (`<break>` duraklamalar, bölümün `stress` kelimeleri vurgulu; `.env`'de `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`). `voxcpm`: VoxCPM2 bu Mac'te, kredisiz; karakter yerine tahmini ve gerçek üretim süresini yazar, kelime zamanları whisper.cpp'den (aşağıda "Ses"). `say`: macOS Yelda, ücretsiz geçici ses — skill'in otomatik modunda gerçek TTS yokken taslak ses, 270 wpm (konuşulan sürede ≈ 2,7 kelime/sn; `scripts/lib/tts/say.mjs`), tonlama ölçülmez, render yalnız `--draft` ile. Sığmazsa tablo basar, `--widen` pencereleri genişletir |
+| `npm run voiceover -- voices [--provider p]` / `sample <slug> <ses[:Ad]>… [--sections a,b]` | seçilebilir sesler (`voxcpm`: `~/tools/voxcpm-voices/` klasörü) / ses örnekleri: her ses seçilen bölümleri (varsayılan ilk bölüm) okur → `out/<slug>/voice-samples/` ve karşılaştırma sayfası `out/<slug>/voices.html` (aynı tahmin ve bütçe yolundan) |
 | `npm run render -- <slug> [--draft]` | `out/<slug>.mp4`; geçici sesle yalnız `--draft` → `out/<slug>.draft.mp4` (yayına uygun değil) |
 | `npm run review -- <slug>` | `review.html`'i yerelde (127.0.0.1) açar: alternatifleri dinle, seç; seçim `voiceover.picks`'e yazılır, ses kredisiz yeniden kurulur |
 | `npm run voiceover -- pick <slug> <cümle#> <çekim>` | aynı seçim komut satırından |
@@ -172,6 +172,23 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   ücretsizdir; model ~1,6 GB'tır ve `out/whisper/` altına bir kez iner. Whisper'ın yazımı senaryodan farklı olsa da
   ("20.000" / "yirmi bin") kelimeler senaryoya hizalanır ve altyazıda senaryo görünür. Sonda yükselen ya da kesik
   biten cümleler "yeniden kaydet" listesine düşer.
+- **Yerel ses (VoxCPM2):** `--provider voxcpm`. Model `openbmb/VoxCPM2` (Apache-2.0, ticari kullanım serbest; taklit,
+  dolandırıcılık ve dezenformasyon yasak, yapay ses etiketlenir). Proje dışında kurulur:
+
+  ```bash
+  uv venv --python 3.11 ~/tools/voxcpm-env
+  uv pip install --python ~/tools/voxcpm-env voxcpm
+  # model (~4,6 GB) ilk yüklemede ~/tools/voxcpm-env/hf altına iner; sonra çevrimdışı çalışır
+  ```
+
+  Her ses `~/tools/voxcpm-voices/<ad>.wav` + `<ad>.txt` (kaydın metni) + `<ad>.json` (`source`, `seed`) üçlüsüdür; repoya
+  girmez. Tasarlanmış bir ses (tarif + tohum) bir kez ≈ 10 sn'lik bir referans kayda dondurulur, her cümle o kayıttan
+  klonlanır: böylece cümleler aynı kişi gibi çıkar. Referans dosyası değişirse o sesin önbelleği yenilenir. Gerçek bir
+  kişinin sesi izni olmadan referans yapılmaz. `scripts/voxcpm.py` modeli bir kez yükleyen işçidir (MPS; yükleme
+  ≈ 20–50 sn, üretim konuşma süresinin ≈ 2–7 katı, boş belleğe göre; tepe bellek ≈ 14–16 GB). Ortam değişkenleri:
+  `VOXCPM_PYTHON`, `VOXCPM_VOICES`, `HF_HOME`. `credits`'e
+  `{ "kind": "voice", "item": "Seslendirme: VoxCPM2 (yapay ses)", "author": "OpenBMB", "license": "Apache-2.0" }`.
+  `--speed` desteklenmez; sığmayan bölüm için `--widen`.
 - **Telaffuz sözlüğü:** `src/spec/lexicon.ts`. Kısaltma, birim ve sembollerin okunuşu (QRS → "kü re se"); TTS'e ve
   Whisper eşleştirmesine okunuş, altyazıya yazılış gider. Sözlükte olmayan kısaltma `npm run check`'te hata verir.
 - **Ölçüm:** `scripts/lib/speech.mjs` (duraklama, sessizlik, kesim noktası, sessizlik ekleme) ve `scripts/prosody.py`

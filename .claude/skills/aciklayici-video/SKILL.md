@@ -175,7 +175,8 @@ f bitince tek mesajda:
 - `npm run qa -- <slug>` sonuç tablosu (taslak seste tonlama satırı "taslak ses, ölçülmedi"), STYLE kontrol
   listesinin sonucu, bilinen sapmalar.
 - `out/<slug>/stills/sheet.png`; gerçek seste `npm run review -- <slug>` (işaretli cümlelerin alternatifleri).
-- `credits` özeti; ElevenLabs ücretsiz planı kullanıldıysa ticari kullanım uyarısı.
+- `credits` özeti; ElevenLabs ücretsiz planı kullanıldıysa ticari kullanım uyarısı. VoxCPM sesinde `credits`'te
+  "Seslendirme: VoxCPM2 (yapay ses)" satırı (OpenBMB, Apache-2.0) olmalı.
 - `npm run log -- <slug> show`: müdahale kaydının özet tablosu ve düzeltme listesi (her düzeltme: hangi hata, ne
   değiştirildi, neden; ihlaller ve geri almalar dahil).
 
@@ -416,9 +417,12 @@ gerekiyorsa zorunlu durma noktasıdır.
 
 **Otomatik: ses.** Kullanıcı bir kayıt dosyası verdiyse aşağıdaki align yolunu izle. Vermediyse:
 
-1. Spec'te gerçek bir `voiceover.tts` (elevenlabs ya da azure) varsa önce `npm run voiceover -- build <slug> --estimate`:
+1. Spec'te gerçek bir `voiceover.tts` (elevenlabs, azure ya da voxcpm) varsa önce `npm run voiceover -- build <slug> --estimate`:
    - hesap ödeyemiyor (üretilecek karakter hesapta kalandan fazla) ya da sağlayıcı hata veriyor (anahtar yok, yetki)
      → gerçek TTS yok, 2'ye geç
+   - voxcpm: kredi ve bütçe yok; tahmin karakter yerine üretim süresi yazar. Build'den önce RAM kuralına bak (işçi
+     ≈ 14–16 GB); bellek sıkışıksa dur ve kullanıcıya söyle. Ortam ya da ses yoksa (`~/tools/voxcpm-env`,
+     `~/tools/voxcpm-voices/<ses>`) hata verir → 2'ye geç
    - video bütçesi aşılıyor → zorunlu durma noktası; `--over-budget`'ı yalnız kullanıcının onayıyla ver
    - bütçe içinde → sormadan `npm run voiceover -- build <slug>` (sığmazsa `--widen`). İşaretli cümlelerin
      alternatiflerinden en iyisini betik seçer; `review.html` Durak 2'de verilir.
@@ -463,7 +467,8 @@ Seslendirme dosyası verildiğinde:
 7. Kullanıcıya bildir: dosya yolu, süre, loudness, **qa sonuç tablosu**, kontrol listesinin son durumu, kredilerin
    özeti. Otomatik: Durak 2.
 
-Seslendirme dosyası yoksa (adım adım): gerçek ses için sağlayıcı `voiceover.tts.provider` (elevenlabs ya da azure).
+Seslendirme dosyası yoksa (adım adım): gerçek ses için sağlayıcı `voiceover.tts.provider` (elevenlabs, azure ya da
+voxcpm; voxcpm kredisizdir, tahmin yalnız süredir).
 `say` ile taslak ses ve `--draft` render yalnız otomatik modda, gerçek TTS yokken kullanılır; adım adımda kullanılmaz.
 **Kredi harcamadan önce** `--estimate` ile tahmini al ve kullanıcıya söyle (üretilecek okuma, karakter, hesapta
 kalan); ElevenLabs ücretsiz planında çıkan ses ticari kullanılamaz, bunu da söyle.
