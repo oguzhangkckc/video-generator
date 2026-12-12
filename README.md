@@ -70,7 +70,7 @@ de kareler incelenebilir.
 | `npm run align -- <slug> <ses> [--dry]` | whisper.cpp (yerel) ile kelime zamanları → `timing.json`, `vo.wav` |
 | `npm run align -- <slug> --timing [--dry]` | Whisper'sız: mevcut `timing.json`'un kelime zamanlarıyla `vo.wav`'daki kısa cümle aralarına sessizlik ekler |
 | `npm run voiceover -- build <slug> [ses] [--provider elevenlabs\|azure\|voxcpm\|say] [--estimate] [--over-budget] [--widen] [--offline]` | Seslendirme: her cümle ayrı (komşuları bağlam), cümle başına önbellek (`out/tts-cache/`, bağlam anahtara girmez: yalnız değişen cümle yeniden ücretlenir), cümle aralarına STYLE duraklamaları, tonlaması işaretli cümleye `voiceover.tts.takes` alternatif → `timing.json`, `vo.wav`, `out/<slug>/review.html` (geçici seste `timing.draft.json`, `vo.draft.wav`: gitignore'da, commit'lenmez; gerçek ses onları siler). Göndermeden önce üretilecek okumaları, karakterleri ve hesapta kalanı yazar; `voiceover.tts.budget` aşılacaksa durur (`--over-budget` ile onay). `--estimate`: yalnız tahmin. `azure`: SSML (`<break>` duraklamalar, bölümün `stress` kelimeleri vurgulu; `.env`'de `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`). `voxcpm`: VoxCPM2 bu Mac'te, kredisiz; karakter yerine tahmini ve gerçek üretim süresini yazar, kelime zamanları whisper.cpp'den (aşağıda "Ses"). `say`: macOS Yelda, ücretsiz geçici ses — skill'in otomatik modunda gerçek TTS yokken taslak ses, 270 wpm (konuşulan sürede ≈ 2,7 kelime/sn; `scripts/lib/tts/say.mjs`), tonlama ölçülmez, render yalnız `--draft` ile. Sığmazsa tablo basar, `--widen` pencereleri genişletir |
-| `npm run voiceover -- voices [--provider p]` / `sample <slug> <ses[:Ad]>… [--sections a,b]` | seçilebilir sesler (`voxcpm`: `~/tools/voxcpm-voices/` klasörü) / ses örnekleri: her ses seçilen bölümleri (varsayılan ilk bölüm) okur → `out/<slug>/voice-samples/` ve karşılaştırma sayfası `out/<slug>/voices.html` (aynı tahmin ve bütçe yolundan) |
+| `npm run voiceover -- voices [--provider p]` / `sample <slug> <ses[:Ad]>… [--sections a,b]` | seçilebilir sesler (`voxcpm`: kanalın sesleri `assets/voices/`, denemeler `~/tools/voxcpm-voices/`) / ses örnekleri: her ses seçilen bölümleri (varsayılan ilk bölüm) okur → `out/<slug>/voice-samples/` ve karşılaştırma sayfası `out/<slug>/voices.html` (aynı tahmin ve bütçe yolundan) |
 | `npm run render -- <slug> [--draft]` | `out/<slug>.mp4`; geçici sesle yalnız `--draft` → `out/<slug>.draft.mp4` (yayına uygun değil) |
 | `npm run review -- <slug>` | `review.html`'i yerelde (127.0.0.1) açar: alternatifleri dinle, seç; seçim `voiceover.picks`'e yazılır, ses kredisiz yeniden kurulur |
 | `npm run voiceover -- pick <slug> <cümle#> <çekim>` | aynı seçim komut satırından |
@@ -181,8 +181,10 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   # model (~4,6 GB) ilk build'de ~/tools/voxcpm-env/hf altına iner (--estimate bunu söyler); sonra çevrimdışı çalışır
   ```
 
-  Her ses `~/tools/voxcpm-voices/<ad>.wav` + `<ad>.txt` (kaydın metni) + `<ad>.json` (`source`, `seed`) üçlüsüdür; repoya
-  girmez. Tasarlanmış bir ses (tarif + tohum) bir kez ≈ 10 sn'lik bir referans kayda dondurulur, her cümle o kayıttan
+  Kanalın sesi repoda durur: `assets/voices/<ad>/reference.wav` + `reference.txt` (kaydın metni) + `voice.json` (tarif,
+  tohum, üretim parametreleri, lisans ve `credits` satırı). Sağlayıcı her zaman bu dosyadan klonlar; aynı adlı bir
+  `~/tools/voxcpm-voices/<ad>.wav` hiç okunmaz. `~/tools/voxcpm-voices/<ad>.wav` + `.txt` + `.json` yalnız repoya
+  girmemiş deneme sesleri içindir. Tasarlanmış bir ses (tarif + tohum) bir kez ≈ 10 sn'lik bir referans kayda dondurulur, her cümle o kayıttan
   klonlanır: böylece cümleler aynı kişi gibi çıkar. Referans dosyası değişirse o sesin önbelleği yenilenir. Gerçek bir
   kişinin sesi izni olmadan referans yapılmaz. `scripts/voxcpm.py` modeli bir kez yükleyen işçidir (MPS; yükleme
   ≈ 20–50 sn, üretim konuşma süresinin ≈ 2–7 katı, boş belleğe göre; tepe bellek ≈ 14–16 GB). Ortam değişkenleri:

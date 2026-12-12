@@ -1,6 +1,7 @@
-// VoxCPM2 (OpenBMB, Apache-2.0) on this Mac: no account, no credits. A voice is a reference clip with its transcript
-// in the voices folder; a designed voice is frozen into one, so every sentence sounds like the same speaker. Takes
-// are read by one long-lived Python worker (scripts/voxcpm.py) and timed with Whisper (scripts/lib/whisper.mjs).
+// VoxCPM2 (OpenBMB, Apache-2.0) on this Mac: no account, no credits. A voice is a reference clip with its transcript;
+// a designed voice is frozen into one, so every sentence sounds like the same speaker. The channel's voices live in
+// the repo (assets/voices/<name>/); ~/tools/voxcpm-voices holds only experiments. Takes are read by one long-lived
+// Python worker (scripts/voxcpm.py) and timed with Whisper (scripts/lib/whisper.mjs).
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
@@ -19,32 +20,50 @@ const GENERATION = { cfg: 2.0, steps: 10 };
  */
 const SECONDS_PER_CHAR = 0.55;
 
+export const REPO_VOICES = path.join(ROOT, "assets/voices");
+/** Experiments outside the repo: <name>.wav + .txt + .json. */
 export const voicesDir = () => process.env.VOXCPM_VOICES ?? path.join(TOOLS, "voxcpm-voices");
 const python = () => process.env.VOXCPM_PYTHON ?? path.join(TOOLS, "voxcpm-env/bin/python");
 const hfHome = () => process.env.HF_HOME ?? path.join(TOOLS, "voxcpm-env/hf");
 // Hugging Face's cache layout: once the model is here the worker runs offline (no update checks on every build).
 const modelCached = () => existsSync(path.join(hfHome(), "hub", `models--${MODEL.replace("/", "--")}`));
 
-/** The reference clip, its transcript and what it is (voices/<name>.wav, .txt, .json). */
+const repoFiles = (voice) => {
+  const dir = path.join(REPO_VOICES, voice);
+  return { wav: path.join(dir, "reference.wav"), txt: path.join(dir, "reference.txt"), meta: path.join(dir, "voice.json"), repo: true };
+};
+
+/** The reference clip, its transcript and what it is: the repo's copy wins, an experiment's copy in ~/tools is never read for it. */
 export const voiceFiles = (voice) => {
+  const kept = repoFiles(voice);
+  if (existsSync(kept.wav) && existsSync(kept.txt)) return kept;
   const base = path.join(voicesDir(), voice);
-  const files = { wav: `${base}.wav`, txt: `${base}.txt`, meta: `${base}.json` };
+  const files = { wav: `${base}.wav`, txt: `${base}.txt`, meta: `${base}.json`, repo: false };
   if (!existsSync(files.wav) || !existsSync(files.txt)) {
-    throw new Error(`voxcpm: no voice "${voice}" (${base}.wav + .txt) — npm run voiceover -- voices --provider voxcpm`);
+    throw new Error(`voxcpm: no voice "${voice}" (assets/voices/${voice}/reference.wav, or ${base}.wav + .txt) — npm run voiceover -- voices --provider voxcpm`);
   }
   return files;
 };
 
-export const listVoices = () =>
-  existsSync(voicesDir())
-    ? readdirSync(voicesDir())
-        .filter((f) => f.endsWith(".wav"))
-        .map((f) => {
-          const name = f.slice(0, -4);
-          const meta = path.join(voicesDir(), `${name}.json`);
-          return { name, source: existsSync(meta) ? JSON.parse(readFileSync(meta, "utf8")).source : "" };
+const readMeta = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {});
+
+export const listVoices = () => {
+  const repo = existsSync(REPO_VOICES)
+    ? readdirSync(REPO_VOICES)
+        .filter((name) => existsSync(repoFiles(name).wav))
+        .map((name) => {
+          const meta = readMeta(repoFiles(name).meta);
+          return { name, repo: true, source: [meta.role, meta.design?.control].filter(Boolean).join(" — ") };
         })
     : [];
+  const kept = new Set(repo.map((v) => v.name));
+  const experiments = existsSync(voicesDir())
+    ? readdirSync(voicesDir())
+        .filter((f) => f.endsWith(".wav") && !kept.has(f.slice(0, -4)))
+        .map((f) => ({ name: f.slice(0, -4), repo: false, source: readMeta(path.join(voicesDir(), `${f.slice(0, -4)}.json`)).source ?? "" }))
+    : [];
+  return [...repo, ...experiments];
+};
 
 const digest = (file) => createHash("sha1").update(readFileSync(file)).digest("hex");
 

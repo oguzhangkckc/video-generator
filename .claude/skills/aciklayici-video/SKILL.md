@@ -423,7 +423,7 @@ gerekiyorsa zorunlu durma noktasıdır.
      → gerçek TTS yok, 2'ye geç
    - voxcpm: kredi ve bütçe yok; tahmin karakter yerine üretim süresi yazar. Build'den önce RAM kuralına bak (işçi
      ≈ 14–16 GB); bellek sıkışıksa dur ve kullanıcıya söyle. Ortam ya da ses yoksa (`~/tools/voxcpm-env`,
-     `~/tools/voxcpm-voices/<ses>`) `--estimate` hata verir → 2'ye geç. Model önbellekte yoksa `--estimate` ilk
+     `assets/voices/<ses>/`) `--estimate` hata verir → 2'ye geç. Model önbellekte yoksa `--estimate` ilk
      build'in ~4,6 GB indireceğini yazar; otomatik modda indirmeden önce sor
    - video bütçesi aşılıyor → zorunlu durma noktası; `--over-budget`'ı yalnız kullanıcının onayıyla ver
    - bütçe içinde → sormadan `npm run voiceover -- build <slug>` (sığmazsa `--widen`). İşaretli cümlelerin

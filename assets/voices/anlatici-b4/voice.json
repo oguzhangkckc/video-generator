@@ -1,0 +1,26 @@
+{
+  "name": "anlatici-b4",
+  "provider": "voxcpm",
+  "role": "kanalın kalıcı sesi (kullanıcı kararı 2026-12-12)",
+  "synthetic": true,
+  "note": "Gerçek bir kişinin sesi değil: yalnız tarif ve tohumla tasarlandı. MPS üretimi bit düzeyinde tekrarlanmayabilir; kanal sesi bu klasördeki reference.wav'dır, her okuma ondan klonlanır.",
+  "design": {
+    "model": "openbmb/VoxCPM2",
+    "package": "voxcpm 2.0.3",
+    "device": "mps",
+    "control": "Older Turkish male narrator, very deep bass voice, warm and grave, dramatic storytelling with strong emphasis, measured pace",
+    "text": "(<control>)<reference.txt>",
+    "seed": 14,
+    "seeding": "random.seed, numpy.random.seed, torch.manual_seed (generate() tohum almıyor)",
+    "cfg": 2.0,
+    "steps": 10,
+    "created": "2026-12-12"
+  },
+  "license": "Apache-2.0",
+  "credit": {
+    "kind": "voice",
+    "item": "Seslendirme: VoxCPM2 (yapay ses)",
+    "author": "OpenBMB",
+    "license": "Apache-2.0"
+  }
+}

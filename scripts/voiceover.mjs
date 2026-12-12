@@ -29,7 +29,7 @@ import { flagText, writeReview, writeVoiceSamples } from "./lib/review.mjs";
 import { PROSODY, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, trimToSound } from "./lib/speech.mjs";
 import { api } from "./lib/tts/elevenlabs.mjs";
 import { PROVIDERS, providerOf } from "./lib/tts/index.mjs";
-import { listVoices, voicesDir } from "./lib/tts/voxcpm.mjs";
+import { REPO_VOICES, listVoices, voicesDir } from "./lib/tts/voxcpm.mjs";
 import { cacheDir, cacheKey, estimate, overspend, readLedger, record } from "./lib/tts/spend.mjs";
 import {
   ROOT,
@@ -485,8 +485,8 @@ if (cmd === "voices") {
     console.log("Turkish neural voices: tr-TR-EmelNeural (female), tr-TR-AhmetNeural (male)");
   } else if (provider.id === "voxcpm") {
     const voices = listVoices();
-    console.log(`VoxCPM2 voices in ${voicesDir()} (<name>.wav reference + .txt transcript):`);
-    for (const v of voices) console.log(`  ${v.name.padEnd(20)} ${v.source}`);
+    console.log(`VoxCPM2 voices: the channel's in ${path.relative(ROOT, REPO_VOICES)}/<name>/, experiments in ${voicesDir()}:`);
+    for (const v of voices) console.log(`  ${v.name.padEnd(20)} ${v.repo ? "[repo] " : "[deneme] "}${v.source}`);
     if (!voices.length) console.log("  none yet — README \"Ses\" says how to design or record one");
   } else {
     const models = await api("GET", "/models");
