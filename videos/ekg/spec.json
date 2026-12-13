@@ -534,7 +534,7 @@
         { "at": { "cue": "gerilimi, kalem" }, "focus": [80, 120], "zoom": 0.72, "subject": ["skin"] },
         { "at": "@dive.start", "focus": [40, 80], "zoom": 0.75, "subject": ["heart"] },
         { "at": "@dive.end", "focus": [-8, -62], "zoom": 2, "easing": "inOutCubic" },
-        { "at": { "cue": "Her vuruşun" }, "focus": [-8, -62], "zoom": 2 },
+        { "at": { "cue": "Her vuruşun" }, "focus": [-8, -62], "zoom": 2.03 },
         { "at": "@fire+0.5", "focus": [-12, -66], "zoom": 2.05, "easing": "outQuad" },
         { "at": { "cue": "Önce üst odalara" }, "focus": [15, -62], "zoom": 2 },
         { "at": { "cue": "Ama sonra çizgi", "offset": -0.3 }, "focus": [15, -62], "zoom": 2.03 },

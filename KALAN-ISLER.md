@@ -252,15 +252,14 @@ Bitince satır silinir.
 
 | Slug | Tarih | Taslak dosyası | Tahmini karakter |
 |---|---|---|---|
-| gps | 2026-11-28 | `out/gps.draft.mp4` | ≈ 850 (önerilen bütçe 1.300) |
-| ekg | 2026-11-28 | `out/ekg.draft.mp4` | ≈ 895 (önerilen bütçe 1.350) |
+| gps | 2026-11-28 | gerçek ses alındı (2026-12-13), Durak 2 onayı bekliyor | — |
+| ekg | 2026-11-28 | gerçek ses alındı (2026-12-13), Durak 2 onayı bekliyor | — |
 
 VoxCPM'de karakter ücretsizdir; süre ≈ karakter × 0,55 sn, alternatifler dahil temassız kartta 21,7 dk.
 
-**Gerçek sesi alan:** temassiz-kart (2026-12-12, VoxCPM2 `anlatici-b4`, Durak 2 onaylandı): `out/temassiz-kart.mp4`,
-85,6 sn, −14,2 LUFS. qa 0 hata, 8 uyarı: hız 2,56 kelime/sn (kullanıcı onaylı) ve 7 "sonu kesik" (seçilen ana
-okumalar). Efektler 2026-12-13'te MOSS'a geçti (aşağıda "Kanal sesi ve efektler"); `out/temassiz-kart.mp4` hâlâ
-eski ElevenLabs efektleriyle, bir sonraki render'da yenilenir.
+**Gerçek sesi alan:** temassiz-kart (2026-12-12, VoxCPM2 `anlatici-b4`, Durak 2 onaylandı). 2026-12-13'te ×1,08 ve
+MOSS efektleriyle yeniden: `out/temassiz-kart.mp4`, 79,9 sn, −14,3 LUFS. qa 0 hata, 5 "sonu kesik"/tonlama uyarısı
+(ana okumalar, kullanıcı kararı); hız 2,74 kelime/sn, uyarı kalktı.
 
 ## Metin kalitesi (2026-11-27, `feat/metin-kalitesi`)
 
@@ -421,7 +420,7 @@ Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video ge
    referansı yenilenir (önce/sonra göster, onayla):
    `npm run stills -- gps-pilot --every 10 --out out/baseline/frames` ve
    `npm run render -- gps-pilot && cp out/gps-pilot.mp4 out/baseline/gps-pilot.mp4`.
-4. EKG'nin sesli render'ı `~/Desktop/ekg.mp4`'e kopyalanır. Şu anki kopya sessiz render (2026-11-24).
+4. EKG'nin sesli render'ı `~/Desktop/ekg.mp4`'e kopyalandı (2026-12-13, VoxCPM ×1,08, MOSS efektleri).
 
 ## Kanal sesi ve efektler (2026-12-12/13, `feat/kanal-sesi`)
 
@@ -448,11 +447,17 @@ Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video ge
 - **gps-pilot referansı (kullanıcı onayı 2026-12-13):** yeni efektlerle render. Görüntü aynı: 900 kare SSIM
   1,000000, video akışı bayt bayt aynı; 90 referans kare SSIM 1,00000. `out/baseline/gps-pilot.mp4` yenilendi,
   eskisi `out/baseline-2026-11-24-elevenlabs-sfx/`.
-- **Sıradaki (kullanıcının sırası):**
-  1. Temassız kart ×1,08: yalnız zamanlama (ses, `timing.json`, cümleye bağlı anlar, qa-layout).
-  2. EKG ve GPS gerçek ses (ana okumalar önbellekte).
-  3. Üç video için bir render ve tam qa.
-  4. `feat/kanal-sesi` PR'ı; merge'den önce kullanıcıya sor.
+- **Gerçek ses ve render (2026-12-13, kullanıcının sırasıyla):**
+  - Temassız kart ×1,08 (`5bdfe04`): 85,6 → 79,9 sn. Bu hızda işaretlenen 7, 14, 22. cümle de ana okumada
+    (kullanıcı kararı 2026-12-12). qa-layout temiz; render + tam qa 0 hata, 5 tonlama uyarısı.
+  - EKG ve GPS (`6794df1`): şablonun sesi, `--widen`; EKG 64,4 → 67,2 sn, GPS 60 → 60,8 sn. İşaretli cümlelerde
+    betik alternatif seçti (EKG 4, 9, 12; GPS 2, 6, 7, 14): `npm run review -- <slug>`. Düzeltmeler (run-log):
+    EKG kamera sırası (+0,1 sn), "KALBİN SAATİ" etiketi öne, dalış sonrası tutuşa yavaş yaklaşma (donma); GPS
+    uydusu inişte sayacın altından geçmesin diye inişin başında solar.
+  - Tam qa: EKG 0 hata, 6 uyarı; GPS 0 hata, 5 uyarı (kenar, "yukarı" bağlamı, tonlama; kenar ve bağlam önceden de
+    vardı). Loudness −14,3 / −14,2 LUFS.
+  - Bekleyen: EKG ve GPS için Durak 2 onayı (sonra taslak listesinden çıkar), `feat/kanal-sesi` PR'ı; merge'den
+    önce kullanıcıya sor.
 
 ## Görsel pilot: Blender + Remotion (yalnız plan, 2026-12-12; kod yok)
 
