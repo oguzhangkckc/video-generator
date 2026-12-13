@@ -1,17 +1,17 @@
 {
   "title": "Telefonun yerini nasıl biliyor?",
   "lang": "tr",
-  "durationSec": 60,
+  "durationSec": 60.8,
   "voiceover": {
     "sections": [
       {
         "id": "kanca",
-        "window": [0, 5.58],
+        "window": [0, 5.17],
         "phrases": ["Cebinde uydu alıcısı var,", "ama uydular seni görmüyor.", "Yerini nasıl biliyor?"]
       },
       {
         "id": "uydular",
-        "window": [5.58, 15.94],
+        "window": [5.51, 14.99],
         "phrases": [
           "Yirmi bin kilometre yukarıda",
           "otuzdan fazla uydu dönüyor.",
@@ -22,7 +22,7 @@
       },
       {
         "id": "uzaklik",
-        "window": [15.94, 27.68],
+        "window": [15.34, 27.73],
         "phrases": [
           "Fısıltı ışık hızıyla geliyor;",
           "sana yetmiş milisaniyede ulaşıyor.",
@@ -35,7 +35,7 @@
       },
       {
         "id": "kesisme",
-        "window": [27.68, 45.87],
+        "window": [28.07, 47.03],
         "phrases": [
           "Tek bir uzaklık yetmez:",
           "seni dev bir kürenin",
@@ -52,7 +52,7 @@
       },
       {
         "id": "final",
-        "window": [45.87, 56.55],
+        "window": [47.38, 59.23],
         "phrases": [
           "Dört küre tek noktada buluşuyor:",
           "sen tam oradasın.",
@@ -63,7 +63,7 @@
         ]
       }
     ],
-    "tts": { "provider": "say", "voice": "Yelda" }
+    "tts": { "provider": "voxcpm", "voice": "anlatici-b4", "tempo": 1.08 }
   },
   "marks": {
     "rise": [{ "cue": "Yirmi bin", "offset": -0.6 }, { "cue": "Yirmi bin", "offset": 0.2 }],
@@ -151,7 +151,7 @@
       "hero": {
         "visible": {
           "in": [{ "cue": "otuzdan", "offset": -0.3 }, { "cue": "otuzdan", "offset": 0.7 }],
-          "out": [{ "cue": "sana yetmiş" }, { "cue": "sana yetmiş", "offset": 0.8 }]
+          "out": [{ "cue": "Fısıltı", "offset": 0.05 }, { "cue": "Fısıltı", "offset": 0.35 }]
         }
       },
       "flash": { "at": "@signal" },
@@ -1578,12 +1578,7 @@
     }
   ],
   "credits": [
-    {
-      "item": "Seslendirme (taslak): macOS say, Yelda",
-      "kind": "voice",
-      "author": "Apple",
-      "license": "macOS sistem sesi; yalnız zamanlama taslağı, yayınlanmaz"
-    },
+    { "item": "Seslendirme: VoxCPM2 (yapay ses)", "kind": "voice", "author": "OpenBMB", "license": "Apache-2.0" },
     {
       "item": "Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, space, ping, rise, lock, pulse, typing, confirm, tick, dive, land, error, glitch",
       "kind": "sfx",
