@@ -1,1366 +1,1366 @@
 {
-  "source": "voxcpm:anlatici-b4",
+  "source": "voxcpm:anlatici-b4 ×1.08",
   "audio": "videos/temassiz-kart/vo.wav",
   "phrases": [
     {
       "text": "Temassız kartında pil yok.",
       "start": 0.2,
-      "end": 1.85
+      "end": 1.72
     },
     {
       "text": "Kendi vericisi de yok.",
-      "start": 2.48,
-      "end": 3.63
+      "start": 2.32,
+      "end": 3.38
     },
     {
       "text": "Kart okuyucuya nasıl cevap veriyor?",
-      "start": 4.43,
-      "end": 6.38
+      "start": 4.12,
+      "end": 5.94
     },
     {
       "text": "Kasadaki okuyucunun içinde bir tel bobin var.",
-      "start": 7.19,
-      "end": 9.89
+      "start": 6.75,
+      "end": 9.24
     },
     {
       "text": "Bobin, mıknatıs gibi bir alan yayıyor;",
-      "start": 10.43,
-      "end": 12.84
+      "start": 9.77,
+      "end": 12.01
     },
     {
       "text": "alanın yönü saniyede milyonlarca kez değişiyor.",
-      "start": 13.28,
-      "end": 16.02
+      "start": 12.4,
+      "end": 14.96
     },
     {
       "text": "Kartının içinde, kenarı boyunca",
-      "start": 16.54,
-      "end": 18.55
+      "start": 15.47,
+      "end": 17.33
     },
     {
       "text": "ince telden birkaç halka var.",
-      "start": 18.83,
-      "end": 20.56
+      "start": 17.6,
+      "end": 19.2
     },
     {
       "text": "Değişen alan bu halkalardan geçince",
-      "start": 21.18,
-      "end": 23.28
+      "start": 19.75,
+      "end": 21.71
     },
     {
       "text": "telde elektrik akmaya başlıyor.",
-      "start": 23.5,
-      "end": 25.25
+      "start": 21.91,
+      "end": 23.55
     },
     {
       "text": "Telefonunun kablosuz şarjı da",
-      "start": 25.94,
-      "end": 27.64
+      "start": 24.17,
+      "end": 25.74
     },
     {
       "text": "böyle çalışıyor.",
-      "start": 27.64,
-      "end": 28.52
+      "start": 25.74,
+      "end": 26.57
     },
     {
       "text": "Çip bu elektrikle uyanıyor.",
-      "start": 29.03,
-      "end": 30.62
+      "start": 27.06,
+      "end": 28.55
     },
     {
       "text": "Okuyucu önce soruyor:",
-      "start": 31.35,
-      "end": 32.49
+      "start": 29.27,
+      "end": 30.34
     },
     {
       "text": "“Orada bir kart var mı?”",
-      "start": 33.21,
-      "end": 34.38
+      "start": 31.01,
+      "end": 32.09
     },
     {
       "text": "Fenerle Mors alfabesi çakar gibi,",
-      "start": 35.22,
-      "end": 37.57
+      "start": 32.89,
+      "end": 35.07
     },
     {
       "text": "alanını bir anlığına kısıp açıyor.",
-      "start": 37.88,
-      "end": 39.77
+      "start": 35.34,
+      "end": 37.1
     },
     {
       "text": "Kart bu kısa kararmaları okuyor.",
-      "start": 40.37,
-      "end": 42.13
+      "start": 37.67,
+      "end": 39.3
     },
     {
       "text": "Cevap sırası kartta;",
-      "start": 42.86,
-      "end": 44.1
+      "start": 40.03,
+      "end": 41.18
     },
     {
       "text": "ama kartın kısacak bir alanı yok.",
-      "start": 44.61,
-      "end": 46.59
+      "start": 41.66,
+      "end": 43.5
     },
     {
       "text": "Bunun yerine okuyucunun alanını kullanıyor.",
-      "start": 47.33,
-      "end": 49.67
+      "start": 44.19,
+      "end": 46.36
     },
     {
       "text": "Çipte minicik bir elektrik düğmesi var.",
-      "start": 50.28,
-      "end": 52.61
+      "start": 46.93,
+      "end": 49.09
     },
     {
       "text": "Kart düğmeye basınca",
-      "start": 53.18,
-      "end": 54.3
+      "start": 49.64,
+      "end": 50.7
     },
     {
       "text": "alandan daha çok enerji çekiyor;",
-      "start": 54.37,
-      "end": 56.14
+      "start": 50.7,
+      "end": 52.4
     },
     {
       "text": "okuyucuya yük oluyor.",
-      "start": 56.46,
-      "end": 57.76
+      "start": 52.7,
+      "end": 53.91
     },
     {
       "text": "Alan bir an zayıflıyor:",
-      "start": 58.29,
-      "end": 59.61
+      "start": 54.4,
+      "end": 55.64
     },
     {
       "text": "ütüyü prize taktığında",
-      "start": 60.1,
-      "end": 61.45
+      "start": 56.08,
+      "end": 57.33
     },
     {
       "text": "lambanın titremesi gibi.",
-      "start": 61.45,
-      "end": 62.72
+      "start": 57.33,
+      "end": 58.52
     },
     {
       "text": "Kart da bu düğmeye Mors gibi basıp bırakıyor;",
-      "start": 63.32,
-      "end": 66.14
+      "start": 59.06,
+      "end": 61.7
     },
     {
       "text": "okuyucu her titremeyi",
-      "start": 66.34,
-      "end": 67.69
+      "start": 61.9,
+      "end": 63.15
     },
     {
       "text": "kendi bobininde hissediyor.",
-      "start": 67.69,
-      "end": 69.04
+      "start": 63.15,
+      "end": 64.41
     },
     {
       "text": "Kartın cevabı bu titremelerde saklı.",
-      "start": 69.94,
-      "end": 72.1
+      "start": 65.22,
+      "end": 67.22
     },
     {
       "text": "Okuyucu aslında kartı değil,",
-      "start": 72.68,
-      "end": 74.19
+      "start": 67.75,
+      "end": 69.17
     },
     {
       "text": "kendi alanını dinliyor.",
-      "start": 74.5,
-      "end": 75.75
+      "start": 69.46,
+      "end": 70.61
     },
     {
       "text": "Yani kartın kendi feneri yok;",
-      "start": 76.48,
-      "end": 78.26
+      "start": 71.34,
+      "end": 73.01
     },
     {
       "text": "okuyucuya bir yük olup",
-      "start": 78.51,
-      "end": 79.88
+      "start": 73.25,
+      "end": 74.51
     },
     {
       "text": "bir hafifleyerek cevap veriyor.",
-      "start": 80,
-      "end": 81.61
+      "start": 74.62,
+      "end": 76.13
     },
     {
       "text": "Bunun adı yük modülasyonu.",
-      "start": 82.33,
-      "end": 83.82
+      "start": 76.8,
+      "end": 78.17
     }
   ],
   "words": [
     {
       "text": "Temassız",
-      "startMs": 245,
-      "endMs": 705,
-      "timestampMs": 475,
+      "startMs": 238,
+      "endMs": 664,
+      "timestampMs": 451,
       "confidence": null
     },
     {
       "text": "kartında",
-      "startMs": 825,
-      "endMs": 1225,
-      "timestampMs": 1025,
+      "startMs": 775,
+      "endMs": 1145,
+      "timestampMs": 960,
       "confidence": null
     },
     {
       "text": "pil",
-      "startMs": 1425,
-      "endMs": 1565,
-      "timestampMs": 1495,
+      "startMs": 1331,
+      "endMs": 1460,
+      "timestampMs": 1395,
       "confidence": null
     },
     {
       "text": "yok.",
-      "startMs": 1665,
-      "endMs": 1885,
-      "timestampMs": 1775,
+      "startMs": 1553,
+      "endMs": 1756,
+      "timestampMs": 1655,
       "confidence": null
     },
     {
       "text": "Kendi",
-      "startMs": 2480,
-      "endMs": 2765,
-      "timestampMs": 2622,
+      "startMs": 2320,
+      "endMs": 2582,
+      "timestampMs": 2451,
       "confidence": null
     },
     {
       "text": "vericisi",
-      "startMs": 2825,
-      "endMs": 3225,
-      "timestampMs": 3025,
+      "startMs": 2638,
+      "endMs": 3008,
+      "timestampMs": 2823,
       "confidence": null
     },
     {
       "text": "de",
-      "startMs": 3225,
-      "endMs": 3365,
+      "startMs": 3008,
+      "endMs": 3138,
+      "timestampMs": 3073,
+      "confidence": null
+    },
+    {
+      "text": "yok.",
+      "startMs": 3175,
+      "endMs": 3415,
       "timestampMs": 3295,
       "confidence": null
     },
     {
-      "text": "yok.",
-      "startMs": 3405,
-      "endMs": 3665,
-      "timestampMs": 3535,
-      "confidence": null
-    },
-    {
       "text": "Kart",
-      "startMs": 4505,
-      "endMs": 4645,
-      "timestampMs": 4575,
+      "startMs": 4188,
+      "endMs": 4317,
+      "timestampMs": 4253,
       "confidence": null
     },
     {
       "text": "okuyucuya",
-      "startMs": 4745,
-      "endMs": 5265,
-      "timestampMs": 5005,
+      "startMs": 4410,
+      "endMs": 4891,
+      "timestampMs": 4651,
       "confidence": null
     },
     {
       "text": "nasıl",
-      "startMs": 5405,
-      "endMs": 5545,
-      "timestampMs": 5475,
+      "startMs": 5021,
+      "endMs": 5151,
+      "timestampMs": 5086,
       "confidence": null
     },
     {
       "text": "cevap",
-      "startMs": 5665,
-      "endMs": 5925,
-      "timestampMs": 5795,
+      "startMs": 5262,
+      "endMs": 5503,
+      "timestampMs": 5382,
       "confidence": null
     },
     {
       "text": "veriyor?",
-      "startMs": 5965,
-      "endMs": 6405,
-      "timestampMs": 6185,
+      "startMs": 5540,
+      "endMs": 5947,
+      "timestampMs": 5743,
       "confidence": null
     },
     {
       "text": "Kasadaki",
-      "startMs": 7310,
-      "endMs": 7710,
-      "timestampMs": 7510,
+      "startMs": 6845,
+      "endMs": 7216,
+      "timestampMs": 7031,
       "confidence": null
     },
     {
       "text": "okuyucunun",
-      "startMs": 7810,
-      "endMs": 8310,
-      "timestampMs": 8060,
+      "startMs": 7308,
+      "endMs": 7771,
+      "timestampMs": 7540,
       "confidence": null
     },
     {
       "text": "içinde",
-      "startMs": 8370,
-      "endMs": 8670,
-      "timestampMs": 8520,
+      "startMs": 7827,
+      "endMs": 8105,
+      "timestampMs": 7966,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 8790,
-      "endMs": 8930,
-      "timestampMs": 8860,
+      "startMs": 8216,
+      "endMs": 8345,
+      "timestampMs": 8281,
       "confidence": null
     },
     {
       "text": "tel",
-      "startMs": 9110,
-      "endMs": 9250,
-      "timestampMs": 9180,
+      "startMs": 8512,
+      "endMs": 8642,
+      "timestampMs": 8577,
       "confidence": null
     },
     {
       "text": "bobin",
-      "startMs": 9330,
-      "endMs": 9590,
-      "timestampMs": 9460,
+      "startMs": 8716,
+      "endMs": 8956,
+      "timestampMs": 8836,
       "confidence": null
     },
     {
       "text": "var.",
-      "startMs": 9650,
-      "endMs": 9930,
-      "timestampMs": 9790,
+      "startMs": 9012,
+      "endMs": 9271,
+      "timestampMs": 9142,
       "confidence": null
     },
     {
       "text": "Bobin,",
-      "startMs": 10555,
-      "endMs": 11175,
-      "timestampMs": 10865,
+      "startMs": 9884,
+      "endMs": 10458,
+      "timestampMs": 10171,
       "confidence": null
     },
     {
       "text": "mıknatıs",
-      "startMs": 11075,
-      "endMs": 11615,
-      "timestampMs": 11345,
+      "startMs": 10365,
+      "endMs": 10865,
+      "timestampMs": 10615,
       "confidence": null
     },
     {
       "text": "gibi",
-      "startMs": 11675,
-      "endMs": 11815,
-      "timestampMs": 11745,
+      "startMs": 10921,
+      "endMs": 11050,
+      "timestampMs": 10985,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 11915,
-      "endMs": 12055,
-      "timestampMs": 11985,
+      "startMs": 11143,
+      "endMs": 11272,
+      "timestampMs": 11208,
       "confidence": null
     },
     {
       "text": "alan",
-      "startMs": 12215,
-      "endMs": 12355,
-      "timestampMs": 12285,
+      "startMs": 11421,
+      "endMs": 11550,
+      "timestampMs": 11485,
       "confidence": null
     },
     {
       "text": "yayıyor;",
-      "startMs": 12375,
-      "endMs": 13315,
-      "timestampMs": 12845,
+      "startMs": 11569,
+      "endMs": 12439,
+      "timestampMs": 12004,
       "confidence": null
     },
     {
       "text": "alanın",
-      "startMs": 13275,
-      "endMs": 13595,
-      "timestampMs": 13435,
+      "startMs": 12402,
+      "endMs": 12698,
+      "timestampMs": 12550,
       "confidence": null
     },
     {
       "text": "yönü",
-      "startMs": 13635,
-      "endMs": 13935,
-      "timestampMs": 13785,
+      "startMs": 12735,
+      "endMs": 13013,
+      "timestampMs": 12874,
       "confidence": null
     },
     {
       "text": "saniyede",
-      "startMs": 13935,
-      "endMs": 14455,
-      "timestampMs": 14195,
+      "startMs": 13013,
+      "endMs": 13495,
+      "timestampMs": 13254,
       "confidence": null
     },
     {
       "text": "milyonlarca",
-      "startMs": 14615,
-      "endMs": 15195,
-      "timestampMs": 14905,
+      "startMs": 13643,
+      "endMs": 14180,
+      "timestampMs": 13911,
       "confidence": null
     },
     {
       "text": "kez",
-      "startMs": 15215,
-      "endMs": 15435,
-      "timestampMs": 15325,
+      "startMs": 14198,
+      "endMs": 14402,
+      "timestampMs": 14300,
       "confidence": null
     },
     {
       "text": "değişiyor.",
-      "startMs": 15515,
-      "endMs": 16015,
-      "timestampMs": 15765,
+      "startMs": 14476,
+      "endMs": 14939,
+      "timestampMs": 14708,
       "confidence": null
     },
     {
       "text": "Kartının",
-      "startMs": 16605,
-      "endMs": 17085,
-      "timestampMs": 16845,
+      "startMs": 15528,
+      "endMs": 15972,
+      "timestampMs": 15750,
       "confidence": null
     },
     {
       "text": "içinde,",
-      "startMs": 16965,
-      "endMs": 17585,
-      "timestampMs": 17275,
+      "startMs": 15861,
+      "endMs": 16435,
+      "timestampMs": 16148,
       "confidence": null
     },
     {
       "text": "kenarı",
-      "startMs": 17725,
-      "endMs": 18025,
-      "timestampMs": 17875,
+      "startMs": 16565,
+      "endMs": 16843,
+      "timestampMs": 16704,
       "confidence": null
     },
     {
       "text": "boyunca",
-      "startMs": 18085,
-      "endMs": 18485,
-      "timestampMs": 18285,
+      "startMs": 16898,
+      "endMs": 17269,
+      "timestampMs": 17084,
       "confidence": null
     },
     {
       "text": "ince",
-      "startMs": 18830,
-      "endMs": 19165,
-      "timestampMs": 18998,
+      "startMs": 17595,
+      "endMs": 17898,
+      "timestampMs": 17747,
       "confidence": null
     },
     {
       "text": "telden",
-      "startMs": 19185,
-      "endMs": 19505,
-      "timestampMs": 19345,
+      "startMs": 17917,
+      "endMs": 18213,
+      "timestampMs": 18065,
       "confidence": null
     },
     {
       "text": "birkaç",
-      "startMs": 19625,
-      "endMs": 19985,
-      "timestampMs": 19805,
+      "startMs": 18324,
+      "endMs": 18658,
+      "timestampMs": 18491,
       "confidence": null
     },
     {
       "text": "halka",
-      "startMs": 20005,
-      "endMs": 20305,
-      "timestampMs": 20155,
+      "startMs": 18676,
+      "endMs": 18954,
+      "timestampMs": 18815,
       "confidence": null
     },
     {
       "text": "var.",
-      "startMs": 20365,
-      "endMs": 20585,
-      "timestampMs": 20475,
+      "startMs": 19009,
+      "endMs": 19213,
+      "timestampMs": 19111,
       "confidence": null
     },
     {
       "text": "Değişen",
-      "startMs": 21180,
-      "endMs": 21600,
-      "timestampMs": 21390,
+      "startMs": 19762,
+      "endMs": 20151,
+      "timestampMs": 19957,
       "confidence": null
     },
     {
       "text": "alan",
-      "startMs": 21700,
-      "endMs": 21840,
-      "timestampMs": 21770,
+      "startMs": 20244,
+      "endMs": 20373,
+      "timestampMs": 20308,
       "confidence": null
     },
     {
       "text": "bu",
-      "startMs": 21900,
-      "endMs": 22040,
-      "timestampMs": 21970,
+      "startMs": 20429,
+      "endMs": 20558,
+      "timestampMs": 20494,
       "confidence": null
     },
     {
       "text": "halkalardan",
-      "startMs": 22060,
-      "endMs": 22700,
-      "timestampMs": 22380,
+      "startMs": 20577,
+      "endMs": 21170,
+      "timestampMs": 20873,
       "confidence": null
     },
     {
       "text": "geçince",
-      "startMs": 22800,
-      "endMs": 23220,
-      "timestampMs": 23010,
+      "startMs": 21262,
+      "endMs": 21651,
+      "timestampMs": 21457,
       "confidence": null
     },
     {
       "text": "telde",
-      "startMs": 23540,
-      "endMs": 23820,
-      "timestampMs": 23680,
+      "startMs": 21947,
+      "endMs": 22207,
+      "timestampMs": 22077,
       "confidence": null
     },
     {
       "text": "elektrik",
-      "startMs": 23980,
-      "endMs": 24300,
-      "timestampMs": 24140,
+      "startMs": 22355,
+      "endMs": 22651,
+      "timestampMs": 22503,
       "confidence": null
     },
     {
       "text": "akmaya",
-      "startMs": 24340,
-      "endMs": 24660,
-      "timestampMs": 24500,
+      "startMs": 22688,
+      "endMs": 22984,
+      "timestampMs": 22836,
       "confidence": null
     },
     {
       "text": "başlıyor.",
-      "startMs": 24740,
-      "endMs": 25280,
-      "timestampMs": 25010,
+      "startMs": 23058,
+      "endMs": 23558,
+      "timestampMs": 23308,
       "confidence": null
     },
     {
       "text": "Telefonunun",
-      "startMs": 26035,
-      "endMs": 26555,
-      "timestampMs": 26295,
+      "startMs": 24259,
+      "endMs": 24741,
+      "timestampMs": 24500,
       "confidence": null
     },
     {
       "text": "kablosuz",
-      "startMs": 26695,
-      "endMs": 27135,
-      "timestampMs": 26915,
+      "startMs": 24870,
+      "endMs": 25278,
+      "timestampMs": 25074,
       "confidence": null
     },
     {
       "text": "şarjı",
-      "startMs": 27175,
-      "endMs": 27515,
-      "timestampMs": 27345,
+      "startMs": 25315,
+      "endMs": 25630,
+      "timestampMs": 25472,
       "confidence": null
     },
     {
       "text": "da",
-      "startMs": 27475,
-      "endMs": 27615,
-      "timestampMs": 27545,
+      "startMs": 25593,
+      "endMs": 25722,
+      "timestampMs": 25657,
       "confidence": null
     },
     {
       "text": "böyle",
-      "startMs": 27655,
-      "endMs": 27895,
-      "timestampMs": 27775,
+      "startMs": 25759,
+      "endMs": 25981,
+      "timestampMs": 25870,
       "confidence": null
     },
     {
       "text": "çalışıyor.",
-      "startMs": 27935,
-      "endMs": 28515,
-      "timestampMs": 28225,
+      "startMs": 26018,
+      "endMs": 26555,
+      "timestampMs": 26287,
       "confidence": null
     },
     {
       "text": "Çip",
-      "startMs": 29030,
-      "endMs": 29230,
-      "timestampMs": 29130,
+      "startMs": 27060,
+      "endMs": 27249,
+      "timestampMs": 27155,
       "confidence": null
     },
     {
       "text": "bu",
-      "startMs": 29310,
-      "endMs": 29450,
-      "timestampMs": 29380,
+      "startMs": 27323,
+      "endMs": 27453,
+      "timestampMs": 27388,
       "confidence": null
     },
     {
       "text": "elektrikle",
-      "startMs": 29630,
-      "endMs": 30070,
-      "timestampMs": 29850,
+      "startMs": 27620,
+      "endMs": 28027,
+      "timestampMs": 27823,
       "confidence": null
     },
     {
       "text": "uyanıyor.",
-      "startMs": 30070,
-      "endMs": 30630,
-      "timestampMs": 30350,
+      "startMs": 28027,
+      "endMs": 28546,
+      "timestampMs": 28286,
       "confidence": null
     },
     {
       "text": "Okuyucu",
-      "startMs": 31345,
-      "endMs": 31765,
-      "timestampMs": 31555,
+      "startMs": 29271,
+      "endMs": 29660,
+      "timestampMs": 29465,
       "confidence": null
     },
     {
       "text": "önce",
-      "startMs": 31805,
-      "endMs": 31945,
-      "timestampMs": 31875,
+      "startMs": 29697,
+      "endMs": 29826,
+      "timestampMs": 29762,
       "confidence": null
     },
     {
       "text": "soruyor:",
-      "startMs": 32105,
-      "endMs": 32725,
-      "timestampMs": 32415,
+      "startMs": 29975,
+      "endMs": 30549,
+      "timestampMs": 30262,
       "confidence": null
     },
     {
       "text": "“Orada",
-      "startMs": 33215,
-      "endMs": 33465,
-      "timestampMs": 33340,
+      "startMs": 31005,
+      "endMs": 31234,
+      "timestampMs": 31119,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 33545,
-      "endMs": 33685,
-      "timestampMs": 33615,
+      "startMs": 31308,
+      "endMs": 31438,
+      "timestampMs": 31373,
       "confidence": null
     },
     {
       "text": "kart",
-      "startMs": 33825,
-      "endMs": 33965,
-      "timestampMs": 33895,
+      "startMs": 31567,
+      "endMs": 31697,
+      "timestampMs": 31632,
       "confidence": null
     },
     {
       "text": "var",
-      "startMs": 34025,
-      "endMs": 34165,
-      "timestampMs": 34095,
+      "startMs": 31752,
+      "endMs": 31882,
+      "timestampMs": 31817,
       "confidence": null
     },
     {
       "text": "mı?”",
-      "startMs": 34205,
-      "endMs": 34405,
-      "timestampMs": 34305,
+      "startMs": 31919,
+      "endMs": 32104,
+      "timestampMs": 32012,
       "confidence": null
     },
     {
       "text": "Fenerle",
-      "startMs": 35220,
-      "endMs": 35675,
-      "timestampMs": 35448,
+      "startMs": 32890,
+      "endMs": 33305,
+      "timestampMs": 33098,
       "confidence": null
     },
     {
       "text": "Mors",
-      "startMs": 35755,
-      "endMs": 36055,
-      "timestampMs": 35905,
+      "startMs": 33380,
+      "endMs": 33657,
+      "timestampMs": 33518,
       "confidence": null
     },
     {
       "text": "alfabesi",
-      "startMs": 36075,
-      "endMs": 36595,
-      "timestampMs": 36335,
+      "startMs": 33676,
+      "endMs": 34157,
+      "timestampMs": 33917,
       "confidence": null
     },
     {
       "text": "çakar",
-      "startMs": 36815,
-      "endMs": 37215,
-      "timestampMs": 37015,
+      "startMs": 34361,
+      "endMs": 34731,
+      "timestampMs": 34546,
       "confidence": null
     },
     {
       "text": "gibi,",
-      "startMs": 37315,
-      "endMs": 37455,
-      "timestampMs": 37385,
+      "startMs": 34824,
+      "endMs": 34954,
+      "timestampMs": 34889,
       "confidence": null
     },
     {
       "text": "alanını",
-      "startMs": 37895,
-      "endMs": 38275,
-      "timestampMs": 38085,
+      "startMs": 35361,
+      "endMs": 35713,
+      "timestampMs": 35537,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 38375,
-      "endMs": 38515,
-      "timestampMs": 38445,
+      "startMs": 35805,
+      "endMs": 35935,
+      "timestampMs": 35870,
       "confidence": null
     },
     {
       "text": "anlığına",
-      "startMs": 38575,
-      "endMs": 38995,
-      "timestampMs": 38785,
+      "startMs": 35991,
+      "endMs": 36380,
+      "timestampMs": 36185,
       "confidence": null
     },
     {
       "text": "kısıp",
-      "startMs": 38975,
-      "endMs": 39335,
-      "timestampMs": 39155,
+      "startMs": 36361,
+      "endMs": 36694,
+      "timestampMs": 36528,
       "confidence": null
     },
     {
       "text": "açıyor.",
-      "startMs": 39355,
-      "endMs": 39795,
-      "timestampMs": 39575,
+      "startMs": 36713,
+      "endMs": 37120,
+      "timestampMs": 36917,
       "confidence": null
     },
     {
       "text": "Kart",
-      "startMs": 40455,
-      "endMs": 40595,
-      "timestampMs": 40525,
+      "startMs": 37741,
+      "endMs": 37871,
+      "timestampMs": 37806,
       "confidence": null
     },
     {
       "text": "bu",
-      "startMs": 40655,
-      "endMs": 40795,
-      "timestampMs": 40725,
+      "startMs": 37927,
+      "endMs": 38056,
+      "timestampMs": 37991,
       "confidence": null
     },
     {
       "text": "kısa",
-      "startMs": 40795,
-      "endMs": 41075,
-      "timestampMs": 40935,
+      "startMs": 38056,
+      "endMs": 38316,
+      "timestampMs": 38186,
       "confidence": null
     },
     {
       "text": "kararmaları",
-      "startMs": 41155,
-      "endMs": 41675,
-      "timestampMs": 41415,
+      "startMs": 38390,
+      "endMs": 38871,
+      "timestampMs": 38630,
       "confidence": null
     },
     {
       "text": "okuyor.",
-      "startMs": 41735,
-      "endMs": 42135,
-      "timestampMs": 41935,
+      "startMs": 38927,
+      "endMs": 39297,
+      "timestampMs": 39112,
       "confidence": null
     },
     {
       "text": "Cevap",
-      "startMs": 42925,
-      "endMs": 43265,
-      "timestampMs": 43095,
+      "startMs": 40096,
+      "endMs": 40411,
+      "timestampMs": 40254,
       "confidence": null
     },
     {
       "text": "sırası",
-      "startMs": 43285,
-      "endMs": 43645,
-      "timestampMs": 43465,
+      "startMs": 40429,
+      "endMs": 40763,
+      "timestampMs": 40596,
       "confidence": null
     },
     {
       "text": "kartta;",
-      "startMs": 43745,
-      "endMs": 44345,
-      "timestampMs": 44045,
+      "startMs": 40855,
+      "endMs": 41411,
+      "timestampMs": 41133,
       "confidence": null
     },
     {
       "text": "ama",
-      "startMs": 44645,
-      "endMs": 44785,
-      "timestampMs": 44715,
+      "startMs": 41689,
+      "endMs": 41818,
+      "timestampMs": 41754,
       "confidence": null
     },
     {
       "text": "kartın",
-      "startMs": 44965,
-      "endMs": 45225,
-      "timestampMs": 45095,
+      "startMs": 41985,
+      "endMs": 42226,
+      "timestampMs": 42105,
       "confidence": null
     },
     {
       "text": "kısacak",
-      "startMs": 45225,
-      "endMs": 45725,
-      "timestampMs": 45475,
+      "startMs": 42226,
+      "endMs": 42689,
+      "timestampMs": 42457,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 45785,
-      "endMs": 45925,
-      "timestampMs": 45855,
+      "startMs": 42744,
+      "endMs": 42874,
+      "timestampMs": 42809,
       "confidence": null
     },
     {
       "text": "alanı",
-      "startMs": 46005,
-      "endMs": 46265,
-      "timestampMs": 46135,
+      "startMs": 42948,
+      "endMs": 43189,
+      "timestampMs": 43068,
       "confidence": null
     },
     {
       "text": "yok.",
-      "startMs": 46385,
-      "endMs": 46605,
-      "timestampMs": 46495,
+      "startMs": 43300,
+      "endMs": 43504,
+      "timestampMs": 43402,
       "confidence": null
     },
     {
       "text": "Bunun",
-      "startMs": 47460,
-      "endMs": 47600,
-      "timestampMs": 47530,
+      "startMs": 44305,
+      "endMs": 44435,
+      "timestampMs": 44370,
       "confidence": null
     },
     {
       "text": "yerine",
-      "startMs": 47660,
-      "endMs": 47980,
-      "timestampMs": 47820,
+      "startMs": 44490,
+      "endMs": 44786,
+      "timestampMs": 44638,
       "confidence": null
     },
     {
       "text": "okuyucunun",
-      "startMs": 48080,
-      "endMs": 48560,
-      "timestampMs": 48320,
+      "startMs": 44879,
+      "endMs": 45323,
+      "timestampMs": 45101,
       "confidence": null
     },
     {
       "text": "alanını",
-      "startMs": 48700,
-      "endMs": 49040,
-      "timestampMs": 48870,
+      "startMs": 45453,
+      "endMs": 45768,
+      "timestampMs": 45611,
       "confidence": null
     },
     {
       "text": "kullanıyor.",
-      "startMs": 49180,
-      "endMs": 49680,
-      "timestampMs": 49430,
+      "startMs": 45898,
+      "endMs": 46361,
+      "timestampMs": 46129,
       "confidence": null
     },
     {
       "text": "Çipte",
-      "startMs": 50275,
-      "endMs": 50700,
-      "timestampMs": 50488,
+      "startMs": 46925,
+      "endMs": 47316,
+      "timestampMs": 47120,
       "confidence": null
     },
     {
       "text": "minicik",
-      "startMs": 50860,
-      "endMs": 51220,
-      "timestampMs": 51040,
+      "startMs": 47464,
+      "endMs": 47797,
+      "timestampMs": 47630,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 51260,
-      "endMs": 51400,
-      "timestampMs": 51330,
+      "startMs": 47834,
+      "endMs": 47964,
+      "timestampMs": 47899,
       "confidence": null
     },
     {
       "text": "elektrik",
-      "startMs": 51600,
-      "endMs": 51880,
-      "timestampMs": 51740,
+      "startMs": 48149,
+      "endMs": 48408,
+      "timestampMs": 48279,
       "confidence": null
     },
     {
       "text": "düğmesi",
-      "startMs": 51880,
-      "endMs": 52320,
-      "timestampMs": 52100,
+      "startMs": 48408,
+      "endMs": 48816,
+      "timestampMs": 48612,
       "confidence": null
     },
     {
       "text": "var.",
-      "startMs": 52420,
-      "endMs": 52680,
-      "timestampMs": 52550,
+      "startMs": 48908,
+      "endMs": 49149,
+      "timestampMs": 49029,
       "confidence": null
     },
     {
       "text": "Kart",
-      "startMs": 53235,
-      "endMs": 53375,
-      "timestampMs": 53305,
+      "startMs": 49705,
+      "endMs": 49835,
+      "timestampMs": 49770,
       "confidence": null
     },
     {
       "text": "düğmeye",
-      "startMs": 53375,
-      "endMs": 53755,
-      "timestampMs": 53565,
+      "startMs": 49835,
+      "endMs": 50187,
+      "timestampMs": 50011,
       "confidence": null
     },
     {
       "text": "basınca",
-      "startMs": 53875,
-      "endMs": 54235,
-      "timestampMs": 54055,
+      "startMs": 50298,
+      "endMs": 50631,
+      "timestampMs": 50465,
       "confidence": null
     },
     {
       "text": "alandan",
-      "startMs": 54375,
-      "endMs": 54695,
-      "timestampMs": 54535,
+      "startMs": 50761,
+      "endMs": 51057,
+      "timestampMs": 50909,
       "confidence": null
     },
     {
       "text": "daha",
-      "startMs": 54835,
-      "endMs": 54975,
-      "timestampMs": 54905,
+      "startMs": 51187,
+      "endMs": 51316,
+      "timestampMs": 51252,
       "confidence": null
     },
     {
       "text": "çok",
-      "startMs": 55015,
-      "endMs": 55215,
-      "timestampMs": 55115,
+      "startMs": 51354,
+      "endMs": 51539,
+      "timestampMs": 51446,
       "confidence": null
     },
     {
       "text": "enerji",
-      "startMs": 55315,
-      "endMs": 55635,
-      "timestampMs": 55475,
+      "startMs": 51631,
+      "endMs": 51928,
+      "timestampMs": 51779,
       "confidence": null
     },
     {
       "text": "çekiyor;",
-      "startMs": 55735,
-      "endMs": 56415,
-      "timestampMs": 56075,
+      "startMs": 52020,
+      "endMs": 52650,
+      "timestampMs": 52335,
       "confidence": null
     },
     {
       "text": "okuyucuya",
-      "startMs": 56595,
-      "endMs": 57095,
-      "timestampMs": 56845,
+      "startMs": 52816,
+      "endMs": 53279,
+      "timestampMs": 53048,
       "confidence": null
     },
     {
       "text": "yük",
-      "startMs": 57195,
-      "endMs": 57335,
-      "timestampMs": 57265,
+      "startMs": 53372,
+      "endMs": 53502,
+      "timestampMs": 53437,
       "confidence": null
     },
     {
       "text": "oluyor.",
-      "startMs": 57455,
-      "endMs": 57775,
-      "timestampMs": 57615,
+      "startMs": 53613,
+      "endMs": 53909,
+      "timestampMs": 53761,
       "confidence": null
     },
     {
       "text": "Alan",
-      "startMs": 58380,
-      "endMs": 58520,
-      "timestampMs": 58450,
+      "startMs": 54491,
+      "endMs": 54621,
+      "timestampMs": 54556,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 58600,
-      "endMs": 58740,
-      "timestampMs": 58670,
+      "startMs": 54695,
+      "endMs": 54824,
+      "timestampMs": 54760,
       "confidence": null
     },
     {
       "text": "an",
-      "startMs": 58800,
-      "endMs": 58940,
-      "timestampMs": 58870,
+      "startMs": 54880,
+      "endMs": 55010,
+      "timestampMs": 54945,
       "confidence": null
     },
     {
       "text": "zayıflıyor:",
-      "startMs": 59000,
-      "endMs": 60100,
-      "timestampMs": 59550,
+      "startMs": 55065,
+      "endMs": 56084,
+      "timestampMs": 55574,
       "confidence": null
     },
     {
       "text": "ütüyü",
-      "startMs": 60095,
-      "endMs": 60500,
-      "timestampMs": 60298,
+      "startMs": 56075,
+      "endMs": 56454,
+      "timestampMs": 56265,
       "confidence": null
     },
     {
       "text": "prize",
-      "startMs": 60560,
-      "endMs": 60700,
-      "timestampMs": 60630,
+      "startMs": 56510,
+      "endMs": 56639,
+      "timestampMs": 56574,
       "confidence": null
     },
     {
       "text": "taktığında",
-      "startMs": 60880,
-      "endMs": 61360,
-      "timestampMs": 61120,
+      "startMs": 56806,
+      "endMs": 57250,
+      "timestampMs": 57028,
       "confidence": null
     },
     {
       "text": "lambanın",
-      "startMs": 61540,
-      "endMs": 61940,
-      "timestampMs": 61740,
+      "startMs": 57417,
+      "endMs": 57787,
+      "timestampMs": 57602,
       "confidence": null
     },
     {
       "text": "titremesi",
-      "startMs": 61940,
-      "endMs": 62440,
-      "timestampMs": 62190,
+      "startMs": 57787,
+      "endMs": 58250,
+      "timestampMs": 58019,
       "confidence": null
     },
     {
       "text": "gibi.",
-      "startMs": 62520,
-      "endMs": 62740,
-      "timestampMs": 62630,
+      "startMs": 58324,
+      "endMs": 58528,
+      "timestampMs": 58426,
       "confidence": null
     },
     {
       "text": "Kart",
-      "startMs": 63410,
-      "endMs": 63550,
-      "timestampMs": 63480,
+      "startMs": 59160,
+      "endMs": 59289,
+      "timestampMs": 59225,
       "confidence": null
     },
     {
       "text": "da",
-      "startMs": 63570,
-      "endMs": 63710,
-      "timestampMs": 63640,
+      "startMs": 59308,
+      "endMs": 59438,
+      "timestampMs": 59373,
       "confidence": null
     },
     {
       "text": "bu",
-      "startMs": 63790,
-      "endMs": 63930,
-      "timestampMs": 63860,
+      "startMs": 59512,
+      "endMs": 59641,
+      "timestampMs": 59576,
       "confidence": null
     },
     {
       "text": "düğmeye",
-      "startMs": 63870,
-      "endMs": 64290,
-      "timestampMs": 64080,
+      "startMs": 59586,
+      "endMs": 59975,
+      "timestampMs": 59780,
       "confidence": null
     },
     {
       "text": "Mors",
-      "startMs": 64410,
-      "endMs": 64650,
-      "timestampMs": 64530,
+      "startMs": 60086,
+      "endMs": 60308,
+      "timestampMs": 60197,
       "confidence": null
     },
     {
       "text": "gibi",
-      "startMs": 64670,
-      "endMs": 64810,
-      "timestampMs": 64740,
+      "startMs": 60326,
+      "endMs": 60456,
+      "timestampMs": 60391,
       "confidence": null
     },
     {
       "text": "basıp",
-      "startMs": 64970,
-      "endMs": 65210,
-      "timestampMs": 65090,
+      "startMs": 60604,
+      "endMs": 60826,
+      "timestampMs": 60715,
       "confidence": null
     },
     {
       "text": "bırakıyor;",
-      "startMs": 65290,
-      "endMs": 66250,
-      "timestampMs": 65770,
+      "startMs": 60901,
+      "endMs": 61789,
+      "timestampMs": 61345,
       "confidence": null
     },
     {
       "text": "okuyucu",
-      "startMs": 66340,
-      "endMs": 66800,
-      "timestampMs": 66570,
+      "startMs": 61900,
+      "endMs": 62322,
+      "timestampMs": 62111,
       "confidence": null
     },
     {
       "text": "her",
-      "startMs": 66920,
-      "endMs": 67060,
-      "timestampMs": 66990,
+      "startMs": 62433,
+      "endMs": 62563,
+      "timestampMs": 62498,
       "confidence": null
     },
     {
       "text": "titremeyi",
-      "startMs": 67080,
-      "endMs": 67580,
-      "timestampMs": 67330,
+      "startMs": 62582,
+      "endMs": 63045,
+      "timestampMs": 62813,
       "confidence": null
     },
     {
       "text": "kendi",
-      "startMs": 67800,
-      "endMs": 67940,
-      "timestampMs": 67870,
+      "startMs": 63248,
+      "endMs": 63378,
+      "timestampMs": 63313,
       "confidence": null
     },
     {
       "text": "bobininde",
-      "startMs": 67980,
-      "endMs": 68440,
-      "timestampMs": 68210,
+      "startMs": 63415,
+      "endMs": 63841,
+      "timestampMs": 63628,
       "confidence": null
     },
     {
       "text": "hissediyor.",
-      "startMs": 68580,
-      "endMs": 69040,
-      "timestampMs": 68810,
+      "startMs": 63971,
+      "endMs": 64396,
+      "timestampMs": 64183,
       "confidence": null
     },
     {
       "text": "Kartın",
-      "startMs": 70020,
-      "endMs": 70320,
-      "timestampMs": 70170,
+      "startMs": 65294,
+      "endMs": 65571,
+      "timestampMs": 65433,
       "confidence": null
     },
     {
       "text": "cevabı",
-      "startMs": 70400,
-      "endMs": 70760,
-      "timestampMs": 70580,
+      "startMs": 65646,
+      "endMs": 65979,
+      "timestampMs": 65812,
       "confidence": null
     },
     {
       "text": "bu",
-      "startMs": 70820,
-      "endMs": 70960,
-      "timestampMs": 70890,
+      "startMs": 66034,
+      "endMs": 66164,
+      "timestampMs": 66099,
       "confidence": null
     },
     {
       "text": "titremelerde",
-      "startMs": 70940,
-      "endMs": 71640,
-      "timestampMs": 71290,
+      "startMs": 66146,
+      "endMs": 66794,
+      "timestampMs": 66470,
       "confidence": null
     },
     {
       "text": "saklı.",
-      "startMs": 71760,
-      "endMs": 72100,
-      "timestampMs": 71930,
+      "startMs": 66905,
+      "endMs": 67220,
+      "timestampMs": 67062,
       "confidence": null
     },
     {
       "text": "Okuyucu",
-      "startMs": 72680,
-      "endMs": 73120,
-      "timestampMs": 72900,
+      "startMs": 67767,
+      "endMs": 68175,
+      "timestampMs": 67971,
       "confidence": null
     },
     {
       "text": "aslında",
-      "startMs": 73360,
-      "endMs": 73500,
-      "timestampMs": 73430,
+      "startMs": 68397,
+      "endMs": 68526,
+      "timestampMs": 68462,
       "confidence": null
     },
     {
       "text": "kartı",
-      "startMs": 73680,
-      "endMs": 73900,
-      "timestampMs": 73790,
+      "startMs": 68693,
+      "endMs": 68897,
+      "timestampMs": 68795,
       "confidence": null
     },
     {
       "text": "değil,",
-      "startMs": 74000,
-      "endMs": 74360,
-      "timestampMs": 74180,
+      "startMs": 68989,
+      "endMs": 69323,
+      "timestampMs": 69156,
       "confidence": null
     },
     {
       "text": "kendi",
-      "startMs": 74620,
-      "endMs": 74760,
-      "timestampMs": 74690,
+      "startMs": 69563,
+      "endMs": 69693,
+      "timestampMs": 69628,
       "confidence": null
     },
     {
       "text": "alanını",
-      "startMs": 74860,
-      "endMs": 75220,
-      "timestampMs": 75040,
+      "startMs": 69786,
+      "endMs": 70119,
+      "timestampMs": 69952,
       "confidence": null
     },
     {
       "text": "dinliyor.",
-      "startMs": 75260,
-      "endMs": 75740,
-      "timestampMs": 75500,
+      "startMs": 70156,
+      "endMs": 70601,
+      "timestampMs": 70378,
       "confidence": null
     },
     {
       "text": "Yani",
-      "startMs": 76600,
-      "endMs": 76740,
-      "timestampMs": 76670,
+      "startMs": 71476,
+      "endMs": 71606,
+      "timestampMs": 71541,
       "confidence": null
     },
     {
       "text": "kartın",
-      "startMs": 77000,
-      "endMs": 77260,
-      "timestampMs": 77130,
+      "startMs": 71847,
+      "endMs": 72087,
+      "timestampMs": 71967,
       "confidence": null
     },
     {
       "text": "kendi",
-      "startMs": 77480,
-      "endMs": 77620,
-      "timestampMs": 77550,
+      "startMs": 72291,
+      "endMs": 72421,
+      "timestampMs": 72356,
       "confidence": null
     },
     {
       "text": "feneri",
-      "startMs": 77660,
-      "endMs": 78000,
-      "timestampMs": 77830,
+      "startMs": 72458,
+      "endMs": 72773,
+      "timestampMs": 72615,
       "confidence": null
     },
     {
       "text": "yok;",
-      "startMs": 78080,
-      "endMs": 78460,
-      "timestampMs": 78270,
+      "startMs": 72847,
+      "endMs": 73199,
+      "timestampMs": 73023,
       "confidence": null
     },
     {
       "text": "okuyucuya",
-      "startMs": 78640,
-      "endMs": 79180,
-      "timestampMs": 78910,
+      "startMs": 73365,
+      "endMs": 73865,
+      "timestampMs": 73615,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 79280,
-      "endMs": 79420,
-      "timestampMs": 79350,
+      "startMs": 73958,
+      "endMs": 74087,
+      "timestampMs": 74023,
       "confidence": null
     },
     {
       "text": "yük",
-      "startMs": 79440,
-      "endMs": 79660,
-      "timestampMs": 79550,
+      "startMs": 74106,
+      "endMs": 74310,
+      "timestampMs": 74208,
       "confidence": null
     },
     {
       "text": "olup",
-      "startMs": 79660,
-      "endMs": 79900,
-      "timestampMs": 79780,
+      "startMs": 74310,
+      "endMs": 74532,
+      "timestampMs": 74421,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 80000,
-      "endMs": 80120,
-      "timestampMs": 80060,
+      "startMs": 74620,
+      "endMs": 74736,
+      "timestampMs": 74678,
       "confidence": null
     },
     {
       "text": "hafifleyerek",
-      "startMs": 80220,
-      "endMs": 80840,
-      "timestampMs": 80530,
+      "startMs": 74828,
+      "endMs": 75402,
+      "timestampMs": 75115,
       "confidence": null
     },
     {
       "text": "cevap",
-      "startMs": 80920,
-      "endMs": 81180,
-      "timestampMs": 81050,
+      "startMs": 75476,
+      "endMs": 75717,
+      "timestampMs": 75597,
       "confidence": null
     },
     {
       "text": "veriyor.",
-      "startMs": 81220,
-      "endMs": 81620,
-      "timestampMs": 81420,
+      "startMs": 75754,
+      "endMs": 76124,
+      "timestampMs": 75939,
       "confidence": null
     },
     {
       "text": "Bunun",
-      "startMs": 82395,
-      "endMs": 82535,
-      "timestampMs": 82465,
+      "startMs": 76851,
+      "endMs": 76981,
+      "timestampMs": 76916,
       "confidence": null
     },
     {
       "text": "adı",
-      "startMs": 82635,
-      "endMs": 82855,
-      "timestampMs": 82745,
+      "startMs": 77073,
+      "endMs": 77277,
+      "timestampMs": 77175,
       "confidence": null
     },
     {
       "text": "yük",
-      "startMs": 82915,
-      "endMs": 83055,
-      "timestampMs": 82985,
+      "startMs": 77332,
+      "endMs": 77462,
+      "timestampMs": 77397,
       "confidence": null
     },
     {
       "text": "modülasyonu.",
-      "startMs": 83135,
-      "endMs": 83835,
-      "timestampMs": 83485,
+      "startMs": 77536,
+      "endMs": 78184,
+      "timestampMs": 77860,
       "confidence": null
     }
   ]

@@ -1,17 +1,17 @@
 {
   "title": "Temassız kartta pil yok, nasıl çalışıyor?",
   "lang": "tr",
-  "durationSec": 85.6,
+  "durationSec": 79.9,
   "voiceover": {
     "sections": [
       {
         "id": "kanca",
-        "window": [0, 6.55],
+        "window": [0, 6.11],
         "phrases": ["Temassız kartında pil yok.", "Kendi vericisi de yok.", "Kart okuyucuya nasıl cevap veriyor?"]
       },
       {
         "id": "alan",
-        "window": [6.9, 30.79],
+        "window": [6.45, 28.72],
         "phrases": [
           "Kasadaki okuyucunun içinde bir tel bobin var.",
           "Bobin, mıknatıs gibi bir alan yayıyor;",
@@ -27,7 +27,7 @@
       },
       {
         "id": "soru",
-        "window": [31.14, 42.31],
+        "window": [29.06, 39.48],
         "phrases": [
           "Okuyucu önce soruyor:",
           "“Orada bir kart var mı?”",
@@ -38,7 +38,7 @@
       },
       {
         "id": "cevap",
-        "window": [42.65, 75.92],
+        "window": [39.82, 70.78],
         "phrases": [
           "Cevap sırası kartta;",
           "ama kartın kısacak bir alanı yok.",
@@ -60,7 +60,7 @@
       },
       {
         "id": "final",
-        "window": [76.26, 83.97],
+        "window": [71.13, 78.32],
         "phrases": [
           "Yani kartın kendi feneri yok;",
           "okuyucuya bir yük olup",
@@ -69,7 +69,7 @@
         ]
       }
     ],
-    "tts": { "provider": "voxcpm", "voice": "anlatici-b4" },
+    "tts": { "provider": "voxcpm", "voice": "anlatici-b4", "tempo": 1.08 },
     "picks": [
       {
         "sentence": "Bobin, mıknatıs gibi bir alan yayıyor; alanın yönü saniyede milyonlarca kez değişiyor.",
@@ -78,7 +78,10 @@
       { "sentence": "Telefonunun kablosuz şarjı da böyle çalışıyor.", "seed": 0 },
       { "sentence": "Alan bir an zayıflıyor: ütüyü prize taktığında lambanın titremesi gibi.", "seed": 0 },
       { "sentence": "Kartın cevabı bu titremelerde saklı.", "seed": 0 },
-      { "sentence": "Yani kartın kendi feneri yok; okuyucuya bir yük olup bir hafifleyerek cevap veriyor.", "seed": 0 }
+      { "sentence": "Yani kartın kendi feneri yok; okuyucuya bir yük olup bir hafifleyerek cevap veriyor.", "seed": 0 },
+      { "sentence": "Değişen alan bu halkalardan geçince telde elektrik akmaya başlıyor.", "seed": 0 },
+      { "sentence": "Bunun yerine okuyucunun alanını kullanıyor.", "seed": 0 },
+      { "sentence": "Bunun adı yük modülasyonu.", "seed": 0 }
     ]
   },
   "marks": {
