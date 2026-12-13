@@ -412,7 +412,10 @@
           "shape": "glow",
           "color": "secondary",
           "r": 7,
-          "lit": [[{ "cue": "Emir alt odaların" }, "@qrsGo"], [{ "cue": "ilk düzlük" }, { "cue": "sivri tepe alt", "offset": -0.1 }]],
+          "lit": [
+            [{ "cue": "Emir alt odaların" }, "@qrsGo"],
+            [{ "cue": "ilk düzlük" }, { "cue": "sivri tepe alt", "offset": -0.1 }]
+          ],
           "visible": { "in": ["@dive.start+0.6", "@dive.end-0.4"] },
           "say": ["kapı"]
         },
@@ -496,11 +499,19 @@
         { "target": "av", "range": [{ "cue": "Emir alt odaların" }, { "cue": "Peki ya o büyük" }] },
         { "target": "atria", "range": [{ "cue": "Yani küçük" }, { "cue": "ilk düzlük", "offset": -0.1 }] },
         { "target": "av", "range": [{ "cue": "ilk düzlük" }, { "cue": "sivri tepe alt", "offset": -0.1 }] },
-        { "target": "ventricles", "range": [{ "cue": "sivri tepe alt" }, { "cue": "son tepe hazırlık", "offset": -0.1 }] },
-        { "target": "ventricles", "range": [{ "cue": "son tepe hazırlık" }, { "cue": "Artık okumaya", "offset": -0.4 }] },
+        {
+          "target": "ventricles",
+          "range": [{ "cue": "sivri tepe alt" }, { "cue": "son tepe hazırlık", "offset": -0.1 }]
+        },
+        {
+          "target": "ventricles",
+          "range": [{ "cue": "son tepe hazırlık" }, { "cue": "Artık okumaya", "offset": -0.4 }]
+        },
         { "target": "heart", "range": [{ "cue": "Artık okumaya" }, "@reveal-1.6"] }
       ],
-      "groups": { "alt-odalar": ["heart", "ventricles", "ivs", "rbb", "lbb", "lbbAnt", "pk1", "pk2", "pk3", "pk4", "pk5"] },
+      "groups": {
+        "alt-odalar": ["heart", "ventricles", "ivs", "rbb", "lbb", "lbbAnt", "pk1", "pk2", "pk3", "pk4", "pk5"]
+      },
       "squeeze": [
         {
           "group": "alt-odalar",
@@ -650,7 +661,11 @@
           "fill": "none",
           "edge": "none",
           "clipTo": "heart",
-          "sweep": { "origin": "sa", "reach": 560, "progress": { "curve": "beat", "range": ["#saFire", "#atriaDone"] } },
+          "sweep": {
+            "origin": "sa",
+            "reach": 560,
+            "progress": { "curve": "beat", "range": ["#saFire", "#atriaDone"] }
+          },
           "say": ["kulakçık", "üst oda"]
         },
         {
@@ -670,7 +685,11 @@
           "fill": "none",
           "edge": "none",
           "clipTo": "heart",
-          "sweep": { "origin": [10, 120], "reach": 380, "progress": { "curve": "beat", "range": ["#hisDone", "#ventDone"] } },
+          "sweep": {
+            "origin": [10, 120],
+            "reach": 380,
+            "progress": { "curve": "beat", "range": ["#hisDone", "#ventDone"] }
+          },
           "say": ["karıncık", "alt oda"]
         }
       ],
@@ -682,7 +701,13 @@
           "opacity": 0.7,
           "width": 1.4
         },
-        { "id": "ias", "points": [[20, -270], [0, -160], [-20, -60]], "color": "surface", "opacity": 0.7, "width": 1.4 },
+        {
+          "id": "ias",
+          "points": [[20, -270], [0, -160], [-20, -60]],
+          "color": "surface",
+          "opacity": 0.7,
+          "width": 1.4
+        },
         {
           "id": "ivs",
           "points": [[-10, 12], [30, 140], [80, 280], [108, 345]],
@@ -1148,6 +1173,12 @@
   "styleExceptions": [],
   "transitions": [
     { "at": "@toBody.end", "from": "monitor", "to": "body", "kind": "match", "via": { "from": "pen", "to": "e2" } },
-    { "at": "@reveal-1.4", "from": "body", "to": "govde-final", "kind": "match", "via": { "from": "heart", "to": "heart" } }
+    {
+      "at": "@reveal-1.4",
+      "from": "body",
+      "to": "govde-final",
+      "kind": "match",
+      "via": { "from": "heart", "to": "heart" }
+    }
   ]
 }
