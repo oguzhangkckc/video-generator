@@ -5564,7 +5564,8 @@
       "top": 150,
       "size": 44,
       "bar": true,
-      "sound": "tick"
+      "sound": "tick",
+      "pointTo": "kanca3d.coil"
     },
     {
       "text": "BOBİN",

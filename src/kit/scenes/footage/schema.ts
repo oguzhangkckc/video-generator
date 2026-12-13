@@ -13,7 +13,7 @@ export const footageSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       /** Path under public/: videos/<slug>/blender/<shot>.mp4, made by `npm run blender -- <slug> <shot>`. */
       src: z.string().min(1),
       visible: z.array(windowSchema(k)).min(1),
-      /** Named objects of the shot (blender boxes.json), the only ids a transition's `via` may name here. */
+      /** Named objects of the shot (blender boxes.json): the only ids a transition's `via` or a label's `pointTo` may name. */
       elements: z.array(z.string()).default([]),
     })
     .strict();

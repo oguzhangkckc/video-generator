@@ -42,8 +42,9 @@ Z_COIL = Z_TOP - 0.002
 CARD_T = 0.00076
 Z_CARD_REST = Z_TOP + 0.0015 + CARD_T / 2
 Z_TOUCH = Z_TOP + 0.0007 + CARD_T / 2
-# Over the reader after the check: high enough that the coil reads as a separate layer under it, not as a second antenna.
-Z_HOVER = Z_TOP + 0.012
+# Over the reader after the check: high enough that the coil reads as a separate layer under it, not as a second antenna,
+# low enough that the field lines rising through the coil pass through it.
+Z_HOVER = Z_TOP + 0.009
 
 scene = c.reset_scene()
 c.setup_render(scene, cfg, samples=64)
@@ -87,6 +88,7 @@ def shell(name, color, gloss):
 # Satin, not lacquered: a glossy top mirrored the card as a dark block under it.
 body = c.rounded_box("terminal", (0.090, 0.224, Z_TOP), 0.006, mat=shell("shell", P["device"], gloss=0.12))
 body.location = (0, 0.007, 0)
+c.extrude("readerPad", [(x, 0.0585 + y) for x, y, _ in c.rounded_rect(0.038, 0.052, 0.007)], Z_TOP - 0.0002, 0.0003, shell("readerPad", P["devicePad"], gloss=0.15))
 c.curve("tapRing", [(0.020 * math.cos(a), Y_TAP + 0.020 * math.sin(a), Z_TOP + 0.0002) for a in (i * 2 * math.pi / 96 for i in range(97))], 0.0004, shell("tapRing", "#3B414B", gloss=0.2))
 key_mat = shell("keys", P["deviceKey"], gloss=0.2)
 for row in range(4):
@@ -196,22 +198,28 @@ def field_line(radius, rho0, step):
     return top + [(rr, -zz) for rr, zz in reversed(top[1:-1])]
 
 
-R_LOOP = ring_r["rc2"]
 FIELD_FADE = ((DIVE + 8, 0.0), (DIVE + 16, 1.0), (RISE, 1.0), (RISE + 12, 0.0))
-# Eight lines, two nested loops in four planes through the axis, none edge-on to the three-quarter camera (azimuth
-# VIEW_AZ): each is seen leaving the coil on one side of the wire and coming back on the other, not as a ray.
+# The coil as a dipole: eight nested lines in the one plane through the axis that faces the three-quarter camera
+# (azimuth VIEW_AZ), four a side, each rising out of the middle of the hole, bending out to its side, coming down
+# outside the coil (23–52 mm out, the coil is 18) and back under it. They are the lines of a small loop (R_FIELD) at the
+# coil's centre, its dipole approximation: the coil's own lines that fit the frame pass the hole by the wire and read as
+# rings round it, and spread round the axis they read as orbits round the card.
 VIEW_AZ = 30
-for li, seed in enumerate((0.50, 0.70)):
-    line = field_line(R_LOOP, seed * R_LOOP, R_LOOP / 250)
+FACE = math.radians(90 - VIEW_AZ)
+R_FIELD = 0.0062
+field_pts = []
+for li, seed in enumerate((0.34, 0.38, 0.43, 0.50)):
+    line = field_line(R_FIELD, seed * R_FIELD, R_FIELD / 250)
     line = line[:: max(1, len(line) // 160)]
     length = sum(math.dist(line[i], line[i - 1]) for i in range(len(line)))
     mat = s.flow_material(f"field{li}", c.linear(COL["secondary"]), 9.0, dashes=max(2, round(length / 0.006)))
     s.fade(mat, FIELD_FADE)
     s.flow(mat, DIVE + 6, HANDOFF, marks_per_second=0.7)
-    for k, turn in enumerate((45, 135, 225, 315)):
-        phi = math.radians(180 - VIEW_AZ + turn)
+    for k, side in enumerate((0.0, math.pi)):
+        phi = FACE + side
         pts = [(rho * math.sin(phi), Y_TAP + rho * math.cos(phi), Z_COIL + z) for rho, z in line]
-        c.tube(f"field{li}{k}", pts, 0.00014, mat, sides=6)
+        c.tube(f"field{li}{k}", pts, 0.00016, mat, sides=6)
+        field_pts.extend(Vector(p) for p in pts)
 
 # The card is plastic: lit, never self-lit. Pearl white, the brightest thing on the dark terminal, with a faint printed
 # line pattern; no brand, no logo.
@@ -280,7 +288,8 @@ for f, a in ((DIVE + 6, 1.0), (DIVE + 24, 0.25), (RISE, 0.25), (HANDOFF - 4, 0.0
 
 card_outline = flow_local(regions["card"])
 footprint = (max(p[0] for p in card_outline) - min(p[0] for p in card_outline), max(p[1] for p in card_outline) - min(p[1] for p in card_outline))
-s.contact_shadow("cardShadow", card, footprint, Z_TOP + 0.00015, FRAMES, reach=0.13, clip=(0.0, 0.007, 0.044, 0.111), fade_out=(DIVE + 3, DIVE + 20))
+# Leaning toward the camera, as from the rim light behind the card: on the cover it lies on the reader in front of the card.
+s.contact_shadow("cardShadow", card, footprint, Z_TOP + 0.00025, FRAMES, reach=0.13, clip=(0.0, 0.007, 0.044, 0.111), fade_out=(DIVE + 3, DIVE + 20), lean=(-0.2, -0.55))
 
 # Half light in the X-ray, so the copper coil and the card pane still read as things; dark at the 2D hand-off.
 for light in s.three_point(tap, ground=[counter]).values():
@@ -306,17 +315,23 @@ for f, loc, target, lens in (
     (70, s.orbit(0.360, 15, 24, tap), tap, "hero"),
     (CONTACT - 6, s.orbit(0.340, 14, 27, reader), reader, "hero"),
     (DIVE, s.orbit(0.310, 10, 36, reader), reader, "hero"),
-    (DIVE + 15, s.orbit(0.360, VIEW_AZ - 10, 40, between), between, (60, 5.6)),
-    (HOVER, s.orbit(0.355, VIEW_AZ - 4, 37, between), between, (70, 7.0)),
-    (RISE, s.orbit(0.345, VIEW_AZ + 4, 35, between), between, (70, 7.0)),
+    (DIVE + 15, s.orbit(0.400, VIEW_AZ - 10, 40, between), between, (60, 5.6)),
+    (HOVER, s.orbit(0.450, VIEW_AZ - 4, 37, between), between, (70, 7.0)),
+    (RISE, s.orbit(0.440, VIEW_AZ + 4, 35, between), between, (70, 7.0)),
+    # Half way up, still aimed at the coil: from the three-quarter distance straight to top-down the coil left the frame.
+    (RISE + 9, s.orbit(0.300, VIEW_AZ + 2, 68, coil_centre), coil_centre, (70, 7.5)),
     (HANDOFF, solved(HANDOFF, 70), None, "diagram"),
     (FRAMES[1], solved(FRAMES[1], 70), None, "diagram"),
 ):
     s.key_camera(cam, f, loc, target, lens)
 
-# Focus tells the story: the card coming in, then at the tap the screen, so the check is sharp.
+# Focus tells the story: the card coming in, then at the tap the screen, so the check is sharp. On the card it is on the
+# chip, its one detail: the depth of field at f/2.2 is a few millimetres and the chip is 22 mm from the card's middle.
+chip_focus = c.link(bpy.data.objects.new("chipFocus", None))
+chip_focus.parent = card
+chip_focus.location = (cx, cy, CARD_T / 2)
 follow = focus.constraints.new("COPY_LOCATION")
-follow.target = card
+follow.target = chip_focus
 for f, on_card in ((0, 1.0), (CONTACT, 1.0), (CONTACT + 8, 0.0)):
     c.key(follow, "influence", f, on_card)
 # From three quarters the focus is on the coil: the card above it is a touch soft, a layer nearer.
@@ -326,7 +341,8 @@ for f, where in ((0, screen_centre), (DIVE, screen_centre), (DIVE + 15, coil_cen
 # The gold chip would mirror the dark set as black: a light only the chip sees, where the camera looks into it.
 kick = s.kicker("chipKick", [chip])
 s.aim(kick, cam, chip, 0.12, FRAMES)
-for f, e in ((0, 0.2), (DIVE + 10, 0.2), (HOVER, 0.3), (RISE + 6, 0.3), (HANDOFF, 0.0)):
+# Dimmed while the focus is on the screen: a blurred chip under it spreads into an orange glow.
+for f, e in ((0, 0.2), (CONTACT + 2, 0.2), (CONTACT + 8, 0.03), (DIVE + 12, 0.03), (HOVER, 0.3), (RISE + 6, 0.3), (HANDOFF, 0.0)):
     c.key(kick.data, "energy", f, e)
 
 # Props are placed in screen space: the camera's move carries the background up ~700 px and left ~300 px by the dive.
@@ -356,10 +372,13 @@ c.write_boxes(
         "terminal": lambda dg: c.object_points(body, dg),
         "screen": lambda dg: c.object_points(screen, dg),
         "coil": lambda dg: coil_ring,
+        "field": lambda dg: field_pts,
     },
     # The screen starts fading out with the X-ray at DIVE, so from there the subject is the card over the coil.
     lambda f: ("medium" if f < DIVE + 10 else "close", ["card", "screen"] if f < DIVE else ["card", "coil"]),
     cfg["out"],
+    # Half way through the X-ray the coil shows through the shell, and the shell and its screen no longer read.
+    hidden=lambda f: ({"coil"} if f < DIVE + 12 else {"terminal", "screen"}) | (set() if DIVE + 12 <= f < RISE + 8 else {"field"}),
 )
 s.post(cfg, vignette_off=[DIVE + 25, HANDOFF - 2])
 c.render(scene, cfg, "kanca", keys=KEYS)

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { IDENTITY, circlePoints, moveBox, nearestDrawn, overlaps, smoothAdjust, solve } from "../../src/kit/framing.ts";
 import { pointerLine, rowsInTheWay } from "../../src/kit/overlays/pointer.ts";
+import { footageElements } from "../../src/kit/scenes/footage/boxes.ts";
 import { splitPage } from "../../src/spec/timing.ts";
 import { composition, coverFindings, textFindings } from "../lib/composition.mjs";
 
@@ -290,4 +291,24 @@ test("cover: a Blender clip's subject is not measured on the cover yet", () => {
   const small = { x1: 400, y1: 800, x2: 700, y2: 1100 };
   const samples = [0, 1 / 15].map((t) => sample(t, [scene({ layer: "kanca3d", type: "footage", subject: small })], { strict: [], band: null }));
   assert.ok(!coverFindings({ samples, labelAlign: () => "left", titled: false }).some((e) => e.includes("öznesi")));
+});
+
+test("footage elements: only the named objects on the frame, with their outline and the hidden ones marked", () => {
+  const ring = [[10, 10], [30, 10], [30, 30], [10, 10]];
+  const frame = {
+    frame: 150,
+    shot: "close",
+    subject: ["card"],
+    boxes: { coil: { x1: 10, y1: 10, x2: 30, y2: 30 }, card: { x1: 0, y1: 0, x2: 50, y2: 40 }, terminal: { x1: 0, y1: 0, x2: 90, y2: 90 } },
+    drawn: { coil: ring },
+    hidden: ["terminal"],
+  };
+  const els = footageElements(frame, ["coil", "terminal", "screen"]);
+  assert.deepEqual(els.map((e) => e.id), ["coil", "terminal"]);
+  assert.deepEqual(els[0].drawn, [ring]);
+  assert.equal(els[0].hidden, undefined);
+  assert.equal(els[1].hidden, true);
+  assert.equal(els[1].drawn, undefined);
+  const leader = pointerLine({ x1: 100, y1: 0, x2: 200, y2: 20 }, { x1: 90, y1: -10, x2: 210, y2: 30 }, els[0]);
+  assert.ok(nearestDrawn(leader.to, els[0].drawn).d < 1e-9, "the leader ends on the outline");
 });

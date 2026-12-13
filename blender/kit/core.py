@@ -308,18 +308,43 @@ def look_at(obj, target):
     obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
 
-def screen_box(scene, cam, points):
-    """Pixel box (x right, y down, full 1080×1920) of world points seen by the camera; None when all are behind it."""
-    xs, ys = [], []
+def screen_points(scene, cam, points):
+    """Pixels (x right, y down, full 1080×1920) of the world points in front of the camera."""
+    out = []
     for p in points:
         co = world_to_camera_view(scene, cam, Vector(p))
-        if co.z <= 0:
-            continue
-        xs.append(co.x * WIDTH)
-        ys.append((1 - co.y) * HEIGHT)
-    if not xs:
-        return None
+        if co.z > 0:
+            out.append((co.x * WIDTH, (1 - co.y) * HEIGHT))
+    return out
+
+
+def pixel_box(pix):
+    xs, ys = [p[0] for p in pix], [p[1] for p in pix]
     return {"x1": round(min(xs), 1), "y1": round(min(ys), 1), "x2": round(max(xs), 1), "y2": round(max(ys), 1)}
+
+
+def screen_box(scene, cam, points):
+    """Pixel box of world points seen by the camera; None when all are behind it."""
+    pix = screen_points(scene, cam, points)
+    return pixel_box(pix) if pix else None
+
+
+def outline(pix):
+    """The closed convex outline of pixels (monotone chain): where a label's leader may end on what an object covers."""
+    pts = sorted(set((round(x, 1), round(y, 1)) for x, y in pix))
+    if len(pts) < 3:
+        return [list(p) for p in pts]
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) >= 2 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+
+    ring = half(pts) + half(reversed(pts))
+    return [list(p) for p in ring + ring[:1]]
 
 
 def object_points(obj, depsgraph):
@@ -344,20 +369,24 @@ def ray_point(scene, cam, sx, sy, frame=0, depth=None, z=None):
     return origin + direction * ((z - origin.z) / direction.z)
 
 
-def write_boxes(scene, cam, frames, objects, shot, out_dir):
-    """Per-frame screen boxes of the shot's named objects for qa (src/kit/scenes/footage/boxes.ts reads them).
-    objects: {id: callable(depsgraph) → world points}; shot(frame) → (kind, [subject ids])."""
+def write_boxes(scene, cam, frames, objects, shot, out_dir, hidden=None):
+    """Per-frame screen boxes of the shot's named objects for qa and for label leaders (src/kit/scenes/footage reads
+    them): with each box the object's outline on screen (`drawn`). objects: {id: callable(depsgraph) → world points};
+    shot(frame) → (kind, [subject ids]); hidden(frame) → ids not seen then (inside a shell that is still opaque), which
+    no leader may point to."""
     rows = []
     for f in range(frames[0], frames[1] + 1):
         scene.frame_set(f)
         depsgraph = bpy.context.evaluated_depsgraph_get()
         kind, subject = shot(f)
-        boxes = {}
+        boxes, drawn = {}, {}
         for oid, points in objects.items():
-            b = screen_box(scene, cam, points(depsgraph))
-            if b:
-                boxes[oid] = b
-        rows.append({"frame": f, "shot": kind, "subject": subject, "boxes": boxes})
+            pix = screen_points(scene, cam, points(depsgraph))
+            if not pix:
+                continue
+            boxes[oid] = pixel_box(pix)
+            drawn[oid] = outline(pix)
+        rows.append({"frame": f, "shot": kind, "subject": subject, "boxes": boxes, "drawn": drawn, "hidden": sorted(hidden(f)) if hidden else []})
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "boxes.json")
     with open(path, "w", encoding="utf8") as fh:

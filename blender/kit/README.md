@@ -33,9 +33,25 @@ Bir tur yaklaşık bir dakika sürer (5 kare). Tam render kare başına ~6,5 sn:
   çevresine (tezgâh, fincan) düşer (`lit`, light linking); özneyi ısıtmaz.
 - **Temas gölgesi:** `contact_shadow` tutulan nesnenin altında, nesne yükseldikçe açılan, yaklaştıkça koyulaşan
   yumuşak bir lekedir; kapakta nesnenin havada olduğunu gösterir. Leke yüzeyin üstüne kırpılır (`clip`), röntgen
-  anında söner (`fade_out`).
+  anında söner (`fade_out`). İki şartla görünür: koyu bir gövdede değil açık bir yüzeyde durur (terminalin okuma
+  alanı `devicePad`; koyu üstünde koyu seçilmez) ve alçak kamerada nesnenin arkasında kalmasın diye arkadaki ışığın
+  yönünde kameraya doğru kayar (`lean`, yükseklik başına metre); nesne ile gölgesi arasında yüzey görünür.
 - **Metal parça kararmasın:** altın çip, kameraya göre aynasal yönde ışık görmezse siyah çıkar. `kicker` + `aim`,
-  yalnız ona bağlı küçük bir ışığı kare kare aynasal noktaya koyar.
+  yalnız ona bağlı küçük bir ışığı kare kare aynasal noktaya koyar. Odak başka yerdeyken bu ışığı kıs: bulanık parlak
+  çip turuncu bir leke olur. Odak kartın ortasında değil çipindedir (f/2.2'de alan derinliği birkaç milimetre).
+- **Alan çizgileri:** bobinin kendi alanında kadraja sığan çizgiler deliği telin yanından geçer ve teli saran halkalar
+  gibi okunur; eksen çevresine dağılınca kartın çevresinde yörünge gibi görünür. Dipol görüntüsü için çizgiler,
+  bobinle aynı merkezde küçük bir halkanın alanından (dipol yaklaşımı) ve kameraya bakan tek düzlemde çizilir: hepsi
+  deliğin ortasından çıkar, bobinin dışında iner, altından döner. Geniş açıldıkları için kamera bu planda geri durur.
 - **Arka plan kayar:** kamera hareketi arka planı ekranda yüzlerce piksel taşır. Arka plan nesnesi bütün karelerde
   başlık kutularının dışında olmalı; `c.ray_point` ile ilk karede yere koy, sonra kutularını kare kare ölç. Işınla
   konan nesne tezgâhın altında kalabilir: `ray_cast` ile görünürlüğünü doğrula.
+
+## Etiket kılavuzu ve qa
+
+Çekim betiği `c.write_boxes` ile her kare için adlandırılmış nesnelerin ekran kutusunu, ekranda kapladıkları alanın
+dış çizgisini (`drawn`, izdüşümün dışbükey zarfı) ve o kare görünmeyenleri (`hidden`, ör. röntgenden önce gövdenin
+içindeki bobin) yazar. Spec'te footage katmanının `elements` listesindeki nesneler 2D sahnelerin öğeleri gibi
+raporlanır: bir etiket `pointTo: "<katman>.<nesne>"` ile onlara kılavuz çizgisi çeker, çizgi dış çizginin en yakın
+noktasında biter; qa kılavuzu (hedef ekranda mı, ucu çizilen yerde mi, yazının üstünden geçiyor mu) ve önemli öğeyi
+2D'deki gibi ölçer.

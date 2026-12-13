@@ -23,6 +23,8 @@ PALETTE = {
     "stoneware": "#3E454F",
     "device": "#1F2329",
     "deviceKey": "#353B45",
+    # A lighter reader top on the dark body: a contact shadow on the body itself is dark on dark and does not show.
+    "devicePad": "#4E555F",
     "card": "#E4E1DA",
     "cardLines": "#D0CCC3",
     "chip": "#D2AC52",
@@ -332,11 +334,13 @@ def mirror_point(eye, point, distance, normal=(0.0, 0.0, 1.0)):
     return Vector(point) + (2 * n.dot(v) * n - v) * distance
 
 
-def contact_shadow(name, caster, footprint, surface_z, frames, reach=0.09, darkest=0.9, clip=None, fade_out=None):
+def contact_shadow(name, caster, footprint, surface_z, frames, reach=0.09, darkest=0.9, clip=None, fade_out=None, lean=(0.0, 0.0)):
     """A soft dark footprint under `caster` on a flat surface at `surface_z`, baked per frame from where the caster is:
     dark and tight when it touches, faint and wide toward `reach` metres up, so a held object reads as in the air.
     footprint: (x, y) of the caster's outline; clip: (cx, cy, half_w, half_h) of the surface, outside which nothing
-    shows (it would hang in the air past an edge); fade_out: (from, to) frames (an X-ray taking the surface away)."""
+    shows (it would hang in the air past an edge); fade_out: (from, to) frames (an X-ray taking the surface away);
+    lean: (x, y) metres the shadow moves per metre of height, as from a light behind the caster: straight below it, a
+    low camera sees the shadow mostly behind the caster, and the gap between them is what shows it in the air."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     # Dithered transparency on a plane a fraction of a millimetre above the surface draws a seam line and grain.
@@ -399,7 +403,8 @@ def contact_shadow(name, caster, footprint, surface_z, frames, reach=0.09, darke
         gone = 0.0
         if fade_out:
             gone = min(1.0, max(0.0, (f - fade_out[0]) / (fade_out[1] - fade_out[0])))
-        obj.location = (m.translation.x, m.translation.y, surface_z)
+        height = max(0.0, m.translation.z - surface_z)
+        obj.location = (m.translation.x + lean[0] * height, m.translation.y + lean[1] * height, surface_z)
         obj.rotation_euler = (0.0, 0.0, m.to_euler().z)
         obj.scale = (0.85 + 0.35 * k,) * 2 + (1.0,)
         alpha.outputs[0].default_value = darkest * (1 - k) ** 0.8 * (1 - gone)
