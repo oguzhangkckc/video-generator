@@ -6,7 +6,7 @@ import type { Layout } from "../layout";
 import { ramp, windowAlpha } from "../time";
 import { COLOR, MONO, SANS } from "../theme";
 import { counterOpacity, counterText, speedLabel } from "./Counter";
-import { captionHidden } from "./HookTitle";
+import { captionHidden, titleBottomSize, titleHeight } from "./HookTitle";
 import { LINE, labelBox, textWidth as width, type Box } from "./geometry";
 
 /** `color`: the dimmest colour the text is drawn in, for the check of what shows behind it (scripts/lib/legibility.mjs). */
@@ -51,9 +51,9 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
   });
   s.titles.forEach((title, i) => {
     if (!within(t, title.from, title.to, when)) return;
-    const bottom = Math.min(118, fitText({ text: title.bottom, withinWidth: contentWidth, fontFamily: SANS, fontWeight: 800 }).fontSize);
+    const bottom = titleBottomSize(title.bottom, contentWidth);
     const w = Math.max(width(title.top, SANS, 46, 600, "0.04em"), width(title.bottom, SANS, bottom, 800));
-    add("title", `titles[${i}]`, `${title.top} / ${title.bottom}`, CX - w / 2, title.y, w, 46 * LINE + bottom * 1.02);
+    add("title", `titles[${i}]`, `${title.top} / ${title.bottom}`, CX - w / 2, title.y, w, titleHeight(bottom, LINE));
     out[out.length - 1].color = COLOR.you;
   });
   if (s.counter) {

@@ -33,6 +33,10 @@ kullanılır.
 - Başlıklar ve altyazı: **Inter** (600 / 800).
 - Rakamlar, birimler, etiketler, sayaç: **JetBrains Mono**. Her veri monospace yazılır.
 - Türkçe harfler (İ, ı, Ş, ğ…) `latin-ext` alt kümesinden gelir; büyük harfli metinde "İ" doğru yazılır.
+- **Üst üste satırlarda aksan satıra değmez.** Alt satırın en yüksek işareti (İ'nin noktası, Ö/Ü'nün noktaları, Ğ'nin
+  kaşı, Â'nın şapkası) ile üst satırın en alçak mürekkebi (Ç/Ş çengeli) arasında en az 8 px boşluk kalır; satırlar
+  hangi harflerle yazılırsa yazılsın aynı aralık kullanılır (ardışık başlıklar aynı yerde durur). Kanca başlığında bu
+  aralık alt satırın boyundan hesaplanır (`titleGap`, Inter'in ölçüleriyle).
 
 ## Kanca (ilk 5 saniye)
 
