@@ -127,10 +127,18 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
-- Blender yolu: kullanıcı "devam" dedi (2026-12-12). Kanca v3'e geldi (aşağıda "Pilot v3"); sıradaki sahnelere
-  geçmeden v3'ün onayı bekleniyor. Dal hâlâ merge edilmedi.
-- Pilot v3: gölge düzleminin çizgisi kitte düzeltildi ama render'da duruyor. 0–155. kareler yeniden render edilsin mi
-  (~11 dk; tek tam render kuralının dışında, bu yüzden soruluyor)? Yoksa sonraki turla mı gelsin?
+- Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
+  (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
+- **Bekleniyor:** `feat/kanal-sesi`'nin main'e merge haberi ve ses oturumunun temassiz-kart için yeni sesi ve
+  zamanlaması (×1,08). Seslendirmeyi bu oturum üretmez. Haber gelince:
+  1. `feat/blender-pilot` main'in üstüne alınır.
+  2. "alan" sahnesinin planı (okuyucunun bobini → alan → kartın anten halkaları → akım → kablosuz şarj ara planı →
+     çip uyanıyor) yeni cümle zamanlarına göre çıkarılır: kamera açıları, süreler, bağlı cümle.
+  3. Plan kullanıcıya gösterilir; onaydan önce render yok.
+  - Kanca bu sahneye kesintisiz bağlanır. 3D→2D geçiş kodu (6,67 sn `match`) silinmez ama yeni sahnede kullanılmaz.
+  - 3D etiket: başlık yazı ailesinde, daha büyük, kılavuzla nesneye bağlı, aynı anda tek etiket. "ŞEMA
+    SADELEŞTİRİLDİ" gibi notlar yalnız gerektiği yerde ve ilk 2 sn.
+  - Kablosuz şarj ara planı: markasız telefon ve şarj altlığı.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
@@ -314,6 +322,70 @@ main'le SSIM 1,000000).
 - **Açık kalanlar (v3):** render'daki çizgi (yeniden render), kapakta daha belirgin gölge, temas anında çipin
   parlaması, 5,8 sn'de etiketin bobine bağlanması (footage'a `pointTo` yok) ve röntgendeki terminal yüzeyi, başlık
   satır arası (2D kit, bütün videolar).
+
+### Pilot v4: kit düzeltmeleri (2026-12-13, aynı dal, merge yok)
+
+Yalnız 5 kilit kare render edildi (iki tur, 37 sn ve 33 sn; kare başına 3,7–4,6 sn). Tam render yok; kanca klibi
+kilit kare klibi (`kanca.keys.json` işareti duruyor).
+
+- **Alan çizgileri (dipol):**
+  - Sekiz iç içe çizgi, tek düzlemde (eksenden geçen, üç çeyrek kameraya bakan), dördü bir yanda.
+  - Her biri bobinin ortasındaki boşluktan çıkıyor, kendi yanına kıvrılıyor, bobinin dışından (23–52 mm; bobin
+    18 mm) iniyor ve altından dönüyor.
+  - Fizik notu: bunlar bobinin kendi çizgileri değil, bobinin merkezindeki küçük bir halkanın (R 6,2 mm) çizgileri,
+    yani dipol yaklaşıklığı. Bobinin (R 16,2 mm) kendi çizgileri kadraja sığınca telin çevresinde halka gibi
+    okunuyor. Eksenin çevresine dağıtılınca da kartın çevresinde yörünge gibi görünüyor (v3).
+  - Kamera kalkarken bobin kadrajdan çıkıyordu; RISE+9'a bir ara anahtar eklendi. Bobin 147. kareden sonra hiç
+    kadraj dışına çıkmıyor.
+- **Etiket kılavuzu:**
+  - `write_boxes` her kare için nesnenin ekrandaki dış çizgisini (`drawn`, dışbükey zarf) ve gizli nesneleri
+    (`hidden`) yazıyor.
+  - footage, spec'teki `elements`'i qa'ya `SceneElement` olarak veriyor; etiketin `pointTo`'su ("kanca3d.coil")
+    kılavuzu bobinin çizgisine bağlıyor.
+  - Kutular artık `VideoFromSpec`'te yükleniyor (`useLoadFootageBoxes`). Footage içinde yüklenince kılavuz yeniden
+    çizilmiyordu.
+  - qa kılavuzu 2D'deki gibi ölçüyor: hedef ekranda, uç çizgiye 3 px içinde, yazıyı kesmiyor.
+  - Kılavuz 5,71–6,06 sn'de uzuyor. 5,8 sn kilit karesi onu yarı yolda yakalıyor; 6,07 sn'de bobinin kenarında
+    noktayla bitiyor (`karsilastirma/v4/kilavuz-5.8-6.07.png`).
+- **Kapakta temas gölgesi:**
+  - Terminalin üstünde açık gri okuma pedi var (`devicePad`); koyu gövdede gölge görünmüyordu.
+  - `contact_shadow` `lean`: gölge kartın yüksekliğiyle kameraya doğru kayıyor. Kapakta kartın önünde, pedin üstünde
+    koyu bir bant oluyor.
+- **Çip:** odak kartta, çipe bağlı (alan derinliği birkaç mm, çip kartın ortasından 22 mm uzakta). Odak ekrandayken
+  `kicker` kısılıyor. 3,4 sn'de çip keskin altın, 4,5 sn'de küçük ve soluk altın; turuncu leke yok.
+- **Başlık satır arası (bütün videolar):**
+  - STYLE.md "Tipografi": alt satırın en yüksek işareti (İ noktası, Ö/Ü noktaları, Ğ, Â) ile üst satırın en alt
+    mürekkebi (Ç/Ş çengeli) arasında en az 8 px. Aralık harflerden bağımsız aynı.
+  - `HookTitle.titleGap`: alt satır boyundan, Inter metrikleriyle (wght 800 İ üstü 0,956; wght 600 çengel −0,206).
+    Pay 10 px (8 + yuvarlama).
+  - Ölçülen boşluk (önce → sonra, px): ekg 0→10, 3→19, 16→33; gps 23→39, 2→19, 1→20; gps-pilot 4→19, 2→19, 1→19;
+    sablon 11→29, 10→28, 8→23; temassiz-kart ve -3d 1→20, 27→46, 5→20.
+  - 2D regresyon: başlık karelerinde yalnız alt satır 13–15 px aşağıda (SSIM 0,973–0,988). Kavram kartları
+    birebir aynı. Sayfa: `out/baslik-aralik/index.html`.
+- **qa:**
+  - temassiz-kart-3d 0–8 sn: 1 hata, 0 uyarı. Kılavuz ve önemli öğe kontrolleri temiz; en küçük özne %23.
+  - Kalan hata `match` kanca3d → pos (6,67 sn). Asıl sebep: `pos` 6,667'de opaklık 0 ve rapor vermiyor. Footage
+    öğeleri artık raporlanıyor. Geçiş daha fazla geliştirilmeyecek, yeni sahnede kullanılmıyor.
+  - 2D, 0–7 sn: ekg, gps, temassiz-kart temiz. gps-pilot (6,40 sn altyazı zemini; earth kenar uyarısı) ve sablon
+    (boş alan %92, kapak %41) bulguları başlık değişikliğinden önce de birebir aynı.
+  - `npm test` 72/72, `tsc` temiz.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html`, beş sıra (eski / v1 / v2 / v3 / v4).
+- **Sıfır bağlamlı alt ajan** (`karsilastirma/alt-ajan-v4.md`, aynı 4 ölçüt), v4 için söyledikleri:
+  - Ped okuma bölgesini ayrı bir nesne yapıyor. 1,8 sn'de kartın pede düşen gölgesi görünüyor. v3'teki çizgi yok.
+  - Alan çizgileri "manyetik alanın bilinen çizimine benziyor". Ama yanlara yassı yayılıyorlar, kartın içinden geçip
+    geçmedikleri seçilmiyor ve "alan" dediren bir yazı yok.
+  - Başlık satırları ayrık; İ noktaları üst satıra değmiyor.
+  - Kusurlar:
+    - 5,8 sn'de kılavuz boşlukta bitiyor (çizilirken yakalanmış; yukarıda).
+    - Bobinin altında terminal gövdesi seçilmiyor, 5,8 sn'de terminal özelliksiz lacivert bir levha. "Okuyucunun
+      bobini" kart sanılabilir.
+    - Kapakta (v1–v4) kartın alt köşesi LED sırasına teğet; havada mı, yaslı mı belirsiz.
+    - 4,5 sn'de kart bulanık ve pedin üst kenarını ~100 px aşıyor.
+    - 5,8 sn'de fincan v3'tekinden net (alan derinliği az) ve üst kenarda kesik.
+  - Markaya benzerlik yok.
+- **Açık kalanlar (v4):** kapakta kart–LED teğetliği; röntgende terminal gövdesi (alan sahnesinde bobinin okuyucuya
+  ait olduğu görünmeli); alan çizgilerinin kartın içinden geçtiğinin okunması; 3D etiket stili (alan sahnesinde
+  yeni stil). Kanca bir sonraki tam render'a kadar kilit kare klibiyle duruyor.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 
