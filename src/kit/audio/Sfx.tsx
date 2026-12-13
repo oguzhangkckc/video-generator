@@ -4,7 +4,8 @@ import { FPS } from "../format";
 import { sec } from "../time";
 import catalog from "./sfx-catalog.json";
 
-// Every file is loudness-matched to -16 LUFS by scripts/sfx.mjs, so the catalog's levels are the whole mix.
+// scripts/sfx.mjs matches every file to -16 LUFS (single hits with a catalog `peak`: to that peak), so the catalog's
+// levels are the whole mix.
 const LEVEL: Record<string, number> = Object.fromEntries(Object.entries(catalog).map(([id, s]) => [id, s.level]));
 
 type Props = {

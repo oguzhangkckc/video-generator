@@ -4799,11 +4799,11 @@
       "license": "macOS sistem sesi; yalnız zamanlama taslağı, yayınlanmaz"
     },
     {
-      "item": "Ses efektleri ve ambiyans (eleven_text_to_sound_v2): city, space, ping, rise, lock, pulse, typing, confirm, tick, dive, land, error, glitch",
+      "item": "Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, space, ping, rise, lock, pulse, typing, confirm, tick, dive, land, error, glitch",
       "kind": "sfx",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok, atıf koşulu Hizmet Şartları'na bağlı",
-      "url": "https://elevenlabs.io/service-specific-terms"
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
       "item": "Dünya gece dokusu: Black Marble 2016",

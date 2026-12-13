@@ -1111,11 +1111,11 @@
       "url": "https://opengameart.org/content/contemplation-0"
     },
     {
-      "item": "Ses efektleri (eleven_text_to_sound_v2): monitor-beep, tick, lock, typing, pulse, dive, rise, land",
+      "item": "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep, tick, lock, typing, pulse, dive, rise, land",
       "kind": "sfx",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok, atıf koşulu Hizmet Şartları'na bağlı",
-      "url": "https://elevenlabs.io/service-specific-terms"
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
       "item": "Inter (yazı tipi)",

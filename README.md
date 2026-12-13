@@ -78,14 +78,14 @@ de kareler incelenebilir.
 | `npm run voiceover -- listen <metin.json> [--provider say] [--sections id,id]` | skill c) taslağını ücretsiz geçici sesle okur → `out/<slug>/metin/ses/` (`tam`, `kanca-1..3`, `final-1..2`, bölüm başına süre; `--sections` yalnız o bölümler → `tam-<id>-<id>`). Yalnız `say`; spec, `timing.json`, `vo.wav` değişmez |
 | `npm test` | ses ölçümü, kesim kuralları, telaffuz sözlüğü, cümle türleri, metin denetimi ve nicelik birim testleri |
 | `npm run render -- <slug>` | render + mastering (−14 LUFS, ≈ −1,5 dBTP) → `out/<slug>.mp4` |
-| `npm run sfx [id…]` | ElevenLabs efektlerini katalogdan üretir → `public/kit/sfx/` |
+| `npm run sfx [id…]` | efektleri katalogdan MOSS-SoundEffect-v2.0 ile bu Mac'te üretir (kredisiz; ≈ 6 dk/efekt, tepe bellek ≈ 22 GB) → `public/kit/sfx/`. Adsız: yalnız eksik ya da katalogda değişen efektler üretilir, hepsi yeniden işlenir (aşağıda "Efektler") |
 | `npm run music -- list` | lisanslı müzik kütüphanesini listeler ve doğrular |
 | `npm run compare -- <dirA> <dirB>` | kare kare SSIM (ya da iki ses dosyasında null test); regresyon kontrolü |
 | `npm run qa -- <slug> [--layout] [--audio] [--every 0.25] [--from s] [--to s]` | otomatik kalite kontrolü (aşağıda); `out/<slug>/qa.json`, hata varsa çıkış kodu 1. `--from`/`--to`: bir bölüm üzerinde çalışırken yalnız o aralığın yerleşimi; son karar tam çalıştırmada. Geçici seste `out/<slug>.draft.mp4`'i denetler |
 | `npm run log -- <slug> start\|end <adım> \| round <check\|qa-layout\|qa> [--errors N] [--fixed] \| fix <kapı\|kontrol-listesi\|editor> "<hata>" --change … --why … \| stop \| user <adım> \| note \| show` | skill otomatik modunun kaydı: `out/<slug>/run-log.jsonl` → `run-log.md` (adım süreleri, düzeltme turları, düzeltmeler, duraklar, müdahaleler). `round` qa sayılarını `qa.json`'dan okur (kısmi çalıştırmayı tur saymaz), hatalı bir turdan sonra `fix` kaydı ister ve döngünün kararını yazar: `devam`, `temiz`, `İHLAL` (düzeltme `say`'e bağlı, o an söylenen bir öğenin ekranda kalma oranını düşürdü; `qa.json` `said`, aynı cümle zamanlamasında son kurala uyan turla karşılaştırılır) ya da `DUR` (iki tur üst üste azalmadı / 5 turda sıfıra inmedi / hata ancak söylenen öğeyi kaldırarak çözülüyor) |
 | `npm run models -- list` | 3D model kütüphanesini doğrular (lisans kaydı) ve parça adlarını listeler |
 | `npm run models -- pack <file.gltf> <id> [--max 1024] [--jpeg]` | glTF'i dokuları küçültülmüş tek GLB'ye paketler → `public/kit/models/<id>.glb` |
-| `npm run sfx -- --index` | efekt süre dizinini (`src/kit/audio/sfx-durations.json`) API'siz yeniden yazar |
+| `npm run sfx -- --index` | efekt süre dizinini (`src/kit/audio/sfx-durations.json`) model çalıştırmadan yeniden yazar |
 
 ## Tarif formatı (`spec.json`)
 
@@ -203,8 +203,28 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 - **Ölçüm:** `scripts/lib/speech.mjs` (duraklama, sessizlik, kesim noktası, sessizlik ekleme) ve `scripts/prosody.py`
   (Praat/parselmouth ile cümle sonu perde yükselmesi ve sönüm). Python bağımlılıkları `uv run` ile kendiliğinden
   kurulur; `uv` gerekir.
-- **Efektler:** `src/kit/audio/sfx-catalog.json` (istem, süre, miks seviyesi) → `npm run sfx`. Ham çıktılar
-  `out/sfx-raw/` içinde saklanır; seviye ayarı kredi harcamaz.
+- **Efektler:** `src/kit/audio/sfx-catalog.json` (istem, süre, miks seviyesi, `seed`, `steps`; tek vuruşlu seste
+  `peak`) → `npm run sfx`. Üretim bu Mac'te, kredisiz: MOSS-SoundEffect-v2.0 (OpenMOSS, Apache-2.0), model sürümü
+  `scripts/sfx-moss.py`'de sabit; aynı istem, tohum ve adım aynı sesi verir. Ham çıktılar `out/sfx-raw/<id>.wav` +
+  `<id>.json` (istem, tohum, adım, üretim süresi); istemi, süresi, tohumu ya da adımı katalogda değişen efekt yeniden
+  üretilir, seviye ayarı üretmez. Dosyalar −16 LUFS'a getirilir; tek vuruşlu bir ses −2 dBTP tavanında −16 LUFS'a
+  çıkamaz, onlarda katalogdaki `peak` (dBTP) hedeflenir (`tick`, `land`).
+  Kurulum (bir kez; model ≈ 10 GB, ortam ≈ 2 GB):
+
+  ```bash
+  git clone https://github.com/OpenMOSS/MOSS-TTS.git ~/tools/moss-src/MOSS-TTS
+  git -C ~/tools/moss-src/MOSS-TTS checkout 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0
+  git -C ~/tools/moss-src/MOSS-TTS apply "$PWD/scripts/patches/moss-mac.patch"
+  uv venv --python 3.12 ~/tools/moss-env
+  uv pip install --python ~/tools/moss-env "torch==2.9.0" "torchaudio==2.9.0"
+  uv pip install --python ~/tools/moss-env -e ~/tools/moss-src/MOSS-TTS/moss_soundeffect_v2
+  ```
+
+  Yama (`scripts/patches/moss-mac.patch`) iki küçük tabloyu CPU'da hesaplatır: Mac GPU'su (MPS) float64 ve
+  complex128 tutamaz, yamasız üretim ilk adımda durur. Model ilk `npm run sfx`'te `~/tools/moss-env/hf`'ye iner;
+  yollar `MOSS_PYTHON` ve `HF_HOME` ile değişir. Model her efektte 30 sn'lik bir pencereyi işler (daha kısa pencere
+  kısa sesleri bozuyor), bu yüzden efekt başına ≈ 6 dk sürer; tepe bellek ≈ 22 GB: başlatmadan önce belleğe bak,
+  başka ağır işle aynı anda çalıştırma.
 - **Müzik:** lisanslı yerel kütüphane, `public/kit/music/`. Her parçanın yanına aynı adlı bir JSON konur:
 
   ```json
@@ -252,8 +272,10 @@ karede bir) hepsi eskisiyle SSIM 1,000; ses bit düzeyinde aynı. Pilot STYLE.md
 
 ## Lisans notları
 
-- **ElevenLabs ücretsiz plan** çıktıları (pilotun sesi ve efektleri) **ticari kullanılamaz**. Ticari yayın için
-  ücretli plan ya da insan seslendirmesi gerekir.
+- **ElevenLabs ücretsiz plan** çıktıları (pilotun sesi) **ticari kullanılamaz**. Ticari yayın için ücretli plan ya
+  da insan seslendirmesi gerekir.
+- **Efektler:** MOSS-SoundEffect-v2.0 (OpenMOSS), Apache-2.0; bu Mac'te üretildi (2026-12-13). Model kartı eğitim
+  verisinin kaynağını açıklamıyor.
 - **Remotion:** 3 kişiden büyük şirketlerde şirket lisansı gerekir (remotion.dev/license).
 - **Doku:** NASA Black Marble 2016, kamu malı (NASA Goddard'a kredi verilir).
 - **Yazı tipleri:** Inter ve JetBrains Mono (SIL OFL 1.1). **three.js:** MIT.

@@ -1914,11 +1914,11 @@
       "url": "https://github.com/openai/whisper"
     },
     {
-      "item": "Ses efektleri (eleven_text_to_sound_v2): ping, pulse, confirm, typing, tick, land",
+      "item": "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): ping, pulse, confirm, typing, tick, land",
       "kind": "sfx",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok, atıf koşulu Hizmet Şartları'na bağlı",
-      "url": "https://elevenlabs.io/service-specific-terms"
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
       "item": "Calm Ambient 1 (Synthwave 4k) (müzik)",

@@ -1,12 +1,13 @@
-// ElevenLabs sound effects → public/kit/sfx/<id>.wav, shared by every video. Needs ELEVENLABS_API_KEY in .env.
-//   node scripts/sfx.mjs             → generates the missing ones, then (re)processes all
+// Sound effects → public/kit/sfx/<id>.wav, shared by every video. Generated locally by MOSS-SoundEffect-v2.0
+// (scripts/sfx-moss.py; setup in README "Efektler"), no credits.
+//   node scripts/sfx.mjs             → generates the missing or changed ones, then (re)processes all
 //   node scripts/sfx.mjs lock boom   → regenerates the named ones, then (re)processes all
-// Prompts, durations and mix levels live in src/kit/audio/sfx-catalog.json; add a new sound there first.
-// Raw API output stays in out/sfx-raw/ so trimming/levels can be retuned without spending credits.
+// Prompt, seed, steps, duration and mix level live in src/kit/audio/sfx-catalog.json; add a new sound there first.
+// Raw model output stays in out/sfx-raw/ so trimming/levels can be retuned without generating again.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { API, apiKey } from "./elevenlabs.mjs";
 import { ROOT, duration } from "./lib/video.mjs";
 
 const TARGET_LUFS = -16;
@@ -14,16 +15,28 @@ const RAW_DIR = path.join(ROOT, "out/sfx-raw");
 const OUT_DIR = path.join(ROOT, "public/kit/sfx");
 const SOUNDS = JSON.parse(readFileSync(path.join(ROOT, "src/kit/audio/sfx-catalog.json"), "utf8"));
 
-const generate = async (key, id) => {
-  const { seconds, prompt } = SOUNDS[id];
-  const res = await fetch(`${API}/sound-generation?output_format=mp3_44100_128`, {
-    method: "POST",
-    headers: { "xi-api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify({ text: prompt, duration_seconds: seconds, prompt_influence: 0.5, model_id: "eleven_text_to_sound_v2" }),
+const MOSS = path.join(os.homedir(), "tools/moss-env");
+const MODEL_DIR = "models--OpenMOSS-Team--MOSS-SoundEffect-v2.0";
+
+const stale = (id) => {
+  const meta = path.join(RAW_DIR, `${id}.json`);
+  if (!existsSync(meta) || !existsSync(path.join(RAW_DIR, `${id}.wav`))) return true;
+  const made = JSON.parse(readFileSync(meta, "utf8"));
+  return ["prompt", "seconds", "seed", "steps"].some((k) => made[k] !== SOUNDS[id][k]);
+};
+
+const generate = (ids) => {
+  const python = process.env.MOSS_PYTHON ?? path.join(MOSS, "bin/python");
+  const hfHome = process.env.HF_HOME ?? path.join(MOSS, "hf");
+  if (!existsSync(python)) throw new Error(`MOSS ortamı yok: ${python} (README "Efektler")`);
+  const cached = existsSync(path.join(hfHome, "hub", MODEL_DIR));
+  if (!cached) console.log(`MOSS-SoundEffect-v2.0 ilk kez iniyor (~11 GB) → ${hfHome}`);
+  console.log(`generating ${ids.join(", ")}: ≈ 6 dk/efekt, tepe bellek ≈ 22 GB`);
+  const { status } = spawnSync(python, ["-I", path.join(ROOT, "scripts/sfx-moss.py"), RAW_DIR, ...ids], {
+    env: { ...process.env, HF_HOME: hfHome, HF_HUB_OFFLINE: process.env.HF_HUB_OFFLINE ?? (cached ? "1" : "0") },
+    stdio: "inherit",
   });
-  if (!res.ok) throw new Error(`sound-generation ${id} → ${res.status}: ${(await res.text()).slice(0, 400)}`);
-  writeFileSync(path.join(RAW_DIR, `${id}.mp3`), Buffer.from(await res.arrayBuffer()));
-  console.log(`generated ${id} (${seconds}s)`);
+  if (status !== 0) throw new Error(`sfx-moss.py exited with ${status}`);
 };
 
 // Leading silence would offset every cue; the tail fade avoids a click at the cut.
@@ -38,20 +51,25 @@ const measure = (input) => {
   return JSON.parse(stderr.slice(stderr.lastIndexOf("{"), stderr.lastIndexOf("}") + 1));
 };
 
+// A single sharp hit cannot reach −16 LUFS under the −2 dBTP ceiling; such sounds set `peak` (dBTP) in the catalog.
 const processSound = (id) => {
-  const input = path.join(RAW_DIR, `${id}.mp3`);
+  const input = path.join(RAW_DIR, `${id}.wav`);
   const m = measure(input);
-  const norm =
-    `loudnorm=I=${TARGET_LUFS}:TP=-2:linear=true:measured_I=${m.input_i}:measured_TP=${m.input_tp}` +
-    `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}`;
+  const { peak } = SOUNDS[id];
+  const level =
+    peak !== undefined
+      ? `volume=${(peak - Number(m.input_tp)).toFixed(2)}dB`
+      : `loudnorm=I=${TARGET_LUFS}:TP=-2:linear=true:measured_I=${m.input_i}:measured_TP=${m.input_tp}` +
+        `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}`;
   execFileSync("ffmpeg", [
     "-hide_banner", "-loglevel", "error", "-y", "-i", input,
-    "-af", `${SHAPE},${norm},aresample=48000`, "-c:a", "pcm_s16le", path.join(OUT_DIR, `${id}.wav`),
+    "-af", `${SHAPE},${level},aresample=48000`, "-c:a", "pcm_s16le", path.join(OUT_DIR, `${id}.wav`),
   ]);
-  console.log(`  ${id.padEnd(8)} ${Number(m.input_i).toFixed(1)} LUFS → ${TARGET_LUFS}`);
+  const target = peak !== undefined ? `tepe ${peak} dBTP` : `${TARGET_LUFS} LUFS`;
+  console.log(`  ${id.padEnd(13)} ${Number(m.input_i).toFixed(1)} LUFS, tepe ${Number(m.input_tp).toFixed(1)} → ${target}`);
 };
 
-// Looping beds need each file's real length at render time; written here so a clean clone has it without the API.
+// Looping beds need each file's real length at render time; written here so a clean clone has it without the model.
 const INDEX = path.join(ROOT, "src/kit/audio/sfx-durations.json");
 const writeIndex = () => {
   const lengths = Object.fromEntries(
@@ -77,11 +95,8 @@ if (unknown.length) {
 
 mkdirSync(RAW_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
-const todo = named.length ? named : Object.keys(SOUNDS).filter((id) => !existsSync(path.join(RAW_DIR, `${id}.mp3`)));
-if (todo.length) {
-  const key = apiKey();
-  for (const id of todo) await generate(key, id);
-}
+const todo = named.length ? named : Object.keys(SOUNDS).filter(stale);
+if (todo.length) generate(todo);
 console.log(`processing → ${path.relative(ROOT, OUT_DIR)}`);
 for (const id of Object.keys(SOUNDS)) processSound(id);
 writeIndex();

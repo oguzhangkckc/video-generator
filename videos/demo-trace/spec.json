@@ -93,11 +93,11 @@
   ],
   "credits": [
     {
-      "item": "Ses efektleri (eleven_text_to_sound_v2): monitor-beep, space",
+      "item": "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep, space",
       "kind": "sfx",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok",
-      "url": "https://elevenlabs.io/service-specific-terms"
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
       "item": "Inter (yazı tipi)",
