@@ -1,0 +1,53 @@
+MOSS-SoundEffect-v2.0 on Apple Silicon (MPS): MPS has no float64 or complex128. The timestep sinusoid is computed
+in float64 on the CPU (same values as upstream); the rotary table is rounded to complex64 before it reaches the GPU.
+Applies to github.com/OpenMOSS/MOSS-TTS at 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0 (Apache-2.0).
+Apply: git -C <MOSS-TTS checkout> apply <this file>   (README "Efektler")
+
+diff --git a/moss_soundeffect_v2/diffsynth/models/wan_audio_dit.py b/moss_soundeffect_v2/diffsynth/models/wan_audio_dit.py
+index 4d6f24d..ec22bcf 100644
+--- a/moss_soundeffect_v2/diffsynth/models/wan_audio_dit.py
++++ b/moss_soundeffect_v2/diffsynth/models/wan_audio_dit.py
+@@ -16,10 +16,11 @@ def modulate(x: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor):
+ 
+ 
+ def sinusoidal_embedding_1d(dim, position):
+-    sinusoid = torch.outer(position.type(torch.float64), torch.pow(
+-        10000, -torch.arange(dim//2, dtype=torch.float64, device=position.device).div(dim//2)))
++    # local patch: MPS has no float64, so this small table is computed on the CPU
++    sinusoid = torch.outer(position.cpu().double(), torch.pow(
++        10000, -torch.arange(dim//2, dtype=torch.float64).div(dim//2)))
+     x = torch.cat([torch.cos(sinusoid), torch.sin(sinusoid)], dim=1)
+-    return x.to(position.dtype)
++    return x.to(position.device, position.dtype)
+ 
+ 
+ def precompute_freqs_cis_3d(dim: int, end: int = 1024, theta: float = 10000.0):
+@@ -50,7 +51,8 @@ def precompute_freqs_cis(dim: int, end: int = 16384, theta: float = 10000.0, s:
+                    [: (dim // 2)].double() / dim))
+     pos = torch.arange(end, dtype=torch.float64, device=freqs.device) * s
+     freqs = torch.outer(pos, freqs)
+-    freqs_cis = torch.polar(torch.ones_like(freqs), freqs)  # complex64
++    # local patch: computed in float64 (complex128); MPS holds complex64 at most
++    freqs_cis = torch.polar(torch.ones_like(freqs), freqs).to(torch.complex64)
+     return freqs_cis
+ 
+ 
+diff --git a/moss_soundeffect_v2/diffsynth/models/wan_video_dit.py b/moss_soundeffect_v2/diffsynth/models/wan_video_dit.py
+index ca629e2..db428d8 100644
+--- a/moss_soundeffect_v2/diffsynth/models/wan_video_dit.py
++++ b/moss_soundeffect_v2/diffsynth/models/wan_video_dit.py
+@@ -78,10 +78,11 @@ def modulate(x: torch.Tensor, shift: torch.Tensor, scale: torch.Tensor):
+ 
+ 
+ def sinusoidal_embedding_1d(dim, position):
+-    sinusoid = torch.outer(position.type(torch.float64), torch.pow(
+-        10000, -torch.arange(dim//2, dtype=torch.float64, device=position.device).div(dim//2)))
++    # local patch: MPS has no float64, so this small table is computed on the CPU
++    sinusoid = torch.outer(position.cpu().double(), torch.pow(
++        10000, -torch.arange(dim//2, dtype=torch.float64).div(dim//2)))
+     x = torch.cat([torch.cos(sinusoid), torch.sin(sinusoid)], dim=1)
+-    return x.to(position.dtype)
++    return x.to(position.device, position.dtype)
+ 
+ 
+ def precompute_freqs_cis_3d(dim: int, end: int = 1024, theta: float = 10000.0):

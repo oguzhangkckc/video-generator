@@ -4,7 +4,7 @@ import { ssmlFor, wordsFromBoundaries } from "../lib/tts/azure.mjs";
 import { elevenlabs } from "../lib/tts/elevenlabs.mjs";
 import { spreadWords } from "../lib/tts/say.mjs";
 import { cacheKey, overspend } from "../lib/tts/spend.mjs";
-import { voxcpm } from "../lib/tts/voxcpm.mjs";
+import { voiceFiles as voxcpmVoice, voxcpm } from "../lib/tts/voxcpm.mjs";
 import { voiceFiles } from "../lib/video.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -92,4 +92,15 @@ test("voxcpm: --estimate fails without the Python environment or the voice, befo
   assert.throws(() => voxcpm.preflight([request({ voice: "anlatici" })]), /no Python/);
   process.env.VOXCPM_PYTHON = process.execPath;
   assert.throws(() => voxcpm.preflight([request({ voice: "yok" })]), /no voice "yok"/);
+});
+
+test("voxcpm: the channel's voice is cloned from the repo, never from a same-named copy in ~/tools", (t) => {
+  const dir = voxcpmEnv(t);
+  writeFileSync(path.join(dir, "anlatici-b4.wav"), "a stale copy");
+  writeFileSync(path.join(dir, "anlatici-b4.txt"), "Başka bir metin.");
+  const files = voxcpmVoice("anlatici-b4");
+  assert.ok(files.repo && files.wav.endsWith(path.join("assets", "voices", "anlatici-b4", "reference.wav")));
+  const key = cacheKey(voxcpm, request({ voice: "anlatici-b4" }));
+  writeFileSync(path.join(dir, "anlatici-b4.wav"), "another stale copy");
+  assert.equal(cacheKey(voxcpm, request({ voice: "anlatici-b4" })), key);
 });

@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { PAUSE, endsSentence, pauseAfter } from "../../src/spec/pauses.ts";
 import { sentencesOf } from "../../src/spec/sentences.ts";
-import { ROOT, SAMPLE_RATE } from "./video.mjs";
+import { ROOT, SAMPLE_RATE, readPcm } from "./video.mjs";
 
 /**
  * Levels relative to the speech (its loudest 10 % of windows), so a gain change such as the loudness normalisation
@@ -257,3 +257,9 @@ export const speechReport = ({ wav, pcm, channels, words, sections }) => {
     sentences: sentences.map((s) => ({ ...s, rise: null, decay: null, flags: [], ...measured.get(s.id) })),
   };
 };
+
+/** A clip sped up (or slowed) by ffmpeg's atempo, which keeps the pitch; its word times move with it. */
+export const stretchClip = (clip, tempo) =>
+  tempo === 1
+    ? clip
+    : { pcm: readPcm(clip.pcm, { filter: `atempo=${tempo}` }), words: clip.words.map((w) => ({ ...w, start: w.start / tempo, end: w.end / tempo })) };

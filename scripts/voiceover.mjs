@@ -26,10 +26,10 @@ import { sentencesOf } from "../src/spec/sentences.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { readDraft, variantsOf } from "./lib/draft.mjs";
 import { flagText, writeReview, writeVoiceSamples } from "./lib/review.mjs";
-import { PROSODY, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, trimToSound } from "./lib/speech.mjs";
+import { PROSODY, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, stretchClip, trimToSound } from "./lib/speech.mjs";
 import { api } from "./lib/tts/elevenlabs.mjs";
 import { PROVIDERS, providerOf } from "./lib/tts/index.mjs";
-import { listVoices, voicesDir } from "./lib/tts/voxcpm.mjs";
+import { REPO_VOICES, listVoices, voicesDir } from "./lib/tts/voxcpm.mjs";
 import { cacheDir, cacheKey, estimate, overspend, readLedger, record } from "./lib/tts/spend.mjs";
 import {
   ROOT,
@@ -54,6 +54,7 @@ const MAX_TEMPO = 1.05;
 // Windows written by --widen fit their speech exactly; this keeps float noise from asking for ×1.001.
 const FIT_SLACK = 0.005;
 const SPEED_RANGE = [0.7, 1.2];
+const TEMPO_RANGE = [0.8, 1.25];
 const OUTRO = 1.7;
 const CUT_RATE = 2.8;
 /** Alternative takes of a flagged sentence, unless voiceover.tts.takes says otherwise; take 0 is the main reading. */
@@ -134,7 +135,14 @@ const take = async (ctx, request, phrases) => {
   const wav = path.join(res.dir, `${res.key}.trim.wav`);
   if (!existsSync(wav)) writeWav(wav, trimmed.pcm);
   const shift = (t) => Math.max(0, t - trimmed.from);
-  return { wav, pcm: trimmed.pcm, words: words.map((w) => ({ ...w, start: shift(w.start), end: shift(w.end) })) };
+  const clip = { wav, pcm: trimmed.pcm, words: words.map((w) => ({ ...w, start: shift(w.start), end: shift(w.end) })) };
+  const tempo = ctx.tempo ?? 1;
+  if (tempo === 1) return clip;
+  // Only the speech is sped up: the STYLE pauses laid in afterwards keep their length. The cache keeps the raw take.
+  const fast = stretchClip(clip, tempo);
+  const fastWav = path.join(res.dir, `${res.key}.trim.x${tempo}.wav`);
+  if (!existsSync(fastWav)) writeWav(fastWav, fast.pcm);
+  return { ...fast, wav: fastWav };
 };
 
 /** Bounds of each phrase in a clip, the pauses and silences between them, and the clip's silence level. */
@@ -174,11 +182,6 @@ const withPauses = (clip, phrases) => {
   const { pcm, words, cuts, runOns } = openPauses(clip.pcm, 1, clip.words, phraseRanges(phrases), (i) => pauseAfter(phrases[i]));
   return { pcm, words, opened: cuts.reduce((s, c) => s + c.seconds, 0), runOns: runOns.map((i) => phrases[i]) };
 };
-
-const stretch = (clip, tempo) =>
-  tempo === 1
-    ? clip
-    : { pcm: readPcm(clip.pcm, { filter: `atempo=${tempo}` }), words: clip.words.map((w) => ({ ...w, start: w.start / tempo, end: w.end / tempo })) };
 
 const printOverflow = (plan) => {
   const rows = plan.map((p) => {
@@ -237,8 +240,12 @@ const build = async (slug, voiceArg, flags) => {
     specChanged = true;
   }
   const speed = flags.speed ?? 1;
-  const ctx = { slug, provider, budget, offline: flags.offline, estimateOnly: flags.estimate, overBudget: flags["over-budget"] };
   const placeholder = provider.placeholder;
+  // The placeholder only drafts the timing; a tempo belongs to the real voice.
+  const tempo = placeholder ? 1 : (flags.tempo ?? spec.voiceover.tts?.tempo ?? 1);
+  if (!(tempo >= TEMPO_RANGE[0] && tempo <= TEMPO_RANGE[1])) throw new Error(`--tempo ${tempo}: outside ${TEMPO_RANGE.join("–")}`);
+  if (tempo !== 1) console.log(`tempo ×${tempo} (atempo, perde korunur; duraklamalar STYLE uzunluğunda)`);
+  const ctx = { slug, provider, tempo, budget, offline: flags.offline, estimateOnly: flags.estimate, overBudget: flags["over-budget"] };
 
   const sections = spec.voiceover.sections;
   const phrases = sections.flatMap((s) => s.phrases);
@@ -309,14 +316,15 @@ const build = async (slug, voiceArg, flags) => {
     const onset = bounds[0].onset;
     const needed = bounds.at(-1).offset - onset;
     const [s0, s1] = section.window;
-    const start = Math.max(s0 + LEAD, prevEnd + PAUSE.section);
+    // --widen moves the windows to the speech both ways, so a faster tempo shortens the video instead of leaving gaps.
+    const start = flags.widen && k > 0 ? prevEnd + PAUSE.section : Math.max(s0 + LEAD, prevEnd + PAUSE.section);
     const available = s1 - WINDOW_TAIL - start;
     const tempo = !flags.widen && needed > available + FIT_SLACK ? Math.ceil((needed / available) * 1000) / 1000 : 1;
     const fits = tempo <= MAX_TEMPO;
     const end = start + needed / tempo;
     plan.push({ id: section.id, needed, available, tempo, fits, start, end, opened: joined.opened, runOns: joined.runOns });
     prevEnd = fits ? end : s1 - WINDOW_TAIL;
-    assembled.push({ clip: fits ? stretch(joined, tempo) : joined, at: start - onset / tempo });
+    assembled.push({ clip: fits ? stretchClip(joined, tempo) : joined, at: start - onset / tempo });
   }
   if (plan.some((p) => !p.fits)) {
     console.error(`\nSome sections do not fit their window, even sped up ×${MAX_TEMPO}. Nothing written.`);
@@ -369,7 +377,7 @@ const build = async (slug, voiceArg, flags) => {
   const final = phraseBounds(analyse(pcm), words, ranges).bounds;
   ranges.forEach(([first], i) => (words[first].start = Math.max(words[first].start, final[i].onset)));
   const timing = {
-    source: placeholder ? `placeholder:${provider.id}/${voice}` : `${provider.id}:${voice}${model ? `/${model}` : ""}`,
+    source: placeholder ? `placeholder:${provider.id}/${voice}` : `${provider.id}:${voice}${model ? `/${model}` : ""}${tempo !== 1 ? ` ×${tempo}` : ""}`,
     audio: files.audio,
     phrases: phrases.map((text, i) => ({ text, start: round2(final[i].onset), end: round2(final[i].offset) })),
     words: words.map((w) => ({
@@ -463,6 +471,7 @@ const listen = async (file, flags) => {
 const { positional, flags } = parseArgs(process.argv.slice(2), {
   model: "string",
   speed: "number",
+  tempo: "number",
   widen: "boolean",
   offline: "boolean",
   provider: "string",
@@ -485,8 +494,8 @@ if (cmd === "voices") {
     console.log("Turkish neural voices: tr-TR-EmelNeural (female), tr-TR-AhmetNeural (male)");
   } else if (provider.id === "voxcpm") {
     const voices = listVoices();
-    console.log(`VoxCPM2 voices in ${voicesDir()} (<name>.wav reference + .txt transcript):`);
-    for (const v of voices) console.log(`  ${v.name.padEnd(20)} ${v.source}`);
+    console.log(`VoxCPM2 voices: the channel's in ${path.relative(ROOT, REPO_VOICES)}/<name>/, experiments in ${voicesDir()}:`);
+    for (const v of voices) console.log(`  ${v.name.padEnd(20)} ${v.repo ? "[repo] " : "[deneme] "}${v.source}`);
     if (!voices.length) console.log("  none yet — README \"Ses\" says how to design or record one");
   } else {
     const models = await api("GET", "/models");

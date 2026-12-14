@@ -69,22 +69,23 @@ de kareler incelenebilir.
 | `npm run stills -- <slug> <kare\|12.5s>… [--every N] [--out dir] [--sheet] [--ground]` | still kareler (+ kare sayfası); `--ground`: zemin anahtar renkte, qa'nın boş alan ölçümünün gördüğü gibi |
 | `npm run align -- <slug> <ses> [--dry]` | whisper.cpp (yerel) ile kelime zamanları → `timing.json`, `vo.wav` |
 | `npm run align -- <slug> --timing [--dry]` | Whisper'sız: mevcut `timing.json`'un kelime zamanlarıyla `vo.wav`'daki kısa cümle aralarına sessizlik ekler |
-| `npm run voiceover -- build <slug> [ses] [--provider elevenlabs\|azure\|voxcpm\|say] [--estimate] [--over-budget] [--widen] [--offline]` | Seslendirme: her cümle ayrı (komşuları bağlam), cümle başına önbellek (`out/tts-cache/`, bağlam anahtara girmez: yalnız değişen cümle yeniden ücretlenir), cümle aralarına STYLE duraklamaları, tonlaması işaretli cümleye `voiceover.tts.takes` alternatif → `timing.json`, `vo.wav`, `out/<slug>/review.html` (geçici seste `timing.draft.json`, `vo.draft.wav`: gitignore'da, commit'lenmez; gerçek ses onları siler). Göndermeden önce üretilecek okumaları, karakterleri ve hesapta kalanı yazar; `voiceover.tts.budget` aşılacaksa durur (`--over-budget` ile onay). `--estimate`: yalnız tahmin. `azure`: SSML (`<break>` duraklamalar, bölümün `stress` kelimeleri vurgulu; `.env`'de `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`). `voxcpm`: VoxCPM2 bu Mac'te, kredisiz; karakter yerine tahmini ve gerçek üretim süresini yazar, kelime zamanları whisper.cpp'den (aşağıda "Ses"). `say`: macOS Yelda, ücretsiz geçici ses — skill'in otomatik modunda gerçek TTS yokken taslak ses, 270 wpm (konuşulan sürede ≈ 2,7 kelime/sn; `scripts/lib/tts/say.mjs`), tonlama ölçülmez, render yalnız `--draft` ile. Sığmazsa tablo basar, `--widen` pencereleri genişletir |
-| `npm run voiceover -- voices [--provider p]` / `sample <slug> <ses[:Ad]>… [--sections a,b]` | seçilebilir sesler (`voxcpm`: `~/tools/voxcpm-voices/` klasörü) / ses örnekleri: her ses seçilen bölümleri (varsayılan ilk bölüm) okur → `out/<slug>/voice-samples/` ve karşılaştırma sayfası `out/<slug>/voices.html` (aynı tahmin ve bütçe yolundan) |
+| `npm run voiceover -- build <slug> [ses] [--provider elevenlabs\|azure\|voxcpm\|say] [--tempo x] [--estimate] [--over-budget] [--widen] [--offline]` | Seslendirme: her cümle ayrı (komşuları bağlam), cümle başına önbellek (`out/tts-cache/`, bağlam anahtara girmez: yalnız değişen cümle yeniden ücretlenir), cümle aralarına STYLE duraklamaları, tonlaması işaretli cümleye `voiceover.tts.takes` alternatif → `timing.json`, `vo.wav`, `out/<slug>/review.html` (geçici seste `timing.draft.json`, `vo.draft.wav`: gitignore'da, commit'lenmez; gerçek ses onları siler). Göndermeden önce üretilecek okumaları, karakterleri ve hesapta kalanı yazar; `voiceover.tts.budget` aşılacaksa durur (`--over-budget` ile onay). `--estimate`: yalnız tahmin. `azure`: SSML (`<break>` duraklamalar, bölümün `stress` kelimeleri vurgulu; `.env`'de `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`). `voxcpm`: VoxCPM2 bu Mac'te, kredisiz; karakter yerine tahmini ve gerçek üretim süresini yazar, kelime zamanları whisper.cpp'den (aşağıda "Ses"). `say`: macOS Yelda, ücretsiz geçici ses — skill'in otomatik modunda gerçek TTS yokken taslak ses, 270 wpm (konuşulan sürede ≈ 2,7 kelime/sn; `scripts/lib/tts/say.mjs`), tonlama ölçülmez, render yalnız `--draft` ile. Sığmazsa tablo basar; `--widen` pencereleri ve `durationSec`'i konuşmaya taşır (bölümler arka arkaya, aralarında bölüm duraklaması: konuşma kısalırsa pencereler de kısalır) |
+| `npm run voiceover -- voices [--provider p]` / `sample <slug> <ses[:Ad]>… [--sections a,b]` | seçilebilir sesler (`voxcpm`: kanalın sesleri `assets/voices/`, denemeler `~/tools/voxcpm-voices/`) / ses örnekleri: her ses seçilen bölümleri (varsayılan ilk bölüm) okur → `out/<slug>/voice-samples/` ve karşılaştırma sayfası `out/<slug>/voices.html` (aynı tahmin ve bütçe yolundan) |
+| `npm run voice-check -- <ses> [--sessions] [--json f]` | VoxCPM sesinin tutarlılığı: önbellekteki her okumanın perdesi (medyan F0, referanstan yarım ton) ve tınısı (Resemblyzer konuşmacı gömmesi, referansa kosinüs benzerliği), üretildiği güne (`--sessions`: oturuma) göre gruplu; ölçek için `~/tools/voxcpm-voices/` altındaki başka sesler. Gruplar arası ±1 yt ya da −0,05 tını farkı "kayma: VAR" |
 | `npm run render -- <slug> [--draft]` | `out/<slug>.mp4`; geçici sesle yalnız `--draft` → `out/<slug>.draft.mp4` (yayına uygun değil) |
 | `npm run review -- <slug>` | `review.html`'i yerelde (127.0.0.1) açar: alternatifleri dinle, seç; seçim `voiceover.picks`'e yazılır, ses kredisiz yeniden kurulur |
 | `npm run voiceover -- pick <slug> <cümle#> <çekim>` | aynı seçim komut satırından |
 | `npm run voiceover -- listen <metin.json> [--provider say] [--sections id,id]` | skill c) taslağını ücretsiz geçici sesle okur → `out/<slug>/metin/ses/` (`tam`, `kanca-1..3`, `final-1..2`, bölüm başına süre; `--sections` yalnız o bölümler → `tam-<id>-<id>`). Yalnız `say`; spec, `timing.json`, `vo.wav` değişmez |
 | `npm test` | ses ölçümü, kesim kuralları, telaffuz sözlüğü, cümle türleri, metin denetimi ve nicelik birim testleri |
 | `npm run render -- <slug>` | render + mastering (−14 LUFS, ≈ −1,5 dBTP) → `out/<slug>.mp4` |
-| `npm run sfx [id…]` | ElevenLabs efektlerini katalogdan üretir → `public/kit/sfx/` |
+| `npm run sfx [id…]` | efektleri katalogdan MOSS-SoundEffect-v2.0 ile bu Mac'te üretir (kredisiz; ≈ 6 dk/efekt, tepe bellek ≈ 22 GB) → `public/kit/sfx/`. Adsız: yalnız eksik ya da katalogda değişen efektler üretilir, hepsi yeniden işlenir (aşağıda "Efektler") |
 | `npm run music -- list` | lisanslı müzik kütüphanesini listeler ve doğrular |
 | `npm run compare -- <dirA> <dirB>` | kare kare SSIM (ya da iki ses dosyasında null test); regresyon kontrolü |
 | `npm run qa -- <slug> [--layout] [--audio] [--every 0.25] [--from s] [--to s]` | otomatik kalite kontrolü (aşağıda); `out/<slug>/qa.json`, hata varsa çıkış kodu 1. `--from`/`--to`: bir bölüm üzerinde çalışırken yalnız o aralığın yerleşimi; son karar tam çalıştırmada. Geçici seste `out/<slug>.draft.mp4`'i denetler |
 | `npm run log -- <slug> start\|end <adım> \| round <check\|qa-layout\|qa> [--errors N] [--fixed] \| fix <kapı\|kontrol-listesi\|editor> "<hata>" --change … --why … \| stop \| user <adım> \| note \| show` | skill otomatik modunun kaydı: `out/<slug>/run-log.jsonl` → `run-log.md` (adım süreleri, düzeltme turları, düzeltmeler, duraklar, müdahaleler). `round` qa sayılarını `qa.json`'dan okur (kısmi çalıştırmayı tur saymaz), hatalı bir turdan sonra `fix` kaydı ister ve döngünün kararını yazar: `devam`, `temiz`, `İHLAL` (düzeltme `say`'e bağlı, o an söylenen bir öğenin ekranda kalma oranını düşürdü; `qa.json` `said`, aynı cümle zamanlamasında son kurala uyan turla karşılaştırılır) ya da `DUR` (iki tur üst üste azalmadı / 5 turda sıfıra inmedi / hata ancak söylenen öğeyi kaldırarak çözülüyor) |
 | `npm run models -- list` | 3D model kütüphanesini doğrular (lisans kaydı) ve parça adlarını listeler |
 | `npm run models -- pack <file.gltf> <id> [--max 1024] [--jpeg]` | glTF'i dokuları küçültülmüş tek GLB'ye paketler → `public/kit/models/<id>.glb` |
-| `npm run sfx -- --index` | efekt süre dizinini (`src/kit/audio/sfx-durations.json`) API'siz yeniden yazar |
+| `npm run sfx -- --index` | efekt süre dizinini (`src/kit/audio/sfx-durations.json`) model çalıştırmadan yeniden yazar |
 
 ## Tarif formatı (`spec.json`)
 
@@ -181,8 +182,10 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   # model (~4,6 GB) ilk build'de ~/tools/voxcpm-env/hf altına iner (--estimate bunu söyler); sonra çevrimdışı çalışır
   ```
 
-  Her ses `~/tools/voxcpm-voices/<ad>.wav` + `<ad>.txt` (kaydın metni) + `<ad>.json` (`source`, `seed`) üçlüsüdür; repoya
-  girmez. Tasarlanmış bir ses (tarif + tohum) bir kez ≈ 10 sn'lik bir referans kayda dondurulur, her cümle o kayıttan
+  Kanalın sesi repoda durur: `assets/voices/<ad>/reference.wav` + `reference.txt` (kaydın metni) + `voice.json` (tarif,
+  tohum, üretim parametreleri, lisans ve `credits` satırı). Sağlayıcı her zaman bu dosyadan klonlar; aynı adlı bir
+  `~/tools/voxcpm-voices/<ad>.wav` hiç okunmaz. `~/tools/voxcpm-voices/<ad>.wav` + `.txt` + `.json` yalnız repoya
+  girmemiş deneme sesleri içindir. Tasarlanmış bir ses (tarif + tohum) bir kez ≈ 10 sn'lik bir referans kayda dondurulur, her cümle o kayıttan
   klonlanır: böylece cümleler aynı kişi gibi çıkar. Referans dosyası değişirse o sesin önbelleği yenilenir. Gerçek bir
   kişinin sesi izni olmadan referans yapılmaz. `scripts/voxcpm.py` modeli bir kez yükleyen işçidir (MPS; yükleme
   ≈ 20–50 sn, üretim konuşma süresinin ≈ 2–7 katı, boş belleğe göre; tepe bellek ≈ 14–16 GB). Ortam değişkenleri:
@@ -190,13 +193,38 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   `{ "kind": "voice", "item": "Seslendirme: VoxCPM2 (yapay ses)", "author": "OpenBMB", "license": "Apache-2.0" }`
   zorunlu (`npm run check`; şablonda var). `--speed` desteklenmez; sığmayan bölüm için `--widen`. Önbellek anahtarı
   referansın özetini içerdiği için `--offline` yeniden kurulum (`pick`, `review`) da ses klasörünü ister.
+- **Okuma hızı:** `voiceover.tts.tempo` (0,8–1,25; yoksa 1; `--tempo` ile o build için ezilir). Her okuma kırpıldıktan
+  sonra ffmpeg `atempo` ile hızlandırılır: perde aynı kalır, kelime zamanları aynı oranda kısalır, STYLE duraklamaları
+  sonradan eklendiği için kısalmaz. `timing.json`, tonlama ölçümü ve `qa` hızlanmış sesi ölçer; `timing.source`'ta
+  `×1.08` gibi yazar. Önbellek ham okumayı tutar: tempoyu değiştirmek yeniden üretim istemez (`--offline` yeter).
+  Geçici seste (`say`) uygulanmaz.
 - **Telaffuz sözlüğü:** `src/spec/lexicon.ts`. Kısaltma, birim ve sembollerin okunuşu (QRS → "kü re se"); TTS'e ve
   Whisper eşleştirmesine okunuş, altyazıya yazılış gider. Sözlükte olmayan kısaltma `npm run check`'te hata verir.
 - **Ölçüm:** `scripts/lib/speech.mjs` (duraklama, sessizlik, kesim noktası, sessizlik ekleme) ve `scripts/prosody.py`
   (Praat/parselmouth ile cümle sonu perde yükselmesi ve sönüm). Python bağımlılıkları `uv run` ile kendiliğinden
   kurulur; `uv` gerekir.
-- **Efektler:** `src/kit/audio/sfx-catalog.json` (istem, süre, miks seviyesi) → `npm run sfx`. Ham çıktılar
-  `out/sfx-raw/` içinde saklanır; seviye ayarı kredi harcamaz.
+- **Efektler:** `src/kit/audio/sfx-catalog.json` (istem, süre, miks seviyesi, `seed`, `steps`; tek vuruşlu seste
+  `peak`) → `npm run sfx`. Üretim bu Mac'te, kredisiz: MOSS-SoundEffect-v2.0 (OpenMOSS, Apache-2.0), model sürümü
+  `scripts/sfx-moss.py`'de sabit; aynı istem, tohum ve adım aynı sesi verir. Ham çıktılar `out/sfx-raw/<id>.wav` +
+  `<id>.json` (istem, tohum, adım, üretim süresi); istemi, süresi, tohumu ya da adımı katalogda değişen efekt yeniden
+  üretilir, seviye ayarı üretmez. Dosyalar −16 LUFS'a getirilir; tek vuruşlu bir ses −2 dBTP tavanında −16 LUFS'a
+  çıkamaz, onlarda katalogdaki `peak` (dBTP) hedeflenir (`tick`, `land`).
+  Kurulum (bir kez; model ≈ 10 GB, ortam ≈ 2 GB):
+
+  ```bash
+  git clone https://github.com/OpenMOSS/MOSS-TTS.git ~/tools/moss-src/MOSS-TTS
+  git -C ~/tools/moss-src/MOSS-TTS checkout 6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0
+  git -C ~/tools/moss-src/MOSS-TTS apply "$PWD/scripts/patches/moss-mac.patch"
+  uv venv --python 3.12 ~/tools/moss-env
+  uv pip install --python ~/tools/moss-env "torch==2.9.0" "torchaudio==2.9.0"
+  uv pip install --python ~/tools/moss-env -e ~/tools/moss-src/MOSS-TTS/moss_soundeffect_v2
+  ```
+
+  Yama (`scripts/patches/moss-mac.patch`) iki küçük tabloyu CPU'da hesaplatır: Mac GPU'su (MPS) float64 ve
+  complex128 tutamaz, yamasız üretim ilk adımda durur. Model ilk `npm run sfx`'te `~/tools/moss-env/hf`'ye iner;
+  yollar `MOSS_PYTHON` ve `HF_HOME` ile değişir. Model her efektte 30 sn'lik bir pencereyi işler (daha kısa pencere
+  kısa sesleri bozuyor), bu yüzden efekt başına ≈ 6 dk sürer; tepe bellek ≈ 22 GB: başlatmadan önce belleğe bak,
+  başka ağır işle aynı anda çalıştırma.
 - **Müzik:** lisanslı yerel kütüphane, `public/kit/music/`. Her parçanın yanına aynı adlı bir JSON konur:
 
   ```json
@@ -244,8 +272,10 @@ karede bir) hepsi eskisiyle SSIM 1,000; ses bit düzeyinde aynı. Pilot STYLE.md
 
 ## Lisans notları
 
-- **ElevenLabs ücretsiz plan** çıktıları (pilotun sesi ve efektleri) **ticari kullanılamaz**. Ticari yayın için
-  ücretli plan ya da insan seslendirmesi gerekir.
+- **ElevenLabs ücretsiz plan** çıktıları (pilotun sesi) **ticari kullanılamaz**. Ticari yayın için ücretli plan ya
+  da insan seslendirmesi gerekir.
+- **Efektler:** MOSS-SoundEffect-v2.0 (OpenMOSS), Apache-2.0; bu Mac'te üretildi (2026-12-13). Model kartı eğitim
+  verisinin kaynağını açıklamıyor.
 - **Remotion:** 3 kişiden büyük şirketlerde şirket lisansı gerekir (remotion.dev/license).
 - **Doku:** NASA Black Marble 2016, kamu malı (NASA Goddard'a kredi verilir).
 - **Yazı tipleri:** Inter ve JetBrains Mono (SIL OFL 1.1). **three.js:** MIT.

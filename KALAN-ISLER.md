@@ -1,7 +1,7 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-12 (`feat/voxcpm`: yerel ses VoxCPM2, PR #8 merge; review düzeltmeleri `fix/voxcpm-review`;
-Blender görsel pilotu yalnız plan).
+Son güncelleme: 2026-12-13 (`feat/kanal-sesi`: kanalın sesi repoda, okuma hızı ×1,08, ses tutarlılığı ölçümü,
+efektler MOSS-SoundEffect-v2.0'a geçti).
 `feat/genel-sahne-turleri` PR #1 (`55d38de`), `feat/sistem-kurallari` PR #2 (`40fe4f8`) ve `chore/nvmrc-ve-gitignore`
 PR #3 (`fab72e3`, `.nvmrc` + gitignore) main'e birleştirildi; yeni iş yeni branch'te.
 
@@ -252,14 +252,14 @@ Bitince satır silinir.
 
 | Slug | Tarih | Taslak dosyası | Tahmini karakter |
 |---|---|---|---|
-| gps | 2026-11-28 | `out/gps.draft.mp4` | ≈ 850 (önerilen bütçe 1.300) |
-| ekg | 2026-11-28 | `out/ekg.draft.mp4` | ≈ 895 (önerilen bütçe 1.350) |
+| gps | 2026-11-28 | gerçek ses alındı (2026-12-13), Durak 2 onayı bekliyor | — |
+| ekg | 2026-11-28 | gerçek ses alındı (2026-12-13), Durak 2 onayı bekliyor | — |
 
 VoxCPM'de karakter ücretsizdir; süre ≈ karakter × 0,55 sn, alternatifler dahil temassız kartta 21,7 dk.
 
-**Gerçek sesi alan:** temassiz-kart (2026-12-12, VoxCPM2 `anlatici-b4`, Durak 2 onaylandı): `out/temassiz-kart.mp4`,
-85,6 sn, −14,2 LUFS. qa 0 hata, 8 uyarı: hız 2,56 kelime/sn (kullanıcı onaylı) ve 7 "sonu kesik" (seçilen ana
-okumalar). Ses efektleri ElevenLabs ücretsiz planından: ticari yayında değiştirilmeli.
+**Gerçek sesi alan:** temassiz-kart (2026-12-12, VoxCPM2 `anlatici-b4`, Durak 2 onaylandı). 2026-12-13'te ×1,08 ve
+MOSS efektleriyle yeniden: `out/temassiz-kart.mp4`, 79,9 sn, −14,3 LUFS. qa 0 hata, 5 "sonu kesik"/tonlama uyarısı
+(ana okumalar, kullanıcı kararı); hız 2,74 kelime/sn, uyarı kalktı.
 
 ## Metin kalitesi (2026-11-27, `feat/metin-kalitesi`)
 
@@ -420,7 +420,44 @@ Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video ge
    referansı yenilenir (önce/sonra göster, onayla):
    `npm run stills -- gps-pilot --every 10 --out out/baseline/frames` ve
    `npm run render -- gps-pilot && cp out/gps-pilot.mp4 out/baseline/gps-pilot.mp4`.
-4. EKG'nin sesli render'ı `~/Desktop/ekg.mp4`'e kopyalanır. Şu anki kopya sessiz render (2026-11-24).
+4. EKG'nin sesli render'ı `~/Desktop/ekg.mp4`'e kopyalandı (2026-12-13, VoxCPM ×1,08, MOSS efektleri).
+
+## Kanal sesi ve efektler (2026-12-12/13, `feat/kanal-sesi`)
+
+- **Ses repoda (`87edf5e`):** `assets/voices/anlatici-b4/` (referans ses, metin, tarif, tohum; sentetik,
+  Apache-2.0, `credits` ile). voxcpm sesi önce buradan klonlar; `~/tools/voxcpm-voices` yalnız önbellek.
+- **Okuma hızı (`15993f8`, `266689d`):** `voiceover.tts.tempo` (0,8–1,25). Okumalar atempo ile hızlanır, perde
+  korunur; STYLE duraklamaları ölçeklenmez. `--widen` pencereleri iki yönde konuşmaya taşır. Temassız kartta ölçüm
+  (ana okumalar): 1,00 → 85,6 sn, 2,56 kelime/sn; 1,08 → 79,9 sn, 2,74; 1,15 → 75,8 sn, 2,94.
+  **Karar (kullanıcı 2026-12-12):** ×1,08, şablonda.
+- **Ses tutarlılığı (`999a207`, `npm run voice-check`):** 80 okuma, iki oturum (temassız kart; EKG + GPS'in yeni
+  cümleleri). Perde 109,0 / 108,4 Hz (−0,22 / −0,33 yarım ton, referansa göre), tını benzerliği ortalama 0,936 /
+  0,926, en düşük 0,850 ("Bu çizgi ne anlatıyor?", soru tonlaması). Diğer seslerle 0,58–0,78. Kayma yok. Üretim bu
+  Mac'te belirlenimci (aynı metin ve tohum → aynı dosya); model, voxcpm ya da torch sürümü değişirse yeniden ölç.
+- **Efektler (MOSS-SoundEffect-v2.0):** lisans Apache-2.0 (model kartı ve kod); kart eğitim verisini açıklamıyor.
+  15 efekt yerelde üretildi, eskileriyle yan yana dinletildi; kullanıcı hepsini seçti (2026-12-13).
+  - Ayar: 30 sn pencere, 50 adım, tohum 0. 50 adım 100'le neredeyse aynı (korelasyon 0,999); 10 sn pencere kısa
+    sesi sönmeyen bir uğultuya çeviriyor. 15 efekt 90 dk, tepe bellek 22 GB.
+  - `tick` ve `land` tek vuruş: −16 LUFS'a çıkamıyorlar. Kullanıcı kararıyla eski dosyaların tepe seviyesine
+    eşitlendi (−8,1 / −4,1 dBTP; LUFS'ları −34 / −31).
+  - Yeniden üretim: `scripts/sfx-moss.py` + katalogdaki `seed`/`steps`; `tick` repodaki akışla bayt bayt aynı çıktı.
+    Mac yaması `scripts/patches/moss-mac.patch` (README "Efektler"). Eski ElevenLabs ham dosyaları
+    `out/sfx-raw/*.mp3`.
+  - Krediler 7 spec'te MOSS (OpenMOSS, Apache-2.0).
+- **gps-pilot referansı (kullanıcı onayı 2026-12-13):** yeni efektlerle render. Görüntü aynı: 900 kare SSIM
+  1,000000, video akışı bayt bayt aynı; 90 referans kare SSIM 1,00000. `out/baseline/gps-pilot.mp4` yenilendi,
+  eskisi `out/baseline-2026-11-24-elevenlabs-sfx/`.
+- **Gerçek ses ve render (2026-12-13, kullanıcının sırasıyla):**
+  - Temassız kart ×1,08 (`5bdfe04`): 85,6 → 79,9 sn. Bu hızda işaretlenen 7, 14, 22. cümle de ana okumada
+    (kullanıcı kararı 2026-12-12). qa-layout temiz; render + tam qa 0 hata, 5 tonlama uyarısı.
+  - EKG ve GPS (`6794df1`): şablonun sesi, `--widen`; EKG 64,4 → 67,2 sn, GPS 60 → 60,8 sn. İşaretli cümlelerde
+    betik alternatif seçti (EKG 4, 9, 12; GPS 2, 6, 7, 14): `npm run review -- <slug>`. Düzeltmeler (run-log):
+    EKG kamera sırası (+0,1 sn), "KALBİN SAATİ" etiketi öne, dalış sonrası tutuşa yavaş yaklaşma (donma); GPS
+    uydusu inişte sayacın altından geçmesin diye inişin başında solar.
+  - Tam qa: EKG 0 hata, 6 uyarı; GPS 0 hata, 5 uyarı (kenar, "yukarı" bağlamı, tonlama; kenar ve bağlam önceden de
+    vardı). Loudness −14,3 / −14,2 LUFS.
+  - Bekleyen: EKG ve GPS için Durak 2 onayı (sonra taslak listesinden çıkar), `feat/kanal-sesi` PR'ı; merge'den
+    önce kullanıcıya sor.
 
 ## Görsel pilot: Blender + Remotion (yalnız plan, 2026-12-12; kod yok)
 

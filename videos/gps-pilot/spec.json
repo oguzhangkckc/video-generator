@@ -366,11 +366,11 @@
       "url": "https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform"
     },
     {
-      "item": "Ses efektleri ve uzay ambiyansı (eleven_text_to_sound_v2)",
+      "item": "Ses efektleri ve uzay ambiyansı (MOSS-SoundEffect-v2.0, yerelde üretildi)",
       "kind": "sfx",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok, atıf koşulu Hizmet Şartları'na bağlı",
-      "url": "https://elevenlabs.io/service-specific-terms"
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
       "item": "Dünya gece dokusu: Black Marble 2016",

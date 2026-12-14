@@ -6,7 +6,8 @@
   "voiceover": {
     "tts": {
       "provider": "voxcpm",
-      "voice": "anlatici-b4"
+      "voice": "anlatici-b4",
+      "tempo": 1.08
     },
     "sections": [
       {

@@ -252,7 +252,7 @@ Sıra her zaman aynıdır:
 ## Ses
 
 - Seslendirme −14 LUFS'e tek bir kazançla normalize edilir (dinamik sıkıştırma duraklamaları kısaltır). Efekt
-  dosyaları −16 LUFS'tedir; görece seviyeleri
+  dosyaları −16 LUFS'tedir (tek vuruşlu sesler katalogdaki `peak` tepe seviyesinde); görece seviyeleri
   `src/kit/audio/sfx-catalog.json` içindeki `level` belirler.
 - Ambiyans yatakları ve müzik konuşma sırasında **~6 dB kısılır** (`duck: 0.5`).
 - Yatak ya da müzik **videonun tamamı boyunca kesintisiz** çalar. Kısa bir yatak `loop: true` ile döner; müzik

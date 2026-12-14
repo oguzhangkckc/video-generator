@@ -57,6 +57,8 @@ const voiceoverSchema = z
         voice: z.string(),
         model: z.string().optional(),
         takes: z.number().int().min(0).max(6).default(3),
+        /** Speech sped up after synthesis by atempo (pitch kept; pauses stay STYLE length); timing and qa measure the result. */
+        tempo: z.number().min(0.8).max(1.25).optional(),
         budget: z.number().int().positive().optional(),
       })
       .strict()

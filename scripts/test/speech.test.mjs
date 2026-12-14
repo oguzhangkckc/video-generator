@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { FADE, TAIL, analyse, measureProsody, openPauses, phraseBounds, phraseRanges } from "../lib/speech.mjs";
+import { FADE, TAIL, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, stretchClip } from "../lib/speech.mjs";
 import { SAMPLE_RATE, writeWav } from "../lib/video.mjs";
 
 const amp = (db) => 10 ** (db / 20) * Math.SQRT2;
@@ -102,4 +102,17 @@ test("prosody: a falling, fading ending passes; a rising, cut ending is flagged"
   assert.deepEqual(ok.flags, [], JSON.stringify(ok));
   assert.ok(ok.rise <= 0 && ok.decay >= 0.06, JSON.stringify(ok));
   assert.deepEqual(flagged.flags, ["rise", "decay"], JSON.stringify(flagged));
+});
+
+test("tempo speeds the speech up without raising its pitch; word times scale with it", () => {
+  const pcm = tone(2, { f0: 200, fadeOut: 0.02 });
+  const fast = stretchClip({ pcm, words: [{ text: "a", start: 0.5, end: 1.25 }] }, 1.25);
+  assert.ok(Math.abs(fast.pcm.length / SAMPLE_RATE - 1.6) < 0.03, `length ${fast.pcm.length / SAMPLE_RATE}`);
+  assert.deepEqual(fast.words, [{ text: "a", start: 0.4, end: 1 }]);
+  const from = Math.round(0.3 * SAMPLE_RATE);
+  const to = Math.round(1.3 * SAMPLE_RATE);
+  let ups = 0;
+  for (let i = from + 1; i < to; i++) if (fast.pcm[i - 1] < 0 && fast.pcm[i] >= 0) ups++;
+  assert.ok(Math.abs(ups / ((to - from) / SAMPLE_RATE) - 200) < 4, `pitch ${ups} Hz`);
+  assert.equal(stretchClip({ pcm, words: [] }, 1).pcm, pcm);
 });

@@ -153,7 +153,7 @@ kapısından yeniden geç.
 
 Yalnız bunlarda dur ve sor:
 
-- Yeni bir sahne türü ya da yeni bir görsel/3D varlık gerekiyor (yeni efekt dahil, `npm run sfx` kredi harcar):
+- Yeni bir sahne türü ya da yeni bir görsel/3D varlık gerekiyor (yeni efekt dahil):
   öneri, tahmini iş miktarı ve lisans bilgisiyle.
 - Doğrulanamayan ya da kaynakları çelişen bir iddia metinde ya da ekranda kalacak (d–f'de ekrana giren yeni rakam
   dahil).
@@ -188,7 +188,7 @@ kapılardan yeniden geç ve Durak 2'yi yeniden göster.
 `gerçek ses <slug>`: KALAN-ISLER'deki "Taslak sesli videolar" listesinden bir video gerçek sesini alır. Otomatik
 modda f'den başla; kayıt aynı `run-log`'da `gercek-ses` adımıyla sürer.
 
-1. Spec'teki `voiceover.tts`'in sağlayıcı, ses ve modelini `videos/sablon/spec.json`'dakiyle değiştir (taslakta
+1. Spec'teki `voiceover.tts`'in sağlayıcı, ses, model ve `tempo`'sunu `videos/sablon/spec.json`'dakiyle değiştir (taslakta
    `say` / Yelda yazılıdır; `budget` kalır). Şablonda `tts` yoksa dur: sağlayıcı seçilmemiş. `credits`'teki taslak ses
    satırını şablondaki ses satırıyla değiştir (voxcpm'de `npm run check` bunu ister).
 2. `npm run voiceover -- build <slug> --estimate`. Bütçe kuralı f'deki gibi.
@@ -369,8 +369,9 @@ Otomatik: bu çıktı Durak 1 mesajına girer; dur, onaydan sonra metni aynı ye
      `npm run compare -- out/baseline/frames out/regress/frames` çalıştır; sonuç temiz olmalı. Ses tarafına
      dokunduysan gps-pilot'u render edip `npm run compare -- out/baseline/gps-pilot.mp4 out/gps-pilot.mp4` ile null
      testi yap (referans render değişiklikten önce alınır).
-- Yeni bir efekt gerekiyorsa `src/kit/audio/sfx-catalog.json`'a ekle ve `npm run sfx -- <id>` çalıştır. Bu ElevenLabs
-  kredisi harcar; önce söyle.
+- Yeni bir efekt gerekiyorsa `src/kit/audio/sfx-catalog.json`'a ekle (`seed: 0`, `steps: 50`) ve `npm run sfx -- <id>`
+  çalıştır. MOSS-SoundEffect-v2.0 yerelde, kredisiz üretir: efekt başına ≈ 6 dk, tepe bellek ≈ 22 GB (önce RAM
+  kuralı). Önce söyle; üretilen sesi kullanıcıya dinlet.
 
 **Dur.**
 
@@ -423,7 +424,7 @@ gerekiyorsa zorunlu durma noktasıdır.
      → gerçek TTS yok, 2'ye geç
    - voxcpm: kredi ve bütçe yok; tahmin karakter yerine üretim süresi yazar. Build'den önce RAM kuralına bak (işçi
      ≈ 14–16 GB); bellek sıkışıksa dur ve kullanıcıya söyle. Ortam ya da ses yoksa (`~/tools/voxcpm-env`,
-     `~/tools/voxcpm-voices/<ses>`) `--estimate` hata verir → 2'ye geç. Model önbellekte yoksa `--estimate` ilk
+     `assets/voices/<ses>/`) `--estimate` hata verir → 2'ye geç. Model önbellekte yoksa `--estimate` ilk
      build'in ~4,6 GB indireceğini yazar; otomatik modda indirmeden önce sor
    - video bütçesi aşılıyor → zorunlu durma noktası; `--over-budget`'ı yalnız kullanıcının onayıyla ver
    - bütçe içinde → sormadan `npm run voiceover -- build <slug>` (sığmazsa `--widen`). İşaretli cümlelerin
@@ -501,7 +502,9 @@ kalan); ElevenLabs ücretsiz planında çıkan ses ticari kullanılamaz, bunu da
   - `model3d` varsa three.js (MIT) ve model: `public/kit/models/<id>.json`'daki başlık, sahip, lisans ve url
     (`kind: "model"`, url birebir; `npm run check` denetler). CC0 tercih edilir; yeni model indirmeden önce aday
     listesini kullanıcıya göster.
-  - ElevenLabs sesi ya da efekti varsa ElevenLabs, planın lisans koşuluyla
+  - ElevenLabs sesi varsa ElevenLabs, planın lisans koşuluyla
+  - efekt varsa "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): <kullanılan id'ler>", `kind: "sfx"`,
+    OpenMOSS, Apache-2.0, `https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0`
   - Whisper ile hizalandıysa whisper.cpp (MIT) ve OpenAI Whisper modeli (MIT)
 
   Lisansı belirsiz öğeyi kullanma.

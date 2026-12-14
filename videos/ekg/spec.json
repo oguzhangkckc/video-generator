@@ -1,13 +1,12 @@
 {
   "title": "Bu çizgi ne anlatıyor?",
   "lang": "tr",
-  "durationSec": 64.4,
+  "durationSec": 67.2,
   "voiceover": {
-    "voice": "ElevenLabs Alice (Xb7hH8MSUJpSbSDYk0k2), eleven_multilingual_v2",
     "sections": [
       {
         "id": "kanca",
-        "window": [0, 6.85],
+        "window": [0, 6.7],
         "phrases": [
           "Bu çizgiyi dizilerde mutlaka görmüşsündür.",
           "Ama sana okumayı kimse öğretmedi.",
@@ -16,7 +15,7 @@
       },
       {
         "id": "cihaz",
-        "window": [6.85, 16.86],
+        "window": [7.04, 17.59],
         "phrases": [
           "Onu kalbin kendisi çiziyor.",
           "Her vuruştan önce kendine",
@@ -27,7 +26,7 @@
       },
       {
         "id": "kaynak",
-        "window": [16.86, 27.32],
+        "window": [17.93, 28.39],
         "phrases": [
           "Kalbinin kendi saati var:",
           "sağ üst köşede bir hücre kümesi.",
@@ -38,7 +37,7 @@
       },
       {
         "id": "bekleme",
-        "window": [27.32, 36.61],
+        "window": [28.73, 37.62],
         "phrases": [
           "Ama sonra çizgi düzleşiyor.",
           "Emir alt odaların",
@@ -49,7 +48,7 @@
       },
       {
         "id": "qrs",
-        "window": [36.61, 56.74],
+        "window": [37.96, 58.09],
         "phrases": [
           "Peki ya o büyük sivri tepe?",
           "Kapı açılıyor,",
@@ -66,11 +65,11 @@
       },
       {
         "id": "final",
-        "window": [56.74, 62.69],
+        "window": [58.44, 65.63],
         "phrases": ["Artık okumaya başladın.", "EKG, yani elektro, kardiyo, gram:", "kalbin elektrikle yazdığı yazı."]
       }
     ],
-    "tts": { "provider": "say", "voice": "Yelda" }
+    "tts": { "provider": "voxcpm", "voice": "anlatici-b4", "tempo": 1.08 }
   },
   "marks": {
     "toBody": [{ "cue": "Bu çizgi ne anlatıyor", "offset": 1.2 }, { "cue": "Bu çizgi ne anlatıyor", "offset": 2.2 }],
@@ -412,7 +411,10 @@
           "shape": "glow",
           "color": "secondary",
           "r": 7,
-          "lit": [[{ "cue": "Emir alt odaların" }, "@qrsGo"], [{ "cue": "ilk düzlük" }, { "cue": "sivri tepe alt", "offset": -0.1 }]],
+          "lit": [
+            [{ "cue": "Emir alt odaların" }, "@qrsGo"],
+            [{ "cue": "ilk düzlük" }, { "cue": "sivri tepe alt", "offset": -0.1 }]
+          ],
           "visible": { "in": ["@dive.start+0.6", "@dive.end-0.4"] },
           "say": ["kapı"]
         },
@@ -496,11 +498,19 @@
         { "target": "av", "range": [{ "cue": "Emir alt odaların" }, { "cue": "Peki ya o büyük" }] },
         { "target": "atria", "range": [{ "cue": "Yani küçük" }, { "cue": "ilk düzlük", "offset": -0.1 }] },
         { "target": "av", "range": [{ "cue": "ilk düzlük" }, { "cue": "sivri tepe alt", "offset": -0.1 }] },
-        { "target": "ventricles", "range": [{ "cue": "sivri tepe alt" }, { "cue": "son tepe hazırlık", "offset": -0.1 }] },
-        { "target": "ventricles", "range": [{ "cue": "son tepe hazırlık" }, { "cue": "Artık okumaya", "offset": -0.4 }] },
+        {
+          "target": "ventricles",
+          "range": [{ "cue": "sivri tepe alt" }, { "cue": "son tepe hazırlık", "offset": -0.1 }]
+        },
+        {
+          "target": "ventricles",
+          "range": [{ "cue": "son tepe hazırlık" }, { "cue": "Artık okumaya", "offset": -0.4 }]
+        },
         { "target": "heart", "range": [{ "cue": "Artık okumaya" }, "@reveal-1.6"] }
       ],
-      "groups": { "alt-odalar": ["heart", "ventricles", "ivs", "rbb", "lbb", "lbbAnt", "pk1", "pk2", "pk3", "pk4", "pk5"] },
+      "groups": {
+        "alt-odalar": ["heart", "ventricles", "ivs", "rbb", "lbb", "lbbAnt", "pk1", "pk2", "pk3", "pk4", "pk5"]
+      },
       "squeeze": [
         {
           "group": "alt-odalar",
@@ -514,7 +524,7 @@
         { "at": "@toBody.end-0.3", "focus": "e2", "zoom": 4, "subject": ["skin"] },
         { "at": "@toBody.end+0.1", "focus": "e2", "zoom": 4, "subject": ["skin"] },
         {
-          "at": { "cue": "Onu kalbin", "offset": 0.4 },
+          "at": { "cue": "Onu kalbin", "offset": 0.5 },
           "focus": [-120, 0],
           "zoom": 0.53,
           "easing": "outCubic",
@@ -524,7 +534,7 @@
         { "at": { "cue": "gerilimi, kalem" }, "focus": [80, 120], "zoom": 0.72, "subject": ["skin"] },
         { "at": "@dive.start", "focus": [40, 80], "zoom": 0.75, "subject": ["heart"] },
         { "at": "@dive.end", "focus": [-8, -62], "zoom": 2, "easing": "inOutCubic" },
-        { "at": { "cue": "Her vuruşun" }, "focus": [-8, -62], "zoom": 2 },
+        { "at": { "cue": "Her vuruşun" }, "focus": [-8, -62], "zoom": 2.03 },
         { "at": "@fire+0.5", "focus": [-12, -66], "zoom": 2.05, "easing": "outQuad" },
         { "at": { "cue": "Önce üst odalara" }, "focus": [15, -62], "zoom": 2 },
         { "at": { "cue": "Ama sonra çizgi", "offset": -0.3 }, "focus": [15, -62], "zoom": 2.03 },
@@ -650,7 +660,11 @@
           "fill": "none",
           "edge": "none",
           "clipTo": "heart",
-          "sweep": { "origin": "sa", "reach": 560, "progress": { "curve": "beat", "range": ["#saFire", "#atriaDone"] } },
+          "sweep": {
+            "origin": "sa",
+            "reach": 560,
+            "progress": { "curve": "beat", "range": ["#saFire", "#atriaDone"] }
+          },
           "say": ["kulakçık", "üst oda"]
         },
         {
@@ -670,7 +684,11 @@
           "fill": "none",
           "edge": "none",
           "clipTo": "heart",
-          "sweep": { "origin": [10, 120], "reach": 380, "progress": { "curve": "beat", "range": ["#hisDone", "#ventDone"] } },
+          "sweep": {
+            "origin": [10, 120],
+            "reach": 380,
+            "progress": { "curve": "beat", "range": ["#hisDone", "#ventDone"] }
+          },
           "say": ["karıncık", "alt oda"]
         }
       ],
@@ -682,7 +700,13 @@
           "opacity": 0.7,
           "width": 1.4
         },
-        { "id": "ias", "points": [[20, -270], [0, -160], [-20, -60]], "color": "surface", "opacity": 0.7, "width": 1.4 },
+        {
+          "id": "ias",
+          "points": [[20, -270], [0, -160], [-20, -60]],
+          "color": "surface",
+          "opacity": 0.7,
+          "width": 1.4
+        },
         {
           "id": "ivs",
           "points": [[-10, 12], [30, 140], [80, 280], [108, 345]],
@@ -852,7 +876,7 @@
     },
     {
       "text": "KALBİN SAATİ",
-      "at": { "cue": "sağ üst köşede", "offset": 0.8 },
+      "at": { "cue": "sağ üst köşede", "offset": 0.55 },
       "until": { "cue": "Ama sonra çizgi", "offset": -0.15 },
       "top": 220,
       "size": 48,
@@ -1096,13 +1120,7 @@
     }
   ],
   "credits": [
-    {
-      "item": "Seslendirme (taslak): Alice (eleven_multilingual_v2)",
-      "kind": "voice",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok, atıf koşulu Hizmet Şartları'na bağlı",
-      "url": "https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform"
-    },
+    { "item": "Seslendirme: VoxCPM2 (yapay ses)", "kind": "voice", "author": "OpenBMB", "license": "Apache-2.0" },
     {
       "item": "Contemplation (müzik)",
       "kind": "music",
@@ -1111,11 +1129,11 @@
       "url": "https://opengameart.org/content/contemplation-0"
     },
     {
-      "item": "Ses efektleri (eleven_text_to_sound_v2): monitor-beep, tick, lock, typing, pulse, dive, rise, land",
+      "item": "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep, tick, lock, typing, pulse, dive, rise, land",
       "kind": "sfx",
-      "author": "ElevenLabs",
-      "license": "ElevenLabs ücretsiz plan: ticari kullanım yok, atıf koşulu Hizmet Şartları'na bağlı",
-      "url": "https://elevenlabs.io/service-specific-terms"
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
       "item": "Inter (yazı tipi)",
@@ -1148,6 +1166,12 @@
   "styleExceptions": [],
   "transitions": [
     { "at": "@toBody.end", "from": "monitor", "to": "body", "kind": "match", "via": { "from": "pen", "to": "e2" } },
-    { "at": "@reveal-1.4", "from": "body", "to": "govde-final", "kind": "match", "via": { "from": "heart", "to": "heart" } }
+    {
+      "at": "@reveal-1.4",
+      "from": "body",
+      "to": "govde-final",
+      "kind": "match",
+      "via": { "from": "heart", "to": "heart" }
+    }
   ]
 }
