@@ -129,8 +129,16 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **"Alan" sahnesinin planı onay bekliyor; onaydan önce render yok:**
-  [`out/temassiz-kart-3d/alan-plan.md`](out/temassiz-kart-3d/alan-plan.md) (gitignore'da, worktree'de).
+- **"Alan" sahnesi: 5 kilit kare turu ve tam render bitti (2026-12-14); kullanıcının kararı bekleniyor** (aşağıda
+  "Pilot v5: alan sahnesi", "Tam render"). Taslak `out/temassiz-kart-3d.mp4` (29,27 sn). qa 4 hata verdi:
+  - çip planında altyazı zemini 1,9:1: önerim alan çizgilerini çipte kısmak; yalnız çip yeniden render edilir
+    (~9 dk) ve Remotion (~1 dk);
+  - özne boyu %15–22 (alan ve çip): kamerayı yaklaştırmak mı (alan ~60 dk yeniden render), yoksa 3D'de geniş
+    özneler için ölçüyü değiştirmek mi, kararı kullanıcının.
+  - Plan: [`out/temassiz-kart-3d/alan-plan.md`](out/temassiz-kart-3d/alan-plan.md) (gitignore'da, worktree'de).
+  - Onayla gelen değişiklikler: taslak 29,25 sn'de bitiyor, 2D şemaya geçici kesme yok. Etiket en az 1,5 sn, iki
+    yazı arasında boşluk, notlar etiketle aynı anda değil, hemen ardından; aynı anda tek yazı.
+  - `feat/blender-pilot` yedek olarak push edildi (PR yok, merge yok).
   - Plan yeni zamanlamaya göre (VoxCPM ×1,08) yapıldı. 6,10–29,25 sn arasında altı plan var: bobin, alan ve yön
     değişimi, kartın halkaları, akım, kablosuz şarj, çip.
   - Alt ajanın açık bıraktıkları planda çözülüyor:
@@ -152,12 +160,21 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       karede bir origin/main ile (`git archive`, aynı `node_modules`).
     - Farklar yalnız kanca penceresinde (ilk 5–7 sn) ve iki bantta. Başlık bandında alt satır aşağıda (İ noktası
       kuralı). Altyazı bandında altyazı gizli (v2'den beri kural): kanca başlığı ekrandayken ve başlığın altında
-      başlamış cümle sürerken. ekg 7,0 sn'de başlık kalkmış ama "Bu çizgi ne anlatıyor?" hâlâ gizli.
+      başlamış cümle sürerken.
+    - Düzeltme: ilk raporda "ekg 7,0 sn'de 'Bu çizgi ne anlatıyor?' yazısız kalıyor" demiştim; yanlış. "anlatıyor?"
+      6,50'de bitiyor, sonraki söz ("Onu") 7,25'te başlıyor. 7,0'da söylenen söz yok, yalnız bitmiş cümlenin altyazı
+      artığı gizliydi. gps-pilot 6,0 sn de aynı (5,68 → 6,20 arası sessiz).
     - Kancadan sonraki bütün kareler SSIM ≥ 0,995.
     - main tarafının gps-pilot kareleri referansla aynı sonucu verdi.
   - `temassiz-kart-3d` hâlâ eski taslak sesle duruyor (72,1 sn). Yeni spec'ten yeniden üretilmesi planın 5. adımı.
   - `loop-field` kaynak notu "Sadeleştirilmiş: dipol yaklaşıklığı" diye düzeltildi. v4'ten beri çizgiler bobinin
     kendi çizgileri değil, merkezdeki 6,2 mm'lik halkanın çizgileri.
+- **Başlık kuralı (2026-12-14, `ed7e3f7`, bütün videolar):** başlık, altında başlayan cümle bitene kadar ekranda
+  kalıyor (son kelimeden 0,2 sn sonra; sonraki başlık daha önce gelirse ona bırakıyor). `holdTitles`,
+  `src/spec/titles.ts`; STYLE.md'de kural.
+  - Seçenek "başlık cümleyle kalsın" oldu: altyazıyı cümlenin ortasından başlatmak yarım cümle gösterirdi.
+  - Regresyon: yalnız iki başlık değişti; ekg 3. başlık 6,57 → 6,70 sn, gps 3. başlık 5,13 → 5,19 sn. Öbür bütün
+    başlık zamanları aynı. Önce/sonra şeritleri `out/baslik-cumle/ekg.png` ve `gps.png`.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
@@ -405,6 +422,159 @@ kilit kare klibi (`kanca.keys.json` işareti duruyor).
 - **Açık kalanlar (v4):** kapakta kart–LED teğetliği; röntgende terminal gövdesi (alan sahnesinde bobinin okuyucuya
   ait olduğu görünmeli); alan çizgilerinin kartın içinden geçtiğinin okunması; 3D etiket stili (alan sahnesinde
   yeni stil). Kanca bir sonraki tam render'a kadar kilit kare klibiyle duruyor.
+
+### Pilot v5: alan sahnesi (2026-12-14, aynı dal, merge yok)
+
+0–29,25 sn tamamen 3D: dört Blender klibi (kanca 0–6,10, alan 6,10–24,00, sarj 24,00–26,90, cip 26,90–29,25), ses
+VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
+
+- **Sahne kodu:** `blender/temassiz-kart-3d/scene.py` bütün sahneyi kuruyor; `kanca.py`, `alan.py`, `sarj.py`,
+  `cip.py` yalnız `scene.shoot("<plan>")` çağırıyor. Zamanlar sesten okunuyor (`blender/kit/timing.py`, `Voice`:
+  cümle başı/sonu, kelime). Sesin süresi değişirse kareler kendiliğinden kayıyor.
+- **Görüntü:**
+  - Röntgende terminal hayalet kabuk (saydam, kenarı açık), altında yeşil devre kartı, okuyucu çipi, bobinin
+    bacakları ve ekran izleri. Bobin camgöbeği yanıyor; okuyucunun parçası olduğu görülüyor.
+  - Alan çizgileri tek düzlemde, düzlem her karede kameraya dönük (`face_camera`); yan bakışta da kenardan
+    görünmüyor. Akış yönü 12,3 sn'den sonra her 15 karede bir dönüyor ("ÇOK YAVAŞLATILDI").
+  - Kart bobinin 6 mm üstüne iniyor; yan planda çizgiler kartı deliyor (delme noktaları parlıyor), kartın anteninde
+    akım akıyor (turuncu, yönü alanla birlikte dönüyor).
+  - Kablosuz şarj: markasız telefon, kumaş ped, pedin bobini aynı alanı yayıyor, telefonun bobininde akım, ekranda
+    düz bir pil simgesi doluyor. Ped okuyucu kameralarının hiç görmediği yerde (sağ arka); D planından aynı bobin
+    konumuna kesiliyor.
+  - Çip: yakın plan, uyanınca ısınan bir ışık.
+- **Kit:** açık tüp (`tube(closed=False)`), `line_material` (büyüme, akış izi, süpürme), `flow` (yön dönüşü),
+  `ghost`, `face_camera`; `write_boxes` çizgi gibi nesnelerde (`Lines`) çizgilerin kendisini `drawn` yazıyor.
+  `scripts/blender.mjs` ilk kare numarasından kodluyor (kesik planlar 0'dan başlamıyor). footage katmanında `start`
+  (klibin ilk karesinin göründüğü sn); `check` klibin `boxes.json`'ının aynı kareden başladığını doğruluyor.
+- **Ekrandaki yazılar (kural, STYLE "3D görsel dil"):** footage üstünde aynı anda tek yazı; etiket en az 1,5 sn;
+  iki yazı arasında en az 0,2 sn; not, nitelediği etiketten en geç 1 sn sonra. `src/spec/film-text.ts`
+  (`filmTextFindings`) bunu `check`'te denetliyor. Notlar Inter olabiliyor (`note.font`).
+  - Sıra: OKUYUCUNUN BOBİNİ 7,25 → ALAN 10,12 → not ALAN ÇİZGİLERİ SADELEŞTİRİLDİ 11,82 → SANİYEDE MİLYONLARCA
+    KEZ 13,42 → not ÇOK YAVAŞLATILDI 15,15 → KARTIN HALKALARI 17,17 → ELEKTRİK AKIYOR 22,21 → KABLOSUZ ŞARJ 24,72 →
+    ÇİP UYANIYOR 27,26.
+  - Yerler klibin `boxes.json`'ından okundu; şarjda etiket telefonun altında (üstten kılavuz pil simgesini kesiyordu).
+- **Kilit kare turu 1** (iç kontrol, sayfaya girmedi): A planı uzaktı, fincan ve lamba üst bantta parlıyordu, ped
+  ve alanı A ile D'nin tepesinde görünüyordu, B'de dış çizgiler sağdan kesikti. Düzeltme: ped sağ arkaya taşındı,
+  lamba röntgende 3,5 → 0,7 kısılıyor, A ve B daha yüksekten, B biraz uzaktan; çip planı f/9 (çizgiler leke
+  olmasın), pedin ışığı etiketin ucundan sağ kenara.
+- **Tur 1** (sayfada, alt ajan `karsilastirma-alan/alt-ajan-tur1.md`):
+  - Ajan 3D'nin mekanizmayı eskiden çok daha açık gösterdiğini yazdı: 8,6 sn okuyucunun içi, 16,5 sn kartın
+    halkaları, 23,0 sn çizgiler kartın içinden geçip kapanıyor.
+  - Kusurlar:
+    - kartın üstünde dalgalı, kumaş gibi doku ve ortasından geçen açık bir şerit (baskı deseni ve parlak kaplamada
+      bir ışığın yansıması);
+    - B'de kenarda yalnız onay işaretinin kolu, başıboş beyaz bir çubuk;
+    - şarjda üst %40 boş, telefon tanınmıyor, pil simgesi bobinin üstünde, anlamsız beyaz nokta (pedin ışığı);
+    - çip kremleşmiş, önündeki alan çizgileri leke gibi.
+  - Bilerek bırakılanlar:
+    - 5,0 sn bulanık: dalışın ilk karesi, hareket bulanıklığı (enstantane 0,35).
+    - Kart A–B'de kalkıyor, onay ve LED'ler yanık kalıyor: planda bobinin okuyucuya ait olduğu böyle görülüyor;
+      gerçek terminal de onayı birkaç saniye tutuyor.
+    - ÇOK YAVAŞLATILDI, "Kartının içinde" söylenirken ekranda: etiketten sonra gelmesi ve aynı anda tek yazı kuralı
+      bunu gerektiriyor.
+  - **Hata (benim):** sarj karesini tek başına yeniden çekerken `npm run stills` çıkış klasörünü boşalttı, tur1'in
+    13 bileşik karesi silindi. Ajan o karelerde yazıları göremedi. Kareler sonra 14'ü birlikte yeniden çekildi;
+    `stills` hep bütün kare listesiyle çağrılmalı.
+- **Tur 2 düzeltmeleri:**
+  - Röntgende kartın deseni ve kaplaması kalkıyor (düz, mat; `plastic` karışımı artık "lines" adlı).
+  - B'de onay işareti 2,0 → 0,5'e kısılıyor.
+  - C planı 3 cm uzaktan.
+  - Şarj planı 44°'den çekiliyor; pil simgesi ekranın üstüne, telefona kamera deliği eklendi, pedin ışığı kaldırıldı.
+  - Çip altın renginde parlıyor (#FFC47A, 1,4/0,7); çip planında alan çizgileri 0,3'e kısılıyor.
+  - Şarj etiketi 1300'de.
+- **Tur 2** (alt ajan `alt-ajan-tur2.md`, bu kez bütün bileşik kareler yerinde):
+  - Zincirin her adımı ayrı görüntüde: okuyucunun bobini (kartsız), alan, kartın halkaları, akım, şarj, çip. Renkler
+    tutarlı (alanı yayan camgöbeği, alan turuncu). 8,6 sn'den sonra her karede 2 yazı (etiket ya da not + altyazı),
+    etiketler doğru nesnede. Eskide kare başına 5'e kadar yazı, üç etiketin kılavuzu yok.
+  - Kusurlar:
+    - onay ve 4 yeşil LED, onaydan önceki adımlar anlatılırken yanık;
+    - B–C'de kesik onay işareti kenarda beyaz bir çubuk;
+    - çipte yazılar açık renkli kartın üstünde;
+    - "KABLOSUZ ŞARJ" altyazıyla tek blok gibi okunuyor;
+    - "ALAN" kelimeden önce geliyor.
+  - "ALAN" bırakıldı: kelime 11,42'de söyleniyor, etiket 11,62'ye kadar ekranda; ajan bunu altyazı sayfasından
+    çıkarmış.
+- **Tur 3 düzeltmeleri:**
+  - Alan kesmesinde (6,10 sn) onay işareti ve LED'ler sönüyor: buradan sonrası okumanın yavaşlatılmış anlatımı,
+    onaydan önce. Kancanın röntgeninde onay duruyor.
+  - Çip planında kart 0,35 → 0,2 saydamlıkta.
+  - Şarj etiketi solda, 1250'de; kılavuzu bobine dik iniyor.
+- **Tur 3** (alt ajan `alt-ajan-tur3.md`):
+  - Ajanın gördükleri: nesne zinciri tanınıyor, kare başına tek etiket ve altyazı, kılavuzlar doğru nesnede.
+  - Kusurlar:
+    - kartın üstünden kareye paralel açık bir şerit geçiyor (16,5 / 19,0 sn), çipte bütün kareyi kesen bir ek yeri;
+    - 5,0 sn bulanık;
+    - 5,9 sn'de LED'ler kartın içindeymiş gibi;
+    - kesmede durum sıfırlanıyor;
+    - şarj etiketinin kılavuzu ~25 px;
+    - çipin altında camgöbeği lekeler;
+    - 23,0 sn'de üst çeyrek boş.
+  - Tam render bu turdan sonra başlamıştı (kanca 110/183 karede). Şerit render hatası olduğu için durdurdum.
+- **Şeridin nedeni** (`alan.blend` üstünde tek kare denemelerle):
+  - Şerit ham Blender karesinde de var. Işıklar, gölgeler, ray tracing, fast GI, alan derinliği, bloom ve hareket
+    bulanıklığı tek tek kapatıldı; hiçbiri gidermedi.
+  - Yalnız yarı saydam kart ile altındaki devre kartı birlikteyken çıkıyor. Kart opak olunca yok. Devre kartını 5 mm
+    indirince şerit kayıyor, kenarları derinlikle basamaklanıyor.
+  - Neden: EEVEE'nin titreşimli (dithered) saydamlığı. Kartın malzemesi BLENDED olunca şerit de ek yeri de tamamen
+    gidiyor.
+  - Tur 1'de bunu "parlak kaplamada bir ışığın yansıması" diye yazmıştım; yanlıştı. Kaplamayı kaldırmak şeridi
+    gidermemişti.
+  - Devre kartındaki ince yatay çizginin kaynağı ayrı: okuma plakası (`readerPad`) ile kabuğun üstü arasında 0,3 mm
+    var ve ikisi de saydam.
+- **Tur 4 düzeltmeleri:**
+  - Kart röntgende (dalış + 6 kareden sonra) BLENDED. Kancanın opak kartı dithered kalıyor: BLENDED derinlik
+    yazmıyor, odak dışı kenarı uzak arka plana göre bulanırdı. Geçiş bir `frame_change_pre` işleyicisiyle yapılıyor.
+  - Okuma plakası röntgenden çıkıyor.
+  - LED'ler dalışta sönüyor (dalış + 18). Onayı ekrandaki tik gösteriyor.
+  - Çip planında alan çizgileri düz, sönük bir ışık (işaretler yok). Delme noktaları sönüyor.
+  - Şarj etiketi 1310'da; kılavuzu artık görünüyor.
+  - Bırakılanlar:
+    - 5,0 sn bulanıklığı (dalışın ilk karesi);
+    - kesmedeki sıfırlanma (yavaşlatılmış okuma anlatılıyor);
+    - 23,0 sn'deki üst boşluk ("ELEKTRİK AKIYOR" orada duruyor).
+- **Tur 4** (alt ajan `alt-ajan-tur4.md`):
+  - Şerit ve ek yeri artık yok; ajan onlardan söz etmiyor.
+  - Kusurlar:
+    - 3,9 sn'de LED yeşil, ekran hâlâ "Kartı yaklaştırın";
+    - 5,0 sn bulanık;
+    - "Kartının içinde" anında okuyucunun bobini kartın üstündeymiş gibi;
+    - 19,0 sn'de gri "var." okunmuyor;
+    - 23,0 sn'de üst boşluk;
+    - şarj etiketi 1310'da altyazıyla iki satırlık tek blok gibi (tur 2'deki sorun; 1310 benim gerilemem).
+- **Tur 5 düzeltmeleri:**
+  - Okuyucunun bobini kart üstteyken (C) 0,8 → 0,3 parlıyor; yan bakışta yeniden 0,8.
+  - Kart C–D'de 0,35 → 0,25 saydamlıkta.
+  - C kamerası kartın 8 mm önüne bakıyor; kart biraz yukarıda.
+  - Şarj etiketi bobinin sağ üstünde (640, sağa dayalı): altyazıdan uzak, kılavuzu pil simgesini kesmiyor.
+  - "var." bırakıldı: kartın üstünde değil, koyu zeminde. Söylenmemiş kelimenin gri olması altyazının tasarımı,
+    bütün videolarda aynı. LED'ler okuma sırasında ekrandan önce yanıyor; gerçek terminal de öyle.
+- **Tur 5** (alt ajan `alt-ajan-tur5.md`):
+  - Ajanın gördükleri: bütün etiket çizgileri doğru parçayı gösteriyor ("KABLOSUZ ŞARJ" telefonun bobinini); anlatı
+    bölümünde kare başına 2 yazı. Render hatası anılmıyor.
+  - Kalanlar: 3,9 ve 5,0 sn'de net nesne yok (temas ve dalışın hareketi); 19,0 sn'de "var."ın "r."si terminalin
+    parlak kenarında; 23,0 sn'de üst boşluk; kart düz beyaz (marka ve temassız simgesi kuralı).
+  - Hepsi bilerek bırakıldı; tam render bu turla alındı.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-alan/index.html` (eski 2D / 3D tur 1–5, 14 kare).
+- **Tam render** (2026-12-14, 0–29,25 sn, tek sefer): dört Blender planı, `npm run render`, `npm run qa -- …
+  --layout --from 0 --to 29.25`, sırayla, her adımdan önce bellek %45 boşalana kadar bekleyerek. Kayıtlar
+  `out/temassiz-kart-3d/tam/`.
+  - Blender: kanca 183 kare 1.129 sn (6,15 sn/kare), alan 537 kare 3.498 sn (6,5), şarj 87 kare 588 sn (6,73),
+    çip 71 kare 534 sn (7,5). Toplam 878 kare ≈ 96 dk.
+  - `npm run render` ilk denemede düştü: kilit kare işaretini denetleyen satır (`scripts/render.mjs`, bu dalda benim
+    yazdığım) `loadSpec(slug).layers` okuyordu, `loadSpec` `{file, json, spec}` döndürüyor. `.spec.layers` olarak
+    düzeltildi; bu satır ilk kez tam render'da çalıştı. Yeniden denemede Remotion 47 sn.
+  - Çıktı `out/temassiz-kart-3d.mp4`: 1080×1920, 30 fps, 878 kare, 29,27 sn; ses −14,1 LUFS, tepe −2,0 dBTP.
+  - **qa: 4 hata, 4 uyarı** (`out/temassiz-kart-3d/qa.json`, `tam/qa.log`):
+    - Yazı zemini 27,20–29,23 sn: çip planında altyazı flu camgöbeği alan çizgilerinin üstünde, karşıtlık 1,9:1
+      (en az 3:1). Gerçek kusur; kilit karelerde ne ben ne alt ajan gördü.
+    - Özne boyu: alan 6,40–15,47 sn %15, alan 20,27–24,53 sn %22, çip 26,93–29,50 sn %16 (en az %35). qa özne
+      kutusunun yüksekliğini kare yüksekliğine oranlıyor; bobin, alan ve çip yatay, geniş nesneler, dikey karede
+      alçak kalıyorlar. Kural ile 3D kadraj arasında karar kullanıcının.
+    - Kenar (uyarı): alan 6,13–9,87 sn devre kartı, şarj 24,00–26,67 sn altlık kenarda kesik (orta plan).
+    - Bağlam (uyarı): 6,75 ve 15,47 sn "iç…" cümlelerine bağlı öğe yok. Footage öğeleri `say` taşıyamıyor
+      (`footageElements` hep `say: []`); şema değişikliği gerekir.
+  - **Süreç açığı (benim):** qa'yı kilit kare turlarında çalıştırmadım. Özne ölçüsü render'dan değil `boxes.json`'dan
+    geliyor, turlarda da yakalanabilirdi. Öneri: her kilit kare turunda `qa --layout` da çalışsın.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 
