@@ -129,12 +129,14 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **"Alan" sahnesi: 5 kilit kare turu ve tam render bitti (2026-12-14); kullanıcının kararı bekleniyor** (aşağıda
-  "Pilot v5: alan sahnesi", "Tam render"). Taslak `out/temassiz-kart-3d.mp4` (29,27 sn). qa 4 hata verdi:
-  - çip planında altyazı zemini 1,9:1: önerim alan çizgilerini çipte kısmak; yalnız çip yeniden render edilir
-    (~9 dk) ve Remotion (~1 dk);
-  - özne boyu %15–22 (alan ve çip): kamerayı yaklaştırmak mı (alan ~60 dk yeniden render), yoksa 3D'de geniş
-    özneler için ölçüyü değiştirmek mi, kararı kullanıcının.
+- **"Alan" sahnesi tur 6 bitti, "soru" bölümünün planı onay bekliyor (2026-12-14)** (aşağıda "Pilot v6"). Kullanıcıya
+  sorulacaklar ([`out/temassiz-kart-3d/soru-plan.md`](out/temassiz-kart-3d/soru-plan.md) "Karar bekleyenler"):
+  - alan şeridi 3D'nin üstünde kalsın mı;
+  - benzetmeler (fener; ütü ve lamba) gerçek araya girişlerle mi gösterilsin;
+  - bölüm kancadaki onayla mı bitsin;
+  - sıradaki tam render 0–29,25'i mi kapsasın, yoksa soru bölümüyle birlikte 0–79,9'u mu.
+  - Tur 6 alt ajanının bulgularından çıkan tur 7 önerileri de onay bekliyor (aşağıda "Pilot v6").
+  - Tur 5'in qa hataları kullanıcının iki kararıyla kapandı (altyazı gölgesi, 3D özne kuralı); tam render qa'sı 0 hata.
   - Plan: [`out/temassiz-kart-3d/alan-plan.md`](out/temassiz-kart-3d/alan-plan.md) (gitignore'da, worktree'de).
   - Onayla gelen değişiklikler: taslak 29,25 sn'de bitiyor, 2D şemaya geçici kesme yok. Etiket en az 1,5 sn, iki
     yazı arasında boşluk, notlar etiketle aynı anda değil, hemen ardından; aynı anda tek yazı.
@@ -575,6 +577,69 @@ VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
       (`footageElements` hep `say: []`); şema değişikliği gerekir.
   - **Süreç açığı (benim):** qa'yı kilit kare turlarında çalıştırmadım. Özne ölçüsü render'dan değil `boxes.json`'dan
     geliyor, turlarda da yakalanabilirdi. Öneri: her kilit kare turunda `qa --layout` da çalışsın.
+
+### Pilot v6: altyazı gölgesi, 3D özne kuralı, tur 6 ve soru planı (2026-12-14, aynı dal, merge yok)
+
+- **Kullanıcının kararları:**
+  1. Çipteki altyazı için Blender yeniden render edilmedi. Sistem düzeyinde çözüldü: 3D katmanın üstündeki
+     altyazıya, zemin karşıtlığı 3:1'in altına düşünce yumuşak, koyu bir gölge bandı geliyor; qa bunu ölçüyor.
+  2. 3D'de özne, büyük kenarıyla ölçülüyor (yükseklik ya da genişlik, hangisi büyükse). 2D kuralı aynı kaldı;
+     STYLE.md'ye yazıldı.
+  - qa her kilit kare turunda çalışıyor (README, kit README, skill).
+- **Altyazı gölgesi** (commit `0f422d4`):
+  - `npm run blender` klibi kodlarken altyazı satırlarının zeminini ölçüyor (`<shot>.ground.json`, kare başına 40
+    px'lik sütunların p90 parlaklığı).
+  - `CaptionShade` bunu okuyup bandın koyuluğunu 3,3:1'e yetecek kadar seçiyor (0,25 sn tutma, 0,4 sn geçiş).
+  - qa gölgeyi de içeren yazısız kareyi ölçüyor ve gölgenin aralıklarını raporluyor.
+  - Yalnız Remotion yeniden çalıştı (46 sn). qa: 0 hata. Gölge 18,40–20,27 sn (en koyu %7) ve 26,40–29,23 sn
+    (%33); en küçük özne %38.
+- **Tur 6** (yalnız kilit kareler; sıradaki tam render'a kadar):
+  - Alan üç çekime bölündü: alan 6,10–15,40, **ortam** 15,40–16,47, **halka** 16,47–24,00.
+  - Ortam sıcak geniş plan: kafe, lamba, fincan, gerçek kart terminale iniyor, ekranda tutar ve "Kartı
+    yaklaştırın". Röntgenden sert kesmeyle girilip çıkılıyor; kesmenin anahtarları hareket bulanıklığı örneklerinin
+    arasına düşüyor.
+    - Bu kameradan lamba fincanın tam arkasına düşüyordu, abajur fincanın içindeymiş gibi görünüyordu. Fincan
+      yalnız bu planda terminalin sağ arkasına alındı.
+  - Halkada kamera kartın çevresinde dönüyor: −10° → 32°, sonra yan bakışa 75°.
+  - Röntgende terminalin dış hattı 1,0 yerine 2,2 parlaklıkta; yandan bakışta 0,45 yerine 0,6.
+  - Telefon:
+    - ekran yanıyor ve köşeleri yuvarlak; pil simgesi ekranın üstünde, daha sönük;
+    - ön kamera deliği, kulaklık yarığı, kameraya bakan yanda iki tuş;
+    - gövdenin altında, içinden görünen iki mercekli kamera çıkıntısı. Hepsi markasız.
+  - Notlar 30 yerine 40 px. İkisi de 0,8 sn ve ikincisi sıcak plandan önce bitiyor.
+  - Render: alan 4 kare 26,5 sn, ortam 1 kare 5,9 sn, halka 4 kare 21,7 sn, şarj 1 kare 7,7 sn, çip 1 kare 7 sn.
+  - **Hata (benim, `0f422d4`'te):** kilit kare klibinin kareleri 0'dan numaralanıyor. `ground.json`'un başlangıç
+    karesi bu yüzden çekimin ilk karesi yerine 0 yazılıyordu; `check` yakalardı. Başlangıç artık `boxes.json`'dan
+    okunuyor (`scripts/blender.mjs`).
+  - qa (`--layout`, 0–29,25): 0 hata, 4 bilinen uyarı (A ve şarjda kenar, iki "bağlam"). Gölge 17,07–18,67 sn
+    (%28: kart artık altyazının altına iniyor) ve 26,40–29,23 sn (%32); en küçük özne %38.
+  - Karşılaştırma: `out/temassiz-kart-3d/karsilastirma-tur6/index.html` (eski 2D / son tam render / tur 6, 17
+    kare).
+  - `public/` klipleri tur 6'nın kilit kare klipleri (kanca hariç), yani `npm run render` duruyor. Tam render'ın
+    klipleri `out/temassiz-kart-3d/tam/klipler/`'de.
+  - **Alt ajan** (`karsilastirma-tur6/alt-ajan-tur6.md`, 17 an, yeni ölçüt "plan çeşitliliği"):
+    - Yeni sürümde 9 ayrı kurulum var. Ortam sıcak ve tanınıyor; kare başına 1–3 yazı; etiket çizgileri doğru
+      parçaya gidiyor; notlar okunuyor ama karşıtlıkları etiketlerden düşük.
+    - Kalanlar:
+      - 8,6–14,9 sn aynı kadraj (alan B1/B2);
+      - f0501 ile f0570 aynı kuşbakışı görünüyor;
+      - f0150 baştan sona bulanık;
+      - f0117'de ışık yeşilken ekran hâlâ "Kartı yaklaştırın" diyor;
+      - f0477'de onaydan sonra ekran yine tutarı gösteriyor ("başa sarılmış gibi");
+      - f0477'de "Kartının içinde" geniş planda, kart küçük;
+      - f0690'da üst yarı boş, iki uç kesik, alan çizgilerinde boncuk gibi noktalar;
+      - f0768'de içinden görünen kamera çıkıntısı ile ön yüzdeki yarık ve delik bir arada; telefon ters yatıyor gibi;
+      - etiket ile altyazı aynı şeyi söylüyor (f0420, f0690, f0849). Bu eski sürümde de var.
+    - Tur 7 önerileri (kullanıcı onayı bekliyor):
+      - alan B'de kamera hareketi;
+      - halkada yörünge açısı daha geniş;
+      - şarjda kamera çıkıntısı yalnız alttan ya da yandan görünsün;
+      - f0690 yeniden kadrajlansın.
+- **Soru bölümü planı** (29,25–79,9 sn, render yok):
+  [`out/temassiz-kart-3d/soru-plan.md`](out/temassiz-kart-3d/soru-plan.md).
+  - 16 plan; sıcak ortama dört dönüş: fener, gerçek kart, ütü ve lamba, kafede onay.
+  - Alan şeridi 3D'nin üstünde bilgi grafiği olarak kalıyor. Doruk "kendi alanını dinliyor"daki odak kayması.
+  - Etiket zamanları film yazısı kurallarına göre denetlendi. Dört karar bekliyor.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 

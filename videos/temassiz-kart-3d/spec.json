@@ -99,8 +99,24 @@
       "id": "alan3d",
       "src": "videos/temassiz-kart-3d/blender/alan.mp4",
       "start": 6.1,
-      "visible": [{ "in": [6.1, 6.1], "out": [24, 24] }],
-      "elements": ["coil", "readerBoard", "terminal", "screen", "field", "card", "antenna", "chip"]
+      "visible": [{ "in": [6.1, 6.1], "out": [15.4, 15.4] }],
+      "elements": ["coil", "readerBoard", "terminal", "screen", "field"]
+    },
+    {
+      "type": "footage",
+      "id": "ortam3d",
+      "src": "videos/temassiz-kart-3d/blender/ortam.mp4",
+      "start": 15.4,
+      "visible": [{ "in": [15.4, 15.4], "out": [16.466666666666665, 16.466666666666665] }],
+      "elements": ["card", "terminal", "screen"]
+    },
+    {
+      "type": "footage",
+      "id": "halka3d",
+      "src": "videos/temassiz-kart-3d/blender/halka.mp4",
+      "start": 16.466666666666665,
+      "visible": [{ "in": [16.466666666666665, 16.466666666666665], "out": [24, 24] }],
+      "elements": ["coil", "readerBoard", "terminal", "field", "card", "antenna", "chip"]
     },
     {
       "type": "footage",
@@ -163,8 +179,8 @@
     },
     {
       "text": "SANİYEDE MİLYONLARCA KEZ",
-      "at": { "cue": "alanın yönü", "offset": 1.02 },
-      "until": { "cue": "alanın yönü", "offset": 2.55 },
+      "at": { "cue": "alanın yönü", "offset": 0.42 },
+      "until": { "cue": "alanın yönü", "offset": 1.92 },
       "top": 540,
       "align": "left",
       "font": "sans",
@@ -183,7 +199,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "alan3d.antenna"
+      "pointTo": "halka3d.antenna"
     },
     {
       "text": "ELEKTRİK AKIYOR",
@@ -195,7 +211,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "alan3d.antenna"
+      "pointTo": "halka3d.antenna"
     },
     {
       "text": "KABLOSUZ ŞARJ",
@@ -226,18 +242,18 @@
     {
       "text": "ALAN ÇİZGİLERİ SADELEŞTİRİLDİ",
       "at": { "cue": "Bobin, mıknatıs", "offset": 2.05 },
-      "until": { "cue": "Bobin, mıknatıs", "offset": 3.45 },
+      "until": { "cue": "Bobin, mıknatıs", "offset": 2.85 },
       "top": 570,
-      "size": 30,
+      "size": 40,
       "align": "left",
       "font": "sans"
     },
     {
       "text": "ÇOK YAVAŞLATILDI",
-      "at": { "cue": "alanın yönü", "offset": 2.75 },
-      "until": { "cue": "alanın yönü", "offset": 4.32 },
-      "top": 240,
-      "size": 30,
+      "at": { "cue": "alanın yönü", "offset": 2.12 },
+      "until": { "cue": "alanın yönü", "offset": 2.92 },
+      "top": 540,
+      "size": 40,
       "align": "left",
       "font": "sans"
     }

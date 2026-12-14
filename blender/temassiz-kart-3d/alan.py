@@ -1,5 +1,4 @@
-"""Temassız kart, alan (6.10–24.00 s): the reader's coil, its field, the card in the field and the current in its
-antenna (scene.py)."""
+"""Temassız kart, alan (6.10–15.40 s): the reader's coil and its field (scene.py)."""
 import os
 import sys
 
