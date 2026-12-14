@@ -687,8 +687,8 @@ VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
     gerçek nesneyle gösteriliyor.
   - Bu turun işinden kalanlar (tur 8 önerileri, kullanıcı onayı bekliyor):
     - "KART VAR MI?" okuyucunun sorusu olduğu hâlde kılavuzu kartın çipinde bitiyor (f0956–f0975);
-    - "KARARMALAR"ın kılavuzu düz bölümde değil, sivri bir tepede bitiyor (f1179). Lambanın yanındaki açık kartın
-      üstünde etiketin kontrastı düşük;
+    - "KARARMALAR"ın kılavuzu düz bölümde değil, sivri bir tepede bitiyor (f1179). Etiket açık renkli saydam
+      kartın üstüne düştüğü için kontrastı düşük;
     - iki boşluk arasında tek döngü kalınca şerit "düz, tek sivri tepe, düz" diye EKG'ye benziyor;
     - fener yanınca parıltı camın dışına taşıyor, gövdenin ön yarısı krem görünüyor (f1020);
     - şerit kartın alt kenarını (f0909–f0975, f1144–f1179) ve fenerin camını (f1030) örtüyor;
