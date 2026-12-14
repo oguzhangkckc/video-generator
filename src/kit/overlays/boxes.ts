@@ -84,17 +84,23 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
     }
   }
 
-  const ms = t * 1000;
-  const page = video.pages.find((p, i) => ms >= p.startMs + 120 && ms < Math.min(video.pages[i + 1]?.startMs ?? Infinity, p.endMs + s.captions.lingerMs));
-  if (page && !captionHidden(s.titles, t, page.startMs / 1000)) {
-    const text = page.tokens.map((token) => token.text).join(" ");
-    const size = s.captions.size;
-    const w = width(text, SANS, size, 800);
-    const h = size * LINE;
-    // The spoken word is white; the grey words still to come are a preview and are not held to the contrast limit.
-    out.push({ kind: "caption", id: "captions", text, size, color: COLOR.text, x1: CX - w / 2, y1: HEIGHT * s.captions.y - h / 2, x2: CX + w / 2, y2: HEIGHT * s.captions.y + h / 2 });
-  }
+  const caption = captionBox(video, t, 120);
+  // The spoken word is white; the grey words still to come are a preview and are not held to the contrast limit.
+  if (caption) out.push({ kind: "caption", id: "captions", size: s.captions.size, color: COLOR.text, ...caption });
   return out;
+};
+
+/** The caption page shown at t (Karaoke's numbers), counted from `settleMs` after it appears; null if none or hidden. */
+export const captionBox = (video: Video, t: number, settleMs = 0): (Box & { text: string }) | null => {
+  const s = video.spec;
+  const ms = t * 1000;
+  const page = video.pages.find((p, i) => ms >= p.startMs + settleMs && ms < Math.min(video.pages[i + 1]?.startMs ?? Infinity, p.endMs + s.captions.lingerMs));
+  if (!page || captionHidden(s.titles, t, page.startMs / 1000)) return null;
+  const text = page.tokens.map((token) => token.text).join(" ");
+  const w = width(text, SANS, s.captions.size, 800);
+  const h = s.captions.size * LINE;
+  const y = HEIGHT * s.captions.y;
+  return { text, x1: CX - w / 2, y1: y - h / 2, x2: CX + w / 2, y2: y + h / 2 };
 };
 
 /** The caption line's band: where a page can be, whatever its words. Null when the video has no captions. */

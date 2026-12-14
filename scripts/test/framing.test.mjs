@@ -52,6 +52,16 @@ test("composition: a small subject, an empty frame and a covered element are err
   assert.ok(errors.some((e) => e.startsWith("önemli öğe")), errors.join("\n"));
 });
 
+test("composition: a 3D subject is measured by its larger side, each against the same side of the frame", () => {
+  const wide = { x1: 60, y1: 800, x2: 960, y2: 1100 };
+  const run = (type, subject) =>
+    composition({ samples: Array.from({ length: 13 }, (_, i) => sample(i * 0.25, [scene({ type, subject })])), step: 0.25, labelAlign: () => "left", phrases: [] }).errors;
+  assert.ok(run("flow", wide).some((e) => e.startsWith("özne")), "2D keeps the height rule");
+  assert.ok(!run("footage", wide).some((e) => e.startsWith("özne")), "a wide flat 3D subject passes on its width");
+  const small = run("footage", { x1: 400, y1: 800, x2: 700, y2: 1100 });
+  assert.ok(small.some((e) => e.startsWith("özne") && e.includes("büyük kenarı")), small.join("\n"));
+});
+
 test("composition: an important element out of the frame is an error unless it is entering or leaving", () => {
   const at = (y) => (y == null ? [] : [{ id: "hero", kind: "satellite", important: true, say: [], ...box(540, y) }]);
   const run = (ys) => composition({ samples: ys.map((y, i) => sample(i * 0.25, [scene({ elements: at(y) })])), step: 0.25, labelAlign: () => "left", phrases: [] });

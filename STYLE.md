@@ -226,6 +226,13 @@ Sıra her zaman aynıdır:
   piksellerin %90'ı ondan koyu) ile yazının en soluk rengi (başlıkta turuncu, altyazıda söylenen kelimenin beyazı)
   arasında en az **3:1** karşıtlık olur (WCAG 2.2, büyük yazı). qa her 0,5 sn'de yazısız bir kare çizip ölçer
   ("Yazı zemini"); altında kalan her an hata.
+  - **3D üstünde altyazı gölgesi:** Blender klibi altyazının altında bu sınırın altına düşerse, altyazının arkasına
+    kare boyunca yumuşak, koyu bir bant gelir (`CaptionShade`). Koyuluğu karşıtlığı 3,3:1'e getirecek kadardır, fazlası
+    değil; gerektiği karelerin çevresinde 0,25 sn tam kalır, 0,4 sn'de söner, titremez. Karar klibin kendisinden
+    verilir: kodlanan klibin altyazı satırı 40 px'lik sütunlarla ölçülür (`<shot>.ground.json`, `npm run blender`
+    yazar), sayfanın kelimelerinin altındaki en parlak sütun esas alınır. Bant zemindir, yazı değil: qa'nın yazısız
+    karesinde de çizilir; qa karşıtlığı bantla ölçer ve bandın göründüğü aralıkları yazar ("Altyazı gölgesi").
+    2D sahnelerde bant yoktur; orada zemini sahne karanlık tutar.
 
 ## Kompozisyon
 
@@ -233,6 +240,9 @@ Sıra her zaman aynıdır:
 
 - **Özne** (çekimin konusu: `subject`, yoksa kameranın baktığı bölge) karenin yüksekliğinin **%35'inden** küçük
   kalırsa ve bu **2 sn'den** uzun sürerse hata.
+  - **3D sahnede (`footage`) öznenin büyük kenarı ölçülür:** yüksekliği karenin yüksekliğine, genişliği karenin
+    genişliğine oranlanır, hangisi büyükse o en az %35 olur. Bobin, alanı ve çip gibi yatay ve geniş nesneler dikey
+    karede alçak kalır; enine kareyi dolduran bir özne küçük sayılmaz. 2D sahnelerde kural aynı: yükseklik.
 - Karenin **%40'ından fazlası 1 sn'den uzun süre boş** kalırsa hata. Boş: 40 px'lik hücrede yalnızca zemin görünür
   (sahnenin gradyanı, çıplak uzay, pus; üstünde karartma, panel ya da gölge olsa da). Dolgulu şekil ve silik ızgara
   içeriktir.

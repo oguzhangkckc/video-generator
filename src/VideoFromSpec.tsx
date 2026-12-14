@@ -20,7 +20,8 @@ import { QaProbe } from "./kit/qa/QaProbe";
 import { Karaoke } from "./kit/overlays/Karaoke";
 import { LabelBackdrop } from "./kit/overlays/LabelBackdrop";
 import { LayerView } from "./kit/registry";
-import { FootageBoxesContext, useLoadFootageBoxes } from "./kit/scenes/footage/loaded";
+import { FootageBoxesContext, FootageGroundContext, useLoadFootageBoxes, useLoadFootageGround } from "./kit/scenes/footage/loaded";
+import { CaptionShade } from "./kit/overlays/CaptionShade";
 import { createGlobeRig } from "./kit/scenes/globe/rig";
 import { RigContext } from "./kit/scenes/globe/rig-context";
 import { Darken } from "./kit/transitions/Darken";
@@ -75,6 +76,7 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
   );
   const s = video.spec;
   const footageBoxes = useLoadFootageBoxes(s, framing.report !== null);
+  const footageGround = useLoadFootageGround(s);
 
   return (
     <RigContext.Provider value={rigs}>
@@ -82,6 +84,7 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
       <FramingContext.Provider value={framing}>
       <GroundContext.Provider value={Boolean(qa?.ground)}>
       <FootageBoxesContext.Provider value={footageBoxes}>
+      <FootageGroundContext.Provider value={footageGround}>
       <AbsoluteFill lang={s.lang} style={{ backgroundColor: groundOf(Boolean(qa?.ground)).space }}>
         <Soundtrack sound={s.sound} voiceover={video.voiceoverAudio} phrases={video.phrases} />
         {s.layers.map((layer, i) => (strips(layer) ? null : <LayerView key={`layer-${i}`} layer={layer} video={video} index={i} />))}
@@ -109,11 +112,13 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
                 conceptAt={s.concept?.at}
               />
             ) : null}
+            <CaptionShade video={video} />
             {qa?.text === false ? null : <Karaoke pages={video.pages} captions={s.captions} titles={s.titles} />}
           </>
         )}
         {qa?.probe ? <QaProbe video={video} /> : null}
       </AbsoluteFill>
+      </FootageGroundContext.Provider>
       </FootageBoxesContext.Provider>
       </GroundContext.Provider>
       </FramingContext.Provider>

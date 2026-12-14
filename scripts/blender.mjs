@@ -8,12 +8,15 @@
 //     → only the shot's key frames, into out/<slug>/blender/<shot>/keys/; the clip in public/ holds each key frame
 //       until the next one, so `npm run stills` at the key frames shows them with the overlays. Marked by
 //       <shot>.keys.json next to it: `npm run render` refuses it until the next whole render.
+//   node scripts/blender.mjs <slug> <shot> --ground
+//     → measures the clip's caption band again (<shot>.ground.json) without Blender, after the captions moved
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "./lib/args.mjs";
-import { ROOT, SLUG, ffmpeg, outDir, publicDir } from "./lib/video.mjs";
+import { captionRows, measureGround } from "./lib/footage-ground.mjs";
+import { ROOT, SLUG, ffmpeg, loadSpec, outDir, publicDir } from "./lib/video.mjs";
 
 const ASSETS = path.join(ROOT, "out", "blender-assets");
 const FPS = 30;
@@ -121,9 +124,25 @@ const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
   ffmpeg("-framerate", String(FPS), "-start_number", String(first), "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
   // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
   copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
+  ground(slug, clip, first);
   if (path.basename(frames) === "frames") rmSync(keysMarker(clip), { force: true });
-  console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes`);
+  console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes, ground`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
+};
+
+/**
+ * The caption band of the clip as it shows, for the caption shade (scripts/lib/footage-ground.mjs). The line height is
+ * geometry.ts's LINE, which node cannot import (extensionless imports); `check` fails if the band misses the line.
+ */
+const CAPTION_LINE = 1.2;
+const ground = (slug, clip, from) => measureGround(clip, { from, fps: FPS, ...captionRows(loadSpec(slug).spec.captions, CAPTION_LINE) });
+
+/** --ground: measure a clip already in public/ again, at the frame its boxes start. */
+const remeasure = (slug, name) => {
+  const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
+  if (!existsSync(clip)) throw new Error(`no ${path.relative(ROOT, clip)}: npm run blender -- ${slug} ${name}`);
+  const { frames } = JSON.parse(readFileSync(clip.replace(/\.mp4$/, ".boxes.json"), "utf8"));
+  console.log(`${path.relative(ROOT, clip)}: ground of ${ground(slug, clip, frames[0].frame)} frames`);
 };
 
 const keysMarker = (clip) => clip.replace(/\.mp4$/, ".keys.json");
@@ -188,12 +207,13 @@ const shot = async (slug, name, flags) => {
   console.log(`render: ${timing.frames} frames in ${timing.wallSeconds} s (mean ${timing.perFrame?.mean ?? "?"} s/frame)`);
 };
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { frames: "string", preview: "boolean", encode: "boolean", keys: "boolean" });
+const { positional, flags } = parseArgs(process.argv.slice(2), { frames: "string", preview: "boolean", encode: "boolean", keys: "boolean", ground: "boolean" });
 if (positional[0] === "fetch") await fetchAssets();
 else if (positional[0] === "smoke") await smoke();
 else if (positional.length === 2 && flags.encode) reencode(positional[0], positional[1]);
+else if (positional.length === 2 && flags.ground) remeasure(positional[0], positional[1]);
 else if (positional.length === 2) await shot(positional[0], positional[1], flags);
 else {
-  console.error("usage: npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] | <slug> <shot> --keys | <slug> <shot> --encode");
+  console.error("usage: npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] | <slug> <shot> --keys | <slug> <shot> --encode | <slug> <shot> --ground");
   process.exit(2);
 }

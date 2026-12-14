@@ -375,15 +375,20 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
   }
   warnings.push(...cropped.list().map((m) => `kenar: ${m}`));
 
+  // A 3D object (a coil, its field, a chip) is often wide and flat: seen in a tall frame its height says little, so a
+  // footage subject is measured by its larger side, each side against the same side of the frame.
   const subjectSeries = samples.map((s) => {
     const main = mainScene(s, true);
     const b = main && clip(main.subject);
-    return { t: s.t, v: b ? Math.max(0, b.y2 - b.y1) / H : 1, layer: main?.layer };
+    const tall = b ? Math.max(0, b.y2 - b.y1) / H : 1;
+    const v = b && main.type === "footage" ? Math.max(tall, Math.max(0, b.x2 - b.x1) / W) : tall;
+    return { t: s.t, v, layer: main?.layer, footage: main?.type === "footage" };
   });
   for (const r of runs(subjectSeries, (v) => v < LIMITS.subjectMin, step)) {
     if (r.to - r.from > LIMITS.subjectHold) {
-      const who = subjectSeries.find((x) => x.t === r.from)?.layer;
-      errors.push(`özne: ${fmt(r.from)}–${fmt(r.to)}: ${who} öznesi karenin %${Math.round(r.worst * 100)}'ine iniyor (en az %${LIMITS.subjectMin * 100}, en fazla ${LIMITS.subjectHold} sn)`);
+      const first = subjectSeries.find((x) => x.t === r.from);
+      const what = first?.footage ? `${first.layer} öznesinin büyük kenarı` : `${first?.layer} öznesi`;
+      errors.push(`özne: ${fmt(r.from)}–${fmt(r.to)}: ${what} karenin %${Math.round(r.worst * 100)}'ine iniyor (en az %${LIMITS.subjectMin * 100}, en fazla ${LIMITS.subjectHold} sn)`);
     }
   }
 

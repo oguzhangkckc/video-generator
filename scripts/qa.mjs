@@ -166,10 +166,12 @@ const layout = async () => {
   const overlaps = spans();
   const unsafe = spans();
   const samples = [];
+  const shades = [];
   for (const [i, frame] of frames.entries()) {
     const png = path.join(tmp, "probe.png");
     const { boxes, scene } = frame === 0 ? first : await probe(frame, { probe: true }, png);
     if (!boxes) continue;
+    shades.push({ t: boxes.t, v: boxes.shade ?? 0 });
     // Emptiness needs the full-size frame (fine lines vanish at probe size); every other sample is enough.
     let empty = null;
     if (i % 2 === 0) {
@@ -218,7 +220,22 @@ const layout = async () => {
   warnings.push(...found.warnings);
   if (inRange(0)) errors.push(...(await cover(tmp, first, last, labelAlign)));
   rmSync(tmp, { recursive: true, force: true });
-  return { frames: frames.length, spec: first.spec, stats: found.stats };
+  return { frames: frames.length, spec: first.spec, stats: found.stats, shade: shadeSpans(shades) };
+};
+
+/** Where the caption shade shows (CaptionShade over a bright 3D clip): its spans and strongest opacity. */
+const shadeSpans = (shades) => {
+  const spans = [];
+  let open = null;
+  for (const { t, v } of shades) {
+    if (v <= 0.01) {
+      open = null;
+      continue;
+    }
+    if (open) Object.assign(open, { to: t, max: Math.max(open.max, v) });
+    else spans.push((open = { from: t, to: t, max: v }));
+  }
+  return spans;
 };
 
 /** Stretches of the render where nothing on screen changes. */
@@ -335,6 +352,7 @@ const report = {
   warnings,
   said: laid?.stats?.said ?? null,
   actions: laid?.stats?.actions ?? null,
+  captionShade: laid?.shade ?? null,
   phraseTiming,
   audio: audioResult,
 };
@@ -387,6 +405,8 @@ for (const [name, result] of rows) console.log(`  ${name.padEnd(36)} ${result}`)
 if (laid?.stats) {
   const { subjectMin, emptyMax } = laid.stats;
   console.log(`  ${"En küçük özne / en boş kare".padEnd(36)} %${Math.round(subjectMin * 100)} / ${emptyMax == null ? "—" : `%${Math.round(emptyMax * 100)}`}`);
+  const shade = laid.shade.map((s) => `${s.from.toFixed(2)}–${s.to.toFixed(2)} sn (en koyu %${Math.round(s.max * 100)})`);
+  console.log(`  ${"Altyazı gölgesi (3D üstünde)".padEnd(36)} ${shade.length ? shade.join(", ") : "yok"}`);
   for (const [key, drawn, want] of laid?.stats?.actions ?? []) {
     console.log(`  ${"Sıkışma (çizilen / bildirilen)".padEnd(36)} ${key}: %${Math.round(drawn * 100)} / %${Math.round(want * 100)}`);
   }

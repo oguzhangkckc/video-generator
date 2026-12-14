@@ -23,7 +23,10 @@ karşılaştırma sayfasında gösterilir. Kareler tamam olunca tam render bir k
    ```
 
    Kareler sayfanın klasörüne kopyalanır; sonraki bir `stills` onları silemez.
-5. Kareler tamamsa: `npm run blender -- <slug> <shot>` (tam render; işareti kaldırır), sonra qa ve `npm run render`.
+5. Her turda qa da çalışır: `npm run qa -- <slug> --layout --from <a> --to <b>` (çekimlerin aralığı). Özne boyu, kenar
+   ve kılavuz `boxes.json`'dan, yani her kareden ölçülür; yazı zemini ve altyazı gölgesi kilit karelerde doğrudur
+   (arada klip bir önceki kilit kareyi tutar). Sonuç turun notuna ve karşılaştırma sayfasına yazılır.
+6. Kareler tamamsa: `npm run blender -- <slug> <shot>` (tam render; işareti kaldırır), sonra qa ve `npm run render`.
 
 Bir tur yaklaşık bir dakika sürer (5 kare). Tam render kare başına ~6,5 sn: temassız kartın 217 karesi ~24 dakika.
 
