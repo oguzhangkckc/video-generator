@@ -47,6 +47,9 @@ kullanılır.
   Başlığın altında başlayan cümlenin altyazısı başlık gidince de çıkmaz; altyazı başlıklardan sonraki ilk cümleyle
   döner. Kural her videoda geçerlidir (`captionHidden`, `src/kit/overlays/HookTitle.tsx`); qa da o sürede altyazı
   kutusu saymaz.
+- **Başlık, altında başlayan cümle bitene kadar ekranda kalır.** Son kelimeden sonra 0,2 sn'de söner; sonraki başlık
+  daha önce gelirse yerini ona bırakır. Böylece hiçbir söz ne başlıkta ne altyazıda yazılmadan kalmaz. Süre
+  çözümleyicide uzatılır (`holdTitles`, `src/spec/titles.ts`); başlık, altyazı ve qa aynı süreyi görür.
 - **İlk 3 saniye kapaktır ve kare kare temiz olur:** hiçbir yazı (belirirken bile) başka bir yazıya, altyazı bandına
   ya da güvenli alana girmez; önemli öğe örtülmez, özne ≥ %35, kare ≤ %40 boş, ve bunlar tek bir karede bile bozulmaz.
   qa bu aralığı her 2 karede bir payısız ölçer ("Kapak" satırı) ve kare 0'ı `out/<slug>/cover.png` olarak kaydeder.

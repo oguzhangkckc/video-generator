@@ -4,6 +4,7 @@ import { IDENTITY, circlePoints, moveBox, nearestDrawn, overlaps, smoothAdjust, 
 import { pointerLine, rowsInTheWay } from "../../src/kit/overlays/pointer.ts";
 import { footageElements } from "../../src/kit/scenes/footage/boxes.ts";
 import { splitPage } from "../../src/spec/timing.ts";
+import { holdTitles } from "../../src/spec/titles.ts";
 import { composition, coverFindings, textFindings } from "../lib/composition.mjs";
 
 const anchor = [540, 960];
@@ -311,4 +312,22 @@ test("footage elements: only the named objects on the frame, with their outline 
   assert.equal(els[1].drawn, undefined);
   const leader = pointerLine({ x1: 100, y1: 0, x2: 200, y2: 20 }, { x1: 90, y1: -10, x2: 210, y2: 30 }, els[0]);
   assert.ok(nearestDrawn(leader.to, els[0].drawn).d < 1e-9, "the leader ends on the outline");
+});
+
+test("hook titles: a title stays until the sentence begun under it ends, unless the next title comes first", () => {
+  const page = (start, end) => ({ startMs: start * 1000, endMs: end * 1000, tokens: [] });
+  const titles = [
+    { top: "A", bottom: "B", from: 0, to: 2 },
+    { top: "C", bottom: "D", from: 2, to: 4 },
+    { top: "E", bottom: "F", from: 4, to: 5 },
+  ];
+  const held = holdTitles(titles, [page(0.2, 1.5), page(1.8, 2.6), page(2.1, 3.0), page(4.1, 5.4)], 30);
+  assert.equal(held[0].to, 2, "the next title takes over the sentence begun under the first");
+  assert.equal(held[1].to, 4, "a sentence ending in time changes nothing");
+  assert.ok(Math.abs(held[2].to - 5.6) < 1e-9, "the last title waits for its sentence, then the 0.2 s fade");
+  assert.equal(holdTitles([{ ...titles[2] }], [page(4.1, 40)], 30)[0].to, 30, "never past the video's end");
+  const carried = holdTitles(titles.slice(0, 2), [page(1.5, 4.5)], 30);
+  assert.ok(Math.abs(carried[1].to - 4.7) < 1e-9, "a sentence begun under one title holds the next one it runs into");
+  const tie = holdTitles(titles.slice(1), [page(4, 5.3)], 30);
+  assert.ok(Math.abs(tie[1].to - 5.5) < 1e-9, "a sentence starting as a title begins is that title's");
 });
