@@ -1,4 +1,4 @@
-"""Temassız kart in 3D, 0–29.25 s: the set every footage shot of the video shares, on one timeline in the voice's time.
+"""Temassız kart in 3D, 0–40.0 s: the set every footage shot of the video shares, on one timeline in the voice's time.
 
 - kanca (0–6.10 s): a light card held in a hand comes to a payment terminal on a stone counter and taps it (amount, then
   a check); the camera dives into the reader, the terminal turning to a ghost shell, and from three quarters shows the
@@ -11,10 +11,17 @@
 - sarj (24.00–26.90 s): a phone lying on a charging pad, cut on the same coil position: the same field, a current in the
   phone's coil, its battery filling.
 - cip (26.90–29.25 s): the card's chip close up, waking with the current.
+- soru (29.25–32.85 s): the camera draws back from the chip, without a cut, to the card over the coil; the reader asks
+  "is there a card?" by switching its field off twice.
+- fener (32.85–35.25 s): the café, a torch on the counter flashing short and long (the text's own Morse analogy).
+- kisma (35.25–37.40 s): the X-ray from low at the side, the field going dark twice ("kısıp açıyor").
+- okuma (37.40–40.00 s): the card's antenna and chip; at each dark gap the current stops, and the chip flashes once as
+  it comes back.
 
 Every time comes from the voice (blender/kit/timing.py); the card's antenna and chip and the coil's radii from the flow
-scene of the same video (videos/temassiz-kart/spec.json); the look from the style kit (blender/kit). A shot script is
-one line: `scene.shoot("<shot>")`.
+scene of the same video (videos/temassiz-kart/spec.json); when the field is off from the strip over the 3D
+(videos/temassiz-kart-3d/spec.json, layer "sinyal"); the look from the style kit (blender/kit). A shot script is one
+line: `scene.shoot("<shot>")`.
 """
 import json
 import math
@@ -55,7 +62,23 @@ PAD_C = Vector((0.60, 0.60, 0.0))
 PAD_TOP = 0.009
 GHOST = "#AEB8C6"
 BOARD = "#22473B"
-KEYS = {"kanca": (0, 1.8, 3.9, 5.0, 5.9), "alan": (8.6, 10.6, 12.0, 14.0), "ortam": (15.9,), "halka": (16.7, 18.3, 19.0, 23.0), "sarj": (25.6,), "cip": (28.3,)}
+# The torch of "Fenerle Mors": on the counter in front of the terminal and to its right, out of every other shot (behind
+# the pad, kisma's camera saw it); from its own camera the terminal and the lamp stand out of focus behind it.
+TORCH = Vector((0.45, -0.15, 0.0))
+KEYS = {
+    "kanca": (0, 1.8, 3.9, 5.0, 5.9),
+    "alan": (8.6, 10.6, 12.0, 14.0),
+    "ortam": (15.9,),
+    "halka": (16.7, 18.3, 19.0, 23.0),
+    "sarj": (24.4, 25.6),
+    "cip": (28.3,),
+    "soru": (30.3, 31.85, 32.5),
+    "fener": (34.0, 34.35),
+    "kisma": (35.6, 36.6),
+    "okuma": (38.15, 39.3),
+}
+# The field while the reader has switched it off: a trace of the lines is left, so the viewer sees what went dark.
+DIM = 0.06
 
 
 def timeline(cfg):
@@ -83,9 +106,62 @@ def timeline(cfg):
     t.charge = (f(v.word("Telefonunun", "şarjı")), f(v.word("böyle", "çalışıyor", 0.6)))
     t.cip = f(v.start("Çip bu", -0.16))
     t.wake = (f(v.word("Çip bu", "Çip", 0.25)), f(v.word("Çip bu", "uyanıyor")))
-    t.end = f(v.start("Okuyucu önce", -0.02)) - 1
-    t.shots = {"kanca": (0, t.alan - 1), "alan": (t.alan, t.ortam - 1), "ortam": (t.ortam, t.halka - 1), "halka": (t.halka, t.sarj - 1), "sarj": (t.sarj, t.cip - 1), "cip": (t.cip, t.end)}
+    t.soru = f(v.start("Okuyucu önce", -0.02))
+    t.fener = f(v.start("Fenerle", -0.04))
+    t.kisma = f(v.start("alanını", -0.11))
+    t.okuma = f(v.start("Kart bu kısa", -0.27))
+    t.end = f(v.start("Cevap sırası", -0.02)) - 1
+    # The café: the real world again, cut in and out of the X-ray.
+    t.real = ((t.ortam, t.halka), (t.fener, t.kisma))
+    # Short and long, Morse-like, from "Mors" on, over by the cut.
+    mors = v.word("Fenerle", "Mors")
+    t.morse = [(f(mors + a), f(mors + b)) for a, b in ((0.0, 0.18), (0.36, 0.86), (1.04, 1.22), (1.40, 1.80))]
+    t.gaps = strip_gaps(cfg["root"], cfg["fps"])
+    t.shots = {
+        "kanca": (0, t.alan - 1),
+        "alan": (t.alan, t.ortam - 1),
+        "ortam": (t.ortam, t.halka - 1),
+        "halka": (t.halka, t.sarj - 1),
+        "sarj": (t.sarj, t.cip - 1),
+        "cip": (t.cip, t.soru - 1),
+        "soru": (t.soru, t.fener - 1),
+        "fener": (t.fener, t.kisma - 1),
+        "kisma": (t.kisma, t.okuma - 1),
+        "okuma": (t.okuma, t.end),
+    }
     return t
+
+
+def strip_gaps(root, fps):
+    """[from, to] frames (fractional) when the strip over the 3D draws a gap: the reader has switched its field off. Read
+    from the strip itself (videos/temassiz-kart-3d/spec.json, layer "sinyal", out/temassiz-kart-3d/spec3d.mjs), so the
+    3D field goes dark exactly while the pen draws the gap. Its clock is linear in seconds."""
+    with open(os.path.join(root, "videos/temassiz-kart-3d/spec.json"), encoding="utf8") as fh:
+        spec = json.load(fh)
+    strip = next((layer for layer in spec["layers"] if layer.get("id") == "sinyal"), None)
+    if not strip:
+        return []
+    segments = spec["curves"][strip["clock"]]["segments"]
+    for seg in segments:
+        if not all(isinstance(seg[k], (int, float)) for k in ("from", "to")) or seg.get("easing", "linear") != "linear":
+            raise SystemExit("strip_gaps: the strip's clock must be linear segments with times in seconds")
+
+    def when(x):
+        for seg in segments:
+            a, b = seg["values"]
+            if min(a, b) <= x <= max(a, b) and a != b:
+                return (seg["from"] + (x - a) / (b - a) * (seg["to"] - seg["from"])) * fps
+        raise SystemExit(f"strip_gaps: the clock never reaches {x}")
+
+    runs, start, prev = [], None, None
+    for x, value in strip["waveform"]["points"]:
+        if value == 0 and start is None:
+            start = x
+        elif value != 0 and start is not None:
+            runs.append((when(start), when(prev)))
+            start = None
+        prev = x
+    return runs
 
 
 def ellip(m):
@@ -166,6 +242,41 @@ def dot(name, radius, mat):
     return obj
 
 
+def torch(at, yaw):
+    """An unbranded torch lying on the counter at `at`, its head toward `yaw` degrees (0 = +x): an anodised body with
+    grip rings and a rubber switch, a wider head with a reflector rim, a lens that lights (node "emit") and a spot light
+    along its axis. Head and tail cap both rest on the counter, so the axis rises a little toward the head. Returns the
+    body (local z along the axis, 0 at the tail), the lens material and the spot light datablock."""
+    r_head, r_tail, length = 0.019, 0.0135, 0.128
+    rise = math.atan2(r_head - r_tail, length)
+    profile = [(0.0, 0.0), (0.0125, 0.0), (0.0135, 0.002), (0.0135, 0.009), (0.0128, 0.011), (0.0128, 0.084), (0.0145, 0.090), (0.0185, 0.110), (0.0190, 0.126), (0.0180, 0.128), (0.0, 0.128)]
+    body = c.lathe("torch", profile, segments=48, mat=s.metal("torchBody", "#2B3038", rough=0.38))
+    body.location = (at.x, at.y, r_tail)
+    body.rotation_euler = (0.0, math.pi / 2 - rise, math.radians(yaw))
+    rubber = s.principled("torchRubber", c.linear("#15171B"), rough=0.7)
+    for z in (0.034, 0.046, 0.058, 0.070):
+        c.curve("torchGrip", [(0.0131 * math.cos(a), 0.0131 * math.sin(a), z) for a in (i * 2 * math.pi / 40 for i in range(41))], 0.0005, rubber).parent = body
+    # Local -x is up once the body lies down.
+    switch = c.rounded_box("torchSwitch", (0.0032, 0.0085, 0.013), 0.0012, segments=3, mat=rubber)
+    switch.location = (-0.0129, 0.0, 0.020)
+    switch.parent = body
+    c.curve("torchRim", [(0.0177 * math.cos(a), 0.0177 * math.sin(a), 0.1284) for a in (i * 2 * math.pi / 64 for i in range(65))], 0.0006, s.metal("torchReflector", "#C9CED6", rough=0.15)).parent = body
+    lens_mat = s.emission("torchLens", c.linear("#FFF1DC"), 0.05)
+    lens = c.lathe("torchLens", [(0.0, 0.0), (0.0168, 0.0), (0.0168, 0.0004), (0.0, 0.0004)], segments=48, mat=lens_mat)
+    lens.location = (0.0, 0.0, 0.1281)
+    lens.parent = body
+    beam = bpy.data.lights.new("torchBeam", "SPOT")
+    beam.spot_size, beam.spot_blend, beam.energy = math.radians(40), 0.35, 0.0
+    beam.color, beam.shadow_soft_size = (1.0, 0.93, 0.82), 0.010
+    lamp = c.link(bpy.data.objects.new("torchBeam", beam))
+    lamp.parent = body
+    lamp.location = (0.0, 0.0, 0.132)
+    # A spot shines along its -z; the body's axis is its +z.
+    lamp.rotation_euler = (math.pi, 0.0, 0.0)
+    bpy.context.view_layer.update()
+    return body, lens_mat, beam
+
+
 def field(prefix, centre, color):
     """The coil as a dipole: eight nested closed lines in one plane through the axis, four a side, each rising out of
     the middle of the hole, bending out to its side, coming down outside the coil (23–52 mm out, the coil is 18) and back
@@ -201,11 +312,21 @@ def build(scene, cfg, t, frames):
     ring_r = {k: max(abs(x) for x, _ in paths[k]) * U for k in ("rc1", "rc2", "rc3")}
     w = SimpleNamespace()
 
-    def cut(key, xray, real):
-        """Key a value to its real-world look for ortam and back to the X-ray at halka, as hard cuts: both keys of a cut
-        fall between the motion blur's samples of the frames either side of it (shutter 0.35, centred)."""
-        for f, v in ((t.ortam - 0.5, xray), (t.ortam - 0.3, real), (t.halka - 0.5, real), (t.halka - 0.3, xray)):
-            key(f, v)
+    def cut(key, xray, real, windows=None):
+        """Key a value to its real-world look in the café shots (t.real) and back to the X-ray after each, as hard cuts:
+        both keys of a cut fall between the motion blur's samples of the frames either side of it (shutter 0.35,
+        centred)."""
+        for a, b in windows or t.real:
+            for f, v in ((a - 0.5, xray), (a - 0.3, real), (b - 0.5, real), (b - 0.3, xray)):
+                key(f, v)
+
+    def gap_keys(key, on, off, after=None):
+        """Key a value down while the reader's field is off (the strip's gaps) and back; `after`: a flash on return."""
+        for a, b in t.gaps:
+            for f, v in ((a - 0.5, on), (a + 0.5, off), (b - 0.5, off), (b + 0.5, after if after is not None else on)):
+                key(f, v)
+            if after is not None:
+                key(b + 7, on)
 
     def flow_local(points, z=0.0):
         """Flow (x right, y down, origin = card centre) → card-local metres (x right, y toward the device's top)."""
@@ -222,7 +343,9 @@ def build(scene, cfg, t, frames):
     world = s.world(scene, os.path.join(cfg["assets"], "warm_bar", "warm_bar_2k.exr"), cfg.get("hdriRotation", 80), flat=c.shown(col["bgBottom"]))
     for f, flat, strength in ((0, 0.0, s.WORLD["strength"]), (t.dive + 5, 0.0, s.WORLD["strength"]), (t.dive + 32, 1.0, 1.0)):
         s.key_world(world, f, flat, strength)
-    cut(lambda f, v: s.key_world(world, f, *v), (1.0, 1.0), (0.0, s.WORLD["strength"]))
+    cut(lambda f, v: s.key_world(world, f, *v), (1.0, 1.0), (0.0, s.WORLD["strength"]), windows=t.real[:1])
+    # The torch's low camera sees the stone at a graze, where it mirrors the room: at full strength it read pale grey.
+    cut(lambda f, v: s.key_world(world, f, *v), (1.0, 1.0), (0.0, 0.08), windows=t.real[1:])
 
     counter = c.plane("counter", 2.4, 1.6, s.stone("counter", P["counter"]))
     counter.location = (0, 0.45, 0)
@@ -251,14 +374,18 @@ def build(scene, cfg, t, frames):
         cut(lambda f, v: c.key_socket(mat, "alpha", f, v), 0.10, 1.0)
         # Brighter once the camera is in close on the coil, so the device's outline stays in the frame round it. From
         # low at the side the shell's top is seen edge on, and all of it would count as an edge.
-        for f, v in ((t.dive + 3, 0.0), (t.dive + 20, 1.0), (t.alan, 1.0), (t.alan + 15, 2.2), (t.side, 2.2), (t.side + 20, 0.6)):
+        for f, v in (
+            (t.dive + 3, 0.0), (t.dive + 20, 1.0), (t.alan, 1.0), (t.alan + 15, 2.2), (t.side, 2.2), (t.side + 20, 0.6),
+            (t.soru + 10, 0.6), (t.soru + 40, 1.6), (t.fener - 0.5, 1.6), (t.fener - 0.3, 0.0),
+            (t.kisma - 0.5, 0.0), (t.kisma - 0.3, 0.6), (t.okuma - 0.5, 0.6), (t.okuma - 0.3, 1.0),
+        ):
             c.key_socket(mat, "ghost", f, v)
-        cut(lambda f, v: c.key_socket(mat, "ghost", f, v), 2.2, 0.0)
+        cut(lambda f, v: c.key_socket(mat, "ghost", f, v), 2.2, 0.0, windows=t.real[:1])
     # The pad plate lies within 0.3 mm of the shell's top: both see-through, they drew a seam level with the frame
     # across the board under them, so the plate leaves the X-ray.
     c.key_socket(pad_plate.active_material, "alpha", t.dive + 20, 0.0)
     c.key_socket(pad_plate.active_material, "ghost", t.dive + 20, 0.0)
-    for f, gone in ((t.dive + 19, False), (t.dive + 20, True), (t.ortam - 0.4, False), (t.halka - 0.4, True)):
+    for f, gone in ((t.dive + 19, False), (t.dive + 20, True), *((f, g) for a, b in t.real for f, g in ((a - 0.4, False), (b - 0.4, True)))):
         pad_plate.hide_render = gone
         pad_plate.keyframe_insert("hide_render", frame=f)
 
@@ -323,6 +450,7 @@ def build(scene, cfg, t, frames):
     # lies over it seen from above ("Kartının içinde"): as bright as the card's antenna, it read as on the card.
     for f, strength in ((0, 0.0), (t.dive + 15, 0.0), (t.dive + 33, 0.8), (t.card, 0.8), (t.card + 20, 0.3), (t.side, 0.3), (t.side + 30, 0.8)):
         c.key(copper_bsdf.inputs["Emission Strength"], "default_value", f, strength)
+    gap_keys(lambda f, v: c.key(copper_bsdf.inputs["Emission Strength"], "default_value", f, v), 0.8, 0.08)
     w.coil_ring = [Vector((r_out * math.sin(a), Y_TAP + r_out * math.cos(a), Z_COIL)) for a in (i * 2 * math.pi / 72 for i in range(72))]
 
     # The field: in the X-ray of the hook; gone while the coil is named (A); grown again out of the coil from "Bobin" to
@@ -332,9 +460,12 @@ def build(scene, cfg, t, frames):
     for mat in w.field_mats:
         # Faint and even in the chip's close-up: out of focus in front of it, full lines and their moving marks smear
         # into bright blobs.
-        s.fade(mat, ((t.dive + 8, 0.0), (t.dive + 16, 1.0), (t.alan + 2, 1.0), (t.alan + 18, 0.0), (t.grow[0] - 1, 0.0), (t.grow[0], 1.0), (t.cip - 1, 1.0), (t.cip, 0.3)))
+        s.fade(mat, ((t.dive + 8, 0.0), (t.dive + 16, 1.0), (t.alan + 2, 1.0), (t.alan + 18, 0.0), (t.grow[0] - 1, 0.0), (t.grow[0], 1.0), (t.cip - 1, 1.0), (t.cip, 0.3), (t.soru, 0.3), (t.soru + 24, 1.0)))
         cut(lambda f, v: s.fade(mat, ((f, v),)), 1.0, 0.0)
-        for f, v in ((t.cip - 1, 1.0), (t.cip, 0.0)):
+        gap_keys(lambda f, v: s.fade(mat, ((f, v),)), 1.0, DIM)
+        # From "telde" the current takes the movement over: the field glows evenly and only the antenna's marks run
+        # (marks running on both read as two currents, the field's as beads).
+        for f, v in ((t.current, 1.0), (t.current + 8, 0.0)):
             c.key_socket(mat, "marks", f, v)
         for f, v in ((t.alan + 18, 1.0), (t.alan + 19, 0.0), (t.grow[0], 0.0), (t.grow[1], 1.0)):
             c.key_socket(mat, "grow", f, v)
@@ -391,13 +522,17 @@ def build(scene, cfg, t, frames):
     for mat in antenna_mats:
         # Back with the X-ray at halka: the cut out of the café shows the rings inside the card.
         s.fade(mat, ((t.dive + 16, 0.0), (t.dive + 30, 0.75), (t.alan + 6, 0.75), (t.alan + 30, 0.0), (t.halka - 0.5, 0.0), (t.halka - 0.3, 0.8)))
+        cut(lambda f, v: s.fade(mat, ((f, v),)), 0.8, 0.0, windows=t.real[1:])
         for f, v in ((t.sweep - 1, -0.1), (t.sweep + 30, 1.1), (t.sweep + 31, -1.0)):
             c.key_socket(mat, "sweep", f, v)
         for f, v in ((t.current, 0.0), (t.current + 8, 1.0)):
             c.key_socket(mat, "marks", f, v)
         s.flow(mat, t.flip, t.end, 1.4, turn=TURN)
+        # No field, no current: the antenna goes dark with every gap.
+        gap_keys(lambda f, v: c.key_socket(mat, "boost", f, v), 1.0, 0.12)
     edge_mat = s.emission("cardEdge", c.linear("#FFFFFF"), 0.5, visible=0.0)
     s.fade(edge_mat, ((t.dive + 18, 0.0), (t.dive + 34, 1.0), (t.alan + 6, 1.0), (t.alan + 30, 0.0), (t.halka - 0.5, 0.0), (t.halka - 0.3, 0.6)))
+    cut(lambda f, v: s.fade(edge_mat, ((f, v),)), 0.6, 0.0, windows=t.real[1:])
     c.curve("cardEdge", flow_local(regions["card"]), 0.00012, edge_mat, closed=True).parent = card
 
     # Held in a hand: it comes in tilted (starting high enough that its corner clears the status lights), taps the
@@ -438,15 +573,19 @@ def build(scene, cfg, t, frames):
     # A faint pane in the X-ray, so the coil and the field are seen through it, a layer apart.
     # Fainter in the chip's close-up, where the label and the caption sit on it.
     # The real card again in the café shot, opaque and printed, then the pane over the coil from halka on.
-    for f, a in ((t.dive + 6, 1.0), (t.dive + 24, 0.25), (t.alan + 6, 0.25), (t.alan + 30, 0.0), (t.ortam - 0.5, 0.0), (t.ortam - 0.3, 1.0), (t.halka - 0.5, 1.0), (t.halka - 0.3, 0.25), (t.cip - 1, 0.25), (t.cip, 0.2)):
+    for f, a in (
+        (t.dive + 6, 1.0), (t.dive + 24, 0.25), (t.alan + 6, 0.25), (t.alan + 30, 0.0), (t.ortam - 0.5, 0.0), (t.ortam - 0.3, 1.0),
+        (t.halka - 0.5, 1.0), (t.halka - 0.3, 0.25), (t.cip - 1, 0.25), (t.cip, 0.2), (t.soru, 0.2), (t.soru + 20, 0.25),
+    ):
         c.key_socket(card_mat, "alpha", f, a)
+    cut(lambda f, v: c.key_socket(card_mat, "alpha", f, v), 0.25, 1.0, windows=t.real[1:])
     # Dithered, the see-through pane drew light bands with edges level with the frame, stepping with the depth of what
     # lay under it (not lights, shadows, raytracing or fast GI); blended draws none. The opaque card of the hook and of
     # the café shot stays dithered: blended writes no depth, and its out-of-focus edges would blur by the far
     # background's. Read with the subframe, for the motion blur's samples either side of a cut.
     def card_method(scene, *_):
         now = scene.frame_current + scene.frame_subframe
-        real = now < t.dive + 6 or t.ortam - 0.4 <= now < t.halka - 0.4
+        real = now < t.dive + 6 or any(a - 0.4 <= now < b - 0.4 for a, b in t.real)
         card_mat.surface_render_method = "DITHERED" if real else "BLENDED"
 
     card_mat.use_transparency_overlap = False
@@ -473,12 +612,15 @@ def build(scene, cfg, t, frames):
     chip_bsdf.inputs["Emission Color"].default_value = c.linear("#FFC47A")
     wake = [(0, 0.0), (t.wake[0], 0.0), (t.wake[1], 1.4)]
     f, high = t.wake[1], False
-    while f + 12 <= t.end:
+    while f + 12 < t.soru:
         f += 12
         wake.append((f, 1.4 if high else 0.7))
         high = not high
+    # Awake, it listens: dark with the field in every gap, and a flash as the field comes back (it has read the gap).
+    wake.append((t.soru + 6, 1.0))
     for f, v in wake:
         c.key(chip_bsdf.inputs["Emission Strength"], "default_value", f, v)
+    gap_keys(lambda f, v: c.key(chip_bsdf.inputs["Emission Strength"], "default_value", f, v), 1.0, 0.2, after=2.8)
 
     if frames[0] <= t.dive + 20:
         outline = flow_local(regions["card"])
@@ -492,6 +634,11 @@ def build(scene, cfg, t, frames):
         for f, e in ((0, full), (t.dive + 6, full), (t.dive + 26, full * 0.5)):
             c.key(light, "energy", f, e)
         cut(lambda f, v: c.key(light, "energy", f, v), full * 0.5, full)
+
+    def swing(f0, f1, a, b, around, aim, lens, steps=4):
+        """Keys along the orbit from a = (dist, az, el) to b. Keyed at its ends only, a wide turn cut the chord and the
+        interpolated aim drifted off the subject (at 14.0 s the coil sat on the frame's edge)."""
+        return [(f0 + (f1 - f0) * i / steps, s.orbit(*(x + (y - x) * i / steps for x, y in zip(a, b)), around), aim, lens) for i in range(steps + 1)]
 
     # Focus tells the story: the card coming in, the screen at the tap (the check sharp), then the coil, then the card.
     w.cam, focus = s.camera(scene, "cam")
@@ -507,18 +654,20 @@ def build(scene, cfg, t, frames):
         (t.alan + 30, s.orbit(0.460, 42, 40, overview), overview, (60, 8.0)),
         (t.grow[0] - 6, s.orbit(0.450, 46, 39, overview), overview, (60, 8.0)),
         # B: in on the coil, low enough that the field's loops stand up, far enough that the grown field fits the width.
-        (t.grow[0] + 14, s.orbit(0.400, 40, 32, coil_centre), coil_centre, (70, 8.0)),
-        (t.flip, s.orbit(0.390, 36, 32, coil_centre), coil_centre, (70, 8.0)),
-        (t.card, s.orbit(0.380, 32, 33, coil_centre), coil_centre, (70, 8.0)),
-        # C: from above, going round the card over the field toward its side (held still, the card was one frame for
-        # four seconds). Aimed 8 mm short of it, so the card sits above the caption (its near corner put the unspoken
-        # grey words on light plastic); far enough back that the card's diagonal fits the width as the camera turns.
-        (t.halka, s.orbit(0.360, -10, 62, card_at), card_at + Vector((0, -0.008, 0)), (70, 8.0)),
-        (t.side, s.orbit(0.340, 32, 52, card_at), card_at + Vector((0, -0.008, 0)), (70, 8.0)),
-        # D: low at the side, the card a thin sheet the lines cross.
-        (t.side + 32, s.orbit(0.380, 75, 9, card_at), card_at, (85, 8.0)),
-        (t.sarj - 1, s.orbit(0.370, 78, 9, card_at), card_at, (85, 8.0)),
-        (t.end, s.orbit(0.370, 78, 9, card_at), card_at, (85, 8.0)),
+        # Moving all the time (held, it was one frame for six seconds): down and in while the field grows, then round
+        # the coil to its right while its direction turns. Not to its left: near az -19, el 21 the shell's top glass
+        # mirrors the rim light and turned into a white sheet under the field.
+        (t.grow[0] + 14, s.orbit(0.420, 44, 36, coil_centre), coil_centre, (70, 8.0)),
+        *swing(t.grow[1], t.card, (0.400, 40, 28), (0.400, 96, 22), coil_centre, coil_centre, (70, 8.0)),
+        # C: from above, going round the card over the field toward its side and down (held still, the card was one
+        # frame for four seconds; a small turn read as the same frame). Aimed 8 mm short of it, so the card sits above
+        # the caption (its near corner put the unspoken grey words on light plastic); far enough back that the card's
+        # diagonal fits the width as the camera turns.
+        *swing(t.halka, t.side, (0.420, -35, 68), (0.360, 45, 40), card_at, card_at + Vector((0, -0.008, 0)), (70, 8.0)),
+        # D: low at the side, the card a thin sheet the lines cross. Far enough back that the card's ends and the outer
+        # lines stay in the frame, and high enough that the board and the shell fill the frame behind them.
+        (t.side + 32, s.orbit(0.440, 72, 18, card_at + Vector((0, 0, 0.004))), card_at + Vector((0, 0, 0.004)), (70, 8.0)),
+        (t.sarj - 1, s.orbit(0.430, 77, 16, card_at + Vector((0, 0, 0.004))), card_at + Vector((0, 0, 0.004)), (70, 8.0)),
     ):
         s.key_camera(w.cam, f, loc, target, lens)
     chip_focus = c.link(bpy.data.objects.new("chipFocus", None))
@@ -565,6 +714,31 @@ def build(scene, cfg, t, frames):
         c.key_socket(shade.active_material, "emit", f, g, "Strength")
     cut(lambda f, v: c.key_socket(shade.active_material, "emit", f, v, "Strength"), 0.7, 3.5)
 
+    # fener: an unbranded torch lying on the counter, flashing short and long (t.morse); its beam a pool of light on
+    # the stone in front of it. It lies where no other shot's camera sees it (TORCH); its own camera looks at it with
+    # the lamp behind, off to one side, its head turned partly toward the camera so the lens is seen to light.
+    lamp_base = Vector((shade.location.x, shade.location.y, 0.0))
+    away = (Vector((TORCH.x, TORCH.y, 0.0)) - lamp_base).normalized()
+    look_az = math.degrees(math.atan2(away.x, -away.y))
+    w.torch, lens_mat, beam = torch(TORCH, look_az - 90 + 64)
+    torch_mid = w.torch.matrix_world @ Vector((0, 0, 0.070))
+    for a, b in t.morse:
+        for f, k in ((a - 0.5, 0.0), (a + 0.5, 1.0), (b - 0.5, 1.0), (b + 0.5, 0.0)):
+            c.key_socket(lens_mat, "emit", f, 0.05 + 24.0 * k, "Strength")
+            c.key(beam, "energy", f, 1.6 * k)
+    # Low key and fill, as in the café shot: at 0.55 they lit the stone pale grey, a studio rather than the warm room;
+    # the warm light is the beam's pool and the lamp behind. The rim keeps the torch's outline.
+    for name, light in s.three_point(torch_mid, ground=[counter]).items():
+        full = light.energy * {"key": 0.25, "fill": 0.10}.get(name, 0.55)
+        for f, e in ((0, 0.0), (t.fener - 1, 0.0), (t.fener, full), (t.kisma - 1, full), (t.kisma, 0.0)):
+            c.key(light, "energy", f, e)
+    w.cam_h, focus_h = s.camera(scene, "camH")
+    # Not lower: grazing, the stone mirrored the room pale grey.
+    for f, dist, az, el in ((t.fener, 0.350, look_az + 16, 20), (t.kisma - 1, 0.320, look_az + 22, 23)):
+        s.key_camera(w.cam_h, f, s.orbit(dist, az, el, torch_mid), torch_mid, "hero")
+        c.key(w.cam_h.data, "shift_y", f, -0.06)
+    focus_h.location = w.torch.matrix_world @ Vector((0, 0, 0.120))
+
     # Wireless charging: an unbranded phone lying on a round fabric pad (no logo, no magnet ring), seen in the same
     # X-ray: the pad's coil sends the same field, the phone's coil under its back picks it up, a current runs in it and
     # a plain battery icon on the screen fills.
@@ -581,14 +755,17 @@ def build(scene, cfg, t, frames):
     w.pad_coil_ring = [pad_coil_c + Vector((0.020 * math.sin(a), 0.020 * math.cos(a), 0)) for a in (i * 2 * math.pi / 72 for i in range(72))]
     w.pad_pivot, pad_field_mats, w.pad_local, _ = field("padField", pad_coil_c, cyan)
     for mat in pad_field_mats:
-        s.fade(mat, ((0, 1.0),))
-        s.flow(mat, t.flip, t.end, 1.4, turn=TURN)
+        # Only while filmed: the low kisma camera saw its far rings in the top corner.
+        s.fade(mat, ((0, 0.0), (t.sarj - 0.5, 0.0), (t.sarj - 0.3, 1.0), (t.cip - 0.5, 1.0), (t.cip - 0.3, 0.0)))
+        # An even glow, as the card's field once its current runs: the moving marks are the phone coil's current.
+        mat.node_tree.nodes["marks"].outputs[0].default_value = 0.0
 
     phone_mat = s.ghost(s.metal("phoneFrame", "#7D848E", rough=0.35, alpha=0.16), GHOST, strength=0.7)
     phone_mat.node_tree.nodes["ghost"].outputs[0].default_value = 1.0
     # Lying with its long side away from the side camera, so the battery icon stands upright in the frame. Its parts say
     # phone without a brand: a lit display with rounded corners, a punch-hole camera and an earpiece slit, buttons on
-    # the side toward the camera and, under it, a camera bump seen through the body.
+    # the side toward the camera and, under it, a camera bump. The bump shows only while the camera is low at the side:
+    # seen from above through the body, its lenses sat by the front camera and the phone read as lying face down.
     w.phone = c.rounded_box("phone", (0.072, 0.150, 0.008), 0.004, mat=phone_mat)
     w.phone.location = PAD_C + Vector((0, 0, PAD_TOP))
     w.phone.rotation_euler = (0, 0, math.radians(90))
@@ -617,12 +794,18 @@ def build(scene, cfg, t, frames):
     bump_at = (0.024, 0.058)
     bump.location = on_phone(*bump_at, -0.0016)
     bump.rotation_euler = (0, 0, math.radians(90))
+    bump_trim = s.emission("phoneBumpTrim", c.linear(GHOST), 0.8)
+    rising = (t.sarj + 14, t.sarj + 22)
+    s.fade(bump_trim, ((rising[0], 1.0), (rising[1], 0.0)))
+    for f, gone in ((rising[1] - 1, False), (rising[1], True)):
+        bump.hide_render = gone
+        bump.keyframe_insert("hide_render", frame=f)
     for i, dy in enumerate((0.0055, -0.0055)):
         lens_ring = [on_phone(bump_at[0] + 0.0038 * math.cos(a), bump_at[1] + dy + 0.0038 * math.sin(a), -0.0017) for a in (k * 2 * math.pi / 32 for k in range(33))]
-        c.curve(f"phoneLens{i}", lens_ring, 0.0003, trim)
+        c.curve(f"phoneLens{i}", lens_ring, 0.0003, bump_trim)
     # Thin and flat, the bump's own edge does not light up through the body: drawn, so the lenses sit in it.
     bump_rim = [on_phone(bump_at[0] + x, bump_at[1] + y, -0.0017) for x, y, _ in c.rounded_rect(0.011, 0.011, 0.005)]
-    c.curve("phoneCameraBumpRim", bump_rim + bump_rim[:1], 0.00025, trim)
+    c.curve("phoneCameraBumpRim", bump_rim + bump_rim[:1], 0.00025, bump_trim)
     phone_coil_c = PAD_C + Vector((0, 0, PAD_TOP + 0.0012))
     current = s.line_material("phoneCoil", orange, 3.0, dashes=24, base=0.35, marks=1.0, visible=1.0)
     # The phone's coil is drawn as its current: a lit wire, the copper under it would not show.
@@ -658,8 +841,9 @@ def build(scene, cfg, t, frames):
     phone_c = PAD_C + Vector((0, 0, PAD_TOP + 0.004))
     offset = pad_coil_c - coil_centre
     w.cam_e, focus_e = s.camera(scene, "camE")
+    d_end = card_at + offset + Vector((0, 0, 0.004))
     for f, loc, target, lens in (
-        (t.sarj, s.orbit(0.370, 78, 9, card_at + offset), card_at + offset, (85, 8.0)),
+        (t.sarj, s.orbit(0.430, 77, 16, d_end), d_end, (70, 8.0)),
         # High enough that the phone fills the frame's height, not a sliver under empty counter.
         (t.sarj + 30, s.orbit(0.320, 62, 44, phone_c), phone_c, (70, 8.0)),
         (t.cip - 1, s.orbit(0.310, 58, 45, phone_c), phone_c, (70, 8.0)),
@@ -667,12 +851,41 @@ def build(scene, cfg, t, frames):
         s.key_camera(w.cam_e, f, loc, target, lens)
     focus_e.location = phone_c
 
-    # cip: the chip close up as it wakes.
+    # cip: the chip close up as it wakes. soru: the same camera draws back without a cut to the card over the coil and
+    # the whole field, which goes dark as the reader asks. From soru on a strip covers the frame from 1050 px down: the
+    # lens shifts so the subject sits above it.
     w.cam_f, focus_f = s.camera(scene, "camF")
-    for f, loc in ((t.cip, s.orbit(0.210, 24, 50, w.chip_world)), (t.end, s.orbit(0.180, 18, 52, w.chip_world))):
+    asks = Vector((0, Y_TAP, Z_COIL + 0.004))
+    for f, loc, target, lens in (
         # f/9: at 18 cm a wider aperture smears the field lines under the card into blobs.
-        s.key_camera(w.cam_f, f, loc, w.chip_world, (100, 9.0))
-    focus_f.location = w.chip_world
+        (t.cip, s.orbit(0.210, 24, 50, w.chip_world), w.chip_world, (100, 9.0)),
+        (t.soru - 1, s.orbit(0.180, 18, 52, w.chip_world), w.chip_world, (100, 9.0)),
+        # Out until the whole field fits: at 36 cm its outer loops touched the frame's sides.
+        (t.soru + 48, s.orbit(0.420, 30, 38, asks), asks, (70, 8.0)),
+        (t.fener - 1, s.orbit(0.430, 40, 33, asks), asks, (70, 8.0)),
+    ):
+        s.key_camera(w.cam_f, f, loc, target, lens)
+    for f, v in ((t.soru - 1, 0.0), (t.soru + 48, -0.07)):
+        c.key(w.cam_f.data, "shift_y", f, v)
+    for f, where in ((t.soru - 1, w.chip_world), (t.soru + 40, card_at)):
+        c.key(focus_f, "location", f, where)
+
+    # kisma: back in the X-ray from low at the coil's other side, sliding round it while the field goes dark twice.
+    w.cam_k, focus_k = s.camera(scene, "camK")
+    lit = Vector((0, Y_TAP, Z_COIL + 0.009))
+    for f, az, el in ((t.kisma, -64, 20), (t.okuma - 1, -44, 23)):
+        s.key_camera(w.cam_k, f, s.orbit(0.420, az, el, lit), lit, (70, 8.0))
+        c.key(w.cam_k.data, "shift_y", f, -0.07)
+    focus_k.location = card_at
+
+    # okuma: in on the card's antenna and chip, which read the gaps: the current stops, the chip flashes as it returns.
+    # The whole card above the strip: closer, its lower antenna and the coil went under the strip's panel.
+    w.cam_l, focus_l = s.camera(scene, "camL")
+    reads = w.chip_world.lerp(card_at, 0.7)
+    for f, dist, az, el in ((t.okuma, 0.440, 30, 34), (t.end, 0.390, 18, 38)):
+        s.key_camera(w.cam_l, f, s.orbit(dist, az, el, reads), reads, (85, 8.0))
+        c.key(w.cam_l.data, "shift_y", f, -0.16)
+    focus_l.location = w.chip_world
 
     w.body = body
     return w
@@ -688,7 +901,7 @@ def shoot(shot):
     scene.frame_start, scene.frame_end = frames
     s.glow(scene)
     w = build(scene, cfg, t, frames)
-    cam = {"kanca": w.cam, "alan": w.cam, "ortam": w.cam_o, "halka": w.cam, "sarj": w.cam_e, "cip": w.cam_f}[shot]
+    cam = {"kanca": w.cam, "alan": w.cam, "ortam": w.cam_o, "halka": w.cam, "sarj": w.cam_e, "cip": w.cam_f, "soru": w.cam_f, "fener": w.cam_h, "kisma": w.cam_k, "okuma": w.cam_l}[shot]
     scene.camera = cam
     s.face_camera(w.field_pivot, cam, frames)
     s.face_camera(w.pad_pivot, cam, frames)
@@ -737,7 +950,16 @@ def shoot(shot):
             "field": lines(w.pad_pivot, w.pad_local),
         },
         "cip": {"chip": lambda dg: c.object_points(w.chip, dg), "antenna": antenna, "card": lambda dg: c.object_points(w.card, dg)},
-    }[shot]
+        "fener": {"flashlight": lambda dg: c.object_points(w.torch, dg)},
+    }.get(shot) or {
+        "card": lambda dg: c.object_points(w.card, dg),
+        "coil": lambda dg: w.coil_ring,
+        "field": lines(w.field_pivot, w.field_local),
+        "antenna": antenna,
+        "chip": lambda dg: c.object_points(w.chip, dg),
+        "terminal": lambda dg: c.object_points(w.body, dg),
+        "readerBoard": lambda dg: c.object_points(w.board, dg),
+    }
 
     def subject(f):
         if shot == "kanca":
@@ -748,6 +970,14 @@ def shoot(shot):
             return ("wide", ["card", "terminal"])
         if shot == "halka":
             return ("close", ["card", "coil"] if f < t.side else ["card", "field"])
+        if shot == "soru":
+            return ("close", ["chip"]) if f < t.soru + 48 else ("medium", ["card", "field"])
+        if shot == "fener":
+            return ("medium", ["flashlight"])
+        if shot == "kisma":
+            return ("medium", ["coil", "field"])
+        if shot == "okuma":
+            return ("medium", ["card", "antenna"])
         return ("medium", ["phone", "pad"]) if shot == "sarj" else ("close", ["chip"])
 
     def hidden(f):

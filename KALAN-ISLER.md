@@ -129,13 +129,15 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **"Alan" sahnesi tur 6 bitti, "soru" bölümünün planı onay bekliyor (2026-12-14)** (aşağıda "Pilot v6"). Kullanıcıya
-  sorulacaklar ([`out/temassiz-kart-3d/soru-plan.md`](out/temassiz-kart-3d/soru-plan.md) "Karar bekleyenler"):
-  - alan şeridi 3D'nin üstünde kalsın mı;
-  - benzetmeler (fener; ütü ve lamba) gerçek araya girişlerle mi gösterilsin;
-  - bölüm kancadaki onayla mı bitsin;
-  - sıradaki tam render 0–29,25'i mi kapsasın, yoksa soru bölümüyle birlikte 0–79,9'u mu.
-  - Tur 6 alt ajanının bulgularından çıkan tur 7 önerileri de onay bekliyor (aşağıda "Pilot v6").
+- **Tur 7 ve soru bölümünün kilit kareleri bitti; cevap bölümünün planı onay bekliyor (2026-12-14)** (aşağıda
+  "Pilot v7"). Kullanıcıya gösterilecekler:
+  - karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur7/index.html`;
+  - plan [`out/temassiz-kart-3d/cevap-plan.md`](out/temassiz-kart-3d/cevap-plan.md) (40,0–79,9 sn, 12 plan).
+    Onay gelmeden cevap bölümüne render alınmaz.
+  - Sonra: cevap bölümünün kilit kareleri, en sonda 0–79,9'un tek tam render'ı (gece olabilir). 0–29,25 o zamana
+    kadar yeniden render edilmez.
+- Önceki karar turu (2026-12-14, "Pilot v6"daki dört soru) kapandı: şerit kalıyor, benzetmeler gerçek ara planlar,
+  bölüm onayla bitiyor, tam render en sonda bir kez. Tur 7'nin dört önerisi onaylandı ve yapıldı.
   - Tur 5'in qa hataları kullanıcının iki kararıyla kapandı (altyazı gölgesi, 3D özne kuralı); tam render qa'sı 0 hata.
   - Plan: [`out/temassiz-kart-3d/alan-plan.md`](out/temassiz-kart-3d/alan-plan.md) (gitignore'da, worktree'de).
   - Onayla gelen değişiklikler: taslak 29,25 sn'de bitiyor, 2D şemaya geçici kesme yok. Etiket en az 1,5 sn, iki
@@ -640,6 +642,47 @@ VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
   - 16 plan; sıcak ortama dört dönüş: fener, gerçek kart, ütü ve lamba, kafede onay.
   - Alan şeridi 3D'nin üstünde bilgi grafiği olarak kalıyor. Doruk "kendi alanını dinliyor"daki odak kayması.
   - Etiket zamanları film yazısı kurallarına göre denetlendi. Dört karar bekliyor.
+
+### Pilot v7: tur 7 ve soru bölümünün kilit kareleri (2026-12-14, aynı dal, merge yok)
+
+- **Kullanıcının kararları:**
+  - tur 7'nin dört önerisi onaylandı;
+  - benzetmeler gerçek ara planlarla; sıcak, gerçek ortama dönüş için kullanılıyor;
+  - şerit 3D'nin üstünde kalabilir, ama şerit ekrandayken 3D donmaz ve aynı anda tek yazı;
+  - bölüm onayla biter;
+  - 0–29,25 şimdi yeniden render edilmez; soru ve cevap kilit karelerle bitince 0–79,9 bir kez render edilir.
+- **Kit:**
+  - trace parçasına `label: false` eklendi: parça çiziliyor ve yanıyor, adını bir film etiketi veriyor
+    (`pointTo "<trace>.part:<metin>"`).
+  - `film-text`: görüntünün üstündeki şerit kendi parça yazısını yazarsa bulgu çıkar.
+  - qa kılavuz kuralı: kılavuz, adlandırdığı parçanın şeridine girebilir; başka bir şeridin üstünden geçemez.
+  - `npm test` 89/89, `tsc` ve `check` temiz.
+- **Spec** (`out/temassiz-kart-3d/spec3d.mjs` → `videos/temassiz-kart-3d/spec.json`):
+  - taslak 40,0 sn;
+  - "sinyal" şeridi (panel y 1050–1360) ve KARARMALAR etiketi şeride bağlı;
+  - MORS GİBİ, KART VAR MI? etiketleri ve ÇOK YAVAŞLATILDI notu.
+  - **Benim iki hatam (qa yakaladı):**
+    - Şeride `drift` yazmamıştım. Varsayılan 0,3°/sn bileşimin mutlak zamanıyla döndürüyordu; şerit 33 sn'de 10° eğikti.
+      2D'deki gibi `drift: {degPerSec: 0, px: 0}` yapıldı.
+    - Boşluklar yarım döngü ızgarasına oturmuyordu; düz kısım bazen 4 yarım döngüydü. qa'nın iki döngülük genlik
+      penceresine sığmıyordu. Artık ızgaraya oturuyorlar ve 5 yarım döngü (0,47 sn) sürüyorlar.
+- **Blender** (`scene.py`, yeni çekimler `soru.py`, `fener.py`, `kisma.py`, `okuma.py`):
+  - Boşlukları şeritten okuyor (`strip_gaps`). Alan, anten ve bobin kararıyor; çip dönüşte parlıyor.
+  - Fener: markasız, lathe gövde; cam ve huzme Mors sırasıyla yanıp sönüyor.
+    - İlk hâlinde tezgâh sıyırma açısında odayı yansıtıp soluk griye dönüyordu. Kamera yükseltildi, anahtar ve
+      dolgu ışığı kısıldı, HDRI fener penceresinde 0,08.
+  - Geniş kamera dönüşleri `swing` ile yörünge üstünde ara anahtarlarla kuruluyor. Yalnız iki uçta anahtarlanınca
+    kamera kirişten geçiyor ve özne kenara kayıyordu (alan 14,0 sn, halka 18,3 sn).
+  - Alan B2 bobinin sağına dönüyor. Solundaki az ≈ −19°, el ≈ 21°'de terminal camı kenar ışığını yansıtıp beyaz bir
+    levhaya dönüyordu.
+  - Pedin alanı yalnız şarj planında görünüyor; kısma kamerası köşesinde onu görüyordu.
+  - Okuma geri çekildi (kart şeridin üstünde, "medium"); soru'nun geri çekilmesi 0,42 m'ye uzadı.
+  - Kilit karelerde render 4–5 sn/kare.
+- **qa** (`--layout`, 0–40): 0 hata, tur 6'daki 4 bilinen uyarı. Gölge 16,00–18,67 sn (%4) ve 26,40–29,60 sn
+  (%32); en küçük özne %30.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur7/index.html`, 27 kare (eski 2D / tur 6 / tur 7).
+- **Cevap planı** (40,0–79,9 sn, render yok, onay bekliyor):
+  [`out/temassiz-kart-3d/cevap-plan.md`](out/temassiz-kart-3d/cevap-plan.md).
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 

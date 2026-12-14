@@ -305,6 +305,9 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
   - Aynı anda tek yazı: etiket ya da not. Her etiket en az 1,5 sn kalır; iki yazı arasında en az 0,2 sn boşluk olur.
   - Dürüstlük notu ("SADELEŞTİRİLDİ", "YAVAŞLATILDI") etiketle aynı anda gelmez. Nitelediği etiketin hemen
     ardından, en çok 1 sn sonra gelir.
+  - Footage üstündeki veri şeridi (`trace` + `panel`) kendi parça yazısını yazmaz (`label: false`). Parçanın adını
+    bir film etiketi verir; kılavuzu şeritteki parçada biter (`pointTo "<şerit>.part:<metin>"`). Şerit kımıldamaz
+    (`drift` 0), kalemi hep aynı hızla akar; altındaki 3D de donmaz.
   - Denetim çözümleyicide yapılır (`filmTextFindings`, `src/spec/film-text.ts`). 2D sahnelerde veri satırları eskisi
     gibi üst üste durabilir.
 - Arka plan nesneleri ekran uzayında, kamera hareketinin tamamı hesaba katılarak başlık bandının dışına konur.

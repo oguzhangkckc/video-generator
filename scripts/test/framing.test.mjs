@@ -137,6 +137,18 @@ test("composition: a pointer's element must be on screen and its leader may not 
   assert.ok(run(node(540, 1700))[0]?.includes("altyazının üstünden"));
 });
 
+test("composition: a leader goes into the strip whose part it names, not across another strip", () => {
+  const label = { kind: "label", id: "labels[0]", text: "KARARMALAR", x1: 80, y1: 900, x2: 400, y2: 960 };
+  const part = { id: "part:GAP", kind: "part", important: true, say: [], ...box(700, 1200, 20) };
+  const run = (stripId) => {
+    const s = sample(0, [scene({ layer: "sinyal", type: "strip", elements: [part] }), scene({ layer: "other", type: "strip" })], { boxes: [label] });
+    s.scene.zones = [{ kind: "strip", id: stripId, x1: 40, y1: 1050, x2: 1040, y2: 1360 }];
+    return composition({ samples: [s], step: 0.25, labelAlign: () => "left", labelPointTo: () => "sinyal.part:GAP", phrases: [] }).errors.filter((e) => e.startsWith("kılavuz"));
+  };
+  assert.deepEqual(run("sinyal"), []);
+  assert.ok(run("other")[0]?.includes('"other" üstünden'), run("other").join("\n"));
+});
+
 test("text: a scene's text in the caption band, a strip label out of its panel, the line in a title", () => {
   const band = { x1: 120, y1: 1442, x2: 960, y2: 1514 };
   const title = { kind: "title", id: "titles[0]", text: "BU ÇİZGİ / NE ANLATIYOR?", x1: 200, y1: 560, x2: 880, y2: 736 };
@@ -350,6 +362,12 @@ test("film text: over footage one text at a time, labels at least 1.5 s, a note 
   assert.ok(late.some((f) => f.includes('"N" must follow a label')), "too long after the label");
   const flat = filmTextFindings(spec([label("A", 1, 2), label("B", 1.5, 3)], [], [{ type: "flow", visible: [{}] }]));
   assert.deepEqual(flat, [], "2D scenes keep their stacked data lines");
+  const strip = (parts, at = 0) => ({ type: "trace", id: "sinyal", panel: { top: 1050, height: 310 }, visible: [{ in: [at, at + 0.5] }], parts });
+  const footage = { type: "footage", visible: [{ out: [10, 10] }] };
+  const written = filmTextFindings(spec([], [], [footage, strip([{ text: "GAP", label: true }, { text: "DIP", label: false }])]));
+  assert.equal(written.length, 1, written.join("\n"));
+  assert.ok(written[0].includes('"GAP"') && written[0].includes('sinyal.part:GAP'), written[0]);
+  assert.deepEqual(filmTextFindings(spec([], [], [footage, strip([{ text: "GAP", label: true }], 12)])), [], "a strip after the footage keeps its labels");
 });
 
 test("hook titles: a title stays until the sentence begun under it ends, unless the next title comes first", () => {

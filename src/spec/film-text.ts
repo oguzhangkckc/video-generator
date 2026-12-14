@@ -19,7 +19,8 @@ const footageSpans = (spec: Spec) =>
 
 /**
  * Labels and notes shown over a footage shot: one at a time with a gap between, each label for at least LABEL_MIN,
- * each note right after a label (never with it). Returns a finding per broken rule.
+ * each note right after a label (never with it); a data strip over it writes no part labels of its own. Returns a
+ * finding per broken rule.
  */
 export const filmTextFindings = (spec: Spec): string[] => {
   const spans = footageSpans(spec);
@@ -32,6 +33,13 @@ export const filmTextFindings = (spec: Spec): string[] => {
     .sort((a, b) => a.at - b.at);
   const name = (x: Text) => `${x.kind}s[${x.i}] "${x.text}"`;
   const out: string[] = [];
+  spec.layers.forEach((l, i) => {
+    if (l.type !== "trace" || !l.panel) return;
+    const shown = l.visible.some((w) => over({ at: w.in?.[0] ?? 0, until: w.out?.[1] ?? spec.durationSec }));
+    for (const p of shown ? l.parts.filter((x) => x.label) : []) {
+      out.push(`layers[${i}] part "${p.text}" is written in the strip over footage, beside the film labels; set label: false and name it with a film label (pointTo "${l.id ?? `trace#${i}`}.part:${p.text}")`);
+    }
+  });
   texts.forEach((x, k) => {
     if (x.kind === "label" && x.until - x.at < LABEL_MIN - 1e-9) {
       out.push(`${name(x)} shows ${(x.until - x.at).toFixed(2)} s; over footage a label stays at least ${LABEL_MIN} s`);

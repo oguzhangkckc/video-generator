@@ -340,7 +340,8 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
       const others = s.boxes.filter((x) => x.kind === "label" && x.id !== b.id && labelAlign(x.id) === labelAlign(b.id));
       if (!pointer || rowsInTheWay(pointer, b, others).length) continue;
       for (const c of cover) {
-        if (c.id === own || (c.kind === b.kind && c.id === b.id)) continue;
+        // A part of a strip is named by a film label: its leader has to go into that strip's panel.
+        if (c.id === own || (c.kind === b.kind && c.id === b.id) || (c.kind === "strip" && c.id === name)) continue;
         if (crosses(pointer.from, pointer.to, c)) pointing.add(`${b.id}|${c.id}`, s.t, `"${b.text}" kılavuz çizgisi ${c.kind === "caption" ? "altyazının" : `"${c.text || c.id}"`} üstünden geçiyor`);
       }
     }

@@ -110,6 +110,12 @@ export const traceSchema = <T extends z.ZodType, R extends z.ZodType, N extends 
               /** Lit up (brighter, larger label) over these ranges, e.g. while the narration names the part. */
               lit: z.array(k.range).default([]),
               /**
+               * false: the part is drawn and lit but its text is not; a film label names it (`pointTo:
+               * "<trace>.part:<text>"`). Over footage the words come one at a time (spec/film-text.ts), and a part's
+               * own label stays as long as the part is in view.
+               */
+              label: z.boolean().default(true),
+              /**
                * What the part means for the line's amplitude: somewhere inside it the drawn swing falls to this share
                * of the line's usual swing and stays there for two cycles (0.05: a gap, the carrier switched off; 0.35:
                * a load dip). qa measures it on the drawn line.
