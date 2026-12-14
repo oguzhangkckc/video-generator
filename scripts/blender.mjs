@@ -124,7 +124,7 @@ const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
   ffmpeg("-framerate", String(FPS), "-start_number", String(first), "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
   // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
   copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
-  ground(slug, clip, first);
+  ground(slug, clip);
   if (path.basename(frames) === "frames") rmSync(keysMarker(clip), { force: true });
   console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes, ground`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
@@ -135,14 +135,17 @@ const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
  * geometry.ts's LINE, which node cannot import (extensionless imports); `check` fails if the band misses the line.
  */
 const CAPTION_LINE = 1.2;
-const ground = (slug, clip, from) => measureGround(clip, { from, fps: FPS, ...captionRows(loadSpec(slug).spec.captions, CAPTION_LINE) });
+/** From the shot's first frame as its boxes give it: a fix round's held frames are numbered from 0. */
+const ground = (slug, clip) => {
+  const { frames } = JSON.parse(readFileSync(clip.replace(/\.mp4$/, ".boxes.json"), "utf8"));
+  return measureGround(clip, { from: frames[0].frame, fps: FPS, ...captionRows(loadSpec(slug).spec.captions, CAPTION_LINE) });
+};
 
-/** --ground: measure a clip already in public/ again, at the frame its boxes start. */
+/** --ground: measure a clip already in public/ again. */
 const remeasure = (slug, name) => {
   const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
   if (!existsSync(clip)) throw new Error(`no ${path.relative(ROOT, clip)}: npm run blender -- ${slug} ${name}`);
-  const { frames } = JSON.parse(readFileSync(clip.replace(/\.mp4$/, ".boxes.json"), "utf8"));
-  console.log(`${path.relative(ROOT, clip)}: ground of ${ground(slug, clip, frames[0].frame)} frames`);
+  console.log(`${path.relative(ROOT, clip)}: ground of ${ground(slug, clip)} frames`);
 };
 
 const keysMarker = (clip) => clip.replace(/\.mp4$/, ".keys.json");
