@@ -115,12 +115,14 @@ const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
   const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
   mkdirSync(path.dirname(clip), { recursive: true });
   const started = performance.now();
-  ffmpeg("-framerate", String(FPS), "-start_number", "0", "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
+  // A shot later in the video is rendered at its own frame numbers (f_0183.png…); the clip starts with its first.
+  const numbers = readdirSync(frames).flatMap((f) => /^f_(\d{4})\.png$/.exec(f)?.[1] ?? []).map(Number);
+  const first = Math.min(...numbers);
+  ffmpeg("-framerate", String(FPS), "-start_number", String(first), "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
   // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
   copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
   if (path.basename(frames) === "frames") rmSync(keysMarker(clip), { force: true });
-  const count = readdirSync(frames).filter((f) => /^f_\d{4}\.png$/.test(f)).length;
-  console.log(`${path.relative(ROOT, clip)}: ${count} frames, boxes`);
+  console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
 };
 

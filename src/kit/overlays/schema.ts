@@ -45,6 +45,8 @@ export const noteSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R
       top: z.number(),
       size: z.number().positive().default(22),
       align: z.enum(["left", "center", "right"]).default("right"),
+      /** sans: the family of the labels over a footage shot (STYLE "3D görsel dil"). */
+      font: z.enum(["mono", "sans"]).default("mono"),
     })
     .strict();
 

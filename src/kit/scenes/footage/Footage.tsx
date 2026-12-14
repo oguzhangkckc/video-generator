@@ -1,5 +1,5 @@
 import { Video } from "@remotion/media";
-import { AbsoluteFill, staticFile } from "remotion";
+import { AbsoluteFill, Sequence, staticFile, useVideoConfig } from "remotion";
 import type { LayerOf } from "../../../spec/schema";
 import { IDENTITY, useFraming } from "../../framing";
 import { useTime, windowAlpha } from "../../time";
@@ -12,6 +12,7 @@ import { useFootageBoxes } from "./loaded";
  */
 export const Footage: React.FC<{ layer: LayerOf<"footage">; name: string }> = ({ layer, name }) => {
   const t = useTime();
+  const { fps } = useVideoConfig();
   const framing = useFraming();
   const boxes = useFootageBoxes(layer.src);
 
@@ -32,7 +33,9 @@ export const Footage: React.FC<{ layer: LayerOf<"footage">; name: string }> = ({
   }
   return (
     <AbsoluteFill style={{ opacity }}>
-      <Video src={staticFile(layer.src)} muted objectFit="cover" />
+      <Sequence from={Math.round(layer.start * fps)}>
+        <Video src={staticFile(layer.src)} muted objectFit="cover" />
+      </Sequence>
     </AbsoluteFill>
   );
 };

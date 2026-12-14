@@ -286,6 +286,17 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
 - **Kamera:** dikey 36 mm sensör; üç ayar: kahraman (50 mm, f/2.2), yaklaşma (55 mm, f/4), şema (70 mm, f/8). Netlik
   hikâyeyi izler (kart, onu isteyen ekran, onay); okunması gereken yazı (ekrandaki tutar) net bir anda gösterilir.
 - **Fizik doğru çizilir:** alan çizgileri kapalı halkadır, yönleri akışla gösterilir; hesap ve kaynağı `sources`'ta.
+  Eksenine göre simetrik bir alan tek bir düzlemde çizilir ve bu düzlem her karede kameraya döner: alan her düzlemde
+  aynıdır, çizgiler hiçbir açıdan kenardan görünmez. Sadeleştirme (dipol yaklaşıklığı) ve yavaşlatma kaynak notunda
+  ve ekrandaki notta söylenir.
+- **Footage üstünde yazılar tek tek gelir; resim anlatır:**
+  - Film etiketi Inter, kalın, büyük harf, ~56 px, kutusuz (hafif gölge), nesnenin yanında; kılavuzu nesnenin
+    çizgisinde biter (çizgi gibi nesnelerde çizginin kendisinde).
+  - Aynı anda tek yazı: etiket ya da not. Her etiket en az 1,5 sn kalır; iki yazı arasında en az 0,2 sn boşluk olur.
+  - Dürüstlük notu ("SADELEŞTİRİLDİ", "YAVAŞLATILDI") etiketle aynı anda gelmez. Nitelediği etiketin hemen
+    ardından, en çok 1 sn sonra gelir.
+  - Denetim çözümleyicide yapılır (`filmTextFindings`, `src/spec/film-text.ts`). 2D sahnelerde veri satırları eskisi
+    gibi üst üste durabilir.
 - Arka plan nesneleri ekran uzayında, kamera hareketinin tamamı hesaba katılarak başlık bandının dışına konur.
 
 ## Ses

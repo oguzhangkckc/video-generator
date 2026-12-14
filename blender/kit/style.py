@@ -58,7 +58,8 @@ VIGNETTE = {"angle": "PI/5", "aspect": "9/16"}
 
 def plastic(name, color, gloss=0.5, lines=None, alpha=None):
     """Plastic: roughness and clear coat from `gloss` (0 satin … 1 polished). lines=(hex, count): a fine printed
-    pattern of wavy lines over the UVs (no logo, no brand), a few percent of contrast."""
+    pattern of wavy lines over the UVs (no logo, no brand), a few percent of contrast; node "lines", its RGBA B the
+    line colour (key it to `color` to fade the pattern)."""
     mat = principled(name, c.linear(color), rough=0.6 - 0.42 * gloss, coat=0.55 * gloss, alpha=alpha)
     if lines:
         nodes, links = mat.node_tree.nodes, mat.node_tree.links
@@ -76,6 +77,7 @@ def plastic(name, color, gloss=0.5, lines=None, alpha=None):
         sharp.color_ramp.elements[0].position = 0.82
         sharp.color_ramp.elements[1].position = 0.97
         mix = nodes.new("ShaderNodeMix")
+        mix.name = "lines"
         mix.data_type = "RGBA"
         c.socket(mix, "A", "RGBA").default_value = c.linear(color)
         c.socket(mix, "B", "RGBA").default_value = c.linear(lines[0])
@@ -169,44 +171,126 @@ def fade(mat, frames_values):
         c.key_socket(mat, "fade", f, v)
 
 
-def flow_material(name, color, strength, dashes, duty=0.35, base=0.25, visible=0.0):
-    """Emission marks moving along a tube's UV u (core.tube): `dashes` per loop, `duty` of each lit, the rest at
-    `base` × strength. Node "phase" (Value) is keyframed by `flow`; the marks move toward growing u."""
-    mat = emission(name, color, strength, visible)
+def line_material(name, color, strength, dashes=0, duty=0.35, base=0.25, visible=0.0, marks=1.0):
+    """Light along a core.tube (UV u 0 → 1 along it): a field line, an antenna, a current. Value nodes the shot keys:
+    "fade" (0 gone … 1 shown), "grow" (drawn up to u = grow), "phase" (`dashes` marks per loop move toward growing u
+    as it grows: `flow`), "marks" (0 an even glow at `base` × strength … 1 the marks, `duty` of each lit), "sweep" (a
+    bright band at u = sweep, none outside 0…1) and "boost" (× strength: a flash)."""
+    mat = emission(name, color, strength, 1.0)
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    uv = nodes.new("ShaderNodeTexCoord")
+    nodes["fade"].name = "mix"
+
+    def value(n, v):
+        node = nodes.new("ShaderNodeValue")
+        node.name = n
+        node.outputs[0].default_value = v
+        return node.outputs[0]
+
+    def op(kind, a, b=None):
+        n = nodes.new("ShaderNodeMath")
+        n.operation = kind
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                links.new(v, n.inputs[i])
+        return n.outputs[0]
+
+    def smooth(v, lo, hi, out_lo, out_hi):
+        n = nodes.new("ShaderNodeMapRange")
+        n.interpolation_type = "SMOOTHSTEP"
+        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = lo, hi
+        n.inputs["To Min"].default_value, n.inputs["To Max"].default_value = out_lo, out_hi
+        links.new(v, n.inputs["Value"])
+        return n.outputs["Result"]
+
     sep = nodes.new("ShaderNodeSeparateXYZ")
-    phase = nodes.new("ShaderNodeValue")
-    phase.name = "phase"
-    count = nodes.new("ShaderNodeMath")
-    count.operation = "MULTIPLY"
-    count.inputs[1].default_value = dashes
-    shift = nodes.new("ShaderNodeMath")
-    shift.operation = "SUBTRACT"
-    frac = nodes.new("ShaderNodeMath")
-    frac.operation = "FRACT"
-    lit = nodes.new("ShaderNodeMapRange")
-    lit.interpolation_type = "SMOOTHSTEP"
-    lit.inputs["From Min"].default_value = 1 - duty
-    lit.inputs["From Max"].default_value = 1.0
-    lit.inputs["To Min"].default_value = base * strength
-    lit.inputs["To Max"].default_value = strength
-    links.new(uv.outputs["UV"], sep.inputs[0])
-    links.new(sep.outputs["X"], count.inputs[0])
-    links.new(count.outputs[0], shift.inputs[0])
-    links.new(phase.outputs[0], shift.inputs[1])
-    links.new(shift.outputs[0], frac.inputs[0])
-    links.new(frac.outputs[0], lit.inputs["Value"])
-    links.new(lit.outputs["Result"], nodes["emit"].inputs["Strength"])
+    links.new(nodes.new("ShaderNodeTexCoord").outputs["UV"], sep.inputs[0])
+    u = sep.outputs["X"]
+    shown = op("MULTIPLY", value("fade", visible), op("LESS_THAN", u, value("grow", 1.0)))
+    links.new(shown, nodes["mix"].inputs[0])
+    lit = smooth(op("FRACT", op("SUBTRACT", op("MULTIPLY", u, float(max(dashes, 1))), value("phase", 0.0))), 1 - duty, 1.0, base, 1.0)
+    pattern = op("ADD", base, op("MULTIPLY", op("SUBTRACT", lit, base), value("marks", marks if dashes else 0.0)))
+    band = smooth(op("ABSOLUTE", op("SUBTRACT", u, value("sweep", -1.0))), 0.0, 0.05, 2.0, 0.0)
+    total = op("MULTIPLY", op("MULTIPLY", op("ADD", pattern, band), value("boost", 1.0)), strength)
+    links.new(total, nodes["emit"].inputs["Strength"])
     return mat
 
 
-def flow(mat, start, end, marks_per_second):
-    """Move a flow_material's marks at a constant speed between two frames."""
-    fps = bpy.context.scene.render.fps
-    c.key_socket(mat, "phase", start, 0.0)
-    c.key_socket(mat, "phase", end, (end - start) / fps * marks_per_second)
+def flow(mat, start, end, marks_per_second, turn=None, phase=0.0):
+    """Move a line_material's marks at a constant speed from frame `start` to `end`, one way or, with `turn` (frames),
+    reversing after every `turn` frames (an alternating field or current). Returns the phase reached at `end`, to go on
+    from it."""
+    step = marks_per_second / bpy.context.scene.render.fps
+    c.key_socket(mat, "phase", start, phase)
+    f, sign = start, 1
+    while f < end:
+        nxt = min(end, f + turn) if turn else end
+        phase += sign * (nxt - f) * step
+        c.key_socket(mat, "phase", nxt, phase)
+        f, sign = nxt, (-sign if turn else sign)
     c.linear_keys(mat.node_tree)
+    return phase
+
+
+def ghost(mat, color, facing=(0.88, 1.0), strength=1.0):
+    """The X-ray of a plastic part: its "alpha" key takes the body to dark glass, and its edge, where the surface turns
+    away from the camera, lights up by node "ghost" (Value, 0 off … 1), so its outline still reads. The edge light is
+    added to the material (Add Shader): it shows however clear the body has become."""
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    out = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
+    body = out.inputs["Surface"].links[0].from_socket
+    weight = nodes.new("ShaderNodeLayerWeight")
+    edge = nodes.new("ShaderNodeMapRange")
+    edge.inputs["From Min"].default_value, edge.inputs["From Max"].default_value = facing
+    links.new(weight.outputs["Facing"], edge.inputs["Value"])
+    amount = nodes.new("ShaderNodeValue")
+    amount.name = "ghost"
+    amount.outputs[0].default_value = 0.0
+    times = nodes.new("ShaderNodeMath")
+    times.operation = "MULTIPLY"
+    links.new(edge.outputs["Result"], times.inputs[0])
+    links.new(amount.outputs[0], times.inputs[1])
+    scaled = nodes.new("ShaderNodeMath")
+    scaled.operation = "MULTIPLY"
+    scaled.inputs[1].default_value = strength
+    links.new(times.outputs[0], scaled.inputs[0])
+    em = nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = c.linear(color)
+    links.new(scaled.outputs[0], em.inputs["Strength"])
+    add = nodes.new("ShaderNodeAddShader")
+    links.new(body, add.inputs[0])
+    links.new(em.outputs[0], add.inputs[1])
+    links.new(add.outputs[0], out.inputs["Surface"])
+    return mat
+
+
+def keyed_location(obj, frame):
+    """Where a keyframed object is at `frame`, from its f-curves (no frame change, no depsgraph)."""
+    loc = obj.location.copy()
+    for fc in c.fcurves(obj):
+        if fc.data_path == "location":
+            loc[fc.array_index] = fc.evaluate(frame)
+    return loc
+
+
+def face_camera(pivot, cam, frames):
+    """Turn `pivot` about its z every frame so its local xz plane stands across `cam`'s view: lines drawn in one plane
+    through an axis of symmetry (a coil's field, the same in every such plane) never show edge-on. The pivot stays put
+    and the camera moves only by its own keys (keyed_location); the pivot has no parent."""
+    at = pivot.location.copy()
+    last = None
+    for f in range(frames[0], frames[1] + 1):
+        d = keyed_location(cam, f) - at
+        a = math.atan2(d.x, -d.y)
+        if last is not None:
+            a = last + (a - last + math.pi) % (2 * math.pi) - math.pi
+        pivot.rotation_euler = (0.0, 0.0, a)
+        pivot.keyframe_insert("rotation_euler", index=2, frame=f)
+        last = a
+    c.linear_keys(pivot)
 
 
 def world(scene, hdri, rotation_deg, flat=None):
@@ -416,14 +500,14 @@ def contact_shadow(name, caster, footprint, surface_z, frames, reach=0.09, darke
     return obj
 
 
-def camera(scene):
+def camera(scene, name="cam"):
     """The camera body (SENSOR, vertical fit) with depth of field on a focus empty the shot moves or constrains."""
-    data = bpy.data.cameras.new("cam")
+    data = bpy.data.cameras.new(name)
     data.sensor_fit = "VERTICAL"
     data.sensor_height = SENSOR
-    cam = c.link(bpy.data.objects.new("cam", data))
+    cam = c.link(bpy.data.objects.new(name, data))
     scene.camera = cam
-    focus = c.link(bpy.data.objects.new("focus", None))
+    focus = c.link(bpy.data.objects.new(f"{name}Focus", None))
     data.dof.use_dof = True
     data.dof.focus_object = focus
     return cam, focus

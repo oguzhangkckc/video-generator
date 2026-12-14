@@ -11,6 +11,7 @@ import { ResolvedSpec, Timing, VideoSpec, type LayerOf, type Spec } from "./sche
 import { sceneFindings } from "./scenes";
 import { AFTER, BEFORE, unspokenLabels } from "./label-speech.ts";
 import { auditScript, waivedRules } from "./script-audit.ts";
+import { filmTextFindings } from "./film-text.ts";
 import { holdTitles } from "./titles.ts";
 import {
   captionMisfits,
@@ -314,6 +315,8 @@ const check = (spec: Spec) => {
   }
   const scenes = sceneFindings(spec);
   if (scenes.length) fail("scenes", scenes.join("\n  "));
+  const film = filmTextFindings(spec);
+  if (film.length) fail("labels", film.join("\n  "));
   const card = spec.concept;
   if (card && !spec.layout.labelBackdrop && !(spec.darken && spec.darken.alpha >= CARD_DARKEN && spec.darken.range[1] <= card.at)) {
     fail("concept", `with layout.labelBackdrop off, the card needs darken with alpha ≥ ${CARD_DARKEN} reached by its start (${card.at.toFixed(2)} s)`);

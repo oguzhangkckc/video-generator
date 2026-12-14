@@ -229,22 +229,24 @@ def curve(name, points, radius, mat=None, closed=False, resolution=4):
     return obj
 
 
-def tube(name, points, radius, mat=None, sides=8):
-    """A closed mesh tube through `points` whose UV u runs 0 → 1 along its length, so a shader can move marks
-    along it (style.flow_material)."""
+def tube(name, points, radius, mat=None, sides=8, closed=True):
+    """A mesh tube through `points` (a loop unless closed=False) whose UV u runs 0 → 1 along its length, so a shader
+    can move marks along it (style.line_material)."""
     pts = [Vector(p) for p in points]
     n = len(pts)
+    segments = n if closed else n - 1
     lengths = [0.0]
-    for i in range(1, n + 1):
+    for i in range(1, segments + 1):
         lengths.append(lengths[-1] + (pts[i % n] - pts[i - 1]).length)
     total = lengths[-1]
     mesh = bpy.data.meshes.new(name)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     rings = []
-    for i in range(n + 1):
+    for i in range(segments + 1):
         p = pts[i % n]
-        tangent = (pts[(i + 1) % n] - pts[i - 1]).normalized()
+        ahead, behind = (pts[(i + 1) % n], pts[i - 1]) if closed else (pts[min(i + 1, n - 1)], pts[max(i - 1, 0)])
+        tangent = (ahead - behind).normalized()
         side = tangent.cross(Vector((0, 0, 1)) if abs(tangent.z) < 0.9 else Vector((1, 0, 0))).normalized()
         up = side.cross(tangent).normalized()
         ring = []
@@ -252,7 +254,7 @@ def tube(name, points, radius, mat=None, sides=8):
             a = 2 * math.pi * k / sides
             ring.append(bm.verts.new(p + radius * (math.cos(a) * side + math.sin(a) * up)))
         rings.append(ring)
-    for i in range(n):
+    for i in range(segments):
         for k in range(sides):
             quad = (rings[i][k], rings[i][(k + 1) % sides], rings[i + 1][(k + 1) % sides], rings[i + 1][k])
             f = bm.faces.new(quad)
@@ -369,11 +371,21 @@ def ray_point(scene, cam, sx, sy, frame=0, depth=None, z=None):
     return origin + direction * ((z - origin.z) / direction.z)
 
 
+class Lines(list):
+    """World polylines of a line-like object (field lines, an antenna) for write_boxes: its `drawn` is the lines
+    themselves, so a leader ends on a line, not on the convex hull round them (the empty space between the lines)."""
+
+
+# Points kept per polyline in boxes.json: a leader ends on the nearest segment, and the field's lines would make the
+# file tens of megabytes at full resolution.
+LINE_POINTS = 48
+
+
 def write_boxes(scene, cam, frames, objects, shot, out_dir, hidden=None):
     """Per-frame screen boxes of the shot's named objects for qa and for label leaders (src/kit/scenes/footage reads
-    them): with each box the object's outline on screen (`drawn`). objects: {id: callable(depsgraph) → world points};
-    shot(frame) → (kind, [subject ids]); hidden(frame) → ids not seen then (inside a shell that is still opaque), which
-    no leader may point to."""
+    them): with each box what the object draws on screen (`drawn`): its convex outline, or for Lines the polylines.
+    objects: {id: callable(depsgraph) → world points or Lines}; shot(frame) → (kind, [subject ids]); hidden(frame) → ids
+    not seen then (inside a shell that is still opaque, faded out), which no leader may point to."""
     rows = []
     for f in range(frames[0], frames[1] + 1):
         scene.frame_set(f)
@@ -381,7 +393,19 @@ def write_boxes(scene, cam, frames, objects, shot, out_dir, hidden=None):
         kind, subject = shot(f)
         boxes, drawn = {}, {}
         for oid, points in objects.items():
-            pix = screen_points(scene, cam, points(depsgraph))
+            got = points(depsgraph)
+            if isinstance(got, Lines):
+                lines = []
+                for line in got:
+                    step = max(1, math.ceil(len(line) / LINE_POINTS))
+                    pix = screen_points(scene, cam, list(line[::step]) + [line[-1]])
+                    if len(pix) >= 2:
+                        lines.append([[round(x, 1), round(y, 1)] for x, y in pix])
+                if lines:
+                    boxes[oid] = pixel_box([p for line in lines for p in line])
+                    drawn[oid] = lines
+                continue
+            pix = screen_points(scene, cam, got)
             if not pix:
                 continue
             boxes[oid] = pixel_box(pix)

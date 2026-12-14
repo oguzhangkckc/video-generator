@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { IDENTITY, circlePoints, moveBox, nearestDrawn, overlaps, smoothAdjust, solve } from "../../src/kit/framing.ts";
 import { pointerLine, rowsInTheWay } from "../../src/kit/overlays/pointer.ts";
 import { footageElements } from "../../src/kit/scenes/footage/boxes.ts";
+import { filmTextFindings } from "../../src/spec/film-text.ts";
 import { splitPage } from "../../src/spec/timing.ts";
 import { holdTitles } from "../../src/spec/titles.ts";
 import { composition, coverFindings, textFindings } from "../lib/composition.mjs";
@@ -312,6 +313,33 @@ test("footage elements: only the named objects on the frame, with their outline 
   assert.equal(els[1].drawn, undefined);
   const leader = pointerLine({ x1: 100, y1: 0, x2: 200, y2: 20 }, { x1: 90, y1: -10, x2: 210, y2: 30 }, els[0]);
   assert.ok(nearestDrawn(leader.to, els[0].drawn).d < 1e-9, "the leader ends on the outline");
+});
+
+test("footage elements: a line-like object keeps its lines, so a leader ends on a line and not between them", () => {
+  const lines = [
+    [[100, 400], [100, 600]],
+    [[300, 400], [300, 600]],
+  ];
+  const frame = { frame: 300, shot: "close", subject: [], boxes: { field: { x1: 100, y1: 400, x2: 300, y2: 600 } }, drawn: { field: lines } };
+  const [field] = footageElements(frame, ["field"]);
+  assert.deepEqual(field.drawn, lines);
+  const leader = pointerLine({ x1: 180, y1: 100, x2: 220, y2: 160 }, { x1: 170, y1: 90, x2: 230, y2: 170 }, field);
+  assert.ok([100, 300].includes(leader.to[0]), `ends on a line: ${leader.to}`);
+});
+
+test("film text: over footage one text at a time, labels at least 1.5 s, a note right after a label", () => {
+  const spec = (labels, notes, layers = [{ type: "footage", visible: [{}] }]) => ({ durationSec: 30, layers, labels, notes });
+  const label = (text, at, until) => ({ text, at, until });
+  const ok = filmTextFindings(spec([label("A", 1, 3), label("B", 4.5, 6)], [label("N", 3.3, 4.2)]));
+  assert.deepEqual(ok, []);
+  const bad = filmTextFindings(spec([label("A", 1, 2), label("B", 1.9, 4)], [label("N", 0.5, 1.5)]));
+  assert.ok(bad.some((f) => f.includes('"A" shows 1.00 s')), bad.join("\n"));
+  assert.ok(bad.some((f) => f.includes('"B" comes at 1.90 s')), bad.join("\n"));
+  assert.ok(bad.some((f) => f.includes('"N" must follow a label')), bad.join("\n"));
+  const late = filmTextFindings(spec([label("A", 1, 3)], [label("N", 4.5, 6)]));
+  assert.ok(late.some((f) => f.includes('"N" must follow a label')), "too long after the label");
+  const flat = filmTextFindings(spec([label("A", 1, 2), label("B", 1.5, 3)], [], [{ type: "flow", visible: [{}] }]));
+  assert.deepEqual(flat, [], "2D scenes keep their stacked data lines");
 });
 
 test("hook titles: a title stays until the sentence begun under it ends, unless the next title comes first", () => {

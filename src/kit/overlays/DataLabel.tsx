@@ -3,6 +3,7 @@ import { Sfx } from "../audio/Sfx";
 import { useLayout } from "../layout";
 import { COLOR, MONO, SANS, TEXT_SHADOW, tokenColor } from "../theme";
 import { ramp, useTime } from "../time";
+import { noteSpacing } from "./geometry";
 
 type Label = Spec["labels"][number];
 type Note = Spec["notes"][number];
@@ -71,12 +72,5 @@ export const DataLabel: React.FC<{ label: Label }> = ({ label: { sound, color, .
 
 /** Honesty note ("ÖLÇEKLİ DEĞİL", "sadeleştirildi") in the quiet secondary tone. */
 export const NoteLabel: React.FC<{ note: Note }> = ({ note }) => (
-  <DataText
-    {...note}
-    color={COLOR.note}
-    font="mono"
-    bar={false}
-    check={false}
-    letterSpacing="0.18em"
-  />
+  <DataText {...note} color={COLOR.note} bar={false} check={false} letterSpacing={noteSpacing(note.font)} />
 );

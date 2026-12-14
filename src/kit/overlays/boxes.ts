@@ -7,7 +7,7 @@ import { ramp, windowAlpha } from "../time";
 import { COLOR, MONO, SANS } from "../theme";
 import { counterOpacity, counterText, speedLabel } from "./Counter";
 import { captionHidden, titleBottomSize, titleHeight } from "./HookTitle";
-import { LINE, labelBox, textWidth as width, type Box } from "./geometry";
+import { LINE, labelBox, noteSpacing, textWidth as width, type Box } from "./geometry";
 
 /** `color`: the dimmest colour the text is drawn in, for the check of what shows behind it (scripts/lib/legibility.mjs). */
 export type QaBox = Box & { kind: string; id: string; text: string; size?: number; color?: string };
@@ -46,7 +46,7 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
   });
   s.notes.forEach((n, i) => {
     if (!within(t, n.at, n.until, when)) return;
-    const w = width(n.text, MONO, n.size, 700, "0.18em");
+    const w = n.font === "mono" ? width(n.text, MONO, n.size, 700, noteSpacing("mono")) : width(n.text, SANS, n.size, 800, noteSpacing("sans"));
     add("note", `notes[${i}]`, n.text, xFor(n.align, w), n.top, w, n.size * LINE);
   });
   s.titles.forEach((title, i) => {
