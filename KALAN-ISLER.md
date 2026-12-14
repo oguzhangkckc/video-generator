@@ -136,6 +136,7 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     Onay gelmeden cevap bölümüne render alınmaz.
   - Sonra: cevap bölümünün kilit kareleri, en sonda 0–79,9'un tek tam render'ı (gece olabilir). 0–29,25 o zamana
     kadar yeniden render edilmez.
+  - Tur 7 alt ajanının bulgularından çıkan tur 8 önerileri de onay bekliyor (aşağıda "Pilot v7", "Alt ajan").
 - Önceki karar turu (2026-12-14, "Pilot v6"daki dört soru) kapandı: şerit kalıyor, benzetmeler gerçek ara planlar,
   bölüm onayla bitiyor, tam render en sonda bir kez. Tur 7'nin dört önerisi onaylandı ve yapıldı.
   - Tur 5'in qa hataları kullanıcının iki kararıyla kapandı (altyazı gölgesi, 3D özne kuralı); tam render qa'sı 0 hata.
@@ -681,6 +682,26 @@ VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
 - **qa** (`--layout`, 0–40): 0 hata, tur 6'daki 4 bilinen uyarı. Gölge 16,00–18,67 sn (%4) ve 26,40–29,60 sn
   (%32); en küçük özne %30.
 - **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur7/index.html`, 27 kare (eski 2D / tur 6 / tur 7).
+- **Alt ajan** (`karsilastirma-tur7/alt-ajan-tur7.md`, 27 an):
+  - Yeni sürümde en az 15 kurulum var; ekrandaki yazı hiçbir karede 2'yi geçmiyor; fener ve telefon benzetmeleri
+    gerçek nesneyle gösteriliyor.
+  - Bu turun işinden kalanlar (tur 8 önerileri, kullanıcı onayı bekliyor):
+    - "KART VAR MI?" okuyucunun sorusu olduğu hâlde kılavuzu kartın çipinde bitiyor (f0956–f0975);
+    - "KARARMALAR"ın kılavuzu düz bölümde değil, sivri bir tepede bitiyor (f1179). Lambanın yanındaki açık kartın
+      üstünde etiketin kontrastı düşük;
+    - iki boşluk arasında tek döngü kalınca şerit "düz, tek sivri tepe, düz" diye EKG'ye benziyor;
+    - fener yanınca parıltı camın dışına taşıyor, gövdenin ön yarısı krem görünüyor (f1020);
+    - şerit kartın alt kenarını (f0909–f0975, f1144–f1179) ve fenerin camını (f1030) örtüyor;
+    - saydam kart ve iki yana açılan alan çizgilerinin 3/4 görüntüsü 27 karenin 9'unda tekrar ediyor; soru ve okuma
+      bunlardan 5'i.
+  - Daha önceki planlardan kalanlar:
+    - f0150 baştan sona yumuşak;
+    - f0150'deki onaydan sonra f0477'de ekran yine tutarı gösteriyor;
+    - f0477'de "Kartının içinde" denirken kart küçük ve opak;
+    - f0732'de telefonun hangi yüzü yukarıda belirsiz (çıkıntı alçak açıda da ekrandaymış gibi okunuyor);
+    - f0177'de ekran sol kenarda kesik; alan çizgileri f0501, f0570, f0732–f0768'de kenarda kesik;
+    - f0549–f0570'te terminalin kenar çizgisi altyazının içinden geçiyor;
+    - okuyucunun bağlantı telleri kartın teli sanılabilir (f0501, f0549, f0909).
 - **Cevap planı** (40,0–79,9 sn, render yok, onay bekliyor):
   [`out/temassiz-kart-3d/cevap-plan.md`](out/temassiz-kart-3d/cevap-plan.md).
 
