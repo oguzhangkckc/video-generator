@@ -129,16 +129,35 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **Bekleniyor:** `feat/kanal-sesi`'nin main'e merge haberi ve ses oturumunun temassiz-kart için yeni sesi ve
-  zamanlaması (×1,08). Seslendirmeyi bu oturum üretmez. Haber gelince:
-  1. `feat/blender-pilot` main'in üstüne alınır.
-  2. "alan" sahnesinin planı (okuyucunun bobini → alan → kartın anten halkaları → akım → kablosuz şarj ara planı →
-     çip uyanıyor) yeni cümle zamanlarına göre çıkarılır: kamera açıları, süreler, bağlı cümle.
-  3. Plan kullanıcıya gösterilir; onaydan önce render yok.
+- **"Alan" sahnesinin planı onay bekliyor; onaydan önce render yok:**
+  [`out/temassiz-kart-3d/alan-plan.md`](out/temassiz-kart-3d/alan-plan.md) (gitignore'da, worktree'de).
+  - Plan yeni zamanlamaya göre (VoxCPM ×1,08) yapıldı. 6,10–29,25 sn arasında altı plan var: bobin, alan ve yön
+    değişimi, kartın halkaları, akım, kablosuz şarj, çip.
+  - Alt ajanın açık bıraktıkları planda çözülüyor:
+    - röntgende terminal hayalet kabuk, altında okuyucunun devre kartı;
+    - kart bobinin 6 mm üstünde, yan bakışta alan kartı deliyor;
+    - "ALAN" etiketi var.
+  - Kanca yeni sese göre yeniden zamanlanacak ve render edilecek: temas 3,40 → 3,86 sn, 2D'ye geçiş yok.
   - Kanca bu sahneye kesintisiz bağlanır. 3D→2D geçiş kodu (6,67 sn `match`) silinmez ama yeni sahnede kullanılmaz.
   - 3D etiket: başlık yazı ailesinde, daha büyük, kılavuzla nesneye bağlı, aynı anda tek etiket. "ŞEMA
     SADELEŞTİRİLDİ" gibi notlar yalnız gerektiği yerde ve ilk 2 sn.
   - Kablosuz şarj ara planı: markasız telefon ve şarj altlığı.
+- **Rebase (2026-12-14):** `feat/kanal-sesi` main'e merge edildi (PR #11, `ffd1225`). `feat/blender-pilot`
+  origin/main'in üstüne alındı; yerel `main` dalına dokunulmadı.
+  - Çakışmalar yalnız KALAN-ISLER ve README'de çıktı. İki tarafın satırları da korundu. Main'den düşen tek satır
+    "Görsel pilot: plan onayı bekliyor"; yerini bu pilotun satırları aldı.
+  - `npm test` 81/81, `npm run check` temiz.
+  - **Regresyon:**
+    - gps-pilot her 10 karede bir `out/baseline/frames` ile; ekg, gps, sablon, temassiz-kart ve gps-pilot her 30
+      karede bir origin/main ile (`git archive`, aynı `node_modules`).
+    - Farklar yalnız kanca penceresinde (ilk 5–7 sn) ve iki bantta. Başlık bandında alt satır aşağıda (İ noktası
+      kuralı). Altyazı bandında altyazı gizli (v2'den beri kural): kanca başlığı ekrandayken ve başlığın altında
+      başlamış cümle sürerken. ekg 7,0 sn'de başlık kalkmış ama "Bu çizgi ne anlatıyor?" hâlâ gizli.
+    - Kancadan sonraki bütün kareler SSIM ≥ 0,995.
+    - main tarafının gps-pilot kareleri referansla aynı sonucu verdi.
+  - `temassiz-kart-3d` hâlâ eski taslak sesle duruyor (72,1 sn). Yeni spec'ten yeniden üretilmesi planın 5. adımı.
+  - `loop-field` kaynak notu "Sadeleştirilmiş: dipol yaklaşıklığı" diye düzeltildi. v4'ten beri çizgiler bobinin
+    kendi çizgileri değil, merkezdeki 6,2 mm'lik halkanın çizgileri.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
@@ -718,6 +737,9 @@ Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video ge
     önce kullanıcıya sor.
 
 ## Görsel pilot: Blender + Remotion (yalnız plan, 2026-12-12; kod yok)
+
+Uygulanan yol yukarıdaki "Blender pilotu" (`feat/blender-pilot`). Bu plan tarihçe olarak duruyor; ekran yazısı
+diyeti ve kimlik geçişi fikirleri "alan" planında kullanıldı ya da öneri olarak açık.
 
 Temassız kart için: kanca + "alan" bölümü (≈ 26 sn) Blender'da 3–4 plan, gerisi bugünkü `flow` + `trace`.
 

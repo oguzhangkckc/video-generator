@@ -6031,11 +6031,11 @@
     {
       "id": "loop-field",
       "claim": "Bir akım halkasının manyetik alanı halkanın içinden eksen boyunca geçer ve teli dolanarak kapanır (∇·B = 0: çizgilerin başı ya da sonu yoktur); halkanın her noktadaki alanı tam eliptik integrallerle hesaplanır",
-      "value": "kapalı alan çizgileri",
+      "value": "kapalı alan çizgileri (dipol yaklaşıklığı)",
       "url": "https://ntrs.nasa.gov/api/citations/20010038494/downloads/20010038494.pdf",
       "accessed": "2026-12-12",
       "status": "simplified",
-      "note": "J. Simpson, J. Lane, C. Immer, R. Youngquist, \"Simple Analytic Expressions for the Magnetic Field of a Circular Current Loop\" (NASA, 2001), denklem 24–25. 3D kancadaki çizgiler bu denklemlerle izlendi (blender/temassiz-kart-3d/kanca.py). Okuyucunun 3 sarımlı düz bobini orta yarıçapta (rc2) tek halkayla temsil edildi; alan durağan akımla çizildi (gerçek alan 13,56 MHz'te salınır, yakın alanda biçim aynıdır). Çizgilerin akışı alanın yönünü gösterir, hızı fiziksel değildir."
+      "note": "J. Simpson, J. Lane, C. Immer, R. Youngquist, \"Simple Analytic Expressions for the Magnetic Field of a Circular Current Loop\" (NASA, 2001), denklem 24–25. 3D sahnelerdeki çizgiler bu denklemlerle izlendi (blender/temassiz-kart-3d/kanca.py). Sadeleştirilmiş: dipol yaklaşıklığı. Çizgiler okuyucunun bobininin (3 sarım, orta yarıçap 16,2 mm) kendi çizgileri değil, bobinin merkezine konan küçük bir halkanın (yarıçap 6,2 mm) çizgileri; bobinden uzaklaştıkça alan bu biçime yaklaşır, bobinin yakınında gerçek çizgiler teli daha sıkı dolanır. Çizgiler eksenden geçen tek bir düzlemde çizildi; gerçek alan eksenin çevresinde her yöndedir. Alan durağan akımla çizildi (gerçek alan 13,56 MHz'te salınır, yakın alanda biçim aynıdır). Çizgilerin akışı alanın yönünü gösterir, hızı fiziksel değildir."
     }
   ],
   "credits": [
