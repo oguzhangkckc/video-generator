@@ -18,7 +18,7 @@ if (placeholder && !draft) {
   console.error(`${slug}: the voice-over is the placeholder (${loadTiming(slug).source}) — make the real one, or render a test with --draft`);
   process.exit(1);
 }
-for (const layer of loadSpec(slug).layers.filter((l) => l.type === "footage")) {
+for (const layer of loadSpec(slug).spec.layers.filter((l) => l.type === "footage")) {
   const marker = path.join(ROOT, "public", layer.src.replace(/\.mp4$/, ".keys.json"));
   if (existsSync(marker)) {
     console.error(`${slug}: public/${layer.src} holds only the key frames of a fix round — render the whole shot first (npm run blender -- <slug> <shot>)`);
