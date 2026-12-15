@@ -11,25 +11,31 @@
 - sarj (24.00–26.90 s): a phone lying on a charging pad, cut on the same coil position: the same field, a current in the
   phone's coil, its battery filling.
 - cip (26.90–29.25 s): the card's chip close up, waking with the current.
-- soru (29.25–32.85 s): the camera draws back from the chip, without a cut, to the card over the coil; the reader asks
-  "is there a card?" by switching its field off twice.
+- soru (29.25–32.85 s): inside the reader, under its coil, looking up at the card: the reader asks "is there a card?" by
+  switching its field off twice.
 - fener (32.85–35.25 s): the café, a torch on the counter flashing short and long (the text's own Morse analogy).
-- kisma (35.25–37.40 s): the X-ray from low at the side, the field going dark twice ("kısıp açıyor").
+- kisma (35.25–37.40 s): inside the reader from its side, the field going dark twice ("kısıp açıyor").
 - okuma (37.40–40.00 s): the card's antenna and chip; at each dark gap the current stops, and the chip flashes once as
   it comes back.
 - cevap (40.00–44.10 s): the café, the real card over the approved terminal: plain plastic, no light of its own.
 - kullan (44.10–46.70 s): the X-ray from low, rising: every line comes out of the reader's coil and passes the card.
-- dugme (46.70–49.50 s): into the chip: the die, and on it a push button between the antenna's two ends.
-- basinca (49.50–54.20 s): the button goes down at "basınca"; the antenna lights up, and the camera draws back to the
+- dugme (46.70–49.50 s): into the chip: the die, and drawn on it a switch between the antenna's two ends (its
+  schematic symbol, lit like the antenna: nothing on the card to press).
+- basinca (49.50–54.20 s): the switch closes at "basınca"; the antenna lights up, and the camera draws back to the
   reader's field and coil going dim with it.
 - zayif (54.20–56.05 s): the whole terminal from in front: the field dims for a moment.
 - utu (56.05–58.90 s): a warm living room: an iron's plug goes into a power strip and the table lamp flickers.
-- mors (58.90–61.75 s): the button pressed and released long and short, the antenna and the field with it.
-- hisset (61.75–65.00 s): down a field line to the reader's coil, whose light trembles and sends pulses to its chip.
+- mors (58.90–61.75 s): the switch closed and opened long and short, the antenna and the field with it.
+- hisset (61.75–65.00 s): inside the reader by its chip, the leads from the coil in front: the coil's light trembles
+  and sends pulses down them to the chip, the card above.
 - sakli (65.00–67.55 s): card and reader from the side, the field breathing with the answer.
-- dinle (67.55–71.15 s): from the card down to the reader: its coil, its field and its chip, which is listening.
+- dinle (67.55–71.15 s): inside the reader, straight up through its coil at the card; at "kartı değil" over to its
+  chip, which is listening, its leads and the card's antenna above.
 - son (71.15–79.90 s): the café again, the hook's angle; the terminal beeps, its four lights turn green, and the last
   frame is the hook's first.
+
+The camera stands with whoever acts: in the reader's shots (it asks, dims, feels, listens) inside the reader, looking
+through its see-through board and coil up at the card; in the card's (it reads, presses, loads) on the card's side.
 
 Every time comes from the voice (blender/kit/timing.py); the card's antenna and chip and the coil's radii from the flow
 scene of the same video (videos/temassiz-kart/spec.json); when the field is off or loaded from the strip over the 3D
@@ -80,21 +86,21 @@ BOARD = "#22473B"
 TORCH = Vector((0.45, -0.15, 0.0))
 # The living room of "ütü": under the counter, so no camera over it can see it (the stone hides it from above).
 HOME = Vector((0.0, 0.40, -2.0))
-# The die and its push button on the chip (card-local metres), far larger than in fact ("SADELEŞTİRİLDİ"): close up the
-# button has to be seen going down and coming back up.
+# The die on the chip (card-local metres), far larger than in fact ("SADELEŞTİRİLDİ"), and the switch drawn on it: its
+# terminals (centre, radius) and how far its blade stands open; close up it has to be seen closing and opening.
 DIE = (0.0044, 0.0036, 0.00012)
-CAP_R, CAP_H = 0.00055, 0.00028
-TRAVEL = 0.00032
+TERM_X, TERM_R = 0.0008, 0.00012
+OPEN = 28
 KEYS = {
     "kanca": (0, 1.8, 3.9, 5.0, 5.9),
     "alan": (8.6, 10.6, 12.0, 14.0),
     "ortam": (15.9,),
     "halka": (16.7, 18.3, 19.0, 23.0),
     "sarj": (24.4, 25.6),
-    "cip": (28.3,),
+    "cip": (28.3, 29.1),
     "soru": (30.3, 31.4, 32.3),
     "fener": (34.0, 34.35),
-    "kisma": (35.6, 36.6),
+    "kisma": (35.6, 36.1, 37.1),
     "okuma": (38.15, 39.3),
     "cevap": (42.5,),
     "kullan": (45.5,),
@@ -103,7 +109,7 @@ KEYS = {
     "zayif": (54.5, 55.2),
     "utu": (56.6, 56.9, 58.0),
     "mors": (60.8, 61.4),
-    "hisset": (63.63,),
+    "hisset": (62.6, 63.63),
     "sakli": (66.0,),
     "dinle": (68.0, 70.15),
     "son": (72.6, 75.7, 77.5, 79.8),
@@ -167,6 +173,8 @@ def timeline(cfg):
     # The café: the real world again, cut in and out of the X-ray. After the hook its terminal shows the approval.
     t.real = ((t.ortam, t.halka), (t.fener, t.kisma), (t.cevap, t.kullan), (t.son, t.final + 1))
     t.home = (t.utu, t.mors)
+    # The reader's shots, filmed from under it: its board turns see-through so the coil and the card show above.
+    t.inside = ((t.soru, t.fener), (t.kisma, t.okuma), (t.hisset, t.sakli), (t.dinle, t.son))
     # The die is shown, the chip's gold face gone, from the dive into the chip to the café of the end.
     t.die = (t.dugme, t.son)
     # Short and long, Morse-like, from "Mors" on, over by the cut.
@@ -328,6 +336,57 @@ def torch(at, yaw):
     return body, lens_mat, beam
 
 
+def iron_outline(heel, nose, width, steps=24):
+    """An iron's soleplate outline, x from the heel to the nose: a square heel with rounded corners, widest a third of
+    the way along, then bowed sides closing to the point. Every outline has the same points in the same order (loft)."""
+    side = []
+    for i in range(steps + 1):
+        u = i / steps
+        h = (1 - ((0.35 - u) / 0.35) ** 6) ** (1 / 6) if u < 0.35 else math.cos(math.pi / 2 * (u - 0.35) / 0.65) ** 0.75
+        side.append((heel + (nose - heel) * u, width / 2 * h))
+    return side + [(x, -y) for x, y in reversed(side[1:-1])]
+
+
+def loft(name, rings, mat, dome=0.0):
+    """A closed smooth solid through rings of points (bottom to top, the same count each), capped at both ends; the top
+    cap rises `dome` at its middle."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    verts = [[bm.verts.new(p) for p in ring] for ring in rings]
+    n = len(rings[0])
+    for a, b in zip(verts, verts[1:]):
+        for i in range(n):
+            bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    for ring, lift, flip in ((verts[0], 0.0, True), (verts[-1], dome, False)):
+        mid = sum((v.co for v in ring), Vector()) / n
+        centre = bm.verts.new(mid + Vector((0, 0, lift)))
+        for i in range(n):
+            tri = (ring[i], ring[(i + 1) % n], centre)
+            bm.faces.new(tuple(reversed(tri)) if flip else tri)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(mesh)
+    bm.free()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    obj = c.link(bpy.data.objects.new(name, mesh))
+    mesh.materials.append(mat)
+    return obj
+
+
+def catmull(points, per=6):
+    """A smooth path through `points` (Catmull-Rom), `per` points per span: a bent tube without corners."""
+    p = [Vector(x) for x in points]
+    p = [p[0] + (p[0] - p[1])] + p + [p[-1] + (p[-1] - p[-2])]
+    out = []
+    for i in range(1, len(p) - 2):
+        a, b, c0, d = p[i - 1], p[i], p[i + 1], p[i + 2]
+        for k in range(per):
+            u = k / per
+            out.append(0.5 * (2 * b + (c0 - a) * u + (2 * a - 5 * b + 4 * c0 - d) * u * u + (3 * b - a - 3 * c0 + d) * u**3))
+    out.append(p[-2])
+    return [tuple(v) for v in out]
+
+
 def field(prefix, centre, color):
     """The coil as a dipole: eight nested closed lines in one plane through the axis, four a side, each rising out of
     the middle of the hole, bending out to its side, coming down outside the coil (23–52 mm out, the coil is 18) and back
@@ -371,6 +430,13 @@ def build(scene, cfg, t, frames):
             for f, v in ((a - 0.5, xray), (a - 0.3, real), (b - 0.5, real), (b - 0.3, xray)):
                 key(f, v)
 
+    def hide_inside(objects, windows=None):
+        """Hide objects while the camera is inside the reader (t.inside; `windows`: others), as hard cuts."""
+        for o in objects:
+            for f, gone in ((0, False), *((f, g) for a, b in windows or t.inside for f, g in ((a - 0.4, True), (b - 0.4, False)))):
+                o.hide_render = gone
+                o.keyframe_insert("hide_render", frame=f)
+
     def gap_keys(key, on, off, after=None, runs=None):
         """Key a value down while the reader's field is off (the strip's gaps; `runs`: other drops) and back; `after`: a
         flash on return."""
@@ -407,6 +473,19 @@ def build(scene, cfg, t, frames):
 
     counter = c.plane("counter", 2.4, 1.6, s.stone("counter", P["counter"]))
     counter.location = (0, 0.45, 0)
+    # The reader's shots look up from inside it: there the counter turns to the X-ray's flat ground (lit, it was a pale
+    # floor across the frame's lower half); hidden, it let the living room under it show.
+    stone_nodes = counter.active_material.node_tree
+    stone_out = next(n for n in stone_nodes.nodes if n.type == "OUTPUT_MATERIAL")
+    ground = stone_nodes.nodes.new("ShaderNodeEmission")
+    ground.inputs["Color"].default_value = c.shown(col["bgBottom"])
+    flat = stone_nodes.nodes.new("ShaderNodeMixShader")
+    flat.name = "fade"
+    stone_nodes.links.new(stone_out.inputs["Surface"].links[0].from_socket, flat.inputs[1])
+    stone_nodes.links.new(ground.outputs[0], flat.inputs[2])
+    stone_nodes.links.new(flat.outputs[0], stone_out.inputs["Surface"])
+    flat.inputs[0].default_value = 0.0
+    cut(lambda f, v: s.fade(counter.active_material, ((f, v),)), 0.0, 1.0, windows=t.inside)
 
     # The terminal: satin plastic that turns to dark glass in the X-ray with its outline lit, so the coil inside is
     # seen to be the reader's (the card is pulled away from it before the coil is named).
@@ -509,7 +588,11 @@ def build(scene, cfg, t, frames):
     copper_bsdf = copper.node_tree.nodes.get("Principled BSDF")
     copper_bsdf.inputs["Emission Color"].default_value = cyan
     trace = s.metal("trace", "#B07A4E", rough=0.4)
-    w.board = c.extrude("readerBoard", [(x, 0.036 + y) for x, y, _ in c.rounded_rect(0.037, 0.074, 0.004)], Z_BOARD - 0.0010, 0.0010, s.principled("board", c.linear(BOARD), rough=0.45, coat=0.25))
+    board_mat = s.ghost(s.principled("board", c.linear(BOARD), rough=0.45, coat=0.25, alpha=1.0), "#7FD3AE", strength=0.8)
+    w.board = c.extrude("readerBoard", [(x, 0.036 + y) for x, y, _ in c.rounded_rect(0.037, 0.074, 0.004)], Z_BOARD - 0.0010, 0.0010, board_mat)
+    # Seen from under it, the board would hide the coil: green glass with a lit outline, so it still reads as the board.
+    cut(lambda f, v: c.key_socket(board_mat, "alpha", f, v), 1.0, 0.18, windows=t.inside)
+    cut(lambda f, v: c.key_socket(board_mat, "ghost", f, v), 0.0, 1.0, windows=t.inside)
     r_in, r_out = ring_r["rc1"], ring_r["rc3"]
     chip_at = Vector((0.014, Y_TAP - r_out - 0.017, Z_BOARD))
     reader_chip = c.rounded_box("readerChip", (0.009, 0.009, 0.0012), 0.0004, segments=2, mat=s.principled("epoxy", c.linear("#17191D"), rough=0.35))
@@ -517,9 +600,8 @@ def build(scene, cfg, t, frames):
     z_trace = Z_BOARD + 0.0001
     c.curve("coilLeadOut", [(0, Y_TAP - r_out, Z_COIL), (0.006, Y_TAP - r_out - 0.006, z_trace), (chip_at.x - 0.0045, chip_at.y + 0.002, z_trace)], 0.0003, copper)
     c.curve("coilLeadIn", [(0, Y_TAP - r_in, Z_COIL), (0, Y_TAP - r_in, z_trace), (0.003, Y_TAP - r_out - 0.009, z_trace), (chip_at.x - 0.0045, chip_at.y - 0.002, z_trace)], 0.0003, copper)
-    for i in range(4):
-        x = chip_at.x - 0.003 + i * 0.002
-        c.curve(f"screenTrace{i}", [(x, chip_at.y - 0.0045, z_trace), (x, -0.004, z_trace)], 0.00022, trace)
+    # Hidden from inside the reader: close under the camera they stood out of the frame like four sticks.
+    hide_inside([c.curve(f"screenTrace{i}", [(x, chip_at.y - 0.0045, z_trace), (x, -0.004, z_trace)], 0.00022, trace) for x in (chip_at.x - 0.003 + i * 0.002 for i in range(4))])
     spiral("coil", coil_centre, r_in, r_out, 3, 0.00032, copper)
     # The current in the coil shows as the copper lighting up once it is seen through the shell. Dimmer while the card
     # lies over it seen from above ("Kartının içinde"): as bright as the card's antenna, it read as on the card.
@@ -562,7 +644,7 @@ def build(scene, cfg, t, frames):
     for mat in w.field_mats:
         # Faint and even in the chip's close-up: out of focus in front of it, full lines and their moving marks smear
         # into bright blobs.
-        s.fade(mat, ((t.dive + 8, 0.0), (t.dive + 16, 1.0), (t.alan + 2, 1.0), (t.alan + 18, 0.0), (t.grow[0] - 1, 0.0), (t.grow[0], 1.0), (t.cip - 1, 1.0), (t.cip, 0.3), (t.soru, 0.3), (t.soru + 24, 1.0)))
+        s.fade(mat, ((t.dive + 8, 0.0), (t.dive + 16, 1.0), (t.alan + 2, 1.0), (t.alan + 18, 0.0), (t.grow[0] - 1, 0.0), (t.grow[0], 1.0), (t.cip - 1, 1.0), (t.cip, 0.3), (t.soru - 0.5, 0.3), (t.soru - 0.3, 1.0)))
         cut(lambda f, v: s.fade(mat, ((f, v),)), 1.0, 0.0)
         gap_keys(lambda f, v: s.fade(mat, ((f, v),)), 1.0, DIM)
         dip_keys(lambda f, v: s.fade(mat, ((f, v),)), 1.0, LOADED)
@@ -623,12 +705,12 @@ def build(scene, cfg, t, frames):
         c.tube(f"antenna_{pid}", pts, 0.00018, mat, sides=6, closed=closed).parent = card
         w.antenna_local.append([Vector(p) for p in loop])
     # Into the chip: the die on the card's face under where the gold contacts were (far larger than in fact), its two
-    # pads wired to the antenna's ends; between them a push button that closes a short path across the antenna when
-    # pressed (in fact a transistor: "SADELEŞTİRİLDİ"). Shown only from the dive into the chip to the café of the end,
-    # with the gold face gone; seen through the pane, so it stands on the card's face.
+    # pads wired to the antenna's ends; between them a switch that closes a short path across the antenna (in fact a
+    # transistor: "SADELEŞTİRİLDİ"). Shown only from the dive into the chip to the café of the end, with the gold face
+    # gone; seen through the pane, so it stands on the card's face.
     die_z = CARD_T / 2 + 0.00001
     die_top = die_z + DIE[2]
-    pad_x, contact_x = 0.0017, 0.00045
+    pad_x = 0.0017
     die_parts, w.bond_local = [], []
     for k, side in enumerate((-1.0, 1.0)):
         end = Vector(flow_local(paths["leadL" if side < 0 else "leadR"])[-1])
@@ -665,46 +747,47 @@ def build(scene, cfg, t, frames):
     die_parts.append(w.die)
     gold = s.metal("diePads", "#D7B25E", rough=0.25)
     cell = s.principled("dieCells", c.linear("#2E3747"), rough=0.3, metal=0.6)
-    # A few blocks of circuitry away from the button, so the die reads as a chip's inside.
-    for i, (x, y) in enumerate(((-0.0013, 0.0011), (0.0, 0.0012), (0.0013, 0.0011), (-0.0013, -0.0011), (0.0, -0.0012), (0.0013, -0.0011))):
+    # A few blocks of circuitry clear of the switch's open blade, so the die reads as a chip's inside.
+    for i, (x, y) in enumerate(((-0.0013, 0.00125), (0.0, 0.0013), (0.0013, 0.00125), (-0.0013, -0.00125), (0.0, -0.0013), (0.0013, -0.00125))):
         block = c.rounded_box(f"dieCell{i}", (0.0009, 0.0006, 0.00002), 0.00005, segments=1, mat=cell)
         block.location = (x, cy + y, die_top)
         die_parts.append(block)
     for k, side in enumerate((-1.0, 1.0)):
-        for name, x, size in (("diePad", pad_x, 0.0005), ("dieContact", contact_x, 0.00034)):
-            part = c.rounded_box(f"{name}{k}", (size, size, 0.00003), 0.00004, segments=1, mat=gold)
-            part.location = (side * x, cy, die_top)
-            die_parts.append(part)
-    # The path the button closes: faint while open, bright while pressed.
-    switch_mat = s.line_material("switchPath", orange, 4.0, base=1.0, visible=1.0, marks=0.0)
-    for k, side in enumerate((-1.0, 1.0)):
-        die_parts.append(c.tube(f"switchPath{k}", [(side * pad_x, cy, die_top + 0.00004), (side * contact_x, cy, die_top + 0.00004)], 0.00004, switch_mat, sides=6, closed=False))
-    c.key_socket(switch_mat, "boost", 0, 0.12)
-    dip_keys(lambda f, v: c.key_socket(switch_mat, "boost", f, v), 0.12, 3.0)
-    # The button: a cap on a gold bar that spans both contacts, held up by TRAVEL until pressed.
-    rest = die_top + 0.00003 + TRAVEL
-    w.plunger = plunger = c.link(bpy.data.objects.new("buttonPlunger", None))
-    plunger.parent = card
-    plunger.location = (0, cy, rest)
-    bar = c.rounded_box("buttonBar", (0.0013, 0.0003, 0.00006), 0.00002, segments=1, mat=gold)
-    cap_mat = s.plastic("buttonCap", "#ECE6DA", gloss=0.4)
-    w.cap = cap = c.lathe("buttonCap", [(0.0, 0.0), (CAP_R, 0.0), (CAP_R, CAP_H * 0.75), (CAP_R * 0.86, CAP_H), (0.0, CAP_H)], segments=40, mat=cap_mat)
-    cap.location = (0, 0, 0.00006)
-    rim_mat = s.emission("buttonRim", orange, 6.0, visible=0.0)
-    rim = c.curve("buttonRim", [(CAP_R * 1.03 * math.cos(a), CAP_R * 1.03 * math.sin(a), 0.00006 + CAP_H * 0.35) for a in (i * 2 * math.pi / 40 for i in range(41))], 0.00003, rim_mat)
-    for part in (bar, cap, rim):
-        part.parent = plunger
+        part = c.rounded_box(f"diePad{k}", (0.0005, 0.0005, 0.00003), 0.00004, segments=1, mat=gold)
+        part.location = (side * pad_x, cy, die_top)
         die_parts.append(part)
-    dip_keys(lambda f, v: c.key(plunger, "location", f, Vector((0, cy, v))), rest, rest - TRAVEL)
-    dip_keys(lambda f, v: s.fade(rim_mat, ((f, v),)), 0.0, 1.0)
-    c.linear_keys(plunger)
+    # The switch as its schematic symbol, drawn flat on the die in lit lines like the antenna's: a lead from each pad to
+    # a ring terminal, and a blade hinged on the left one that stands open at OPEN° and swings shut onto the right one
+    # while the card loads the field. A drawing, not a part: a white cap on the die read as a push button on the card.
+    sym_z = die_top + 0.00004
+    switch_mat = s.line_material("switch", orange, 4.0, base=1.0, visible=1.0, marks=0.0)
+    w.switch_local = []
+    for k, side in enumerate((-1.0, 1.0)):
+        lead = [(side * pad_x, cy, sym_z), (side * (TERM_X + TERM_R), cy, sym_z)]
+        ring = [(side * TERM_X + TERM_R * math.cos(a), cy + TERM_R * math.sin(a), sym_z) for a in (i * 2 * math.pi / 24 for i in range(24))]
+        die_parts.append(c.tube(f"switchLead{k}", lead, 0.00004, switch_mat, sides=6, closed=False))
+        die_parts.append(c.tube(f"switchTerminal{k}", ring, 0.00003, switch_mat, sides=6))
+        # The symbol for the boxes is the rings and the blade: with the leads, a label's leader ended on the pad.
+        w.switch_local.append([Vector(p) for p in ring + ring[:1]])
+    hinge = c.link(bpy.data.objects.new("switchHinge", None))
+    hinge.parent = card
+    hinge.location = (-TERM_X, cy, sym_z)
+    w.blade_local = [Vector((TERM_R, 0.0, 0.0)), Vector((2 * TERM_X - TERM_R, 0.0, 0.0))]
+    w.blade = c.tube("switchBlade", w.blade_local, 0.00005, switch_mat, sides=6, closed=False)
+    w.blade.parent = hinge
+    die_parts.append(w.blade)
+    dip_keys(lambda f, v: c.key(hinge, "rotation_euler", f, Euler((0.0, 0.0, v))), math.radians(OPEN), 0.0)
+    c.linear_keys(hinge)
+    # Lit while open, brighter while shut: the current takes the short path.
+    c.key_socket(switch_mat, "boost", 0, 0.45)
+    dip_keys(lambda f, v: c.key_socket(switch_mat, "boost", f, v), 0.45, 2.4)
     for part in die_parts:
         if part.parent is None:
             part.parent = card
         for f, gone in ((0, True), (t.die[0] - 0.4, True), (t.die[0] - 0.3, False), (t.die[1] - 0.4, False), (t.die[1] - 0.3, True)):
             part.hide_render = gone
             part.keyframe_insert("hide_render", frame=f)
-    w.button_at = Vector((0, Y_TAP + cy, Z_READ + rest))
+    w.switch_at = Vector((0, Y_TAP + cy, Z_READ + sym_z))
     w.die_at = Vector((0, Y_TAP + cy, Z_READ + die_top))
 
     # Held in a hand: it comes in tilted (starting high enough that its corner clears the status lights), taps the
@@ -859,9 +942,12 @@ def build(scene, cfg, t, frames):
         # diagonal fits the width as the camera turns.
         *swing(t.halka, t.side, (0.420, -35, 68), (0.360, 45, 40), card_at, card_at + Vector((0, -0.008, 0)), (70, 8.0)),
         # D: low at the side, the card a thin sheet the lines cross. Far enough back that the card's ends and the outer
-        # lines stay in the frame, and high enough that the board and the shell fill the frame behind them.
-        (t.side + 32, s.orbit(0.440, 72, 18, card_at + Vector((0, 0, 0.004))), card_at + Vector((0, 0, 0.004)), (70, 8.0)),
+        # lines stay in the frame, and high enough that the board and the shell fill the frame behind them. Round
+        # 17° in its 3.3 s and keyed on past the cut (sarj starts where it ends): 5° eased to a stop held the frame
+        # still for half a second (qa freeze at 23.1 s).
+        (t.side + 32, s.orbit(0.470, 60, 21, card_at + Vector((0, 0, 0.004))), card_at + Vector((0, 0, 0.004)), (70, 8.0)),
         (t.sarj - 1, s.orbit(0.430, 77, 16, card_at + Vector((0, 0, 0.004))), card_at + Vector((0, 0, 0.004)), (70, 8.0)),
+        (t.sarj + 20, s.orbit(0.420, 82, 15, card_at + Vector((0, 0, 0.004))), card_at + Vector((0, 0, 0.004)), (70, 8.0)),
     ):
         s.key_camera(w.cam, f, loc, target, lens)
     c.key(w.cam.data.dof, "aperture_fstop", t.contact + 10, 2.2)
@@ -910,6 +996,9 @@ def build(scene, cfg, t, frames):
     for f, g in ((t.dive + 5, 3.5), (t.dive + 32, 0.7)):
         c.key_socket(shade.active_material, "emit", f, g, "Strength")
     cut(lambda f, v: c.key_socket(shade.active_material, "emit", f, v, "Strength"), 0.7, 3.5)
+    # From inside the reader the cup and the lamp showed through its walls, standing on the strip's edge. Gone in halka
+    # too: round the card's side the saucer and the lamp stood half out of the frame's edge, a bright blur.
+    hide_inside((saucer, cup, handle, shade, bpy.data.objects["lampFoot"], bpy.data.objects["lampStem"]), ((t.halka, t.sarj), *t.inside))
 
     # fener: an unbranded torch lying on the counter, flashing short and long (t.morse); its beam a pool of light on
     # the stone in front of it. It lies where no other shot's camera sees it (TORCH); its own camera looks at it with
@@ -1034,32 +1123,54 @@ def build(scene, cfg, t, frames):
         s.key_camera(w.cam_e, f, loc, target, lens)
     focus_e.location = phone_c
 
-    # cip: the chip close up as it wakes. soru: the same camera draws back without a cut to the card over the coil and
-    # the whole field, which goes dark as the reader asks. From soru on a strip covers the frame from 1050 px down: the
-    # lens shifts so the subject sits above it.
+    # cip: the chip close up as it wakes.
     w.cam_f, focus_f = s.camera(scene, "camF")
-    asks = Vector((0, Y_TAP, Z_COIL + 0.004))
-    # Drawn back round to the reader's end, behind its status lights: the one asking. From three quarters high in front
-    # the transparent card over the fanning field was the same picture in 9 of 27 frames.
     for f, loc, target, lens in (
         # f/9: at 18 cm a wider aperture smears the field lines under the card into blobs.
-        (t.cip, s.orbit(0.210, 24, 50, w.chip_world), w.chip_world, (100, 9.0)),
-        *travel(t.soru - 1, t.soru + 48, (0.180, 18, 52), (0.420, 150, 30), (w.chip_world, asks), (w.chip_world, asks), ((100, 9.0), (70, 8.0))),
-        (t.fener - 1, s.orbit(0.430, 166, 27, asks), asks, (70, 8.0)),
+        (t.cip, s.orbit(0.215, 26, 50, w.chip_world), w.chip_world, (100, 9.0)),
+        (t.soru - 1, s.orbit(0.175, 16, 52, w.chip_world), w.chip_world, (100, 9.0)),
     ):
         s.key_camera(w.cam_f, f, loc, target, lens)
-    for f, v in ((t.soru - 1, 0.0), (t.soru + 48, -0.12)):
-        c.key(w.cam_f.data, "shift_y", f, v)
-    for f, where in ((t.soru - 1, w.chip_world), (t.soru + 40, card_at)):
-        c.key(focus_f, "location", f, where)
+    # Constant speed: eased into the hard cut to soru, the last 0.3 s stood still (qa's freeze, as in halka).
+    c.linear_keys(w.cam_f)
+    c.key(w.cam_f.data, "shift_y", t.soru - 1, 0.0)
+    focus_f.location = w.chip_world
 
-    # kisma: back in the X-ray from low at the coil's other side, sliding round it while the field goes dark twice.
-    w.cam_k, focus_k = s.camera(scene, "camK")
-    lit = Vector((0, Y_TAP, Z_COIL + 0.009))
-    for f, az, el in ((t.kisma, -64, 20), (t.okuma - 1, -44, 23)):
-        s.key_camera(w.cam_k, f, s.orbit(0.420, az, el, lit), lit, (70, 8.0))
-        c.key(w.cam_k.data, "shift_y", f, -0.07)
-    focus_k.location = card_at
+    # The reader's shots: inside the terminal under its see-through board, a wide lens close to the coil, looking up
+    # through it at the card overhead (from under the terminal at a dozen centimetres the stacked panes read as seen from
+    # above). No depth of field: at a few centimetres any aperture leaves a sliver sharp. From soru on a strip covers
+    # the frame from 1050 px down: the lens shifts so the coil sits above it. Keys: (frame, position, target, mm).
+    def inside(name, keys, shift=-0.18, eased=()):
+        cam, _ = s.camera(scene, name)
+        cam.data.clip_start = 0.0005
+        cam.data.dof.use_dof = False
+        last = None
+        for f, at, target, mm in keys:
+            s.key_camera(cam, f, at, target, (mm, 8.0))
+            # Looking up, two keys' angles can come out ±180° apart about y, and the camera spun a turn between them.
+            if last is not None:
+                cam.rotation_euler = (target - at).to_track_quat("-Z", "Y").to_euler("XYZ", last)
+                cam.keyframe_insert("rotation_euler", frame=f)
+            last = cam.rotation_euler.copy()
+        # Constant speed but for the segments in `eased` (a move between two looks): eased, the slow drift stood still
+        # for the last 0.3 s before each hard cut (qa's freeze).
+        for fc in c.fcurves(cam):
+            for i, kp in enumerate(fc.keyframe_points):
+                if i not in eased:
+                    kp.interpolation = "LINEAR"
+        c.key(cam.data, "shift_y", keys[0][0], shift)
+        return cam
+
+    # soru: from inside the screen's end of the reader, its chip and leads in front, the card overhead: the reader asks.
+    w.cam_q = inside("camQ", [
+        (t.soru, Vector((0.020, 0.010, 0.004)), Vector((-0.005, 0.060, 0.050)), 16),
+        (t.fener - 1, Vector((0.016, 0.004, 0.005)), Vector((-0.003, 0.058, 0.050)), 16),
+    ])
+    # kisma: from inside the reader's side wall, its field face on, sliding along it while the field goes dark twice.
+    w.cam_k = inside("camK", [
+        (t.kisma, Vector((0.040, 0.044, 0.004)), Vector((-0.005, 0.058, 0.045)), 18),
+        (t.okuma - 1, Vector((0.040, 0.062, 0.004)), Vector((-0.005, 0.052, 0.045)), 18),
+    ])
 
     # okuma: the card's antenna and chip, which read the gaps: the current stops, the chip flashes as it returns. High
     # over the chip's end of the card, behind it (not the three quarters in front, which soru and halka had); the whole
@@ -1074,8 +1185,6 @@ def build(scene, cfg, t, frames):
     # The answer, cevap … son: every X-ray shot from its own side and height, so no two read as the same picture.
     card_lift = card_at + Vector((0, 0, 0.003))
     whole = Vector((0, 0.030, Z_COIL))
-    # Between the coil's near edge and the reader's chip, where the leads run.
-    listen_at = Vector((0.009, 0.030, Z_BOARD + 0.002))
     w.cams = {}
 
     def camera_for(name, keys, focus_keys=(), macro=None, shift=-0.12):
@@ -1104,47 +1213,48 @@ def build(scene, cfg, t, frames):
     focus_j.constraints.new("COPY_LOCATION").target = chip_focus
     # kullan: low in front at the right, rising: every line comes up out of the coil and through the card.
     camera_for("camK2", travel(t.kullan, t.dugme - 1, (0.400, 24, 9), (0.360, 14, 24), (card_lift, card_lift), (card_lift, card_lift), ((70, 8.0), (70, 8.0))), [(t.kullan, card_at)])
-    # dugme: from over the chip down into it, to the button from low.
-    camera_for("camD", travel(t.dugme, t.basinca - 1, (0.090, 12, 62), (0.026, 26, 34), (w.die_at, w.button_at), (w.die_at, w.button_at), ((100, 8.0), (100, 8.0))), macro=(0, t.final + 1))
-    # basinca: close on the button as it goes down, then drawn back fast to the card over the reader: the antenna lit,
-    # the field and the coil dimmed while it is held.
+    # dugme: from over the chip down into it, to the switch drawn on the die. High, along the card's width: the symbol
+    # is flat, and its blade swings across the frame.
+    camera_for("camD", travel(t.dugme, t.basinca - 1, (0.090, 12, 62), (0.024, 8, 62), (w.die_at, w.switch_at), (w.die_at, w.switch_at), ((100, 8.0), (100, 8.0))), macro=(0, t.final + 1))
+    # basinca: close on the switch as it shuts, then drawn back fast to the card over the reader: the antenna lit, the
+    # field and the coil dimmed while it is held.
     camera_for("camB", [
-        (t.basinca, s.orbit(0.026, 30, 32, w.button_at), w.button_at, (100, 8.0)),
-        *travel(t.basinca + 36, t.basinca + 64, (0.023, 36, 28), (0.360, 100, 32), (w.button_at, card_lift), (w.button_at, card_lift), ((100, 8.0), (70, 8.0))),
+        (t.basinca, s.orbit(0.024, 14, 62, w.switch_at), w.switch_at, (100, 8.0)),
+        *travel(t.basinca + 36, t.basinca + 64, (0.022, 20, 60), (0.360, 100, 32), (w.switch_at, card_lift), (w.switch_at, card_lift), ((100, 8.0), (70, 8.0))),
         (t.zayif - 1, s.orbit(0.380, 112, 30, card_lift), card_lift, (70, 8.0)),
-    ], [(t.basinca + 50, w.button_at), (t.basinca + 64, card_at)], macro=(0, t.basinca + 50))
+    ], [(t.basinca + 50, w.switch_at), (t.basinca + 64, card_at)], macro=(0, t.basinca + 50))
     # zayif: the whole terminal from in front and high: the field dims for a moment.
     camera_for("camZ", [
         (t.zayif, s.orbit(0.420, -8, 40, whole), whole, (60, 8.0)),
         (t.utu - 1, s.orbit(0.440, 6, 36, whole), whole, (60, 8.0)),
     ], [(t.zayif, card_at)], shift=-0.04)
-    # mors: low beside the button, sliding, while it is pressed long and short; out a little as the phrase ends.
+    # mors: over the switch from the other side, sliding, while it shuts long and short; out a little as the phrase
+    # ends.
     camera_for("camM", [
-        (t.mors, s.orbit(0.032, 104, 22, w.button_at), w.button_at, (100, 8.0)),
-        (t.mors + 58, s.orbit(0.030, 80, 20, w.button_at), w.button_at, (100, 8.0)),
-        *travel(t.mors + 59, t.hisset - 1, (0.030, 79, 20), (0.075, 62, 26), (w.button_at, w.die_at), (w.button_at, w.die_at), ((100, 8.0), (100, 8.0)))[1:],
+        (t.mors, s.orbit(0.030, -18, 58, w.switch_at), w.switch_at, (100, 8.0)),
+        (t.mors + 58, s.orbit(0.028, 10, 56, w.switch_at), w.switch_at, (100, 8.0)),
+        *travel(t.mors + 59, t.hisset - 1, (0.028, 11, 56), (0.075, 36, 50), (w.switch_at, w.die_at), (w.switch_at, w.die_at), ((100, 8.0), (100, 8.0)))[1:],
     ], macro=(0, t.final + 1), shift=-0.08)
-    # hisset: from the card round to the reader's front, high, in on its chip and the leads from the coil (seen through
-    # the card), where each press arrives. Low at the side it was the card over the field again; from behind, okuma.
-    hears = coil_centre.lerp(chip_at, 0.5)
-    camera_for("camH2", [
-        *travel(t.hisset, t.hisset + 45, (0.420, -128, 40), (0.260, -34, 50), (card_lift, hears), (card_lift, hears), ((70, 8.0), (70, 8.0))),
-        (t.sakli - 1, s.orbit(0.250, -26, 52, hears), hears, (70, 8.0)),
-    ], [(t.hisset, card_at), (t.hisset + 40, hears)], shift=-0.14)
+    # hisset: from inside the reader by its chip, the leads up to the coil, the card overhead: each press arrives here.
+    w.cams["camH2"] = inside("camH2", [
+        (t.hisset, Vector((0.025, -0.010, 0.006)), Vector((0.005, 0.045, 0.045)), 16),
+        (t.sakli - 1, Vector((0.020, -0.004, 0.006)), Vector((0.004, 0.046, 0.045)), 16),
+    # Higher in the frame: under the coil, room for its label with a leader long enough to see.
+    ], shift=-0.26)
     # sakli: from the left side, low and wide: card and reader in one frame, the field breathing.
     camera_for("camS", [
         (t.sakli, s.orbit(0.460, -94, 11, card_lift), card_lift, (70, 8.0)),
         (t.dinle - 1, s.orbit(0.520, -100, 15, card_lift), card_lift, (70, 8.0)),
     ], [(t.sakli, card_at)])
-    # dinle: on the card, then at "kartı değil" down and in front of it to the reader: low over its board, its chip and
-    # the leads from the coil sharp, the card a soft pane behind and above, the pulses running to the chip. Opened up
-    # at the end so the card goes soft.
-    camera_for("camL2", [
-        (t.dinle, s.orbit(0.460, 40, 42, card_lift), card_lift, (70, 9.0)),
-        (t.turn - 4, s.orbit(0.450, 36, 40, card_lift), card_lift, (70, 9.0)),
-        *travel(t.turn - 4, t.turn + 40, (0.450, 36, 40), (0.200, 14, 10), (card_lift, listen_at), (card_lift, listen_at), ((70, 9.0), (70, 4.0)))[1:],
-        (t.son - 1, s.orbit(0.190, 8, 9, listen_at), listen_at, (70, 4.0)),
-    ], [(t.turn, card_at), (t.turn + 14, listen_at)])
+    # dinle: from inside the reader's far end, its coil and the card overhead; at "kartı değil" round to the reader's
+    # chip and its leads, the card still sharp above (in the old low shot from outside it was a blur, and the ring hung
+    # in the dark with no reader round it).
+    w.cams["camL2"] = inside("camL2", [
+        (t.dinle, Vector((0.010, 0.085, 0.004)), Vector((0.0, 0.045, 0.050)), 18),
+        (t.turn - 4, Vector((0.014, 0.082, 0.004)), Vector((0.0, 0.045, 0.050)), 18),
+        (t.turn + 30, Vector((0.030, 0.045, 0.008)), Vector((0.012, 0.018, 0.034)), 18),
+        (t.son - 1, Vector((0.028, 0.042, 0.008)), Vector((0.012, 0.018, 0.034)), 18),
+    ], eased=(1,))
     # son: the café from the hook's side, closing in to the hook's first frame; above the strip until it goes.
     cam_p, focus_p = camera_for("camP", [
         (t.son, s.orbit(0.500, 28, 24, tap), tap, (50, 4.5)),
@@ -1256,30 +1366,45 @@ def living_room(scene, t, w, counter):
     for f, dz in ((0, 0.045), (t.plug - 14, 0.045), (t.plug - 3, 0.020), (t.plug, 0.0)):
         c.key(iron_plug, "location", f, seated + Vector((0, 0, dz)))
 
-    # The iron on a folded shirt, its soleplate pointed toward the lamp; a small light on it comes on once plugged in.
+    # The iron on a folded shirt, its nose pointed toward the lamp; a small light on it comes on once plugged in. The
+    # familiar profile, no brand: a silver soleplate coming to a point, a body that slopes from a tall flat heel down to
+    # the nose, a closed handle over it, a dial under the handle (a straight slab with a handle read as a box).
     shirt = c.rounded_box("shirt", (0.30, 0.22, 0.03), 0.012, mat=s.principled("shirt", c.linear("#E2DBCF"), rough=0.95))
-    shirt.location = Vector((HOME.x + 0.18, HOME.y + 0.44, top))
+    shirt.location = Vector((HOME.x + 0.13, HOME.y + 0.44, top))
     iron_at = shirt.location + Vector((0, 0, 0.03))
-    sole = [(-0.11, -0.055), (0.03, -0.060), (0.10, -0.030), (0.135, 0.0), (0.10, 0.030), (0.03, 0.060), (-0.11, 0.055), (-0.118, 0.0)]
-    w.iron = c.extrude("iron", sole, 0.0, 0.012, s.metal("ironSole", "#BFC4CA", rough=0.2))
-    shell = c.extrude("ironShell", [(x * 0.92 - 0.004, y * 0.86) for x, y in sole], 0.012, 0.042, s.plastic("ironShell", "#9DC1D3", gloss=0.6))
-    handle = c.curve("ironHandle", [(-0.10, 0.0, 0.050), (-0.10, 0.0, 0.090), (-0.04, 0.0, 0.105), (0.05, 0.0, 0.092), (0.08, 0.0, 0.056)], 0.011, s.plastic("ironHandle", "#E9EDF0", gloss=0.5))
+    rings = []
+    for k in range(9):
+        u = k / 8
+        outline = iron_outline(-0.110 + 0.010 * u, 0.128 - 0.100 * u**0.85, 0.110 - 0.036 * u**1.5)
+        rings.append([(x, y, 0.006 + 0.044 * u) for x, y in outline])
+    w.iron = loft("iron", rings, s.plastic("ironBody", "#7FA7C2", gloss=0.6), dome=0.004)
+    dark = s.plastic("ironHandle", "#2F3439", gloss=0.45)
+    sole = c.extrude("ironSole", iron_outline(-0.113, 0.134, 0.116), 0.0, 0.006, s.metal("ironSole", "#C3C8CE", rough=0.18))
+    handle = c.curve("ironHandle", catmull([(-0.097, 0.0, 0.040), (-0.095, 0.0, 0.078), (-0.078, 0.0, 0.100), (-0.030, 0.0, 0.106), (0.018, 0.0, 0.100), (0.044, 0.0, 0.078), (0.054, 0.0, 0.040)], 6), 0.0095, dark)
+    dial = c.lathe("ironDial", [(0.0, 0.0), (0.014, 0.0), (0.014, 0.004), (0.012, 0.0055), (0.0, 0.0055)], segments=40, mat=dark)
+    dial.location = (-0.040, 0.0, 0.052)
     led_mat = s.emission("ironLight", c.linear("#FF9A3C"), 6.0, visible=0.0)
-    led = c.rounded_box("ironLight", (0.010, 0.006, 0.002), 0.001, segments=2, mat=led_mat)
-    led.location = (-0.06, 0.0, 0.054)
+    led = c.rounded_box("ironLight", (0.008, 0.005, 0.002), 0.001, segments=2, mat=led_mat)
+    led.location = (-0.066, 0.0, 0.052)
     s.fade(led_mat, ((t.plug, 0.0), (t.plug + 2, 1.0)))
-    for part in (shell, handle, led):
+    for part in (sole, handle, dial, led):
         part.parent = w.iron
     w.iron.location = iron_at
-    w.iron.rotation_euler = (0, 0, math.radians(150))
+    # Nearly side on to the camera, the nose to the lamp: the profile is what reads as an iron. Turned 30° toward the
+    # back, the dome, the arched handle and the dial on top read as a kettle.
+    w.iron.rotation_euler = (0, 0, math.radians(185))
     # Bound with the plug up, where it is before t.plug.
     scene.frame_set(0)
-    heel = w.iron.matrix_world @ Vector((-0.118, 0.0, 0.03))
-    cord = c.curve("ironCord", [tuple(heel), tuple(heel + Vector((-0.06, -0.06, -0.025))), tuple(seated + Vector((0.03, -0.05, 0.03))), tuple(seated + Vector((0, 0, 0.079))), tuple(seated + Vector((0, 0, 0.079)))], 0.0028, cord_mat)
+    heel = w.iron.matrix_world @ Vector((-0.112, 0.0, 0.024))
+    # From the heel down over the shirt's edge, along the sideboard behind the strip and up into the plug; smooth (a
+    # few straight spans zigzagged in the air).
+    lies = catmull([heel, heel + Vector((0.035, -0.025, -0.018)), Vector((HOME.x + 0.27, HOME.y + 0.31, top + 0.004)), seated + Vector((0.06, 0.045, -0.034)), seated + Vector((0.015, 0.03, 0.02))], 6)
+    plug_top = tuple(seated + Vector((0, 0, 0.079)))
+    cord = c.curve("ironCord", lies + [plug_top, plug_top], 0.0028, cord_mat)
     # The cord's last two points ride on the plug.
     hook = cord.modifiers.new("plug", "HOOK")
     hook.object = iron_plug
-    hook.vertex_indices_set([3, 4])
+    hook.vertex_indices_set([len(lies), len(lies) + 1])
     hook.matrix_inverse = iron_plug.matrix_world.inverted()
     w.home_lamp_at = lamp_at + Vector((0, 0, 0.28))
 
@@ -1317,7 +1442,7 @@ def framing(shot, t, w, frames):
     """The shot's camera (the field and the chip's light turned to it over frames) and, for write_boxes, its named
     objects, its subject by frame and what is hidden when."""
     cam = {
-        "kanca": w.cam, "alan": w.cam, "ortam": w.cam_o, "halka": w.cam, "sarj": w.cam_e, "cip": w.cam_f, "soru": w.cam_f, "fener": w.cam_h, "kisma": w.cam_k, "okuma": w.cam_l,
+        "kanca": w.cam, "alan": w.cam, "ortam": w.cam_o, "halka": w.cam, "sarj": w.cam_e, "cip": w.cam_f, "soru": w.cam_q, "fener": w.cam_h, "kisma": w.cam_k, "okuma": w.cam_l,
         "cevap": w.cams["camJ"], "kullan": w.cams["camK2"], "dugme": w.cams["camD"], "basinca": w.cams["camB"], "zayif": w.cams["camZ"], "utu": w.cams["camU"],
         "mors": w.cams["camM"], "hisset": w.cams["camH2"], "sakli": w.cams["camS"], "dinle": w.cams["camL2"], "son": w.cams["camP"],
     }[shot]
@@ -1334,6 +1459,10 @@ def framing(shot, t, w, frames):
     def pts(obj):
         return lambda dg: c.object_points(obj, dg)
 
+    def switch(dg):
+        blade = [w.blade.matrix_world @ p for p in w.blade_local]
+        return c.Lines([[w.card.matrix_world @ p for p in line] for line in w.switch_local] + [blade])
+
     xray = {
         "card": pts(w.card),
         "coil": lambda dg: w.coil_ring,
@@ -1343,7 +1472,7 @@ def framing(shot, t, w, frames):
         "terminal": pts(w.body),
         "readerBoard": pts(w.board),
     }
-    die = {"die": pts(w.die), "button": pts(w.cap)}
+    die = {"die": pts(w.die), "switch": switch}
     reader = {"readerChip": pts(w.reader_chip), "readerLeads": lambda dg: c.Lines(w.reader_leads)}
     cafe = {"card": pts(w.card), "terminal": pts(w.body), "screen": pts(w.screen)}
 
@@ -1385,8 +1514,7 @@ def framing(shot, t, w, frames):
         },
         "cip": {"chip": lambda dg: c.object_points(w.chip, dg), "antenna": antenna, "card": lambda dg: c.object_points(w.card, dg)},
         "fener": {"flashlight": lambda dg: c.object_points(w.torch, dg)},
-        # The outermost line, both sides: the reader's question reaches that far.
-        "soru": {**xray, "fieldOuter": lines(w.field_pivot, w.field_local[:2])},
+        "soru": xray,
         "cevap": cafe,
         "dugme": {**die, "antenna": antenna, "card": pts(w.card)},
         "basinca": {**die, **xray},
@@ -1407,22 +1535,23 @@ def framing(shot, t, w, frames):
         if shot == "halka":
             return ("close", ["card", "coil"] if f < t.side else ["card", "field"])
         if shot == "soru":
-            return ("close", ["chip"]) if f < t.soru + 48 else ("medium", ["card", "field"])
+            return ("close", ["coil", "card"])
         if shot == "fener":
             return ("medium", ["flashlight"])
         if shot == "kisma":
-            return ("medium", ["coil", "field"])
+            return ("close", ["coil", "field"])
         if shot == "okuma":
             return ("medium", ["card", "antenna"])
-        # The button with the die it sits on: alone it is a sixth of the frame, the die round it is what is filmed.
+        # The switch with the die it is drawn on: alone it is a small part of the frame, the die round it is filmed.
         if shot == "basinca":
-            return ("close", ["button", "die"]) if f < t.basinca + 50 else ("medium", ["card", "antenna"])
+            return ("close", ["switch", "die"]) if f < t.basinca + 50 else ("medium", ["card", "antenna"])
         if shot == "mors":
-            return ("close", ["button", "die"])
+            return ("close", ["switch", "die"])
         if shot == "dinle":
-            return ("medium", ["card", "field"]) if f < t.turn else ("close", ["coil", "readerChip"])
+            return ("close", ["coil", "card"]) if f < t.turn else ("close", ["readerChip", "readerLeads"])
         if shot == "hisset":
-            return ("medium", ["card", "coil"]) if f < t.hisset + 30 else ("medium", ["coil", "readerChip"])
+            # The coil trembles and sends the pulses down its leads to the chip: all three are the shot's subject.
+            return ("close", ["readerChip", "readerLeads", "coil"])
         fixed = {
             "sarj": ("medium", ["phone", "pad"]),
             "cevap": ("medium", ["card"]),

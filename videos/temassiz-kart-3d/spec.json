@@ -85,7 +85,7 @@
     ]
   },
   "curves": { "sinyal": { "segments": [{ "from": 0, "to": 79.9, "values": [0, 1278.4] }] } },
-  "layout": { "labelBackdrop": false },
+  "layout": { "labelBackdrop": false, "noteBackdrop": true },
   "layers": [
     {
       "type": "footage",
@@ -141,7 +141,7 @@
       "src": "videos/temassiz-kart-3d/blender/soru.mp4",
       "start": 29.266666666666666,
       "visible": [{ "in": [29.266666666666666, 29.266666666666666], "out": [32.86666666666667, 32.86666666666667] }],
-      "elements": ["card", "coil", "field", "antenna", "chip", "terminal", "readerBoard", "fieldOuter"]
+      "elements": ["card", "coil", "field", "antenna", "chip", "terminal", "readerBoard"]
     },
     {
       "type": "footage",
@@ -189,7 +189,7 @@
       "src": "videos/temassiz-kart-3d/blender/dugme.mp4",
       "start": 46.7,
       "visible": [{ "in": [46.7, 46.7], "out": [49.5, 49.5] }],
-      "elements": ["die", "button", "antenna", "card"]
+      "elements": ["die", "switch", "antenna", "card"]
     },
     {
       "type": "footage",
@@ -197,7 +197,7 @@
       "src": "videos/temassiz-kart-3d/blender/basinca.mp4",
       "start": 49.5,
       "visible": [{ "in": [49.5, 49.5], "out": [54.2, 54.2] }],
-      "elements": ["die", "button", "card", "coil", "field", "antenna", "chip", "terminal", "readerBoard"]
+      "elements": ["die", "switch", "card", "coil", "field", "antenna", "chip", "terminal", "readerBoard"]
     },
     {
       "type": "footage",
@@ -221,7 +221,7 @@
       "src": "videos/temassiz-kart-3d/blender/mors.mp4",
       "start": 58.9,
       "visible": [{ "in": [58.9, 58.9], "out": [61.733333333333334, 61.733333333333334] }],
-      "elements": ["die", "button", "antenna", "card", "field"]
+      "elements": ["die", "switch", "antenna", "card", "field"]
     },
     {
       "type": "footage",
@@ -259,8 +259,11 @@
       "type": "trace",
       "id": "sinyal",
       "visible": [
+        { "in": [29.32, 29.82], "out": [32.72, 32.87] },
+        { "in": [35.23, 35.38], "out": [39.85, 40] },
+        { "in": [51.17, 51.32], "out": [55.88, 56.03] },
         {
-          "in": [29.32, 29.82],
+          "in": [61.73, 61.88],
           "out": [{ "cue": "Bunun adı", "offset": -0.3 }, { "cue": "Bunun adı", "offset": 0.3 }]
         }
       ],
@@ -1291,7 +1294,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "soru3d.fieldOuter"
+      "pointTo": "soru3d.coil"
     },
     {
       "text": "MORS GİBİ",
@@ -1351,7 +1354,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "dugme3d.button"
+      "pointTo": "dugme3d.switch"
     },
     {
       "text": "DAHA ÇOK ENERJİ ÇEKİYOR",
@@ -1366,16 +1369,16 @@
       "pointTo": "basinca3d.antenna"
     },
     {
-      "text": "ALAN ZAYIFLIYOR",
-      "at": { "cue": "Alan bir an", "offset": 0.1 },
-      "until": { "cue": "Alan bir an", "offset": 1.6 },
-      "top": 420,
+      "text": "YÜK",
+      "at": { "cue": "okuyucuya yük", "offset": 0.1 },
+      "until": { "cue": "okuyucuya yük", "offset": 1.6 },
+      "top": 940,
       "align": "left",
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "zayif3d.field"
+      "pointTo": "sinyal.part:YÜK"
     },
     {
       "text": "LAMBANIN TİTREMESİ GİBİ",
@@ -1399,7 +1402,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "mors3d.button"
+      "pointTo": "mors3d.switch"
     },
     {
       "text": "OKUYUCU HİSSEDİYOR",
@@ -1501,9 +1504,9 @@
     },
     {
       "text": "ÇUKURLAR ABARTILI",
-      "at": { "cue": "alandan daha", "offset": 2.1 },
-      "until": { "cue": "alandan daha", "offset": 2.9 },
-      "top": 420,
+      "at": { "cue": "okuyucuya yük", "offset": 1.8 },
+      "until": { "cue": "okuyucuya yük", "offset": 2.6 },
+      "top": 940,
       "size": 40,
       "align": "left",
       "font": "sans"
@@ -1672,7 +1675,7 @@
       "license": "Projeye ait, prosedürel; gerçek ölçüm verisi içermez"
     },
     {
-      "item": "3D sahneler: ödeme cihazı ve ekran arayüzü, okuyucunun devre kartı, kart, çip ve düğmesi, bobin, alan çizgileri, telefon ve şarj altlığı, el feneri, ev köşesi (lamba, ütü, çoklu priz), tezgâh ve fincan",
+      "item": "3D sahneler: ödeme cihazı ve ekran arayüzü, okuyucunun devre kartı, kart, çip ve anahtar simgesi, bobin, alan çizgileri, telefon ve şarj altlığı, el feneri, ev köşesi (lamba, ütü, çoklu priz), tezgâh ve fincan",
       "kind": "model",
       "author": "Bu proje (Blender, bpy: blender/temassiz-kart-3d/scene.py ve stil kiti blender/kit)",
       "license": "Projeye ait; marka, logo ya da tescilli temassız simgesi içermez"

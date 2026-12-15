@@ -295,6 +295,9 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
   ve altyazı bandında görüntüyü ~%94'te bırakır.
 - **Kamera:** dikey 36 mm sensör; üç ayar: kahraman (50 mm, f/2.2), yaklaşma (55 mm, f/4), şema (70 mm, f/8). Netlik
   hikâyeyi izler (kart, onu isteyen ekran, onay); okunması gereken yazı (ekrandaki tutar) net bir anda gösterilir.
+- **Kamera eylemi yapanın tarafında durur.** Metin "okuyucu soruyor, kısıyor, hissediyor, dinliyor" diyorsa kamera
+  okuyucunun içinden ya da altından karta bakar; "kart okuyor, basıyor, yük oluyor" diyorsa kartın tarafındadır.
+  Aynı ikili (kart ve bobin) art arda planlarda tekrar ettiğinde bakış açısı kimin konuştuğunu söyler.
 - **Fizik doğru çizilir:** alan çizgileri kapalı halkadır, yönleri akışla gösterilir; hesap ve kaynağı `sources`'ta.
   Eksenine göre simetrik bir alan tek bir düzlemde çizilir ve bu düzlem her karede kameraya döner: alan her düzlemde
   aynıdır, çizgiler hiçbir açıdan kenardan görünmez. Sadeleştirme (dipol yaklaşıklığı) ve yavaşlatma kaynak notunda
@@ -307,7 +310,10 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
     ardından, en çok 1 sn sonra gelir.
   - Footage üstündeki veri şeridi (`trace` + `panel`) kendi parça yazısını yazmaz (`label: false`). Parçanın adını
     bir film etiketi verir; kılavuzu şeritteki parçada biter (`pointTo "<şerit>.part:<metin>"`). Şerit kımıldamaz
-    (`drift` 0), kalemi hep aynı hızla akar; altındaki 3D de donmaz.
+    (`drift` 0), kalemi hep aynı hızla akar; altındaki 3D de donmaz. Şerit yalnız anlattığı anlarda ekrandadır
+    (kararmalar, yük, cevap); benzetme ve yakın plan planlarında (fener, ütü, düğme) kalkar.
+  - Footage üstündeki not koyu bir plakanın üstünde durur (`layout.noteBackdrop`): görüntünün en parlak yerinde de
+    en az 4,5:1 karşıtlık (qa "Yazı zemini").
   - Denetim çözümleyicide yapılır (`filmTextFindings`, `src/spec/film-text.ts`). 2D sahnelerde veri satırları eskisi
     gibi üst üste durabilir.
 - Arka plan nesneleri ekran uzayında, kamera hareketinin tamamı hesaba katılarak başlık bandının dışına konur.

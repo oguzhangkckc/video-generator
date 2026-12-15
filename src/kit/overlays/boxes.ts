@@ -9,8 +9,11 @@ import { counterOpacity, counterText, speedLabel } from "./Counter";
 import { captionHidden, titleBottomSize, titleHeight } from "./HookTitle";
 import { LINE, labelBox, noteSpacing, textWidth as width, type Box } from "./geometry";
 
-/** `color`: the dimmest colour the text is drawn in, for the check of what shows behind it (scripts/lib/legibility.mjs). */
-export type QaBox = Box & { kind: string; id: string; text: string; size?: number; color?: string };
+/**
+ * `color`: the dimmest colour the text is drawn in, for the check of what shows behind it (scripts/lib/legibility.mjs);
+ * `plate`: the colour drawn between the picture and the text (a note's plate).
+ */
+export type QaBox = Box & { kind: string; id: string; text: string; size?: number; color?: string; plate?: string };
 
 /** Only fully faded-in text counts in qa; an overlap during a 0.3 s crossfade is not a layout error. */
 export const SETTLE = 0.3;
@@ -48,6 +51,7 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
     if (!within(t, n.at, n.until, when)) return;
     const w = n.font === "mono" ? width(n.text, MONO, n.size, 700, noteSpacing("mono")) : width(n.text, SANS, n.size, 800, noteSpacing("sans"));
     add("note", `notes[${i}]`, n.text, xFor(n.align, w), n.top, w, n.size * LINE);
+    Object.assign(out[out.length - 1], layout.noteBackdrop ? { color: COLOR.secondary, plate: COLOR.notePlate } : { color: COLOR.note });
   });
   s.titles.forEach((title, i) => {
     if (!within(t, title.from, title.to, when)) return;

@@ -133,7 +133,98 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
   - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
     değerlendirmesi `karsilastirma-tur8/alt-ajan-tur8.md`.
-  - **Tur 9 önerileri, onay bekliyor** (alt ajanın açık bıraktıkları):
+  - Claude'a iletmek için sayfa: `~/Desktop/temassiz-kart-3d/claude-sohbet-tur8/`.
+    - 9 PNG dilim; 40 sn sonrasında tur 7 satırı yok.
+    - `0-sayfa-metni.md` ve alt ajan raporu.
+    - Üretimi: scratchpad `handoff.py`.
+  - Tam render sonucu (2026-12-15):
+    - Süre ve çıktı: 21 çekim 12:14–16:50, Remotion 16:53; 2397 kare, −14,3 LUFS, −2,0 dBTP.
+    - qa: 1 hata, halkada 23,07–23,60 sn donma. Halka D kamerası 100 karede 5° dönüp yavaşlayarak duruyordu; tur 9'da
+      düzeltildi.
+    - 6 uyarı.
+    - 8. madde (kısmada alanın kararmalarla sönmesi) tam render'da zaten çalışıyordu; tur 8 kareleri kararmaların
+      arasına düşmüştü.
+  - **Tur 10 hazırlanıyor (2026-12-15, kullanıcı tur 9'u onayladı).** İki ekleme:
+    1. İlk iç plana (soru) dışarıdan kısa bir dalış: `t.enter = t.soru + 24`. Tezgâh ve devre kartı `in_reader` ile
+       dalışın son 10 karesinde yumuşak geçer; sonraki iç planlar doğrudan başlar.
+    2. İç planlarda kartın sütlü plakası (`s.ghost`, facing 0–1, 0,4) ve kenarı (kalınlık 0,12 → 0,28 mm, ışık
+       0,5 → 1,4).
+    - Tam render sürdüğü için değişiklikler henüz depoda değil. Şimdilik scratchpad kopyasında:
+      `tur10/blender/temassiz-kart-3d/scene.py`; probe `tur10/probe.py`.
+    - Render bitince depoya alınır. Sonra tam boy kilit kareler (yazılarla birlikte) ve qa çalışır. Onaydan sonra
+      yalnız soru, kisma, hisset ve dinle yeniden render edilir.
+    - Sayfa (ham önizleme kareleri): `out/temassiz-kart-3d/karsilastirma-tur10/index.html`. Alt ajan raporu:
+      `karsilastirma-tur10/alt-ajan-tur10.md`.
+    - Alt ajandan sonra kopyada düzeltilenler (sayfanın 3. bölümü):
+      - Dalış önce okuyucunun yanından alçalıyor (ara anahtar `t.enter - 8`), sonra yan duvardan içeri giriyor.
+        Devre kartı artık kadrajı kesen bant olarak görünmüyor. `t.enter`'da sol tutamaç düz, böylece kamera
+        yavaşlayıp kaymaya oturuyor.
+      - Okuyucunun gövde hattı soru'nun başından itibaren parlak (1,6).
+      - İç planlarda `shells` ve `board_mat` BLENDED çiziliyor (`card_method`'da). Titreşimli %10 cam, parlak
+        plakanın üstünde kumlanma yapıyordu.
+      - Plaka: `facing (0.25, 1.0)`, 0,55. Kenara doğru açılıyor, kameranın tam üstü koyu, böylece çip ve bobin öne
+        çıkıyor; etkisi sınırlı.
+    - Değiştirilmeyenler:
+      - Sonraki iç planlarda (kısma, hisset, dinle) konum ipucu yok. Kullanıcı bunların doğrudan başlamasını istedi.
+      - Kısık alan çizgilerinin noktalı görünmesi önceden de vardı.
+  - **Tur 9 onaylandı ve render edildi (2026-12-15).**
+    - Tam render: halka, cip, soru, kisma, dugme, basinca, utu, mors, hisset, dinle; 972 kare, kare başına 4,8–7,5
+      sn, toplam 1 sa 49 dk. Ardından `npm run render`: 2397 kare, 79,9 sn, ses -14,3 LUFS.
+    - qa `--layout`: 0 hata, 5 uyarı (öncekilerle aynı), donma temiz.
+    - Video: `~/Desktop/temassiz-kart-3d-tur9.mp4`. Tur 8'in kopyası `~/Desktop/temassiz-kart-3d.mp4` olduğu gibi
+      duruyor.
+    - Commit yalnız yerelde, `feat/blender-pilot`'ta (push yok).
+    - Alt ajandan sonra aynı turda düzeltilenler:
+      - Anahtar simgesinin kutusu yalnız uç halkalar ve dil; kılavuz artık pede inmiyor.
+      - hisset kamerası `shift -0.26`, etiket bobinin altında (900).
+      - `screenTrace`'ler iç planlarda gizli (`hide_inside`).
+      - Fincan ve lamba halka boyunca da gizli.
+      - Ütü 185° yandan, kablo catmull ile dolabın üstünden.
+      - Not plakası 0,88.
+      - YÜK kılavuzu bulgusu yanlış alarm: kılavuz uzama animasyonunun ortasına denk gelmiş.
+    - **Kullanıcının kararı (2026-12-15):** ALAN ZAYIFLIYOR etiketi kalktı; ÇUKURLAR ABARTILI YÜK'ün ardından
+      54,6–55,4 sn'de.
+    - Değiştirilmeyenler (sayfada gerekçeleriyle):
+      - kararmada bobinin bakır rengine dönmesi;
+      - kartın çipinin iki görünüşü;
+      - şerit panelinin arkasından alan çizgilerinin görünmesi (panel koyuluğu ekg ve 2D ile ortak).
+    - Karşılaştırma: `out/temassiz-kart-3d/karsilastirma-tur9/index.html` (tur 8 / tur 9). Alt ajan raporu:
+      `karsilastirma-tur9/alt-ajan-tur9.md`.
+    - Kilit kare qa'sı: 0 hata, 5 uyarı. Uyarıların hepsi tam render'da da vardı; not zemini ≥ 4,5:1 temiz.
+    - Yapılanlar:
+      - Not plakası: `layout.noteBackdrop`; qa notu 4,5:1 ile ölçer.
+      - YÜK etiketi 52,8–54,3 sn.
+      - Şerit dört pencerede görünür.
+      - ÇUKURLAR ABARTILI notu CEVAP'tan sonra (67,4 sn). Sebep: YÜK'ten sonra yer yok; 50,8–56,0 sn'de üç etiket
+        art arda geliyor.
+      - İç kameralar (`inside()`) soru, kisma, hisset ve dinle'de kullanılıyor. Bu pencerelerde tezgâh düz lacivert
+        olur, okuyucunun devre kartı saydamlaşır, fincan ve lamba gizlenir.
+      - Anahtar simgesi (`switchHinge`).
+      - Yeni ütü (`iron_outline`, `loft`).
+      - cip ve iç kameralar sabit hızlı: yavaşlayarak bitince kesmeden önceki 0,3 sn donma riski.
+      - "KART VAR MI?" kılavuzu bobinde bitiyor (fieldOuter içeriden kareden taşıyordu).
+      - Hisset öznesine bobin eklendi.
+    - Kural STYLE.md'de ("3D görsel dil": kamera eylemi yapanın tarafında; şerit yalnız anlattığı anlarda; not
+      plakası).
+    - Kullanıcı tam videoyu izleyecek.
+    - Yalnız etkilenen çekimler yeniden render edilir.
+    - Her değişiklik kilit karelerle ve qa ile kontrol edilir; karşılaştırma sayfası ve alt ajan sürer.
+    - Maddeler:
+    1. Şeride bağlı YÜK etiketi.
+    2. Camgöbeği notların karşıtlığı en az 4,5:1.
+    3. dinle (f2104): kart daha az bulanık, okuyucunun gövdesi seçilsin.
+    4. **Kural: kamera eylemi yapanın tarafında durur.**
+       - Okuyucunun eylemlerinde (soruyor, kısıyor, hissediyor, dinliyor) kamera okuyucu tarafında; okuyucunun
+         içinden ya da altından karta bakar.
+       - Kartın eylemlerinde (okuyor, basıyor, yük oluyor) kamera kart tarafında.
+       - 30,3 sn'de "okuyucu önce soruyor" denirken okuyucu öne çıkar.
+    5. Ütü: sivri tabanlı, tanıdık profilli, markasız. Şu an kulplu bir kutu gibi.
+    6. Düğme: çipin üstündeki beyaz basmalı düğme kalkar. Yerine çipin içinde parlayan şematik bir anahtar simgesi
+       gelir; kartta fiziksel bir düğme varmış izlenimi vermemeli.
+    7. Şerit yalnız kararmalar, yük ve cevap anlarında ekranda. Fener, ütü ve düğme yakın planlarında kalkar.
+    8. "Kısıp açıyor" (≈36 sn): okuyucunun alan çizgileri kararmalarda da şeritle aynı anda söner (yük anlarındaki
+       mekanizmanın aynısı).
+  - Tur 9'un kaynağı olan öneriler (alt ajanın açık bıraktıkları):
     1. Şeritte turuncu bölüm hiç "YÜK" diye yazılmıyor (eskide f1590'da vardı). "okuyucuya yük oluyor"da şeride bağlı
        bir YÜK etiketi; ÇUKURLAR ABARTILI notu ondan sonra. Yalnız Remotion, Blender render'ı gerekmez.
     2. Camgöbeği notların karşıtlığı düşük (f1590'da yaklaşık 3:1, f0360 ve f1068'de 4:1): notun arkasına koyu zemin

@@ -129,14 +129,14 @@ const emptyShare = (png) => {
   return empty / ((W / C) * (H / C));
 };
 
-/** What shows behind each title and caption box: a frame rendered without them, read at probe size. */
+/** What shows behind each title, caption and note box (under a note's plate): a frame rendered without them, read at probe size. */
 const behind = (png, boxes) => {
   const [W, H, S] = [270, 480, 0.25];
   const { stdout } = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", png, "-vf", `scale=${W}:${H}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], {
     maxBuffer: 16 * 1024 * 1024,
   });
   if (stdout.length < W * H * 3) return [];
-  return boxes.map(({ id, kind, text, color, ...box }) => ({ id, kind, text, color, backdrop: backdropLuminance(stdout, W, H, S, box) }));
+  return boxes.map(({ id, kind, text, color, plate, ...box }) => ({ id, kind, text, color, backdrop: backdropLuminance(stdout, W, H, S, box, plate) }));
 };
 
 /** STYLE "Kapak": the first seconds, every COVER.every frames, judged with no grace; frame 0 saved as cover.png. */
@@ -373,7 +373,7 @@ const rows = [
     ["Eylem (anlatılan hareket çiziliyor)", "eylem"],
     ["Kapak (ilk 3 sn, kare kare)", "kapak"],
     ["Altyazı (sabit boyut)", "altyazı"],
-    ["Yazı zemini (başlık, altyazı ≥ 3:1)", "yazı zemini"],
+    ["Yazı zemini (başlık, altyazı ≥ 3:1; not ≥ 4,5:1)", "yazı zemini"],
     ["Bağlam planı (özne bütün ≥ 1 sn)", "siluet"],
     ["Kavram kartı (koyu zemin)", "kart"],
     ["Geçişler", "geçiş"],
