@@ -129,14 +129,24 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **Tur 7 ve soru bölümünün kilit kareleri bitti; cevap bölümünün planı onay bekliyor (2026-12-14)** (aşağıda
-  "Pilot v7"). Kullanıcıya gösterilecekler:
-  - karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur7/index.html`;
-  - plan [`out/temassiz-kart-3d/cevap-plan.md`](out/temassiz-kart-3d/cevap-plan.md) (40,0–79,9 sn, 12 plan).
-    Onay gelmeden cevap bölümüne render alınmaz.
-  - Sonra: cevap bölümünün kilit kareleri, en sonda 0–79,9'un tek tam render'ı (gece olabilir). 0–29,25 o zamana
-    kadar yeniden render edilmez.
-  - Tur 7 alt ajanının bulgularından çıkan tur 8 önerileri de onay bekliyor (aşağıda "Pilot v7", "Alt ajan").
+- **Tur 8 ve cevap bölümünün kilit kareleri bitti; 0–79,9'un tek tam render'ı (2026-12-15)** (aşağıda "Pilot v8").
+  - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
+  - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
+    değerlendirmesi `karsilastirma-tur8/alt-ajan-tur8.md`.
+  - **Tur 9 önerileri, onay bekliyor** (alt ajanın açık bıraktıkları):
+    1. Şeritte turuncu bölüm hiç "YÜK" diye yazılmıyor (eskide f1590'da vardı). "okuyucuya yük oluyor"da şeride bağlı
+       bir YÜK etiketi; ÇUKURLAR ABARTILI notu ondan sonra. Yalnız Remotion, Blender render'ı gerekmez.
+    2. Camgöbeği notların karşıtlığı düşük (f1590'da yaklaşık 3:1, f0360 ve f1068'de 4:1): notun arkasına koyu zemin
+       ya da daha açık renk. Yalnız Remotion.
+    3. dinle f2104: ön plandaki kart çok bulanık ve okuyucunun gövdesi seçilmiyor; halka boşlukta asılı gibi.
+       f/4 → f/7 ve okuyucu kartına hafif bir ışık. Yalnız dinle yeniden render edilir.
+    4. Röntgen kart ve camgöbeği yay motifi 20 karede tekrarlanıyor; orta bölüm (f1068–f2040) tek görüntü gibi akıyor.
+       Tasarım kararı: hisset'i ya da sakli'yi okuyucunun yanından, kartsız bir açıya almak gibi.
+    5. Küçükler:
+       - f1842 BAS · BIRAK solarken kilit kareye denk geliyor;
+       - f0177'de röntgende ekran lacivert (onaydan sonra);
+       - "kartın feneri yok"ta (f2178) fener görüntüsü geri gelmiyor;
+       - "elektrik düğmesi" gerçek bir basmalı düğme gibi (kullanıcının 1. şartı bunu istiyordu, değişmez).
 - Önceki karar turu (2026-12-14, "Pilot v6"daki dört soru) kapandı: şerit kalıyor, benzetmeler gerçek ara planlar,
   bölüm onayla bitiyor, tam render en sonda bir kez. Tur 7'nin dört önerisi onaylandı ve yapıldı.
   - Tur 5'in qa hataları kullanıcının iki kararıyla kapandı (altyazı gölgesi, 3D özne kuralı); tam render qa'sı 0 hata.
@@ -704,6 +714,90 @@ VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
     - okuyucunun bağlantı telleri kartın teli sanılabilir (f0501, f0549, f0909).
 - **Cevap planı** (40,0–79,9 sn, render yok, onay bekliyor):
   [`out/temassiz-kart-3d/cevap-plan.md`](out/temassiz-kart-3d/cevap-plan.md).
+
+### Pilot v8: tur 8 ve cevap bölümünün kilit kareleri (2026-12-15, aynı dal, merge yok)
+
+- **Kullanıcının kararları:**
+  - tur 8'in beş önerisi onaylandı;
+  - cevap planı dört şartla onaylandı:
+    1. düğme yakın planda, basılıp bırakıldığı anlaşılır;
+    2. basınca okuyucunun alan çizgileri gözle görülür biçimde sönükleşir, şeritteki çukurların sahnede karşılığı var;
+    3. ütü ve lamba gerçek bir ara plan (sıcak ev, prize takılan ütü, bir an titreyen lamba, markasız);
+    4. doruk cümlesinde kamera okuyucuya döner.
+  - önceki planlardan kalan üç sorun bu turda düzeltilecek: 5,0 sn yumuşak; 15,9 sn'de ekran yine tutarı
+    gösteriyor; 24,4 sn'de telefonun yüzü belirsiz.
+  - kareler tamam olunca 0–79,9 bir kez render edilir, video masaüstüne kopyalanır.
+- **Kit:**
+  - `trace/swing.ts` `lowRuns`: bir düşüş parçasının kılavuz hedefi yalnız alçak kısımları (her biri ayrı çizgi),
+    aradaki döngüler değil. `model.ts` parçanın `drawn`'ını bununla veriyor; test eklendi.
+- **Spec** (`spec3d.mjs`):
+  - 0–79,9 sn, 21 klip.
+  - Kesmeler Python gibi yuvarlanıyor (yarımda çifte). JS `Math.round` soru kesmesini 877,5'te bir kare kaydırıyordu.
+  - Şerit: düşüşler arasında en az 3 döngü (`BETWEEN`). Gerçek kartta düşüşler yüzde birkaç; burada 0,35 ve
+    ÇUKURLAR ABARTILI notu var.
+  - Yeni etiketler cevap bölümünde. CEVAP ve YÜK · HAFİF şeride bağlı.
+  - Kavram kartının altında `darken` 0,6 var: `labelBackdrop` kapalıyken `check` bunu istiyor.
+- **Blender** (`scene.py`, yeni çekimler `cevap`, `kullan`, `dugme`, `basinca`, `zayif`, `utu`, `mors`, `hisset`,
+  `sakli`, `dinle`, `son`):
+  - **Ortak:**
+    - `framing()` `shoot()`'tan ayrıldı: bir yoklama betiği bütün çekimleri tek kurulumda ölçebiliyor.
+    - Çukurları şeritten okuyor (`strip_runs`, `t.dips`).
+    - Kafe planlarında çukur anahtarı yok. İlk hâlinde alan, son planda gerçek terminalin üstüne geri geliyordu.
+  - **Çukurdaki görünüm:**
+    - Alan `LOADED` 0,12'ye iniyor. 0,28'de bloom yüzünden normalden ayırt edilmiyordu.
+    - Bobin kararıyor, anten parlıyor.
+    - Çipin içi kalıp (6 hücre, iki ped, bağ telleri) ve düğme: basılınca 0,32 mm iniyor, kenarı turuncu yanıyor,
+      kapattığı yol parlıyor (SADELEŞTİRİLDİ, gerçekte transistör).
+  - **Okuyucu tarafı:**
+    - Bobinden çipe giden iki hat; her çukurda bir sinyal akıyor, çipin halkası parlıyor.
+    - "kartı değil"den sonra kartın anteni sönük kalıyor.
+  - **Ev köşesi (`living_room`)** tezgâhın altında:
+    - konsol, duvar, tablo, masa lambası, çoklu priz, gömlek üstünde ütü;
+    - ütünün fişi "taktığında" prize giriyor, kablosu fişe HOOK ile bağlı;
+    - lamba titriyor: abajur, ampul ve odanın ana ışığı birlikte, en sönük %6. Abajur tam gücün çok altında da beyaza
+      doyduğu için sığ bir titreme görünmüyordu.
+  - **Eski üç sorun:**
+    - 5,0 sn: dalışta f/6. f/2,2'de eğik ekranın yalnız 5 mm'lik bir bandı netti.
+    - Kafe pencerelerinde ekran onayda kalıyor, tutar geri gelmiyor.
+    - Telefonun kamera çıkıntısı kaldırıldı.
+  - **Tur 8 düzeltmeleri:**
+    - fener camı 24 → 5;
+    - soru ve okuma yeni açılardan, lens kaydırmasıyla şeridin üstünde. Okuma'da kart, KARARMALAR'ın altındaki
+      koyu zemine yer bırakıyor.
+  - Bütün cevap kameralarında `shift_y`: özneler 1050 px'in, yani şeridin üstünde. Son planda şerit gidince sıfıra
+    iniyor, kapak karesine dönüş için.
+  - Kilit karelerde render 4–7 sn/kare. 17 çekimin kilit kareleri yaklaşık 5 dk sürdü.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur8/index.html`, 47 an (eski 2D / tur 7 / tur 8), plan
+  plan.
+- **Alt ajan** (sıfır bağlam, yalnız kareler; olduğu gibi `karsilastirma-tur8/alt-ajan-tur8.md`):
+  - **Güçlü:**
+    - benzetmeler gerçek ara planlar ve hareketleri karelerden okunuyor (telefon şarjı, yanıp sönen fener, ütü
+      takılınca kararan lamba);
+    - kare başına en çok 2 yazı (eskide 8'e kadar), etiketler nesneye bağlı;
+    - gerçek nesne, ışık, derinlik, 6 ortam; kapak eskiye göre çok daha çekici.
+  - Kullanıcının dört şartı karelerde görülüyor:
+    - düğme f1824 parlak, f1842 sönük;
+    - alan f1635 → f1656 belirgin biçimde sönük;
+    - lamba f1698 → f1707 → f1740;
+    - f2104'te etiket okuyucuya bağlı ("Taşıyor").
+  - Önceki üç sorundan hiçbirini yeniden bulmadı.
+  - **Zayıf, düzeltildi** (aşağıda).
+  - **Zayıf, açık:** tur 9 önerileri olarak "Bekleyen kararlar"da.
+- **İnceleme sonrası düzeltmeler** (aynı tur, tam render'dan önce):
+  - **KARARMALAR kılavuzu dalgaya iniyordu (f1179):**
+    - Alçak pencere, komşu döngünün eğimine taşıyordu (taban çizgisinden yaklaşık 30 px yukarı).
+    - `lowRuns` artık her alçak parçanın yalnız orta yarısını veriyor.
+    - Şeridin çizdiği gibi doğrusal parçalı bir dalgayla test eklendi (trace testleri 4/4).
+  - **Okuyucu çipindeki halka ve sinyal:**
+    - Basmadan itibaren açıklanmayan bir halka gibi görünüyordu.
+    - Artık söylendiği hisset kesmesinde beliriyor; çukur parlamaları da yalnız ondan sonra.
+  - **Son planda lamba fincanın içinden çıkıyor gibiydi:** fincan son penceresinde ortam'daki yerinde (terminalin sağ
+    arkası). f2394'te yalnız kartın arkasında bulanık bir leke; kapak kompozisyonu bozulmuyor.
+  - **kullan'da çip beyaz bir plakaydı:** kamera kartın yüzüne paralel bakıyor, çip ışığı (`chipKick`) doğrudan geri
+    yansıyordu. kullan penceresinde enerji 0,6'dan 0,12'ye indi.
+  - **Yeniden render:**
+    - 5 çekimin kilit kareleri: kullan, basinca, zayif, mors, son;
+    - 47 still.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 

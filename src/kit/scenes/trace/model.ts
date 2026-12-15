@@ -9,7 +9,7 @@ import { MONO } from "../../theme";
 import { envelope, ramp } from "../../time";
 import { project, viewAt, type View, type Vec } from "../camera2d/camera";
 import { labelRoom, placeLabels } from "./labels";
-import { swings } from "./swing.ts";
+import { lowRuns, swings } from "./swing.ts";
 import type { Waveform } from "./waveform";
 
 export type TraceLayer = LayerOf<"trace">;
@@ -160,13 +160,14 @@ export const traceElements = (st: TraceState, spoken: string): SceneElement[] =>
       p.part.drop !== undefined && measured && inside.length
         ? { drawn: Math.min(...inside.map((w) => w.swing)) / Math.max(1, measured.ref), want: p.part.drop }
         : undefined;
+    const low = p.part.drop !== undefined && measured ? lowRuns(line, measured, p.part.drop, box.x1, box.x2) : [];
     out.push({
       id: `part:${p.part.text}`,
       kind: "part",
       ...box,
       important: p.glow > 0 || drawing || named,
       say: p.part.say,
-      drawn: [thinPoints(line)],
+      drawn: low.length ? low.map((run) => thinPoints(run)) : [thinPoints(line)],
       ...(amplitude ? { amplitude } : {}),
     });
   });
