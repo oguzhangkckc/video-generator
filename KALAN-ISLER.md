@@ -129,6 +129,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
+- **temassiz-kart-3d: kullanıcının izleme ve anlama testi bekleniyor (2026-12-16).** Tur 10 bu video için son görsel
+  tur (aşağıda "Tur 10"); test sonucu gelmeden yeni görsel değişiklik önerilmez.
 - **Tur 8 ve cevap bölümünün kilit kareleri bitti; 0–79,9'un tek tam render'ı (2026-12-15)** (aşağıda "Pilot v8").
   - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
   - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
@@ -144,17 +146,30 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - 6 uyarı.
     - 8. madde (kısmada alanın kararmalarla sönmesi) tam render'da zaten çalışıyordu; tur 8 kareleri kararmaların
       arasına düşmüştü.
-  - **Tur 10 hazırlanıyor (2026-12-15, kullanıcı tur 9'u onayladı).** İki ekleme:
-    1. İlk iç plana (soru) dışarıdan kısa bir dalış: `t.enter = t.soru + 24`. Tezgâh ve devre kartı `in_reader` ile
-       dalışın son 10 karesinde yumuşak geçer; sonraki iç planlar doğrudan başlar.
-    2. İç planlarda kartın sütlü plakası (`s.ghost`, facing 0–1, 0,4) ve kenarı (kalınlık 0,12 → 0,28 mm, ışık
-       0,5 → 1,4).
-    - Tam render sürdüğü için değişiklikler henüz depoda değil. Şimdilik scratchpad kopyasında:
-      `tur10/blender/temassiz-kart-3d/scene.py`; probe `tur10/probe.py`.
-    - Render bitince depoya alınır. Sonra tam boy kilit kareler (yazılarla birlikte) ve qa çalışır. Onaydan sonra
-      yalnız soru, kisma, hisset ve dinle yeniden render edilir.
-    - Sayfa (ham önizleme kareleri): `out/temassiz-kart-3d/karsilastirma-tur10/index.html`. Alt ajan raporu:
-      `karsilastirma-tur10/alt-ajan-tur10.md`.
+  - **Tur 10 render edildi; bu video için son görsel tur (2026-12-16).** Kullanıcının izleme ve anlama testi
+    bekleniyor; sonucu gelmeden yeni görsel değişiklik önerilmez.
+    - Video: `~/Desktop/temassiz-kart-3d-tur10.mp4`. Tur 9 ve tur 8 kopyaları masaüstünde duruyor.
+    - Tam render: soru, kisma, hisset, dinle (00:01–00:41), ardından utu (6,5 dk). `npm run render`: 2397 kare,
+      79,9 sn, −14,3 LUFS, −2,0 dBTP.
+    - qa `--layout`: 0 hata, aynı 5 uyarı, donma temiz.
+    - Commit `feat/blender-pilot`'ta; dal yedek olarak push edildi, PR yok.
+    - Ekler:
+      1. İlk iç plana (soru) dışarıdan kısa bir dalış: `t.enter = t.soru + 24`. Tezgâh ve devre kartı `in_reader`
+         ile dalışın son 10 karesinde yumuşak geçer; sonraki iç planlar doğrudan başlar.
+      2. İç planlarda kartın sütlü plakası (`s.ghost`) ve kenarı (kalınlık 0,12 → 0,28 mm, ışık 0,5 → 1,4).
+      3. Ütü (kullanıcı, render sürerken): ütü çaydanlığa benziyordu, çünkü havada tutulan fiş sivri burnun önündeydi
+         ve 3 cm'lik gömlek tepsi gibi duruyordu.
+         - Ütü ters döndü (5°, burun sağa); fiş bir soldaki prize, lambanın fişinin yanına geçti.
+         - Kadraj eski fiş yerinde (`sockets[2]`) kaldı. Fişe göre kurulduğunda topuk kenara dayanıyordu.
+         - Kamera 14° → 10° (sonda 16° → 12°). Gömlek 1,2 cm, taban 9 mm. `KEYS["utu"]` ilk kareyi de içeriyor.
+         - Ölçüm: plan boyunca fiş ütüyle örtüşmüyor; ilk karede burun fişin 439 px sağında.
+         - Kör alt ajan: yeni ilk karede "ütü, yüksek eminlik"; eski karede "orta, su ısıtıcısıyla karışıyor".
+         - Bilinen yan etki: kablonun ortası prizin arkasında kalıyor; ekranda topuktaki kısa parça ile havadaki
+           fişe çıkan ince çizgi görünüyor.
+    - Ütü değişirken render'ı durdurmamak için: `utu.keys.json` elle konup `npm run render` dört planın ardından
+      durduruldu, böylece eski ütüyle video ya da masaüstü kopyası çıkmadı. Ütünün tam render'ı işareti sildi.
+    - Sayfa: `out/temassiz-kart-3d/karsilastirma-tur10/index.html` (5. bölüm: ütü). Alt ajan raporu:
+      `karsilastirma-tur10/alt-ajan-tur10.md` (sonunda ütü bölümü).
     - Alt ajandan sonra kopyada düzeltilenler (sayfanın 3. bölümü):
       - Dalış önce okuyucunun yanından alçalıyor (ara anahtar `t.enter - 8`), sonra yan duvardan içeri giriyor.
         Devre kartı artık kadrajı kesen bant olarak görünmüyor. `t.enter`'da sol tutamaç düz, böylece kamera

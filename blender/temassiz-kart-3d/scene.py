@@ -11,8 +11,8 @@
 - sarj (24.00–26.90 s): a phone lying on a charging pad, cut on the same coil position: the same field, a current in the
   phone's coil, its battery filling.
 - cip (26.90–29.25 s): the card's chip close up, waking with the current.
-- soru (29.25–32.85 s): inside the reader, under its coil, looking up at the card: the reader asks "is there a card?" by
-  switching its field off twice.
+- soru (29.25–32.85 s): dives from over the reader in through its side wall, then inside, under its coil, looking up at
+  the card: the reader asks "is there a card?" by switching its field off twice.
 - fener (32.85–35.25 s): the café, a torch on the counter flashing short and long (the text's own Morse analogy).
 - kisma (35.25–37.40 s): inside the reader from its side, the field going dark twice ("kısıp açıyor").
 - okuma (37.40–40.00 s): the card's antenna and chip; at each dark gap the current stops, and the chip flashes once as
@@ -98,7 +98,7 @@ KEYS = {
     "halka": (16.7, 18.3, 19.0, 23.0),
     "sarj": (24.4, 25.6),
     "cip": (28.3, 29.1),
-    "soru": (30.3, 31.4, 32.3),
+    "soru": (29.3, 29.57, 29.83, 30.3, 31.4, 32.3),
     "fener": (34.0, 34.35),
     "kisma": (35.6, 36.1, 37.1),
     "okuma": (38.15, 39.3),
@@ -107,7 +107,7 @@ KEYS = {
     "dugme": (48.3,),
     "basinca": (50.6, 51.6, 53.0),
     "zayif": (54.5, 55.2),
-    "utu": (56.6, 56.9, 58.0),
+    "utu": (56.04, 56.6, 56.9, 58.0),
     "mors": (60.8, 61.4),
     "hisset": (62.6, 63.63),
     "sakli": (66.0,),
@@ -175,6 +175,8 @@ def timeline(cfg):
     t.home = (t.utu, t.mors)
     # The reader's shots, filmed from under it: its board turns see-through so the coil and the card show above.
     t.inside = ((t.soru, t.fener), (t.kisma, t.okuma), (t.hisset, t.sakli), (t.dinle, t.son))
+    # The first of them opens outside: the camera dives in through the reader's side wall, in by this frame.
+    t.enter = t.soru + 24
     # The die is shown, the chip's gold face gone, from the dive into the chip to the café of the end.
     t.die = (t.dugme, t.son)
     # Short and long, Morse-like, from "Mors" on, over by the cut.
@@ -430,6 +432,14 @@ def build(scene, cfg, t, frames):
             for f, v in ((a - 0.5, xray), (a - 0.3, real), (b - 0.5, real), (b - 0.3, xray)):
                 key(f, v)
 
+    def in_reader(key, out, inn):
+        """Key a value to its look inside the reader (t.inside) and back, as hard cuts; but soru opens outside and dives
+        in: there it turns over the last 10 frames before the camera is in (t.enter)."""
+        for a, b in t.inside:
+            opening = ((t.enter - 10, out), (t.enter, inn)) if a == t.soru else ((a - 0.5, out), (a - 0.3, inn))
+            for f, v in (*opening, (b - 0.5, inn), (b - 0.3, out)):
+                key(f, v)
+
     def hide_inside(objects, windows=None):
         """Hide objects while the camera is inside the reader (t.inside; `windows`: others), as hard cuts."""
         for o in objects:
@@ -485,7 +495,7 @@ def build(scene, cfg, t, frames):
     stone_nodes.links.new(ground.outputs[0], flat.inputs[2])
     stone_nodes.links.new(flat.outputs[0], stone_out.inputs["Surface"])
     flat.inputs[0].default_value = 0.0
-    cut(lambda f, v: s.fade(counter.active_material, ((f, v),)), 0.0, 1.0, windows=t.inside)
+    in_reader(lambda f, v: s.fade(counter.active_material, ((f, v),)), 0.0, 1.0)
 
     # The terminal: satin plastic that turns to dark glass in the X-ray with its outline lit, so the coil inside is
     # seen to be the reader's (the card is pulled away from it before the coil is named).
@@ -513,7 +523,7 @@ def build(scene, cfg, t, frames):
         # low at the side the shell's top is seen edge on, and all of it would count as an edge.
         for f, v in (
             (t.dive + 3, 0.0), (t.dive + 20, 1.0), (t.alan, 1.0), (t.alan + 15, 2.2), (t.side, 2.2), (t.side + 20, 0.6),
-            (t.soru + 10, 0.6), (t.soru + 40, 1.6), (t.fener - 0.5, 1.6), (t.fener - 0.3, 0.0),
+            (t.soru - 0.5, 0.6), (t.soru - 0.3, 1.6), (t.fener - 0.5, 1.6), (t.fener - 0.3, 0.0),
             (t.kisma - 0.5, 0.0), (t.kisma - 0.3, 0.6), (t.okuma - 0.5, 0.6), (t.okuma - 0.3, 1.0),
             (t.cevap - 0.5, 1.0), (t.cevap - 0.3, 0.0), (t.kullan - 0.5, 0.0), (t.kullan - 0.3, 0.6),
             (t.basinca + 30, 0.6), (t.basinca + 60, 1.0), (t.zayif, 1.0), (t.mors - 0.5, 1.0), (t.mors - 0.3, 0.6),
@@ -591,8 +601,8 @@ def build(scene, cfg, t, frames):
     board_mat = s.ghost(s.principled("board", c.linear(BOARD), rough=0.45, coat=0.25, alpha=1.0), "#7FD3AE", strength=0.8)
     w.board = c.extrude("readerBoard", [(x, 0.036 + y) for x, y, _ in c.rounded_rect(0.037, 0.074, 0.004)], Z_BOARD - 0.0010, 0.0010, board_mat)
     # Seen from under it, the board would hide the coil: green glass with a lit outline, so it still reads as the board.
-    cut(lambda f, v: c.key_socket(board_mat, "alpha", f, v), 1.0, 0.18, windows=t.inside)
-    cut(lambda f, v: c.key_socket(board_mat, "ghost", f, v), 0.0, 1.0, windows=t.inside)
+    in_reader(lambda f, v: c.key_socket(board_mat, "alpha", f, v), 1.0, 0.18)
+    in_reader(lambda f, v: c.key_socket(board_mat, "ghost", f, v), 0.0, 1.0)
     r_in, r_out = ring_r["rc1"], ring_r["rc3"]
     chip_at = Vector((0.014, Y_TAP - r_out - 0.017, Z_BOARD))
     reader_chip = c.rounded_box("readerChip", (0.009, 0.009, 0.0012), 0.0004, segments=2, mat=s.principled("epoxy", c.linear("#17191D"), rough=0.35))
@@ -680,6 +690,10 @@ def build(scene, cfg, t, frames):
     # The card is plastic: lit, never self-lit. Pearl white with a faint printed line pattern; no brand, no logo.
     card_mat = s.plastic("card", P["card"], gloss=0.6, lines=(P["cardLines"], 38.0), alpha=1.0)
     w.card = card = c.extrude("card", flow_local(regions["card"]), -CARD_T / 2, CARD_T, card_mat)
+    # From inside the reader the pane, unlit from below, showed only its antenna: there it glows a faint milk white,
+    # more where it turns away from the camera, so the plate reads.
+    s.ghost(card_mat, P["card"], facing=(0.25, 1.0), strength=0.55)
+    in_reader(lambda f, v: c.key_socket(card_mat, "ghost", f, v), 0.0, 1.0)
     chip_pts = flow_local(regions["chip"])
     xs, ys = [p[0] for p in chip_pts], [p[1] for p in chip_pts]
     cx, cy, hw, hh = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
@@ -739,7 +753,16 @@ def build(scene, cfg, t, frames):
     edge_mat = s.emission("cardEdge", c.linear("#FFFFFF"), 0.5, visible=0.0)
     s.fade(edge_mat, ((t.dive + 18, 0.0), (t.dive + 34, 1.0), (t.alan + 6, 1.0), (t.alan + 30, 0.0), (t.halka - 0.5, 0.0), (t.halka - 0.3, 0.6)))
     cut(lambda f, v: s.fade(edge_mat, ((f, v),)), 0.6, 0.0, windows=t.real[1:])
-    c.curve("cardEdge", flow_local(regions["card"]), 0.00012, edge_mat, closed=True).parent = card
+    edge = c.curve("cardEdge", flow_local(regions["card"]), 0.00012, edge_mat, closed=True)
+    edge.parent = card
+
+    # Inside the reader the edge, a hair from a few centimetres, brightens and thickens with the plate.
+    def key_edge(f, v):
+        edge.data.bevel_depth = v
+        edge.data.keyframe_insert("bevel_depth", frame=f)
+
+    in_reader(key_edge, 0.00012, 0.00028)
+    in_reader(lambda f, v: c.key_socket(edge_mat, "emit", f, v, "Strength"), 0.5, 1.4)
 
     silicon = s.principled("die", c.linear("#1C222D"), rough=0.22, metal=0.55)
     w.die = c.rounded_box("die", DIE, 0.00008, segments=2, mat=silicon)
@@ -846,6 +869,10 @@ def build(scene, cfg, t, frames):
         now = scene.frame_current + scene.frame_subframe
         real = now < t.dive + 6 or any(a - 0.4 <= now < b - 0.4 for a, b in t.real)
         card_mat.surface_render_method = "DITHERED" if real else "BLENDED"
+        # Inside, the reader's dark glass lies between the camera and the card's lit pane: dithered, it was grain on it.
+        within = any((t.enter - 10 if a == t.soru else a - 0.4) <= now < b - 0.4 for a, b in t.inside)
+        for mat in (*shells, board_mat):
+            mat.surface_render_method = "BLENDED" if within else "DITHERED"
 
     card_mat.use_transparency_overlap = False
     bpy.app.handlers.frame_change_pre.append(card_method)
@@ -1162,10 +1189,20 @@ def build(scene, cfg, t, frames):
         return cam
 
     # soru: from inside the screen's end of the reader, its chip and leads in front, the card overhead: the reader asks.
+    # The first shot inside opens outside, the card over the reader, and dives in (t.enter): cut straight in, the
+    # viewer lost where they were. Down beside the reader first, then in through its side wall under the board: dropping
+    # through the board's level within the reader, the board stood edge on across the frame.
     w.cam_q = inside("camQ", [
-        (t.soru, Vector((0.020, 0.010, 0.004)), Vector((-0.005, 0.060, 0.050)), 16),
+        (t.soru, s.orbit(0.140, 55, 28, Vector((0.0, 0.055, 0.030))), Vector((0.0, 0.055, 0.030)), 24),
+        (t.enter - 8, Vector((0.062, 0.006, 0.012)), Vector((-0.005, 0.058, 0.045)), 20),
+        (t.enter, Vector((0.020, 0.010, 0.004)), Vector((-0.005, 0.060, 0.050)), 16),
         (t.fener - 1, Vector((0.016, 0.004, 0.005)), Vector((-0.003, 0.058, 0.050)), 16),
-    ])
+    ], eased=(0, 1))
+    # In at the drift's pace, not at the dive's.
+    for fc in (fc for fc in c.fcurves(w.cam_q) if fc.data_path in ("location", "rotation_euler")):
+        kp = fc.keyframe_points[2]
+        kp.handle_left_type = "FREE"
+        kp.handle_left = (kp.co.x - 3, kp.co.y)
     # kisma: from inside the reader's side wall, its field face on, sliding along it while the field goes dark twice.
     w.cam_k = inside("camK", [
         (t.kisma, Vector((0.040, 0.044, 0.004)), Vector((-0.005, 0.058, 0.045)), 18),
@@ -1361,25 +1398,27 @@ def living_room(scene, t, w, counter):
     lamp_plug = plug("lampPlug", sockets[0] + Vector((0, 0, 0.0006)))
     c.curve("lampCord", [tuple(lamp_plug.location + Vector((0, 0, 0.034))), tuple(lamp_plug.location + Vector((-0.02, 0.05, 0.03))), tuple(lamp_at + Vector((0.03, 0.05, 0.004))), tuple(lamp_at + Vector((0.0, 0.06, 0.004)))], 0.0028, cord_mat)
     # The iron's plug: held 4.5 cm over its socket, then pushed in at "taktığında".
-    seated = sockets[2] + Vector((0, 0, 0.0006))
+    # Next to the lamp's plug, left of the iron: in the third socket, held up, it stood in front of the iron's nose.
+    seated = sockets[1] + Vector((0, 0, 0.0006))
     w.plug = iron_plug = plug("ironPlug", seated + Vector((0, 0, 0.045)))
     for f, dz in ((0, 0.045), (t.plug - 14, 0.045), (t.plug - 3, 0.020), (t.plug, 0.0)):
         c.key(iron_plug, "location", f, seated + Vector((0, 0, dz)))
 
-    # The iron on a folded shirt, its nose pointed toward the lamp; a small light on it comes on once plugged in. The
+    # The iron on a shirt, its nose pointed away from the lamp; a small light on it comes on once plugged in. The
     # familiar profile, no brand: a silver soleplate coming to a point, a body that slopes from a tall flat heel down to
-    # the nose, a closed handle over it, a dial under the handle (a straight slab with a handle read as a box).
-    shirt = c.rounded_box("shirt", (0.30, 0.22, 0.03), 0.012, mat=s.principled("shirt", c.linear("#E2DBCF"), rough=0.95))
+    # the nose, a closed handle over it, a dial under the handle (a straight slab with a handle read as a box). The
+    # shirt thin as cloth: 3 cm thick it read as a tray, the iron on it as a kettle.
+    shirt = c.rounded_box("shirt", (0.30, 0.22, 0.012), 0.005, mat=s.principled("shirt", c.linear("#E2DBCF"), rough=0.95))
     shirt.location = Vector((HOME.x + 0.13, HOME.y + 0.44, top))
-    iron_at = shirt.location + Vector((0, 0, 0.03))
+    iron_at = shirt.location + Vector((0, 0, 0.012))
     rings = []
     for k in range(9):
         u = k / 8
         outline = iron_outline(-0.110 + 0.010 * u, 0.128 - 0.100 * u**0.85, 0.110 - 0.036 * u**1.5)
-        rings.append([(x, y, 0.006 + 0.044 * u) for x, y in outline])
+        rings.append([(x, y, 0.009 + 0.044 * u) for x, y in outline])
     w.iron = loft("iron", rings, s.plastic("ironBody", "#7FA7C2", gloss=0.6), dome=0.004)
     dark = s.plastic("ironHandle", "#2F3439", gloss=0.45)
-    sole = c.extrude("ironSole", iron_outline(-0.113, 0.134, 0.116), 0.0, 0.006, s.metal("ironSole", "#C3C8CE", rough=0.18))
+    sole = c.extrude("ironSole", iron_outline(-0.113, 0.134, 0.116), 0.0, 0.009, s.metal("ironSole", "#C3C8CE", rough=0.18))
     handle = c.curve("ironHandle", catmull([(-0.097, 0.0, 0.040), (-0.095, 0.0, 0.078), (-0.078, 0.0, 0.100), (-0.030, 0.0, 0.106), (0.018, 0.0, 0.100), (0.044, 0.0, 0.078), (0.054, 0.0, 0.040)], 6), 0.0095, dark)
     dial = c.lathe("ironDial", [(0.0, 0.0), (0.014, 0.0), (0.014, 0.004), (0.012, 0.0055), (0.0, 0.0055)], segments=40, mat=dark)
     dial.location = (-0.040, 0.0, 0.052)
@@ -1390,15 +1429,16 @@ def living_room(scene, t, w, counter):
     for part in (sole, handle, dial, led):
         part.parent = w.iron
     w.iron.location = iron_at
-    # Nearly side on to the camera, the nose to the lamp: the profile is what reads as an iron. Turned 30° toward the
-    # back, the dome, the arched handle and the dial on top read as a kettle.
-    w.iron.rotation_euler = (0, 0, math.radians(185))
+    # Side on to the camera, the nose away from the plug: the profile, the point and the flat sole, is what reads as an
+    # iron. Turned 30° toward the back, or the nose hidden behind the plug held up, the heel, the arched handle and the
+    # dial on top read as a kettle.
+    w.iron.rotation_euler = (0, 0, math.radians(5))
     # Bound with the plug up, where it is before t.plug.
     scene.frame_set(0)
     heel = w.iron.matrix_world @ Vector((-0.112, 0.0, 0.024))
-    # From the heel down over the shirt's edge, along the sideboard behind the strip and up into the plug; smooth (a
-    # few straight spans zigzagged in the air).
-    lies = catmull([heel, heel + Vector((0.035, -0.025, -0.018)), Vector((HOME.x + 0.27, HOME.y + 0.31, top + 0.004)), seated + Vector((0.06, 0.045, -0.034)), seated + Vector((0.015, 0.03, 0.02))], 6)
+    # From the heel off the shirt, behind the strip and up into the plug just beside it; smooth (a few straight spans
+    # zigzagged in the air).
+    lies = catmull([heel, heel + Vector((-0.03, -0.015, -0.020)), seated + Vector((0.03, 0.06, -0.034)), seated + Vector((0.012, 0.03, 0.02))], 6)
     plug_top = tuple(seated + Vector((0, 0, 0.079)))
     cord = c.curve("ironCord", lies + [plug_top, plug_top], 0.0028, cord_mat)
     # The cord's last two points ride on the plug.
@@ -1411,9 +1451,11 @@ def living_room(scene, t, w, counter):
     # From in front, slightly above: the plug and the strip low in the frame, the lamp up behind; sliding from the plug
     # toward the lamp. Focus on the plug until it is in, then on the lamp as it flickers.
     plug_at = seated + Vector((0, 0, 0.02))
-    mid = plug_at.lerp(w.home_lamp_at, 0.5)
+    # Framed on the strip's third socket, not on the plug: framed on the plug, one socket left, the iron's heel was at
+    # the frame's edge. Low, so the iron is seen from the side.
+    mid = (sockets[2] + Vector((0, 0, 0.0206))).lerp(w.home_lamp_at, 0.5)
     cam, focus = s.camera(scene, "camU")
-    for f, loc, target in ((t.utu, s.orbit(1.000, 14, 14, mid), mid), (t.mors - 1, s.orbit(0.980, -2, 16, mid), mid)):
+    for f, loc, target in ((t.utu, s.orbit(1.000, 14, 10, mid), mid), (t.mors - 1, s.orbit(0.980, -2, 12, mid), mid)):
         s.key_camera(cam, f, loc, target, (30, 5.6))
         c.key(cam.data, "shift_y", f, -0.14)
     for f, where in ((t.utu, plug_at), (t.plug + 1, plug_at), (t.plug + 5, w.home_lamp_at)):
