@@ -191,8 +191,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - Yeni etiket önce `top` 940'taydı. Alan çizgilerinin üstünde zemin karşıtlığı 1,5:1'e iniyordu. Etiketsiz render
       edilen zeminde ölçüldü; etiketler qa'nın "Yazı zemini" kontrolünde yok. `top` 990'da 17 karenin 16'sında
       ≥ 5,1:1. Tek istisna 29,77 sn'deki bir karelik parlama (1,9:1).
-    - Aynı ölçüyle tur 11'den kalan iki etiket de 3:1'in altında: "LAMBANIN TİTREMESİ GİBİ" (1,7:1) ve "KARTIN
-      FENERİ YOK" (1,6:1). Görseller donmuş olduğu için yalnız not edildi.
+    - Aynı ölçüyle tur 11'den kalan iki etiket de 3:1'in altındaydı: "LAMBANIN TİTREMESİ GİBİ" (1,7:1) ve "KARTIN
+      FENERİ YOK" (1,6:1). Merge öncesi düzeltildi (aşağıda "Etiket zemini").
     - qa `--layout` tur 11 ile aynı: 5 uyarı. Tek fark, "Grafik tanıtımı" satırının muaf yerine temiz olması.
       `npm run check` temiz, `npm test` 109/109.
     - Kapak kareleri (f0000, f0184) değişmedi: videodan çözülen kareler tur 11 ile birebir (md5). Yeniden üretilen
@@ -203,6 +203,27 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       - cevap3d "kısa" ve son3d "hafif" okumaları kalktı.
       - Şerit artık adıyla okunuyor. Ama bölümde okuyucu görünmediği için izleyici alanı karta bağladı.
       - **basinca3d çelişkisi kalkmadı**: "daha çok enerji" ile küçülen dalga hâlâ ters okunuyor.
+    - **Etiket zemini (2026-12-16, kullanıcının isteğiyle PR #13'e merge öncesi eklendi).**
+      - qa'da yeni satır "Etiket zemini (≥ 3:1)" (`4f2100a`, `4740a86`). Her etiketin kutusu, etiketsiz render edilen
+        zeminde ölçülüyor (`qa.labels: false`; etiket paneli ve altyazı gölgesi zemin sayılır). Etiket tam
+        görünürken 3 karede bir örnek alınıyor, düşük bir örneğin çevresinde kare kare. En çok 2 kare süren düşüş
+        uyarı, daha uzunu hata.
+      - Sınırı: 1–2 karelik bir parlama iki örneğin arasına düşerse görünmez. Bu kabul edildi, çünkü o zaten yalnız
+        uyarı olurdu.
+      - temassiz-kart-3d'de üç etiket yalnız yer değiştirdi; Blender ve metin aynı (`ba7a8c7`, `b9cce4c`). Etiketin
+        penceresindeki her karede en düşük karşıtlık:
+        - "LAMBANIN TİTREMESİ GİBİ": `top` 230 → 1120, 1,7:1 → 13,6:1. Dolabın koyu önünde; kılavuz lambaya çıkıyor.
+        - "KARTIN FENERİ YOK": 420 → 600, 1,6:1 → 5,9:1. Lambanın ışık havuzuyla kartın arasında.
+        - "ÇİP UYANIYOR": 660 → 580, 2,8:1 → 11,7:1. Bunu yeni kontrol buldu: 28,80–28,90 sn'de çip kartı parlıyor.
+      - Tam qa'da "Etiket zemini" temiz; diğer satırlar tur 12 ile aynı (5 uyarı, 5 muaf). Kapak kareleri değişmedi.
+        Video masaüstündeki iki kopyada yenilendi.
+      - Süre: tam qa'da etiket geçişi 259 kare, 304 sn; yerleşim toplamı 1197 sn (≈ 20 dk; önceki tam qa'lar 12–16
+        dk, makinenin yüküne göre değişiyor). Kompozisyon artık önbellekte. Bir parçada (55–60 sn) ölçülen kazanç
+        83 sn → 51 sn.
+      - Diğer videolarda "Etiket zemini" temiz; dokunulmadı:
+        - ekg: 458 kare, 208 sn;
+        - gps: 377 kare, 433 sn;
+        - temassiz-kart: 679 kare, 471 sn.
   - **İlk deneme (2026-12-16, alt ajan): `out/temassiz-kart-3d/izleme-deneme1.md`.** Rapor git dışında.
     - `kor-izleyici` ajan türü oturumda henüz yüklü değildi. Aynı talimat genel amaçlı bir alt ajana verildi: 265 sn,
       yaklaşık 165 bin token.
@@ -237,6 +258,16 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     kontrolünde 4,3:1 (eşik 4,5:1). Not kontrastı kontrolü ekg'nin son tam qa'sından (12-13) sonra geldi (`d1298e1`).
     Video sahibinin kararı (2026-12-16): şimdi dokunulmayacak; ekg 3D'ye geçerken zemin zaten değişecek, o turda
     düzeltilip tam qa'dan geçirilecek.
+  - **Aynı türden, etiket zemini koşularında görüldü (2026-12-16), dokunulmadı.** Bunlar yeni kontrolün değil, mevcut
+    "Yazı zemini" kontrolünün bulguları.
+    - gps, 3D geçişinde çözülecek:
+      - `notes[0]` "ÖLÇEKLİ DEĞİL" 7,47–18,67 sn'de 1,6:1;
+      - `notes[3]` "YAKLAŞIK" 18,13–18,67 sn'de 2,7:1 (not eşiği 4,5:1).
+    - temassiz-kart (2D):
+      - `notes[0]` 1,7:1;
+      - `notes[1]` 2,5:1;
+      - 27,20 sn'de altyazı 2,5:1.
+      - 3D sürümü (temassiz-kart-3d) bu kontrollerden temiz geçiyor.
   - Video `out/temassiz-kart-3d.mp4`: tur 12, masaüstündeki iki kopyayla (`temassiz-kart-3d-tur12.mp4`, yayın klasörü)
     aynı sha256. Tur 11'in kopyası `out/temassiz-kart-3d-tur11.mp4` ve `~/Desktop/temassiz-kart-3d-tur11.mp4`.
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
