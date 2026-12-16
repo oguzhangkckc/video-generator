@@ -13,6 +13,7 @@ import {
 } from "../kit/overlays/schema.ts";
 import { cityMapSchema } from "../kit/scenes/city-map/schema.ts";
 import { flowSchema } from "../kit/scenes/flow/schema.ts";
+import { footageSchema } from "../kit/scenes/footage/schema.ts";
 import { globeSchema } from "../kit/scenes/globe/schema.ts";
 import { model3dSchema } from "../kit/scenes/model3d/schema.ts";
 import { traceSchema } from "../kit/scenes/trace/schema.ts";
@@ -33,6 +34,7 @@ const layerSchema = <T extends z.ZodType, R extends z.ZodType, N extends z.ZodTy
     model3dSchema(k),
     flowSchema(k),
     traceSchema(k),
+    footageSchema(k),
     hazeSchema(k),
     speedLinesSchema(k),
     signalPassSchema(k),
@@ -209,5 +211,14 @@ export const VideoProps = z.object({
   spec: VideoSpec,
   timing: Timing.nullable(),
   /** Set only by scripts/qa.mjs: log overlay boxes, render the layers without any overlay, or paint the ground in GROUND_KEY. */
-  qa: z.object({ probe: z.boolean().default(false), overlays: z.boolean().default(true), ground: z.boolean().default(false) }).strict().optional(),
+  qa: z
+    .object({
+      probe: z.boolean().default(false),
+      overlays: z.boolean().default(true),
+      /** false: everything but the titles and captions, to measure what shows behind them. */
+      text: z.boolean().default(true),
+      ground: z.boolean().default(false),
+    })
+    .strict()
+    .optional(),
 });

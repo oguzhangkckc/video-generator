@@ -4,9 +4,9 @@
 // Remotion renders lossless audio into an intermediate MKV; the mix is gained to target, peak-limited at 4× rate
 // (≈ true peak) and encoded to AAC once. The video stream is copied untouched.
 import { execFileSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
-import { ROOT, duration, ffmpeg, isPlaceholderVoice, loadTiming, loudness, outDir, renderFile, requireSlug } from "./lib/video.mjs";
+import { ROOT, duration, ffmpeg, isPlaceholderVoice, loadSpec, loadTiming, loudness, outDir, renderFile, requireSlug } from "./lib/video.mjs";
 
 const TARGET_LUFS = -14;
 const LIMIT = 0.79; // −2 dBFS at 192 kHz; AAC adds a few tenths on top.
@@ -17,6 +17,13 @@ const placeholder = isPlaceholderVoice(loadTiming(slug));
 if (placeholder && !draft) {
   console.error(`${slug}: the voice-over is the placeholder (${loadTiming(slug).source}) — make the real one, or render a test with --draft`);
   process.exit(1);
+}
+for (const layer of loadSpec(slug).spec.layers.filter((l) => l.type === "footage")) {
+  const marker = path.join(ROOT, "public", layer.src.replace(/\.mp4$/, ".keys.json"));
+  if (existsSync(marker)) {
+    console.error(`${slug}: public/${layer.src} holds only the key frames of a fix round — render the whole shot first (npm run blender -- <slug> <shot>)`);
+    process.exit(1);
+  }
 }
 mkdirSync(outDir(slug), { recursive: true });
 const raw = path.join(outDir(slug), "render-raw.mkv");

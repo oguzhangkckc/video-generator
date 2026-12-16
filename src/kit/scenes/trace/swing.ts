@@ -19,3 +19,26 @@ export const swings = (line: Vec[]) => {
   const sorted = windows.map((w) => w.swing).sort((a, b) => a - b);
   return sorted.length ? { ref: sorted[Math.floor(sorted.length / 2)], windows } : null;
 };
+
+/**
+ * The stretches of `line` between x1 and x2 where it is low (a window's swing at most `drop` + 0.15 of the usual one),
+ * each its own polyline: a leader naming a drop ends there. The nearest point of the whole part was often the tip of
+ * a spike between two gaps. Only each stretch's middle half: a low window still reaches up the slope of the cycle next
+ * to it (by up to that fifth of the swing), and a leader ending there read as pointing at the swing.
+ */
+export const lowRuns = (line: Vec[], measured: NonNullable<ReturnType<typeof swings>>, drop: number, x1: number, x2: number) => {
+  const low = measured.windows.filter((w) => w.x1 >= x1 - 1 && w.x2 <= x2 + 1 && w.swing <= (drop + 0.15) * measured.ref);
+  const runs: Vec[][] = [];
+  let inside = false;
+  for (const p of line) {
+    const now = low.some((w) => p[0] >= w.x1 && p[0] <= w.x2);
+    if (now && !inside) runs.push([]);
+    if (now) runs[runs.length - 1].push(p);
+    inside = now;
+  }
+  return runs.map((run) => {
+    const [a, b] = [run[0][0], run[run.length - 1][0]];
+    const middle = run.filter(([x]) => x >= a + (b - a) / 4 && x <= b - (b - a) / 4);
+    return middle.length ? middle : [run[Math.floor(run.length / 2)]];
+  });
+};

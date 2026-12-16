@@ -4,11 +4,16 @@ import { layerName } from "../../spec/scenes";
 import { CX, HEIGHT, WIDTH } from "../format";
 import type { Layout } from "../layout";
 import { ramp, windowAlpha } from "../time";
-import { MONO, SANS } from "../theme";
+import { COLOR, MONO, SANS } from "../theme";
 import { counterOpacity, counterText, speedLabel } from "./Counter";
-import { LINE, labelBox, textWidth as width, type Box } from "./geometry";
+import { captionHidden, titleBottomSize, titleHeight } from "./HookTitle";
+import { LINE, labelBox, noteSpacing, textWidth as width, type Box } from "./geometry";
 
-export type QaBox = Box & { kind: string; id: string; text: string; size?: number };
+/**
+ * `color`: the dimmest colour the text is drawn in, for the check of what shows behind it (scripts/lib/legibility.mjs);
+ * `plate`: the colour drawn between the picture and the text (a note's plate).
+ */
+export type QaBox = Box & { kind: string; id: string; text: string; size?: number; color?: string; plate?: string };
 
 /** Only fully faded-in text counts in qa; an overlap during a 0.3 s crossfade is not a layout error. */
 export const SETTLE = 0.3;
@@ -44,14 +49,16 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
   });
   s.notes.forEach((n, i) => {
     if (!within(t, n.at, n.until, when)) return;
-    const w = width(n.text, MONO, n.size, 700, "0.18em");
+    const w = n.font === "mono" ? width(n.text, MONO, n.size, 700, noteSpacing("mono")) : width(n.text, SANS, n.size, 800, noteSpacing("sans"));
     add("note", `notes[${i}]`, n.text, xFor(n.align, w), n.top, w, n.size * LINE);
+    Object.assign(out[out.length - 1], layout.noteBackdrop ? { color: COLOR.secondary, plate: COLOR.notePlate } : { color: COLOR.note });
   });
   s.titles.forEach((title, i) => {
     if (!within(t, title.from, title.to, when)) return;
-    const bottom = Math.min(118, fitText({ text: title.bottom, withinWidth: contentWidth, fontFamily: SANS, fontWeight: 800 }).fontSize);
+    const bottom = titleBottomSize(title.bottom, contentWidth);
     const w = Math.max(width(title.top, SANS, 46, 600, "0.04em"), width(title.bottom, SANS, bottom, 800));
-    add("title", `titles[${i}]`, `${title.top} / ${title.bottom}`, CX - w / 2, title.y, w, 46 * LINE + bottom * 1.02);
+    add("title", `titles[${i}]`, `${title.top} / ${title.bottom}`, CX - w / 2, title.y, w, titleHeight(bottom, LINE));
+    out[out.length - 1].color = COLOR.you;
   });
   if (s.counter) {
     const c = s.counter;
@@ -81,16 +88,23 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
     }
   }
 
-  const ms = t * 1000;
-  const page = video.pages.find((p, i) => ms >= p.startMs + 120 && ms < Math.min(video.pages[i + 1]?.startMs ?? Infinity, p.endMs + s.captions.lingerMs));
-  if (page) {
-    const text = page.tokens.map((token) => token.text).join(" ");
-    const size = s.captions.size;
-    const w = width(text, SANS, size, 800);
-    const h = size * LINE;
-    out.push({ kind: "caption", id: "captions", text, size, x1: CX - w / 2, y1: HEIGHT * s.captions.y - h / 2, x2: CX + w / 2, y2: HEIGHT * s.captions.y + h / 2 });
-  }
+  const caption = captionBox(video, t, 120);
+  // The spoken word is white; the grey words still to come are a preview and are not held to the contrast limit.
+  if (caption) out.push({ kind: "caption", id: "captions", size: s.captions.size, color: COLOR.text, ...caption });
   return out;
+};
+
+/** The caption page shown at t (Karaoke's numbers), counted from `settleMs` after it appears; null if none or hidden. */
+export const captionBox = (video: Video, t: number, settleMs = 0): (Box & { text: string }) | null => {
+  const s = video.spec;
+  const ms = t * 1000;
+  const page = video.pages.find((p, i) => ms >= p.startMs + settleMs && ms < Math.min(video.pages[i + 1]?.startMs ?? Infinity, p.endMs + s.captions.lingerMs));
+  if (!page || captionHidden(s.titles, t, page.startMs / 1000)) return null;
+  const text = page.tokens.map((token) => token.text).join(" ");
+  const w = width(text, SANS, s.captions.size, 800);
+  const h = s.captions.size * LINE;
+  const y = HEIGHT * s.captions.y;
+  return { text, x1: CX - w / 2, y1: y - h / 2, x2: CX + w / 2, y2: y + h / 2 };
 };
 
 /** The caption line's band: where a page can be, whatever its words. Null when the video has no captions. */

@@ -127,7 +127,975 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
-- Görsel pilot (Blender + Remotion): plan onayı bekliyor (aşağıda "Görsel pilot").
+- Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
+  (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
+- **temassiz-kart-3d: tur 11 PR'ı onay bekliyor; anlama testi sonraya kaldı (2026-12-16).**
+  - Video sahibi tur 10'u izledi ve beğendi. Onay düzeltmesi isteğiyle tur 11'de uygulandı (aşağıda "Onay işaretinin
+    zamanı", sonucu orada).
+  - `feat/blender-pilot` push edildi, main'e PR açıldı (`gh pr view feat/blender-pilot`). Merge kullanıcı onaylayınca.
+  - Anlama testi (konuyu bilmeyen 2–3 kişi) yapılmadı; kayıt yeri aşağıda "Tur 10 insan testi". Test sonucu gelmeden
+    yeni görsel değişiklik önerilmez.
+  - Video: `~/Desktop/temassiz-kart-3d-tur11.mp4`.
+  - Tur 10 için Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`.
+    - Alt klasörler düz, toplam 17 dosya: claude.ai bir mesajda en çok 20 ek alıyor.
+    - `kor-test/`: video, saniyede bir kare (7 kontak sayfası) ve zaman çizelgesi; niyet ya da rapor yok.
+    - `degerlendirme/`: karşılaştırma (tur 9 ile tur 10 yan yana, 3 sayfa), alt ajan raporu ve qa.
+    - Paketi üreten betikler oturumun scratchpad'indeydi, repoda değil.
+  - Test kaydı aşağıda "Tur 10 insan testi"nde; test sonrasına bırakılan düzeltme planı "Test sonrası aday
+    düzeltmeler"de. Yayın taslağı `videos/temassiz-kart-3d/yayin/`.
+- **Tur 8 ve cevap bölümünün kilit kareleri bitti; 0–79,9'un tek tam render'ı (2026-12-15)** (aşağıda "Pilot v8").
+  - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
+  - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
+    değerlendirmesi `karsilastirma-tur8/alt-ajan-tur8.md`.
+  - Claude'a iletmek için sayfa: `~/Desktop/temassiz-kart-3d/claude-sohbet-tur8/`.
+    - 9 PNG dilim; 40 sn sonrasında tur 7 satırı yok.
+    - `0-sayfa-metni.md` ve alt ajan raporu.
+    - Üretimi: scratchpad `handoff.py`.
+  - Tam render sonucu (2026-12-15):
+    - Süre ve çıktı: 21 çekim 12:14–16:50, Remotion 16:53; 2397 kare, −14,3 LUFS, −2,0 dBTP.
+    - qa: 1 hata, halkada 23,07–23,60 sn donma. Halka D kamerası 100 karede 5° dönüp yavaşlayarak duruyordu; tur 9'da
+      düzeltildi.
+    - 6 uyarı.
+    - 8. madde (kısmada alanın kararmalarla sönmesi) tam render'da zaten çalışıyordu; tur 8 kareleri kararmaların
+      arasına düşmüştü.
+  - **Tur 10 render edildi (2026-12-16).** Video sahibi izledi ve beğendi. Ardından yalnız onay düzeltmesi geldi
+    (tur 11, aşağıda "Onay işaretinin zamanı").
+    - Video: `~/Desktop/temassiz-kart-3d-tur10.mp4`. Tur 9 ve tur 8 kopyaları masaüstünde duruyor.
+    - Tam render: soru, kisma, hisset, dinle (00:01–00:41), ardından utu (6,5 dk). `npm run render`: 2397 kare,
+      79,9 sn, −14,3 LUFS, −2,0 dBTP.
+    - qa `--layout`: 0 hata, aynı 5 uyarı, donma temiz.
+    - Commit `feat/blender-pilot`'ta; dal yedek olarak push edildi, PR yok.
+    - Ekler:
+      1. İlk iç plana (soru) dışarıdan kısa bir dalış: `t.enter = t.soru + 24`. Tezgâh ve devre kartı `in_reader`
+         ile dalışın son 10 karesinde yumuşak geçer; sonraki iç planlar doğrudan başlar.
+      2. İç planlarda kartın sütlü plakası (`s.ghost`) ve kenarı (kalınlık 0,12 → 0,28 mm, ışık 0,5 → 1,4).
+      3. Ütü (kullanıcı, render sürerken): ütü çaydanlığa benziyordu, çünkü havada tutulan fiş sivri burnun önündeydi
+         ve 3 cm'lik gömlek tepsi gibi duruyordu.
+         - Ütü ters döndü (5°, burun sağa); fiş bir soldaki prize, lambanın fişinin yanına geçti.
+         - Kadraj eski fiş yerinde (`sockets[2]`) kaldı. Fişe göre kurulduğunda topuk kenara dayanıyordu.
+         - Kamera 14° → 10° (sonda 16° → 12°). Gömlek 1,2 cm, taban 9 mm. `KEYS["utu"]` ilk kareyi de içeriyor.
+         - Ölçüm: plan boyunca fiş ütüyle örtüşmüyor; ilk karede burun fişin 439 px sağında.
+         - Kör alt ajan: yeni ilk karede "ütü, yüksek eminlik"; eski karede "orta, su ısıtıcısıyla karışıyor".
+         - Bilinen yan etki: kablonun ortası prizin arkasında kalıyor; ekranda topuktaki kısa parça ile havadaki
+           fişe çıkan ince çizgi görünüyor.
+    - Ütü değişirken render'ı durdurmamak için: `utu.keys.json` elle konup `npm run render` dört planın ardından
+      durduruldu, böylece eski ütüyle video ya da masaüstü kopyası çıkmadı. Ütünün tam render'ı işareti sildi.
+    - Sayfa: `out/temassiz-kart-3d/karsilastirma-tur10/index.html` (5. bölüm: ütü). Alt ajan raporu:
+      `karsilastirma-tur10/alt-ajan-tur10.md` (sonunda ütü bölümü).
+    - Alt ajandan sonra kopyada düzeltilenler (sayfanın 3. bölümü):
+      - Dalış önce okuyucunun yanından alçalıyor (ara anahtar `t.enter - 8`), sonra yan duvardan içeri giriyor.
+        Devre kartı artık kadrajı kesen bant olarak görünmüyor. `t.enter`'da sol tutamaç düz, böylece kamera
+        yavaşlayıp kaymaya oturuyor.
+      - Okuyucunun gövde hattı soru'nun başından itibaren parlak (1,6).
+      - İç planlarda `shells` ve `board_mat` BLENDED çiziliyor (`card_method`'da). Titreşimli %10 cam, parlak
+        plakanın üstünde kumlanma yapıyordu.
+      - Plaka: `facing (0.25, 1.0)`, 0,55. Kenara doğru açılıyor, kameranın tam üstü koyu, böylece çip ve bobin öne
+        çıkıyor; etkisi sınırlı.
+    - Değiştirilmeyenler:
+      - Sonraki iç planlarda (kısma, hisset, dinle) konum ipucu yok. Kullanıcı bunların doğrudan başlamasını istedi.
+      - Kısık alan çizgilerinin noktalı görünmesi önceden de vardı.
+  - **Tur 9 onaylandı ve render edildi (2026-12-15).**
+    - Tam render: halka, cip, soru, kisma, dugme, basinca, utu, mors, hisset, dinle; 972 kare, kare başına 4,8–7,5
+      sn, toplam 1 sa 49 dk. Ardından `npm run render`: 2397 kare, 79,9 sn, ses -14,3 LUFS.
+    - qa `--layout`: 0 hata, 5 uyarı (öncekilerle aynı), donma temiz.
+    - Video: `~/Desktop/temassiz-kart-3d-tur9.mp4`. Tur 8'in kopyası `~/Desktop/temassiz-kart-3d.mp4` olduğu gibi
+      duruyor.
+    - Commit yalnız yerelde, `feat/blender-pilot`'ta (push yok).
+    - Alt ajandan sonra aynı turda düzeltilenler:
+      - Anahtar simgesinin kutusu yalnız uç halkalar ve dil; kılavuz artık pede inmiyor.
+      - hisset kamerası `shift -0.26`, etiket bobinin altında (900).
+      - `screenTrace`'ler iç planlarda gizli (`hide_inside`).
+      - Fincan ve lamba halka boyunca da gizli.
+      - Ütü 185° yandan, kablo catmull ile dolabın üstünden.
+      - Not plakası 0,88.
+      - YÜK kılavuzu bulgusu yanlış alarm: kılavuz uzama animasyonunun ortasına denk gelmiş.
+    - **Kullanıcının kararı (2026-12-15):** ALAN ZAYIFLIYOR etiketi kalktı; ÇUKURLAR ABARTILI YÜK'ün ardından
+      54,6–55,4 sn'de.
+    - Değiştirilmeyenler (sayfada gerekçeleriyle):
+      - kararmada bobinin bakır rengine dönmesi;
+      - kartın çipinin iki görünüşü;
+      - şerit panelinin arkasından alan çizgilerinin görünmesi (panel koyuluğu ekg ve 2D ile ortak).
+    - Karşılaştırma: `out/temassiz-kart-3d/karsilastirma-tur9/index.html` (tur 8 / tur 9). Alt ajan raporu:
+      `karsilastirma-tur9/alt-ajan-tur9.md`.
+    - Kilit kare qa'sı: 0 hata, 5 uyarı. Uyarıların hepsi tam render'da da vardı; not zemini ≥ 4,5:1 temiz.
+    - Yapılanlar:
+      - Not plakası: `layout.noteBackdrop`; qa notu 4,5:1 ile ölçer.
+      - YÜK etiketi 52,8–54,3 sn.
+      - Şerit dört pencerede görünür.
+      - ÇUKURLAR ABARTILI notu CEVAP'tan sonra (67,4 sn). Sebep: YÜK'ten sonra yer yok; 50,8–56,0 sn'de üç etiket
+        art arda geliyor.
+      - İç kameralar (`inside()`) soru, kisma, hisset ve dinle'de kullanılıyor. Bu pencerelerde tezgâh düz lacivert
+        olur, okuyucunun devre kartı saydamlaşır, fincan ve lamba gizlenir.
+      - Anahtar simgesi (`switchHinge`).
+      - Yeni ütü (`iron_outline`, `loft`).
+      - cip ve iç kameralar sabit hızlı: yavaşlayarak bitince kesmeden önceki 0,3 sn donma riski.
+      - "KART VAR MI?" kılavuzu bobinde bitiyor (fieldOuter içeriden kareden taşıyordu).
+      - Hisset öznesine bobin eklendi.
+    - Kural STYLE.md'de ("3D görsel dil": kamera eylemi yapanın tarafında; şerit yalnız anlattığı anlarda; not
+      plakası).
+    - Kullanıcı tam videoyu izleyecek.
+    - Yalnız etkilenen çekimler yeniden render edilir.
+    - Her değişiklik kilit karelerle ve qa ile kontrol edilir; karşılaştırma sayfası ve alt ajan sürer.
+    - Maddeler:
+    1. Şeride bağlı YÜK etiketi.
+    2. Camgöbeği notların karşıtlığı en az 4,5:1.
+    3. dinle (f2104): kart daha az bulanık, okuyucunun gövdesi seçilsin.
+    4. **Kural: kamera eylemi yapanın tarafında durur.**
+       - Okuyucunun eylemlerinde (soruyor, kısıyor, hissediyor, dinliyor) kamera okuyucu tarafında; okuyucunun
+         içinden ya da altından karta bakar.
+       - Kartın eylemlerinde (okuyor, basıyor, yük oluyor) kamera kart tarafında.
+       - 30,3 sn'de "okuyucu önce soruyor" denirken okuyucu öne çıkar.
+    5. Ütü: sivri tabanlı, tanıdık profilli, markasız. Şu an kulplu bir kutu gibi.
+    6. Düğme: çipin üstündeki beyaz basmalı düğme kalkar. Yerine çipin içinde parlayan şematik bir anahtar simgesi
+       gelir; kartta fiziksel bir düğme varmış izlenimi vermemeli.
+    7. Şerit yalnız kararmalar, yük ve cevap anlarında ekranda. Fener, ütü ve düğme yakın planlarında kalkar.
+    8. "Kısıp açıyor" (≈36 sn): okuyucunun alan çizgileri kararmalarda da şeritle aynı anda söner (yük anlarındaki
+       mekanizmanın aynısı).
+  - Tur 9'un kaynağı olan öneriler (alt ajanın açık bıraktıkları):
+    1. Şeritte turuncu bölüm hiç "YÜK" diye yazılmıyor (eskide f1590'da vardı). "okuyucuya yük oluyor"da şeride bağlı
+       bir YÜK etiketi; ÇUKURLAR ABARTILI notu ondan sonra. Yalnız Remotion, Blender render'ı gerekmez.
+    2. Camgöbeği notların karşıtlığı düşük (f1590'da yaklaşık 3:1, f0360 ve f1068'de 4:1): notun arkasına koyu zemin
+       ya da daha açık renk. Yalnız Remotion.
+    3. dinle f2104: ön plandaki kart çok bulanık ve okuyucunun gövdesi seçilmiyor; halka boşlukta asılı gibi.
+       f/4 → f/7 ve okuyucu kartına hafif bir ışık. Yalnız dinle yeniden render edilir.
+    4. Röntgen kart ve camgöbeği yay motifi 20 karede tekrarlanıyor; orta bölüm (f1068–f2040) tek görüntü gibi akıyor.
+       Tasarım kararı: hisset'i ya da sakli'yi okuyucunun yanından, kartsız bir açıya almak gibi.
+    5. Küçükler:
+       - f1842 BAS · BIRAK solarken kilit kareye denk geliyor;
+       - f0177'de röntgende ekran lacivert (onaydan sonra);
+       - "kartın feneri yok"ta (f2178) fener görüntüsü geri gelmiyor;
+       - "elektrik düğmesi" gerçek bir basmalı düğme gibi (kullanıcının 1. şartı bunu istiyordu, değişmez).
+- Önceki karar turu (2026-12-14, "Pilot v6"daki dört soru) kapandı: şerit kalıyor, benzetmeler gerçek ara planlar,
+  bölüm onayla bitiyor, tam render en sonda bir kez. Tur 7'nin dört önerisi onaylandı ve yapıldı.
+  - Tur 5'in qa hataları kullanıcının iki kararıyla kapandı (altyazı gölgesi, 3D özne kuralı); tam render qa'sı 0 hata.
+  - Plan: [`out/temassiz-kart-3d/alan-plan.md`](out/temassiz-kart-3d/alan-plan.md) (gitignore'da, worktree'de).
+  - Onayla gelen değişiklikler: taslak 29,25 sn'de bitiyor, 2D şemaya geçici kesme yok. Etiket en az 1,5 sn, iki
+    yazı arasında boşluk, notlar etiketle aynı anda değil, hemen ardından; aynı anda tek yazı.
+  - `feat/blender-pilot` yedek olarak push edildi (PR yok, merge yok).
+  - Plan yeni zamanlamaya göre (VoxCPM ×1,08) yapıldı. 6,10–29,25 sn arasında altı plan var: bobin, alan ve yön
+    değişimi, kartın halkaları, akım, kablosuz şarj, çip.
+  - Alt ajanın açık bıraktıkları planda çözülüyor:
+    - röntgende terminal hayalet kabuk, altında okuyucunun devre kartı;
+    - kart bobinin 6 mm üstünde, yan bakışta alan kartı deliyor;
+    - "ALAN" etiketi var.
+  - Kanca yeni sese göre yeniden zamanlanacak ve render edilecek: temas 3,40 → 3,86 sn, 2D'ye geçiş yok.
+  - Kanca bu sahneye kesintisiz bağlanır. 3D→2D geçiş kodu (6,67 sn `match`) silinmez ama yeni sahnede kullanılmaz.
+  - 3D etiket: başlık yazı ailesinde, daha büyük, kılavuzla nesneye bağlı, aynı anda tek etiket. "ŞEMA
+    SADELEŞTİRİLDİ" gibi notlar yalnız gerektiği yerde ve ilk 2 sn.
+  - Kablosuz şarj ara planı: markasız telefon ve şarj altlığı.
+- **Rebase (2026-12-14):** `feat/kanal-sesi` main'e merge edildi (PR #11, `ffd1225`). `feat/blender-pilot`
+  origin/main'in üstüne alındı; yerel `main` dalına dokunulmadı.
+  - Çakışmalar yalnız KALAN-ISLER ve README'de çıktı. İki tarafın satırları da korundu. Main'den düşen tek satır
+    "Görsel pilot: plan onayı bekliyor"; yerini bu pilotun satırları aldı.
+  - `npm test` 81/81, `npm run check` temiz.
+  - **Regresyon:**
+    - gps-pilot her 10 karede bir `out/baseline/frames` ile; ekg, gps, sablon, temassiz-kart ve gps-pilot her 30
+      karede bir origin/main ile (`git archive`, aynı `node_modules`).
+    - Farklar yalnız kanca penceresinde (ilk 5–7 sn) ve iki bantta. Başlık bandında alt satır aşağıda (İ noktası
+      kuralı). Altyazı bandında altyazı gizli (v2'den beri kural): kanca başlığı ekrandayken ve başlığın altında
+      başlamış cümle sürerken.
+    - Düzeltme: ilk raporda "ekg 7,0 sn'de 'Bu çizgi ne anlatıyor?' yazısız kalıyor" demiştim; yanlış. "anlatıyor?"
+      6,50'de bitiyor, sonraki söz ("Onu") 7,25'te başlıyor. 7,0'da söylenen söz yok, yalnız bitmiş cümlenin altyazı
+      artığı gizliydi. gps-pilot 6,0 sn de aynı (5,68 → 6,20 arası sessiz).
+    - Kancadan sonraki bütün kareler SSIM ≥ 0,995.
+    - main tarafının gps-pilot kareleri referansla aynı sonucu verdi.
+  - `temassiz-kart-3d` hâlâ eski taslak sesle duruyor (72,1 sn). Yeni spec'ten yeniden üretilmesi planın 5. adımı.
+  - `loop-field` kaynak notu "Sadeleştirilmiş: dipol yaklaşıklığı" diye düzeltildi. v4'ten beri çizgiler bobinin
+    kendi çizgileri değil, merkezdeki 6,2 mm'lik halkanın çizgileri.
+- **Başlık kuralı (2026-12-14, `ed7e3f7`, bütün videolar):** başlık, altında başlayan cümle bitene kadar ekranda
+  kalıyor (son kelimeden 0,2 sn sonra; sonraki başlık daha önce gelirse ona bırakıyor). `holdTitles`,
+  `src/spec/titles.ts`; STYLE.md'de kural.
+  - Seçenek "başlık cümleyle kalsın" oldu: altyazıyı cümlenin ortasından başlatmak yarım cümle gösterirdi.
+  - Regresyon: yalnız iki başlık değişti; ekg 3. başlık 6,57 → 6,70 sn, gps 3. başlık 5,13 → 5,19 sn. Öbür bütün
+    başlık zamanları aynı. Önce/sonra şeritleri `out/baslik-cumle/ekg.png` ve `gps.png`.
+
+## Tur 10 insan testi (temassiz-kart-3d, 2026-12-16)
+
+Video: tur 10, `out/temassiz-kart-3d.mp4` (79,9 sn).
+
+**Durum (2026-12-16):**
+
+- Video sahibi tur 10'u izledi ve beğendi; sesli izleme notu yok.
+- Anlama testi (2. madde) henüz yapılmadı, sonraya kaldı.
+- Onay düzeltmesi kullanıcının isteğiyle tur 11'de uygulandı (aşağıda, "Test sonrası aday düzeltmeler").
+
+**1. Sesli izleme (video sahibi).** İzlerken sesli düşün; şunları not et:
+
+- ilk 3 sn'de kaydırma isteği (var mı, hangi saniyede):
+- sıkılma anları (saniye):
+- ses ile görüntünün koptuğu anlar (saniye, ne söyleniyor, ne görünüyor):
+
+**2. Anlama testi.** Konuyu bilmeyen 2–3 kişi. Önceden hiçbir açıklama yapılmaz; video telefonda bir kez izletilir,
+sonra şu sorular sorulur:
+
+1. "Bu video ne anlatıyordu?"
+2. "Kart okuyucuya nasıl cevap veriyor?"
+3. "Bir yerde kafan karıştı mı?"
+4. "Bir arkadaşına gösterir miydin?"
+
+Başarı ölçütü: 2. soruya "kartın kendi sinyali yok; okuyucunun alanını değiştirerek ya da ona yük olarak cevap
+veriyor" anlamına gelen bir cevap. Terimi ("yük modülasyonu") bilmeleri gerekmiyor.
+
+| Kişi | 1. Ne anlatıyordu | 2. Kart nasıl cevap veriyor | Başarılı mı | 3. Kafa karışıklığı (saniye, ne) | 4. Gösterir mi |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+
+**Gözlemde bakılacak iki aday an.** Kişilere sorulmaz, yalnız izlerken bakılır:
+
+- **40–44 sn (cevap planı):** aynı kafe planı (okuyucu ve üstünde kart) dört saniye sürüyor. Tur 11'den beri ekranda
+  onay yerine "85,00 TL" var.
+- **15–17 sn (ortam):** kancadaki onay burada "85,00 TL"ye dönüyor; izleyici onayın geri alındığını sanıyor mu
+  (aşağıda "Onay işaretinin zamanı", A seçeneğinin riski).
+- **1:02–1:11 (hisset, saklı, dinle):** art arda koyu iç planlar; "neredeyiz" sorusunun görüntüde cevabı yok.
+
+## Test sonrası aday düzeltmeler (temassiz-kart-3d; test sonucu gelmeden uygulanmaz)
+
+Onay işaretinin zamanı bunun dışında: video sahibi tur 10'u izleyip beğendikten sonra istedi, testten önce tur 11'de
+uygulandı.
+
+### Onay işaretinin zamanı (tur 11'de uygulandı, A seçeneği, 2026-12-16)
+
+**Sorun.**
+
+- Temas kare 116'da (3,87 sn). Hemen ardından, kare 121–124'te (4,0–4,1 sn), okuyucunun ekranı yeşile dönüyor ve onay
+  işareti çıkıyor.
+- İşaret sonraki bütün kafe planlarında duruyor: ortam (15,4–16,5 sn), fener (32,9–35,3 sn; fenerin arkasında bulanık
+  yeşil bir leke olarak), cevap (40,0–44,1 sn) ve son (71,1–79,9 sn).
+- 40–44 sn'de anlatım "Cevap sırası kartta; ama kartın kısacak bir alanı yok" diyor. İzleyici aynı anda ödemenin
+  onaylandığını görüyor.
+- Bu, sahnede bilinçli bir karar: `scene.py`'de "In the café after the hook the payment is done: the terminal keeps
+  showing its approval." Öneri bu kararı geri alıyor.
+
+**Ekran nerede.** Ekran Blender'da: `blender/temassiz-kart-3d/scene.py`, terminal bölümü. Parçaları:
+
+- ekran düzlemi (`screen`);
+- "85,00 TL" ve "Kartı yaklaştırın" yazıları (`ui_mat`);
+- onay işareti (`check`);
+- 4 durum ışığı (`led0`–`led3`).
+
+Remotion'da ekrana ait bir katman yok. `spec.json`'da yalnız iki bip var: temasta (3,86 sn) ve sonda (75,48 sn).
+
+**Değişiklik.** Yalnız `scene.py` değişir, o da yalnız terminalin anahtarları. Remotion dosyaları değişmez.
+
+- **Kafe planları (ortam, fener, cevap ve son'un başı):** Ekran koyu kalır; "85,00 TL" ve "Kartı yaklaştırın"
+  görünür, onay işareti görünmez. Yapılacaklar:
+  - `cut(key_screen, …)` yeşil yerine koyu ekranı anahtarlar.
+  - `ui_mat` için kafe pencerelerine görünür, `check_mat` için görünmez anahtarı eklenir.
+- **Onayın anı:** Onay son planda, "cevap" kelimesinde gelir (75,48 sn; cümle 76,12'de bitiyor). Ekran yeşile döner,
+  yazılar söner, işaret yanar.
+  - O karede bugün zaten üç şey oluyor: ikinci bip, LED'lerin yeniden yanması ve işaretin bir kez parlaması
+    (`t.answer`).
+  - Öneri: onayı bu ana bağlamak. Ses, ışık ve işaret aynı karede olur; istenen "≈1:16" de böylece karşılanır.
+  - Onay tam cümle sonuna (76,12 sn) alınacaksa: `t.answer` "veriyor" kelimesinin sonuna kayar, bip de `spec.json`'da
+    +0,65 sn kaydırılır. Render maliyeti aynı kalır.
+- **Onayın bitişi:** Onay kartın kalkışına kadar durur. Kart `t.final - 66`'da (kare 2330, 77,67 sn) kalkmaya
+  başlıyor; kalkışla birlikte:
+  - işaret söner;
+  - ekran koyuya döner, yazılar geri gelir;
+  - böylece son kare kancanın ilk karesiyle ekranda da aynı olur (döngü). Bugün son karede onay var, ilk karede
+    "85,00 TL".
+- **LED'ler (video sahibinin kararı, 2026-12-16): kart kalkarken sönerler.** Bugün son kareye kadar yeşil kalıyorlar,
+  ilk karede ise sönük. Ekranın "85,00 TL"ye dönmesiyle aynı mantık: son kare ilk kareye bağlanır, döngü temiz olur.
+- **Yorumlar:** Docstring'teki "cevap (…): the real card over the approved terminal" ve `t.real`'in yorumu ("After the
+  hook its terminal shows the approval") güncellenir.
+
+**Kapak (0–6 sn).** Kancanın onayı temastan hemen sonra geliyor (4,0–4,1 sn). Dalışta kısılıyor
+(5,0–5,4 sn), röntgende kadrajın köşesinde görünmeye devam ediyor ve 6,1 sn'de (`t.alan`) sönüyor. İki seçenek
+var:
+
+- **A (önerilen): kanca değişmez.**
+  - Temas, bip ve onay, kancanın sorusunu kuruyor: pili yok, ama okuyucu cevabı aldı; nasıl?
+  - Sonrası, kod yorumunun da dediği gibi, okumanın onaydan önceki yavaşlatılmış hali. Kafe planlarında ekranın
+    "85,00 TL"ye dönmesi bununla tutarlı.
+  - Risk: izleyici 15,4 sn'de onayın geri alındığını sanabilir. Düzeltmeden sonraki kontrol izlemesinde 15–17 sn'ye
+    bakılır.
+- **B: kancada da onay yok.**
+  - Temasta yalnız bip ve ışıklar olur; onay ilk kez sonda gelir.
+  - Temasın görünür bir sonucu kalmadığı için kapak merakı zayıflayabilir.
+  - Kanca planı da yeniden render edilir.
+
+**qa kapak kontrolü.**
+
+- "Kapak (ilk 3 sn, kare kare)" kare 0–90'a her 2 karede bir bakıyor. Denetledikleri:
+  - yazı çakışması ve güvenli alan;
+  - önemli öğelerin üst yazı altında kalması;
+  - özne boyu ve boş alan;
+  - kare 0'da başlık.
+- Ekranın içeriğine bakmıyor. Onay zaten pencerenin dışında (kare 121'den sonra).
+- A'da kare 0–90 hiç değişmez. B'de de temastan önceki kareler aynı kalır.
+- İki seçenekte de kontrolün sonucu ve `cover.png` (kare 0) değişmez.
+
+**Yeniden render.** Blender planları sırayla çalışır. Süreler son tam render'ın `render-time.json`'larından:
+
+| Plan | Zaman (sn) | Kare | Son render süresi |
+|---|---|---|---|
+| ortam | 15,40–16,47 | 32 | 2 dk 49 sn |
+| fener | 32,85–35,25 | 71 | 6 dk 58 sn |
+| cevap | 40,00–44,10 | 123 | 10 dk 25 sn |
+| son | 71,15–79,90 | 263 | 35 dk 4 sn |
+| **A toplamı** | | 489 | **≈ 55 dk** |
+| kanca (yalnız B) | 0–6,10 | 183 | 20 dk 14 sn |
+
+Ardından `npm run render` (≈ 2 dk) ve `npm run qa -- temassiz-kart-3d --layout` (≈ 12 dk, donma kontrolü dahil).
+Toplam: **A ≈ 70 dk, B ≈ 90 dk.**
+
+Diğer planlar etkilenmez:
+
+- Röntgen planlarında ekran zaten koyu ve yazısız; onay işareti `t.alan`'dan sonra yalnız kafe pencerelerinde
+  görünüyor.
+- Zayıf planında (54,2–56,1 sn) terminal röntgende görünüyor.
+
+**Uygulanınca doğrulama:**
+
+1. Dört planın kilit karelerini önizleme olarak render et ve tur 10 ile karşılaştır. Kareler (`KEYS`): ortam 15,9;
+   fener 34,0 ve 34,35; cevap 42,5; son 72,6, 75,7, 77,5 ve 79,8 sn.
+2. Tam render, birleştirme ve qa.
+3. Son kare ile ilk karenin ekranda ve LED'lerde de eşleştiğine bak.
+4. Onayın bip ile aynı karede geldiğine bak.
+
+**Tur 11 sonucu (2026-12-16).**
+
+- **Kod:** Yalnız `scene.py`.
+  - `t.lift = t.final - 66`.
+  - Ekran, yazılar, işaret ve LED anahtarları planlandığı gibi değişti.
+  - `KEYS["son"]`'da 75,7 → 75,9 sn: işaret 75,73'te tam yanıyor, 75,7 geçişin ortasına düşüyordu.
+- **Kilit kareler:** 6 kare (ortam 15,9; cevap 42,5; son 72,6, 75,9, 77,5, 79,8 sn).
+  - Fener atlandı: onda yalnız bulanık leke değişiyor.
+  - Tur 10 ile yan yana sorunsuz.
+- **Tam render:** 489 kare, toplam çalışma süresi 46 dk 19 sn.
+
+  | Plan | Süre |
+  |---|---|
+  | ortam | 2 dk 52 sn |
+  | fener | 7 dk 25 sn |
+  | cevap | 11 dk 44 sn |
+  | son | 23 dk 46 sn |
+
+  - Kare başına ortalama 5,2–6,2 sn.
+  - `npm run render`: 2397 kare, 79,90 sn, −14,3 LUFS, −2,0 dBTP.
+- **Denetimler:**
+  - qa `--layout`: 0 hata, aynı 5 uyarı, donma temiz.
+  - `npm run check` temiz, `npm test` 92/92.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur11/` (4 sayfa, SSIM kayıtları).
+  - Kanca (kare 0–183) tur 10 ile birebir aynı (PSNR sonsuz).
+  - Değişen kareler (SSIM < 0,995) yalnız şu aralıklarda: 15,40–16,43; 32,87–34,23; 40,00–44,07; 71,13–76,57;
+    77,93–79,87 sn.
+  - Onay: bip 75,48'de. Ekran 75,60'ta yeşile dönüyor, işaret 75,73'te tam. Bu, kancadaki aralıkla aynı: temas
+    3,87, işaret 4,03–4,13.
+  - Son kare ile ilk kare:
+    - ekranda "85,00 TL", LED'ler sönük, kart aynı yerde;
+    - son kare kapanış başlığının altında daha karanlık; tur 10'da da böyleydi.
+- **Video:** `~/Desktop/temassiz-kart-3d-tur11.mp4`.
+
+## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
+
+Soru: başlık, altyazı ve ses Remotion'da kalırken, Blender'da render edilmiş bir alt katman şema görünümünü aşar
+mı, maliyeti ne? Kapsam 0–6 sn; ayrı kompozisyon `temassiz-kart-3d` (orijinal `temassiz-kart` değişmedi, kareleri
+main'le SSIM 1,000000).
+
+- **Kurulum:** Blender 5.3.1 (`brew install --cask blender`), EEVEE, bpy betikleri doğrudan.
+  - `npm run blender -- fetch | smoke | <slug> <shot> [--frames a-b] [--preview] [--encode]` (`scripts/blender.mjs`).
+  - Betikler `blender/kit/` (v2'de `blender/lib/common.py`'nin yerini aldı) ve
+    `blender/temassiz-kart-3d/kanca.py`'de.
+  - Varlıklar `blender/assets.json`'da, md5'li. v1'de Poly Haven CC0 Warm Bar HDRI, Lacquered Cherry Wood, Croissant
+    ve Carved Wooden Plate vardı. v2'de yalnız Warm Bar kaldı.
+  - POS ve kart bpy ile kuruldu: markasız, EMVCo simgesi yok.
+- **Remotion:** yeni katman türü `footage` (`src/kit/scenes/footage/`).
+  - `@remotion/media` `<Video muted>` ile çiziliyor.
+  - `check`, video yoksa üreten komutu yazıp duruyor.
+  - Video `public/videos/<slug>/blender/` altında (gitignore'da) ve komutla yeniden üretiliyor.
+- **Sahne:**
+  - Sıcak ışıklı kafe tezgâhı, sığ alan derinliği.
+  - Kart yaklaşıyor; 3,4 sn'de temas: 4 yeşil ışık, yeşil onay ve `monitor-beep`.
+  - 4,5–6 sn röntgen dalışı: kart ve kasa saydamlaşıyor, bakır bobin ve akım halkası alan çizgileri görünüyor.
+  - Kare 180 tepeden bakıyor, `pos`'la `match` geçişi var.
+- **Eşleşme:** kare 180'de bobin merkezi 0,05 px, yarıçap %0,01 farkla oturuyor (sınır 15 px, %3).
+  - Zemin #111A38 ve kart içi #121C3F ekranda birebir çıkıyor. Khronos PBR Neutral koyu tonları kaydırdığı için
+    `common.shown()` bu düz yüzeylerde dönüşümün tersini alıyor.
+  - Son 8 karede anten ve bobin şemanın tonuna iniyor; çapraz geçişte parlama olmuyor.
+- **Süre:**
+
+  | İş | Süre |
+  |---|---|
+  | Blender tam kalite (1080×1920, 64 örnek, hareket bulanıklığı) | 4,3–6,5 sn/kare (en çok 12,3); 195 kare 18 dk |
+  | Önizleme (yarım çözünürlük, 16 örnek) | 0,5–3 sn/kare + ~4 sn kurulum |
+  | ffmpeg kodlama (parıltı + vinyet) | 15 sn |
+  | Remotion 6 sn / 8,5 sn | 13 sn / 16 sn |
+
+  Pilotta tam kalitede 409 kare render edildi (son 195'in 2,1 katı; üç düzeltme turu) ve ~40 önizleme karesi.
+- **72 sn tahmini (2.160 kare, bu Mac):**
+  - Yalnız render: 2,6–3,9 sa.
+  - Daha ağır sahnelerle (geniş plan, çok nesne, hacimsel ışık) 2–3 kat; aynı 2,1 kat tur payıyla 5,5–12 sa makine
+    süresi (gece işi).
+  - Baskın kalem modelleme, ışık ve animasyon işçiliği. Bu sahnenin nesneleri (terminal, kart, bobin, alan
+    çizgileri) videonun çoğunda yeniden kullanılabilir. Yeni gereken: antende akım, çipin uyanması, telefon şarjı
+    benzetmesi, final.
+- **qa** (`out/temassiz-kart-3d/qa-blender.md`, yeni kural yok):
+  - Footage qa'ya sahne raporu vermiyor. Özne, kenar, önemli öğe, siluet ve kamera 0–6 sn'de sessizce atlanıyor.
+  - Boş alan hep %0 çıkıyor.
+  - `say` ve `pointTo` Blender nesnelerine bağlanamıyor.
+  - `match` geçişi yanlış hata veriyor ("öğeler o anda ekranda değil").
+  - Yazının arkasındaki parlaklığı qa ölçmüyor. Elle ölçülünce iki sorun bulundu ve düzeltildi:
+    - başlık arkası luma 143'e çıkıyordu, HDRI döndürülünce 32–46'ya indi;
+    - yeşil onay ekranı altyazı bandına giriyordu, kamera temastan sonra ekrana eğildi.
+  - Öneri: Cryptomatte/nesne indeksi → görünen maske → SceneReport.
+- **Taslaklar** (geçici `say` sesi, yayına uygun değil):
+  - `out/temassiz-kart-3d/kanca.draft.mp4` (0–6 sn)
+  - `kanca-gecis.draft.mp4` (0–8,5 sn, geçiş dahil)
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html` ve `sheet.png`.
+- **Sıfır bağlamlı alt ajanın bulguları** (TCAS stil özetiyle; puansız):
+  - Yeni: nesneler tanınıyor, alan derinliği var, 0→4,5 sn'de bir olay var (dokunmadan önceki an → yeşil onay).
+  - Yeni, ama kusurlu:
+    - Kart düz tonlu ve haleli; "kendi ışığını yayıyor" gibi okunuyor, bu da "PİL YOK" ile çelişebilir.
+    - Sıcak amber ortam, turuncu başlığı ve kartı aynı renk ailesine çekiyor.
+    - Kapakta temassız işareti zayıf; ödeme reklamına benzeme riski var.
+    - Kartın altında bir blok ya da yansıma görünüyor.
+    - 4,5 sn'de gri altyazının kontrastı düşük.
+    - 5,8 sn'de başlık anten çizgileriyle iç içe.
+  - Eski: kapak bir slayt gibi, nesne yok. Tuş noktaları 1–5,8 sn boyunca altyazı ve "ŞEMA SADELEŞTİRİLDİ" notuyla
+    çakışıyor.
+- **Açık kalanlar (v1; v2'de kapandı):**
+  - 5,4–6,0 sn'de alan çizgileri 3. başlığın arkasından geçiyor (okunuyor ama sakin değil).
+  - Parıltı, mat turuncu kartın çevresinde de hafif bir hale bırakıyor (ffmpeg eşiği kanal başına).
+  - `metin.json` ve taslak ses orijinalden kopya.
+
+### Pilot v2: kanca iyileştirildi, stil kiti çıktı (2026-12-12, aynı dal, merge yok)
+
+- **Stil kiti:** `blender/kit/`. Sonraki sahneler buradan başlar; STYLE.md'de "3D görsel dil" bölümü var.
+  - `core.py`: altyapı. Render ayarları, anahtar kareler, basit gövdeler, Inter yazı, ekran uzayına yerleştirme,
+    `write_boxes`.
+  - `style.py`: palet, malzemeler (plastik, metal, seramik, taş, ekran, emisyon, akan çizgi), üç nokta ışık, kamera
+    ayarları, parıltı, vinyet.
+    - Kamera: kahraman 50 mm f/2.2, yaklaşma 55 mm f/4, şema 70 mm f/8.
+    - Parıltı yalnız emisyon geçişine uygulanan bloom.
+    - Vinyet kare biçimli; ffmpeg'de bundan başka işlem yok.
+- **Kanca:**
+  - Kart koyu, hafif parlak plastik; ince dalga desenli, emisyonsuz ve halesiz.
+  - Ortam soğuk. Turuncu yalnız başlıkta ve antende.
+  - Kruvasan yerine koyu, mat bir fincan var. Ampuller ekran uzayında, başlık bandının dışına yerleştirildi.
+  - "Kartın altındaki blok", terminal gövdesinin parlak yansımasıydı. Gövde saten yapıldı.
+  - Kart elde tutuluyormuş gibi geliyor: eğim, gürültüyle sallanma, dokunma, onaydan sonra hafifçe geri çekilme.
+  - Ekran markasız: "₺85,00 / Kartı yaklaştırın" (Inter), onaydan sonra onay işareti.
+  - Alan çizgileri akım halkasının kapalı halkaları; bobinden dışarı doğru akıyor. Kaynak: Simpson vd. 2001, NTRS
+    20010038494, denklem 24–25; spec'te `loop-field`.
+  - Pilotta 3. başlık 5,51 sn'de bitiyor (önceden 6,0); anten başlığın arkasına girmiyor.
+- **Sistem:**
+  - Kanca başlıkları ekrandayken altyazı gizli. Başlığın altında başlamış bir cümle de gösterilmiyor
+    (`captionHidden`, üç videoda geçerli).
+  - qa'da footage özne ve kenar kontrollerine bağlandı (Blender kutuları).
+  - Yeni "Yazı zemini" kontrolü var (başlık ve altyazı arkası ≥ 3:1).
+  - Ayrıntı: `out/temassiz-kart-3d/qa-blender.md`.
+- **qa ilk çalıştırmada iki gerçek sorun buldu:**
+  - 4,27–4,80 sn'de 3. başlığın arkası 2,1:1'di. Kenar ışığı tezgâhı yalıyordu; artık tezgâha düşmüyor (light
+    linking).
+  - Ekran kenarda kırpılıyordu; özne dalışın başında kart ve bobine geçti.
+  - Son durum: 1 hata (bilinen yanlış `match` hatası), 0 uyarı.
+  - Üç 2D videonun 0–8 sn'sinde yazı zemini temiz.
+- **Alt üçte bir:** ortalama Y değeri v1'de ~30, v2'de ~51–56 (16–235 ölçeğinde, kodlanmış videoda).
+- **Süre:**
+  - İlk v2 render'ı: 864 sn (4,42 sn/kare).
+  - Kenar ışığı düzeltmesinden sonraki tam render: 1.275 sn (6,53 sn/kare). Bellek sıkışıktı, başka bir oturum
+    whisper çalıştırıyordu.
+  - Kısmi render (145–194): 163 sn.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html`, üç sıra (eski / v1 / v2).
+- **Taslaklar:** `out/temassiz-kart-3d/kanca.draft.mp4`, `kanca-gecis.draft.mp4` (geçici `say` sesi).
+- **Sıfır bağlamlı alt ajan (aynı ölçütler, üç sıra, puansız), v2 için söyledikleri:**
+  - Kart gerçek bir kart gibi okunuyor: mat koyu yüzey, ince desen, kendi ışığı yok. Ekranın içeriği var.
+  - Işık soğuk. Kenar ışığı, masada gölge ve kartın altında temas gölgesi var.
+  - Kart, okuyucu ve zemin üçü de koyu:
+    - 4,5 sn'de kart okuyucunun üstünde neredeyse kayboluyor;
+    - kapakta kartın zeminle kontrastı düşük, göz karttan önce bulanık tutara gidebilir.
+  - Ekrandaki tutar 0, 1 ve 3 sn karelerinde bulanık; ₺ "$" gibi, 85 "55" gibi okunabiliyor.
+    - Elle bakıldı: tutar netlik ekrana geçtiğinde (~1,7–1,9 sn, kare 50–58) net, ₺ ayrı okunuyor.
+    - Kapakta ve kart netken bulanık.
+  - 5,8 sn'de çip neredeyse siyah.
+  - v1 ve v2 ortak: 5,8 sn'de kartın içinde görünen camgöbeği sarmal (okuyucunun bobini, tepeden kartın içinden
+    görülüyor) etiketsiz. Kartın ikinci anteni gibi okunabilir; eski şemada da aynı.
+  - Markaya benzerlik görmedi. "ÖLÇEKLİ DEĞİL" notu yalnız eskide var (v1/v2'de 6,0 sn'den sonra başlıyor).
+- **Açık kalanlar (v2):** yukarıdaki kart/okuyucu kontrastı, tutarın kısa netliği, koyu çip, bobinin etiketi;
+  footage'ın görünen maskesi (öneri). Sıradaki sahnelere geçmeden kullanıcı karar verir.
+
+### Pilot v3: açık kart, sıcak arka plan, sade alan çizgileri (2026-12-13, aynı dal, merge yok)
+
+- **Çalışma şekli (kalıcı kural):** düzeltme turunda yalnız 5 kilit kare (0; 1,8; 3,4; 4,5; 5,8 sn) render edilir ve
+  karşılaştırma sayfasında gösterilir. Kareler tamam olunca tam render bir kez alınır. Kural
+  `blender/kit/README.md`'de ve SKILL.md'de (e) bölümünün sonu).
+  - `npm run blender -- <slug> <shot> --keys`: kilit kare klibi ve `<shot>.keys.json` işareti; işaret varken
+    `npm run render` durur.
+  - `scripts/compare-versions.mjs`: sürümler satır satır, `index.html` ve `sheet.png`.
+  - v3'te 4 kilit kare turu yapıldı (her biri ~30–60 sn); tam render bir kez: 217 kare 984 sn (4,52 sn/kare).
+- **Kanca:**
+  - Kart inci beyazı (#E4E1DA); koyu terminalin üstünde karenin en açık nesnesi.
+  - Temas gölgesi (`contact_shadow`): kart yaklaştıkça koyulaşan, terminalin üstüne kırpılan yumuşak leke; dalışta
+    söner.
+  - Ekran "85,00 TL". Odak önce kartta, temasta ekrana kayıyor; onay işareti keskin.
+  - Çip daha açık altın; yalnız çipe bağlı, kare kare aynasal noktaya konan küçük bir ışık (`kicker` + `aim`) 5,8
+    sn'de bile siyah görünmesini engelliyor.
+  - Tek etiket "OKUYUCUNUN BOBİNİ" (5,61–6,81 sn); sonraki 2D "BOBİN" 7,61'de, çakışmıyor. Kart saydamlaşırken
+    tezgâhtan 12 mm yukarıda duruyor; bobin altta ayrı derinlikte.
+  - Arka planda bulanık sıcak masa lambası (`table_lamp`, ışığı yalnız tezgâh ve fincana düşüyor). v2'nin ampulleri
+    hiç görünmüyordu: ışınla konmuşlardı ve tezgâhın altında kalmışlardı.
+  - Alan çizgileri 8 (2 halka × 4 yön), daha ince ve yavaş akışlı.
+  - Dalıştan sonraki son kare üç çeyrek açıdan: halkalar bobinin bir yanından çıkıp öbür yanına dönüyor. Vinç
+    ancak ondan sonra tepeye dönüyor. Bu yüzden `match` geçişi 6,0'dan **6,67 sn'ye** kaydı (Blender klibi 7,2 sn).
+    Eşleşme `boxes.json`'la doğrulandı: merkez farkı 0 px, yarıçap farkı ±%0,01.
+- **Sistem:**
+  - `scripts/compare.mjs` (SSIM aracı) yanlışlıkla üstüne yazılmıştı. Geri getirildi, sayfa betiği ayrı dosyada.
+  - STYLE.md "3D görsel dil": soğuk ön plan, sıcak arka plan, açık renk özne, temas gölgesi.
+- **qa (0–8 sn):** 1 hata (bilinen yanlış `match` hatası, 6,67 sn), 0 uyarı. Yazı zemini temiz. `npm test` 71/71,
+  `npm run check` temiz. Ayrıntı: `out/temassiz-kart-3d/qa-blender.md`.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html`, dört sıra (eski / v1 / v2 / v3), kilit
+  kareler.
+- **Taslaklar:** `kanca.draft.mp4` (6 sn), `kanca-gecis.draft.mp4` (8,5 sn), masaüstünde
+  `temassiz-kart-3d-kanca-v3.draft.mp4` ve `…-gecis-v3.draft.mp4` (geçici `say` sesi).
+- **Sıfır bağlamlı alt ajan (aynı 4 ölçüt, dört sıra, 20 kare, puansız), v3 için söyledikleri:**
+  - Beyaz kart karenin en açık nesnesi, kapakta ve 1,8 sn'de hemen tanınıyor. Kapakta "PİL YOK" görüntüyle
+    hemen eşleşiyor.
+  - Sıcak lamba arka planı ön plandan ayırıyor. 1,8 sn'de kartın gölgesi görülüyor. 4,5 sn'de yeşil ekran ışığı
+    terminale ve kartın altına yansıyor.
+  - 5,8 sn'de şema öğeleri gerçek sahnenin içinde; ortam korunuyor (v1/v2'de düz laciverde sert kopuş vardı).
+  - Kusurlar:
+    - 0 ve 1,8 sn'de terminalin üstünde, halkadan geçen ince düz bir çizgi. Doğrulandı: gölge düzleminin dithered
+      saydamlığı çiziyordu. Kitte düzeltildi (`BLENDED`, gölge düşürmüyor), deneme render'ında çizgi ve kumlanma
+      gidiyor. **Render edilmiş v3 klibinde ve taslaklarda hâlâ var** (tek tam render kuralı; 0–155 kareleri
+      yeniden render edilirse gider).
+    - Kapakta gölgeyi görmedi; "kartın havada mı olduğu belli değil, gölge ancak 1,8 sn'de geliyor".
+    - 3,4 ve 4,5 sn'de bulanık çip turuncu bir ışık lekesi gibi; kartın kendi ışığı varmış izlenimi verebilir.
+    - 5,8 sn'de etiket hiçbir öğeye bağlı değil, bobin soluk gri halkalar gibi; kartın altındaki lacivert yüzeyin
+      (röntgendeki terminal) ne olduğu anlaşılmıyor; sağdaki büyük halka sağ kenara değiyor.
+    - Ekrandaki yazı üç karede bulanık (tasarım gereği: temasa kadar kart net); "85,00 TL" seçiliyor.
+  - Dört sürümde ortak: başlıkta İ'nin noktası üst satırdaki harfe değiyor ("PİL" / "TEMASSIZ", "VERİYOR" /
+    "OKUYUCUYA"). Kapakta kartın alt köşesi terminalin üst ucuyla aynı hizada. Markaya benzerlik yok.
+- **Açık kalanlar (v3):** render'daki çizgi (yeniden render), kapakta daha belirgin gölge, temas anında çipin
+  parlaması, 5,8 sn'de etiketin bobine bağlanması (footage'a `pointTo` yok) ve röntgendeki terminal yüzeyi, başlık
+  satır arası (2D kit, bütün videolar).
+
+### Pilot v4: kit düzeltmeleri (2026-12-13, aynı dal, merge yok)
+
+Yalnız 5 kilit kare render edildi (iki tur, 37 sn ve 33 sn; kare başına 3,7–4,6 sn). Tam render yok; kanca klibi
+kilit kare klibi (`kanca.keys.json` işareti duruyor).
+
+- **Alan çizgileri (dipol):**
+  - Sekiz iç içe çizgi, tek düzlemde (eksenden geçen, üç çeyrek kameraya bakan), dördü bir yanda.
+  - Her biri bobinin ortasındaki boşluktan çıkıyor, kendi yanına kıvrılıyor, bobinin dışından (23–52 mm; bobin
+    18 mm) iniyor ve altından dönüyor.
+  - Fizik notu: bunlar bobinin kendi çizgileri değil, bobinin merkezindeki küçük bir halkanın (R 6,2 mm) çizgileri,
+    yani dipol yaklaşıklığı. Bobinin (R 16,2 mm) kendi çizgileri kadraja sığınca telin çevresinde halka gibi
+    okunuyor. Eksenin çevresine dağıtılınca da kartın çevresinde yörünge gibi görünüyor (v3).
+  - Kamera kalkarken bobin kadrajdan çıkıyordu; RISE+9'a bir ara anahtar eklendi. Bobin 147. kareden sonra hiç
+    kadraj dışına çıkmıyor.
+- **Etiket kılavuzu:**
+  - `write_boxes` her kare için nesnenin ekrandaki dış çizgisini (`drawn`, dışbükey zarf) ve gizli nesneleri
+    (`hidden`) yazıyor.
+  - footage, spec'teki `elements`'i qa'ya `SceneElement` olarak veriyor; etiketin `pointTo`'su ("kanca3d.coil")
+    kılavuzu bobinin çizgisine bağlıyor.
+  - Kutular artık `VideoFromSpec`'te yükleniyor (`useLoadFootageBoxes`). Footage içinde yüklenince kılavuz yeniden
+    çizilmiyordu.
+  - qa kılavuzu 2D'deki gibi ölçüyor: hedef ekranda, uç çizgiye 3 px içinde, yazıyı kesmiyor.
+  - Kılavuz 5,71–6,06 sn'de uzuyor. 5,8 sn kilit karesi onu yarı yolda yakalıyor; 6,07 sn'de bobinin kenarında
+    noktayla bitiyor (`karsilastirma/v4/kilavuz-5.8-6.07.png`).
+- **Kapakta temas gölgesi:**
+  - Terminalin üstünde açık gri okuma pedi var (`devicePad`); koyu gövdede gölge görünmüyordu.
+  - `contact_shadow` `lean`: gölge kartın yüksekliğiyle kameraya doğru kayıyor. Kapakta kartın önünde, pedin üstünde
+    koyu bir bant oluyor.
+- **Çip:** odak kartta, çipe bağlı (alan derinliği birkaç mm, çip kartın ortasından 22 mm uzakta). Odak ekrandayken
+  `kicker` kısılıyor. 3,4 sn'de çip keskin altın, 4,5 sn'de küçük ve soluk altın; turuncu leke yok.
+- **Başlık satır arası (bütün videolar):**
+  - STYLE.md "Tipografi": alt satırın en yüksek işareti (İ noktası, Ö/Ü noktaları, Ğ, Â) ile üst satırın en alt
+    mürekkebi (Ç/Ş çengeli) arasında en az 8 px. Aralık harflerden bağımsız aynı.
+  - `HookTitle.titleGap`: alt satır boyundan, Inter metrikleriyle (wght 800 İ üstü 0,956; wght 600 çengel −0,206).
+    Pay 10 px (8 + yuvarlama).
+  - Ölçülen boşluk (önce → sonra, px): ekg 0→10, 3→19, 16→33; gps 23→39, 2→19, 1→20; gps-pilot 4→19, 2→19, 1→19;
+    sablon 11→29, 10→28, 8→23; temassiz-kart ve -3d 1→20, 27→46, 5→20.
+  - 2D regresyon: başlık karelerinde yalnız alt satır 13–15 px aşağıda (SSIM 0,973–0,988). Kavram kartları
+    birebir aynı. Sayfa: `out/baslik-aralik/index.html`.
+- **qa:**
+  - temassiz-kart-3d 0–8 sn: 1 hata, 0 uyarı. Kılavuz ve önemli öğe kontrolleri temiz; en küçük özne %23.
+  - Kalan hata `match` kanca3d → pos (6,67 sn). Asıl sebep: `pos` 6,667'de opaklık 0 ve rapor vermiyor. Footage
+    öğeleri artık raporlanıyor. Geçiş daha fazla geliştirilmeyecek, yeni sahnede kullanılmıyor.
+  - 2D, 0–7 sn: ekg, gps, temassiz-kart temiz. gps-pilot (6,40 sn altyazı zemini; earth kenar uyarısı) ve sablon
+    (boş alan %92, kapak %41) bulguları başlık değişikliğinden önce de birebir aynı.
+  - `npm test` 72/72, `tsc` temiz.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma/index.html`, beş sıra (eski / v1 / v2 / v3 / v4).
+- **Sıfır bağlamlı alt ajan** (`karsilastirma/alt-ajan-v4.md`, aynı 4 ölçüt), v4 için söyledikleri:
+  - Ped okuma bölgesini ayrı bir nesne yapıyor. 1,8 sn'de kartın pede düşen gölgesi görünüyor. v3'teki çizgi yok.
+  - Alan çizgileri "manyetik alanın bilinen çizimine benziyor". Ama yanlara yassı yayılıyorlar, kartın içinden geçip
+    geçmedikleri seçilmiyor ve "alan" dediren bir yazı yok.
+  - Başlık satırları ayrık; İ noktaları üst satıra değmiyor.
+  - Kusurlar:
+    - 5,8 sn'de kılavuz boşlukta bitiyor (çizilirken yakalanmış; yukarıda).
+    - Bobinin altında terminal gövdesi seçilmiyor, 5,8 sn'de terminal özelliksiz lacivert bir levha. "Okuyucunun
+      bobini" kart sanılabilir.
+    - Kapakta (v1–v4) kartın alt köşesi LED sırasına teğet; havada mı, yaslı mı belirsiz.
+    - 4,5 sn'de kart bulanık ve pedin üst kenarını ~100 px aşıyor.
+    - 5,8 sn'de fincan v3'tekinden net (alan derinliği az) ve üst kenarda kesik.
+  - Markaya benzerlik yok.
+- **Açık kalanlar (v4):** kapakta kart–LED teğetliği; röntgende terminal gövdesi (alan sahnesinde bobinin okuyucuya
+  ait olduğu görünmeli); alan çizgilerinin kartın içinden geçtiğinin okunması; 3D etiket stili (alan sahnesinde
+  yeni stil). Kanca bir sonraki tam render'a kadar kilit kare klibiyle duruyor.
+
+### Pilot v5: alan sahnesi (2026-12-14, aynı dal, merge yok)
+
+0–29,25 sn tamamen 3D: dört Blender klibi (kanca 0–6,10, alan 6,10–24,00, sarj 24,00–26,90, cip 26,90–29,25), ses
+VoxCPM2 ×1,08 (2D videonun sesi, `timing.json` kopya). 2D şemaya kesme yok.
+
+- **Sahne kodu:** `blender/temassiz-kart-3d/scene.py` bütün sahneyi kuruyor; `kanca.py`, `alan.py`, `sarj.py`,
+  `cip.py` yalnız `scene.shoot("<plan>")` çağırıyor. Zamanlar sesten okunuyor (`blender/kit/timing.py`, `Voice`:
+  cümle başı/sonu, kelime). Sesin süresi değişirse kareler kendiliğinden kayıyor.
+- **Görüntü:**
+  - Röntgende terminal hayalet kabuk (saydam, kenarı açık), altında yeşil devre kartı, okuyucu çipi, bobinin
+    bacakları ve ekran izleri. Bobin camgöbeği yanıyor; okuyucunun parçası olduğu görülüyor.
+  - Alan çizgileri tek düzlemde, düzlem her karede kameraya dönük (`face_camera`); yan bakışta da kenardan
+    görünmüyor. Akış yönü 12,3 sn'den sonra her 15 karede bir dönüyor ("ÇOK YAVAŞLATILDI").
+  - Kart bobinin 6 mm üstüne iniyor; yan planda çizgiler kartı deliyor (delme noktaları parlıyor), kartın anteninde
+    akım akıyor (turuncu, yönü alanla birlikte dönüyor).
+  - Kablosuz şarj: markasız telefon, kumaş ped, pedin bobini aynı alanı yayıyor, telefonun bobininde akım, ekranda
+    düz bir pil simgesi doluyor. Ped okuyucu kameralarının hiç görmediği yerde (sağ arka); D planından aynı bobin
+    konumuna kesiliyor.
+  - Çip: yakın plan, uyanınca ısınan bir ışık.
+- **Kit:** açık tüp (`tube(closed=False)`), `line_material` (büyüme, akış izi, süpürme), `flow` (yön dönüşü),
+  `ghost`, `face_camera`; `write_boxes` çizgi gibi nesnelerde (`Lines`) çizgilerin kendisini `drawn` yazıyor.
+  `scripts/blender.mjs` ilk kare numarasından kodluyor (kesik planlar 0'dan başlamıyor). footage katmanında `start`
+  (klibin ilk karesinin göründüğü sn); `check` klibin `boxes.json`'ının aynı kareden başladığını doğruluyor.
+- **Ekrandaki yazılar (kural, STYLE "3D görsel dil"):** footage üstünde aynı anda tek yazı; etiket en az 1,5 sn;
+  iki yazı arasında en az 0,2 sn; not, nitelediği etiketten en geç 1 sn sonra. `src/spec/film-text.ts`
+  (`filmTextFindings`) bunu `check`'te denetliyor. Notlar Inter olabiliyor (`note.font`).
+  - Sıra: OKUYUCUNUN BOBİNİ 7,25 → ALAN 10,12 → not ALAN ÇİZGİLERİ SADELEŞTİRİLDİ 11,82 → SANİYEDE MİLYONLARCA
+    KEZ 13,42 → not ÇOK YAVAŞLATILDI 15,15 → KARTIN HALKALARI 17,17 → ELEKTRİK AKIYOR 22,21 → KABLOSUZ ŞARJ 24,72 →
+    ÇİP UYANIYOR 27,26.
+  - Yerler klibin `boxes.json`'ından okundu; şarjda etiket telefonun altında (üstten kılavuz pil simgesini kesiyordu).
+- **Kilit kare turu 1** (iç kontrol, sayfaya girmedi): A planı uzaktı, fincan ve lamba üst bantta parlıyordu, ped
+  ve alanı A ile D'nin tepesinde görünüyordu, B'de dış çizgiler sağdan kesikti. Düzeltme: ped sağ arkaya taşındı,
+  lamba röntgende 3,5 → 0,7 kısılıyor, A ve B daha yüksekten, B biraz uzaktan; çip planı f/9 (çizgiler leke
+  olmasın), pedin ışığı etiketin ucundan sağ kenara.
+- **Tur 1** (sayfada, alt ajan `karsilastirma-alan/alt-ajan-tur1.md`):
+  - Ajan 3D'nin mekanizmayı eskiden çok daha açık gösterdiğini yazdı: 8,6 sn okuyucunun içi, 16,5 sn kartın
+    halkaları, 23,0 sn çizgiler kartın içinden geçip kapanıyor.
+  - Kusurlar:
+    - kartın üstünde dalgalı, kumaş gibi doku ve ortasından geçen açık bir şerit (baskı deseni ve parlak kaplamada
+      bir ışığın yansıması);
+    - B'de kenarda yalnız onay işaretinin kolu, başıboş beyaz bir çubuk;
+    - şarjda üst %40 boş, telefon tanınmıyor, pil simgesi bobinin üstünde, anlamsız beyaz nokta (pedin ışığı);
+    - çip kremleşmiş, önündeki alan çizgileri leke gibi.
+  - Bilerek bırakılanlar:
+    - 5,0 sn bulanık: dalışın ilk karesi, hareket bulanıklığı (enstantane 0,35).
+    - Kart A–B'de kalkıyor, onay ve LED'ler yanık kalıyor: planda bobinin okuyucuya ait olduğu böyle görülüyor;
+      gerçek terminal de onayı birkaç saniye tutuyor.
+    - ÇOK YAVAŞLATILDI, "Kartının içinde" söylenirken ekranda: etiketten sonra gelmesi ve aynı anda tek yazı kuralı
+      bunu gerektiriyor.
+  - **Hata (benim):** sarj karesini tek başına yeniden çekerken `npm run stills` çıkış klasörünü boşalttı, tur1'in
+    13 bileşik karesi silindi. Ajan o karelerde yazıları göremedi. Kareler sonra 14'ü birlikte yeniden çekildi;
+    `stills` hep bütün kare listesiyle çağrılmalı.
+- **Tur 2 düzeltmeleri:**
+  - Röntgende kartın deseni ve kaplaması kalkıyor (düz, mat; `plastic` karışımı artık "lines" adlı).
+  - B'de onay işareti 2,0 → 0,5'e kısılıyor.
+  - C planı 3 cm uzaktan.
+  - Şarj planı 44°'den çekiliyor; pil simgesi ekranın üstüne, telefona kamera deliği eklendi, pedin ışığı kaldırıldı.
+  - Çip altın renginde parlıyor (#FFC47A, 1,4/0,7); çip planında alan çizgileri 0,3'e kısılıyor.
+  - Şarj etiketi 1300'de.
+- **Tur 2** (alt ajan `alt-ajan-tur2.md`, bu kez bütün bileşik kareler yerinde):
+  - Zincirin her adımı ayrı görüntüde: okuyucunun bobini (kartsız), alan, kartın halkaları, akım, şarj, çip. Renkler
+    tutarlı (alanı yayan camgöbeği, alan turuncu). 8,6 sn'den sonra her karede 2 yazı (etiket ya da not + altyazı),
+    etiketler doğru nesnede. Eskide kare başına 5'e kadar yazı, üç etiketin kılavuzu yok.
+  - Kusurlar:
+    - onay ve 4 yeşil LED, onaydan önceki adımlar anlatılırken yanık;
+    - B–C'de kesik onay işareti kenarda beyaz bir çubuk;
+    - çipte yazılar açık renkli kartın üstünde;
+    - "KABLOSUZ ŞARJ" altyazıyla tek blok gibi okunuyor;
+    - "ALAN" kelimeden önce geliyor.
+  - "ALAN" bırakıldı: kelime 11,42'de söyleniyor, etiket 11,62'ye kadar ekranda; ajan bunu altyazı sayfasından
+    çıkarmış.
+- **Tur 3 düzeltmeleri:**
+  - Alan kesmesinde (6,10 sn) onay işareti ve LED'ler sönüyor: buradan sonrası okumanın yavaşlatılmış anlatımı,
+    onaydan önce. Kancanın röntgeninde onay duruyor.
+  - Çip planında kart 0,35 → 0,2 saydamlıkta.
+  - Şarj etiketi solda, 1250'de; kılavuzu bobine dik iniyor.
+- **Tur 3** (alt ajan `alt-ajan-tur3.md`):
+  - Ajanın gördükleri: nesne zinciri tanınıyor, kare başına tek etiket ve altyazı, kılavuzlar doğru nesnede.
+  - Kusurlar:
+    - kartın üstünden kareye paralel açık bir şerit geçiyor (16,5 / 19,0 sn), çipte bütün kareyi kesen bir ek yeri;
+    - 5,0 sn bulanık;
+    - 5,9 sn'de LED'ler kartın içindeymiş gibi;
+    - kesmede durum sıfırlanıyor;
+    - şarj etiketinin kılavuzu ~25 px;
+    - çipin altında camgöbeği lekeler;
+    - 23,0 sn'de üst çeyrek boş.
+  - Tam render bu turdan sonra başlamıştı (kanca 110/183 karede). Şerit render hatası olduğu için durdurdum.
+- **Şeridin nedeni** (`alan.blend` üstünde tek kare denemelerle):
+  - Şerit ham Blender karesinde de var. Işıklar, gölgeler, ray tracing, fast GI, alan derinliği, bloom ve hareket
+    bulanıklığı tek tek kapatıldı; hiçbiri gidermedi.
+  - Yalnız yarı saydam kart ile altındaki devre kartı birlikteyken çıkıyor. Kart opak olunca yok. Devre kartını 5 mm
+    indirince şerit kayıyor, kenarları derinlikle basamaklanıyor.
+  - Neden: EEVEE'nin titreşimli (dithered) saydamlığı. Kartın malzemesi BLENDED olunca şerit de ek yeri de tamamen
+    gidiyor.
+  - Tur 1'de bunu "parlak kaplamada bir ışığın yansıması" diye yazmıştım; yanlıştı. Kaplamayı kaldırmak şeridi
+    gidermemişti.
+  - Devre kartındaki ince yatay çizginin kaynağı ayrı: okuma plakası (`readerPad`) ile kabuğun üstü arasında 0,3 mm
+    var ve ikisi de saydam.
+- **Tur 4 düzeltmeleri:**
+  - Kart röntgende (dalış + 6 kareden sonra) BLENDED. Kancanın opak kartı dithered kalıyor: BLENDED derinlik
+    yazmıyor, odak dışı kenarı uzak arka plana göre bulanırdı. Geçiş bir `frame_change_pre` işleyicisiyle yapılıyor.
+  - Okuma plakası röntgenden çıkıyor.
+  - LED'ler dalışta sönüyor (dalış + 18). Onayı ekrandaki tik gösteriyor.
+  - Çip planında alan çizgileri düz, sönük bir ışık (işaretler yok). Delme noktaları sönüyor.
+  - Şarj etiketi 1310'da; kılavuzu artık görünüyor.
+  - Bırakılanlar:
+    - 5,0 sn bulanıklığı (dalışın ilk karesi);
+    - kesmedeki sıfırlanma (yavaşlatılmış okuma anlatılıyor);
+    - 23,0 sn'deki üst boşluk ("ELEKTRİK AKIYOR" orada duruyor).
+- **Tur 4** (alt ajan `alt-ajan-tur4.md`):
+  - Şerit ve ek yeri artık yok; ajan onlardan söz etmiyor.
+  - Kusurlar:
+    - 3,9 sn'de LED yeşil, ekran hâlâ "Kartı yaklaştırın";
+    - 5,0 sn bulanık;
+    - "Kartının içinde" anında okuyucunun bobini kartın üstündeymiş gibi;
+    - 19,0 sn'de gri "var." okunmuyor;
+    - 23,0 sn'de üst boşluk;
+    - şarj etiketi 1310'da altyazıyla iki satırlık tek blok gibi (tur 2'deki sorun; 1310 benim gerilemem).
+- **Tur 5 düzeltmeleri:**
+  - Okuyucunun bobini kart üstteyken (C) 0,8 → 0,3 parlıyor; yan bakışta yeniden 0,8.
+  - Kart C–D'de 0,35 → 0,25 saydamlıkta.
+  - C kamerası kartın 8 mm önüne bakıyor; kart biraz yukarıda.
+  - Şarj etiketi bobinin sağ üstünde (640, sağa dayalı): altyazıdan uzak, kılavuzu pil simgesini kesmiyor.
+  - "var." bırakıldı: kartın üstünde değil, koyu zeminde. Söylenmemiş kelimenin gri olması altyazının tasarımı,
+    bütün videolarda aynı. LED'ler okuma sırasında ekrandan önce yanıyor; gerçek terminal de öyle.
+- **Tur 5** (alt ajan `alt-ajan-tur5.md`):
+  - Ajanın gördükleri: bütün etiket çizgileri doğru parçayı gösteriyor ("KABLOSUZ ŞARJ" telefonun bobinini); anlatı
+    bölümünde kare başına 2 yazı. Render hatası anılmıyor.
+  - Kalanlar: 3,9 ve 5,0 sn'de net nesne yok (temas ve dalışın hareketi); 19,0 sn'de "var."ın "r."si terminalin
+    parlak kenarında; 23,0 sn'de üst boşluk; kart düz beyaz (marka ve temassız simgesi kuralı).
+  - Hepsi bilerek bırakıldı; tam render bu turla alındı.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-alan/index.html` (eski 2D / 3D tur 1–5, 14 kare).
+- **Tam render** (2026-12-14, 0–29,25 sn, tek sefer): dört Blender planı, `npm run render`, `npm run qa -- …
+  --layout --from 0 --to 29.25`, sırayla, her adımdan önce bellek %45 boşalana kadar bekleyerek. Kayıtlar
+  `out/temassiz-kart-3d/tam/`.
+  - Blender: kanca 183 kare 1.129 sn (6,15 sn/kare), alan 537 kare 3.498 sn (6,5), şarj 87 kare 588 sn (6,73),
+    çip 71 kare 534 sn (7,5). Toplam 878 kare ≈ 96 dk.
+  - `npm run render` ilk denemede düştü: kilit kare işaretini denetleyen satır (`scripts/render.mjs`, bu dalda benim
+    yazdığım) `loadSpec(slug).layers` okuyordu, `loadSpec` `{file, json, spec}` döndürüyor. `.spec.layers` olarak
+    düzeltildi; bu satır ilk kez tam render'da çalıştı. Yeniden denemede Remotion 47 sn.
+  - Çıktı `out/temassiz-kart-3d.mp4`: 1080×1920, 30 fps, 878 kare, 29,27 sn; ses −14,1 LUFS, tepe −2,0 dBTP.
+  - **qa: 4 hata, 4 uyarı** (`out/temassiz-kart-3d/qa.json`, `tam/qa.log`):
+    - Yazı zemini 27,20–29,23 sn: çip planında altyazı flu camgöbeği alan çizgilerinin üstünde, karşıtlık 1,9:1
+      (en az 3:1). Gerçek kusur; kilit karelerde ne ben ne alt ajan gördü.
+    - Özne boyu: alan 6,40–15,47 sn %15, alan 20,27–24,53 sn %22, çip 26,93–29,50 sn %16 (en az %35). qa özne
+      kutusunun yüksekliğini kare yüksekliğine oranlıyor; bobin, alan ve çip yatay, geniş nesneler, dikey karede
+      alçak kalıyorlar. Kural ile 3D kadraj arasında karar kullanıcının.
+    - Kenar (uyarı): alan 6,13–9,87 sn devre kartı, şarj 24,00–26,67 sn altlık kenarda kesik (orta plan).
+    - Bağlam (uyarı): 6,75 ve 15,47 sn "iç…" cümlelerine bağlı öğe yok. Footage öğeleri `say` taşıyamıyor
+      (`footageElements` hep `say: []`); şema değişikliği gerekir.
+  - **Süreç açığı (benim):** qa'yı kilit kare turlarında çalıştırmadım. Özne ölçüsü render'dan değil `boxes.json`'dan
+    geliyor, turlarda da yakalanabilirdi. Öneri: her kilit kare turunda `qa --layout` da çalışsın.
+
+### Pilot v6: altyazı gölgesi, 3D özne kuralı, tur 6 ve soru planı (2026-12-14, aynı dal, merge yok)
+
+- **Kullanıcının kararları:**
+  1. Çipteki altyazı için Blender yeniden render edilmedi. Sistem düzeyinde çözüldü: 3D katmanın üstündeki
+     altyazıya, zemin karşıtlığı 3:1'in altına düşünce yumuşak, koyu bir gölge bandı geliyor; qa bunu ölçüyor.
+  2. 3D'de özne, büyük kenarıyla ölçülüyor (yükseklik ya da genişlik, hangisi büyükse). 2D kuralı aynı kaldı;
+     STYLE.md'ye yazıldı.
+  - qa her kilit kare turunda çalışıyor (README, kit README, skill).
+- **Altyazı gölgesi** (commit `0f422d4`):
+  - `npm run blender` klibi kodlarken altyazı satırlarının zeminini ölçüyor (`<shot>.ground.json`, kare başına 40
+    px'lik sütunların p90 parlaklığı).
+  - `CaptionShade` bunu okuyup bandın koyuluğunu 3,3:1'e yetecek kadar seçiyor (0,25 sn tutma, 0,4 sn geçiş).
+  - qa gölgeyi de içeren yazısız kareyi ölçüyor ve gölgenin aralıklarını raporluyor.
+  - Yalnız Remotion yeniden çalıştı (46 sn). qa: 0 hata. Gölge 18,40–20,27 sn (en koyu %7) ve 26,40–29,23 sn
+    (%33); en küçük özne %38.
+- **Tur 6** (yalnız kilit kareler; sıradaki tam render'a kadar):
+  - Alan üç çekime bölündü: alan 6,10–15,40, **ortam** 15,40–16,47, **halka** 16,47–24,00.
+  - Ortam sıcak geniş plan: kafe, lamba, fincan, gerçek kart terminale iniyor, ekranda tutar ve "Kartı
+    yaklaştırın". Röntgenden sert kesmeyle girilip çıkılıyor; kesmenin anahtarları hareket bulanıklığı örneklerinin
+    arasına düşüyor.
+    - Bu kameradan lamba fincanın tam arkasına düşüyordu, abajur fincanın içindeymiş gibi görünüyordu. Fincan
+      yalnız bu planda terminalin sağ arkasına alındı.
+  - Halkada kamera kartın çevresinde dönüyor: −10° → 32°, sonra yan bakışa 75°.
+  - Röntgende terminalin dış hattı 1,0 yerine 2,2 parlaklıkta; yandan bakışta 0,45 yerine 0,6.
+  - Telefon:
+    - ekran yanıyor ve köşeleri yuvarlak; pil simgesi ekranın üstünde, daha sönük;
+    - ön kamera deliği, kulaklık yarığı, kameraya bakan yanda iki tuş;
+    - gövdenin altında, içinden görünen iki mercekli kamera çıkıntısı. Hepsi markasız.
+  - Notlar 30 yerine 40 px. İkisi de 0,8 sn ve ikincisi sıcak plandan önce bitiyor.
+  - Render: alan 4 kare 26,5 sn, ortam 1 kare 5,9 sn, halka 4 kare 21,7 sn, şarj 1 kare 7,7 sn, çip 1 kare 7 sn.
+  - **Hata (benim, `0f422d4`'te):** kilit kare klibinin kareleri 0'dan numaralanıyor. `ground.json`'un başlangıç
+    karesi bu yüzden çekimin ilk karesi yerine 0 yazılıyordu; `check` yakalardı. Başlangıç artık `boxes.json`'dan
+    okunuyor (`scripts/blender.mjs`).
+  - qa (`--layout`, 0–29,25): 0 hata, 4 bilinen uyarı (A ve şarjda kenar, iki "bağlam"). Gölge 17,07–18,67 sn
+    (%28: kart artık altyazının altına iniyor) ve 26,40–29,23 sn (%32); en küçük özne %38.
+  - Karşılaştırma: `out/temassiz-kart-3d/karsilastirma-tur6/index.html` (eski 2D / son tam render / tur 6, 17
+    kare).
+  - `public/` klipleri tur 6'nın kilit kare klipleri (kanca hariç), yani `npm run render` duruyor. Tam render'ın
+    klipleri `out/temassiz-kart-3d/tam/klipler/`'de.
+  - **Alt ajan** (`karsilastirma-tur6/alt-ajan-tur6.md`, 17 an, yeni ölçüt "plan çeşitliliği"):
+    - Yeni sürümde 9 ayrı kurulum var. Ortam sıcak ve tanınıyor; kare başına 1–3 yazı; etiket çizgileri doğru
+      parçaya gidiyor; notlar okunuyor ama karşıtlıkları etiketlerden düşük.
+    - Kalanlar:
+      - 8,6–14,9 sn aynı kadraj (alan B1/B2);
+      - f0501 ile f0570 aynı kuşbakışı görünüyor;
+      - f0150 baştan sona bulanık;
+      - f0117'de ışık yeşilken ekran hâlâ "Kartı yaklaştırın" diyor;
+      - f0477'de onaydan sonra ekran yine tutarı gösteriyor ("başa sarılmış gibi");
+      - f0477'de "Kartının içinde" geniş planda, kart küçük;
+      - f0690'da üst yarı boş, iki uç kesik, alan çizgilerinde boncuk gibi noktalar;
+      - f0768'de içinden görünen kamera çıkıntısı ile ön yüzdeki yarık ve delik bir arada; telefon ters yatıyor gibi;
+      - etiket ile altyazı aynı şeyi söylüyor (f0420, f0690, f0849). Bu eski sürümde de var.
+    - Tur 7 önerileri (kullanıcı onayı bekliyor):
+      - alan B'de kamera hareketi;
+      - halkada yörünge açısı daha geniş;
+      - şarjda kamera çıkıntısı yalnız alttan ya da yandan görünsün;
+      - f0690 yeniden kadrajlansın.
+- **Soru bölümü planı** (29,25–79,9 sn, render yok):
+  [`out/temassiz-kart-3d/soru-plan.md`](out/temassiz-kart-3d/soru-plan.md).
+  - 16 plan; sıcak ortama dört dönüş: fener, gerçek kart, ütü ve lamba, kafede onay.
+  - Alan şeridi 3D'nin üstünde bilgi grafiği olarak kalıyor. Doruk "kendi alanını dinliyor"daki odak kayması.
+  - Etiket zamanları film yazısı kurallarına göre denetlendi. Dört karar bekliyor.
+
+### Pilot v7: tur 7 ve soru bölümünün kilit kareleri (2026-12-14, aynı dal, merge yok)
+
+- **Kullanıcının kararları:**
+  - tur 7'nin dört önerisi onaylandı;
+  - benzetmeler gerçek ara planlarla; sıcak, gerçek ortama dönüş için kullanılıyor;
+  - şerit 3D'nin üstünde kalabilir, ama şerit ekrandayken 3D donmaz ve aynı anda tek yazı;
+  - bölüm onayla biter;
+  - 0–29,25 şimdi yeniden render edilmez; soru ve cevap kilit karelerle bitince 0–79,9 bir kez render edilir.
+- **Kit:**
+  - trace parçasına `label: false` eklendi: parça çiziliyor ve yanıyor, adını bir film etiketi veriyor
+    (`pointTo "<trace>.part:<metin>"`).
+  - `film-text`: görüntünün üstündeki şerit kendi parça yazısını yazarsa bulgu çıkar.
+  - qa kılavuz kuralı: kılavuz, adlandırdığı parçanın şeridine girebilir; başka bir şeridin üstünden geçemez.
+  - `npm test` 89/89, `tsc` ve `check` temiz.
+- **Spec** (`out/temassiz-kart-3d/spec3d.mjs` → `videos/temassiz-kart-3d/spec.json`):
+  - taslak 40,0 sn;
+  - "sinyal" şeridi (panel y 1050–1360) ve KARARMALAR etiketi şeride bağlı;
+  - MORS GİBİ, KART VAR MI? etiketleri ve ÇOK YAVAŞLATILDI notu.
+  - **Benim iki hatam (qa yakaladı):**
+    - Şeride `drift` yazmamıştım. Varsayılan 0,3°/sn bileşimin mutlak zamanıyla döndürüyordu; şerit 33 sn'de 10° eğikti.
+      2D'deki gibi `drift: {degPerSec: 0, px: 0}` yapıldı.
+    - Boşluklar yarım döngü ızgarasına oturmuyordu; düz kısım bazen 4 yarım döngüydü. qa'nın iki döngülük genlik
+      penceresine sığmıyordu. Artık ızgaraya oturuyorlar ve 5 yarım döngü (0,47 sn) sürüyorlar.
+- **Blender** (`scene.py`, yeni çekimler `soru.py`, `fener.py`, `kisma.py`, `okuma.py`):
+  - Boşlukları şeritten okuyor (`strip_gaps`). Alan, anten ve bobin kararıyor; çip dönüşte parlıyor.
+  - Fener: markasız, lathe gövde; cam ve huzme Mors sırasıyla yanıp sönüyor.
+    - İlk hâlinde tezgâh sıyırma açısında odayı yansıtıp soluk griye dönüyordu. Kamera yükseltildi, anahtar ve
+      dolgu ışığı kısıldı, HDRI fener penceresinde 0,08.
+  - Geniş kamera dönüşleri `swing` ile yörünge üstünde ara anahtarlarla kuruluyor. Yalnız iki uçta anahtarlanınca
+    kamera kirişten geçiyor ve özne kenara kayıyordu (alan 14,0 sn, halka 18,3 sn).
+  - Alan B2 bobinin sağına dönüyor. Solundaki az ≈ −19°, el ≈ 21°'de terminal camı kenar ışığını yansıtıp beyaz bir
+    levhaya dönüyordu.
+  - Pedin alanı yalnız şarj planında görünüyor; kısma kamerası köşesinde onu görüyordu.
+  - Okuma geri çekildi (kart şeridin üstünde, "medium"); soru'nun geri çekilmesi 0,42 m'ye uzadı.
+  - Kilit karelerde render 4–5 sn/kare.
+- **qa** (`--layout`, 0–40): 0 hata, tur 6'daki 4 bilinen uyarı. Gölge 16,00–18,67 sn (%4) ve 26,40–29,60 sn
+  (%32); en küçük özne %30.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur7/index.html`, 27 kare (eski 2D / tur 6 / tur 7).
+- **Alt ajan** (`karsilastirma-tur7/alt-ajan-tur7.md`, 27 an):
+  - Yeni sürümde en az 15 kurulum var; ekrandaki yazı hiçbir karede 2'yi geçmiyor; fener ve telefon benzetmeleri
+    gerçek nesneyle gösteriliyor.
+  - Bu turun işinden kalanlar (tur 8 önerileri, kullanıcı onayı bekliyor):
+    - "KART VAR MI?" okuyucunun sorusu olduğu hâlde kılavuzu kartın çipinde bitiyor (f0956–f0975);
+    - "KARARMALAR"ın kılavuzu düz bölümde değil, sivri bir tepede bitiyor (f1179). Etiket açık renkli saydam
+      kartın üstüne düştüğü için kontrastı düşük;
+    - iki boşluk arasında tek döngü kalınca şerit "düz, tek sivri tepe, düz" diye EKG'ye benziyor;
+    - fener yanınca parıltı camın dışına taşıyor, gövdenin ön yarısı krem görünüyor (f1020);
+    - şerit kartın alt kenarını (f0909–f0975, f1144–f1179) ve fenerin camını (f1030) örtüyor;
+    - saydam kart ve iki yana açılan alan çizgilerinin 3/4 görüntüsü 27 karenin 9'unda tekrar ediyor; soru ve okuma
+      bunlardan 5'i.
+  - Daha önceki planlardan kalanlar:
+    - f0150 baştan sona yumuşak;
+    - f0150'deki onaydan sonra f0477'de ekran yine tutarı gösteriyor;
+    - f0477'de "Kartının içinde" denirken kart küçük ve opak;
+    - f0732'de telefonun hangi yüzü yukarıda belirsiz (çıkıntı alçak açıda da ekrandaymış gibi okunuyor);
+    - f0177'de ekran sol kenarda kesik; alan çizgileri f0501, f0570, f0732–f0768'de kenarda kesik;
+    - f0549–f0570'te terminalin kenar çizgisi altyazının içinden geçiyor;
+    - okuyucunun bağlantı telleri kartın teli sanılabilir (f0501, f0549, f0909).
+- **Cevap planı** (40,0–79,9 sn, render yok, onay bekliyor):
+  [`out/temassiz-kart-3d/cevap-plan.md`](out/temassiz-kart-3d/cevap-plan.md).
+
+### Pilot v8: tur 8 ve cevap bölümünün kilit kareleri (2026-12-15, aynı dal, merge yok)
+
+- **Kullanıcının kararları:**
+  - tur 8'in beş önerisi onaylandı;
+  - cevap planı dört şartla onaylandı:
+    1. düğme yakın planda, basılıp bırakıldığı anlaşılır;
+    2. basınca okuyucunun alan çizgileri gözle görülür biçimde sönükleşir, şeritteki çukurların sahnede karşılığı var;
+    3. ütü ve lamba gerçek bir ara plan (sıcak ev, prize takılan ütü, bir an titreyen lamba, markasız);
+    4. doruk cümlesinde kamera okuyucuya döner.
+  - önceki planlardan kalan üç sorun bu turda düzeltilecek: 5,0 sn yumuşak; 15,9 sn'de ekran yine tutarı
+    gösteriyor; 24,4 sn'de telefonun yüzü belirsiz.
+  - kareler tamam olunca 0–79,9 bir kez render edilir, video masaüstüne kopyalanır.
+- **Kit:**
+  - `trace/swing.ts` `lowRuns`: bir düşüş parçasının kılavuz hedefi yalnız alçak kısımları (her biri ayrı çizgi),
+    aradaki döngüler değil. `model.ts` parçanın `drawn`'ını bununla veriyor; test eklendi.
+- **Spec** (`spec3d.mjs`):
+  - 0–79,9 sn, 21 klip.
+  - Kesmeler Python gibi yuvarlanıyor (yarımda çifte). JS `Math.round` soru kesmesini 877,5'te bir kare kaydırıyordu.
+  - Şerit: düşüşler arasında en az 3 döngü (`BETWEEN`). Gerçek kartta düşüşler yüzde birkaç; burada 0,35 ve
+    ÇUKURLAR ABARTILI notu var.
+  - Yeni etiketler cevap bölümünde. CEVAP ve YÜK · HAFİF şeride bağlı.
+  - Kavram kartının altında `darken` 0,6 var: `labelBackdrop` kapalıyken `check` bunu istiyor.
+- **Blender** (`scene.py`, yeni çekimler `cevap`, `kullan`, `dugme`, `basinca`, `zayif`, `utu`, `mors`, `hisset`,
+  `sakli`, `dinle`, `son`):
+  - **Ortak:**
+    - `framing()` `shoot()`'tan ayrıldı: bir yoklama betiği bütün çekimleri tek kurulumda ölçebiliyor.
+    - Çukurları şeritten okuyor (`strip_runs`, `t.dips`).
+    - Kafe planlarında çukur anahtarı yok. İlk hâlinde alan, son planda gerçek terminalin üstüne geri geliyordu.
+  - **Çukurdaki görünüm:**
+    - Alan `LOADED` 0,12'ye iniyor. 0,28'de bloom yüzünden normalden ayırt edilmiyordu.
+    - Bobin kararıyor, anten parlıyor.
+    - Çipin içi kalıp (6 hücre, iki ped, bağ telleri) ve düğme: basılınca 0,32 mm iniyor, kenarı turuncu yanıyor,
+      kapattığı yol parlıyor (SADELEŞTİRİLDİ, gerçekte transistör).
+  - **Okuyucu tarafı:**
+    - Bobinden çipe giden iki hat; her çukurda bir sinyal akıyor, çipin halkası parlıyor.
+    - "kartı değil"den sonra kartın anteni sönük kalıyor.
+  - **Ev köşesi (`living_room`)** tezgâhın altında:
+    - konsol, duvar, tablo, masa lambası, çoklu priz, gömlek üstünde ütü;
+    - ütünün fişi "taktığında" prize giriyor, kablosu fişe HOOK ile bağlı;
+    - lamba titriyor: abajur, ampul ve odanın ana ışığı birlikte, en sönük %6. Abajur tam gücün çok altında da beyaza
+      doyduğu için sığ bir titreme görünmüyordu.
+  - **Eski üç sorun:**
+    - 5,0 sn: dalışta f/6. f/2,2'de eğik ekranın yalnız 5 mm'lik bir bandı netti.
+    - Kafe pencerelerinde ekran onayda kalıyor, tutar geri gelmiyor.
+    - Telefonun kamera çıkıntısı kaldırıldı.
+  - **Tur 8 düzeltmeleri:**
+    - fener camı 24 → 5;
+    - soru ve okuma yeni açılardan, lens kaydırmasıyla şeridin üstünde. Okuma'da kart, KARARMALAR'ın altındaki
+      koyu zemine yer bırakıyor.
+  - Bütün cevap kameralarında `shift_y`: özneler 1050 px'in, yani şeridin üstünde. Son planda şerit gidince sıfıra
+    iniyor, kapak karesine dönüş için.
+  - Kilit karelerde render 4–7 sn/kare. 17 çekimin kilit kareleri yaklaşık 5 dk sürdü.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur8/index.html`, 47 an (eski 2D / tur 7 / tur 8), plan
+  plan.
+- **Alt ajan** (sıfır bağlam, yalnız kareler; olduğu gibi `karsilastirma-tur8/alt-ajan-tur8.md`):
+  - **Güçlü:**
+    - benzetmeler gerçek ara planlar ve hareketleri karelerden okunuyor (telefon şarjı, yanıp sönen fener, ütü
+      takılınca kararan lamba);
+    - kare başına en çok 2 yazı (eskide 8'e kadar), etiketler nesneye bağlı;
+    - gerçek nesne, ışık, derinlik, 6 ortam; kapak eskiye göre çok daha çekici.
+  - Kullanıcının dört şartı karelerde görülüyor:
+    - düğme f1824 parlak, f1842 sönük;
+    - alan f1635 → f1656 belirgin biçimde sönük;
+    - lamba f1698 → f1707 → f1740;
+    - f2104'te etiket okuyucuya bağlı ("Taşıyor").
+  - Önceki üç sorundan hiçbirini yeniden bulmadı.
+  - **Zayıf, düzeltildi** (aşağıda).
+  - **Zayıf, açık:** tur 9 önerileri olarak "Bekleyen kararlar"da.
+- **İnceleme sonrası düzeltmeler** (aynı tur, tam render'dan önce):
+  - **KARARMALAR kılavuzu dalgaya iniyordu (f1179):**
+    - Alçak pencere, komşu döngünün eğimine taşıyordu (taban çizgisinden yaklaşık 30 px yukarı).
+    - `lowRuns` artık her alçak parçanın yalnız orta yarısını veriyor.
+    - Şeridin çizdiği gibi doğrusal parçalı bir dalgayla test eklendi (trace testleri 4/4).
+  - **Okuyucu çipindeki halka ve sinyal:**
+    - Basmadan itibaren açıklanmayan bir halka gibi görünüyordu.
+    - Artık söylendiği hisset kesmesinde beliriyor; çukur parlamaları da yalnız ondan sonra.
+  - **Son planda lamba fincanın içinden çıkıyor gibiydi:** fincan son penceresinde ortam'daki yerinde (terminalin sağ
+    arkası). f2394'te yalnız kartın arkasında bulanık bir leke; kapak kompozisyonu bozulmuyor.
+  - **kullan'da çip beyaz bir plakaydı:** kamera kartın yüzüne paralel bakıyor, çip ışığı (`chipKick`) doğrudan geri
+    yansıyordu. kullan penceresinde enerji 0,6'dan 0,12'ye indi.
+  - **Yeniden render:**
+    - 5 çekimin kilit kareleri: kullan, basinca, zayif, mors, son;
+    - 47 still.
 
 ## Anlam qa (2026-11-28, `feat/anlam-qa`)
 
@@ -460,6 +1428,9 @@ Sonra "Taslak sesli videolar" listesindeki her video için `/aciklayici-video ge
     önce kullanıcıya sor.
 
 ## Görsel pilot: Blender + Remotion (yalnız plan, 2026-12-12; kod yok)
+
+Uygulanan yol yukarıdaki "Blender pilotu" (`feat/blender-pilot`). Bu plan tarihçe olarak duruyor; ekran yazısı
+diyeti ve kimlik geçişi fikirleri "alan" planında kullanıldı ya da öneri olarak açık.
 
 Temassız kart için: kanca + "alan" bölümü (≈ 26 sn) Blender'da 3–4 plan, gerisi bugünkü `flow` + `trace`.
 

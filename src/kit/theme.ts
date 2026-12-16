@@ -21,6 +21,8 @@ export const COLOR = {
   marker: "#4DA3FF",
   muted: "rgba(255,255,255,0.6)",
   note: "rgba(63,216,230,0.75)",
+  // Dark enough that the cyan note keeps 4.5:1 even over a white backdrop (layout.noteBackdrop).
+  notePlate: "rgba(2,5,13,0.88)",
   upcoming: "rgba(255,255,255,0.38)",
   counterLabel: "rgba(255,255,255,0.85)",
 

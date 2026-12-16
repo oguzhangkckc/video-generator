@@ -11,6 +11,8 @@ import { ResolvedSpec, Timing, VideoSpec, type LayerOf, type Spec } from "./sche
 import { sceneFindings } from "./scenes";
 import { AFTER, BEFORE, unspokenLabels } from "./label-speech.ts";
 import { auditScript, waivedRules } from "./script-audit.ts";
+import { filmTextFindings } from "./film-text.ts";
+import { holdTitles } from "./titles.ts";
 import {
   captionMisfits,
   captionPages,
@@ -313,6 +315,8 @@ const check = (spec: Spec) => {
   }
   const scenes = sceneFindings(spec);
   if (scenes.length) fail("scenes", scenes.join("\n  "));
+  const film = filmTextFindings(spec);
+  if (film.length) fail("labels", film.join("\n  "));
   const card = spec.concept;
   if (card && !spec.layout.labelBackdrop && !(spec.darken && spec.darken.alpha >= CARD_DARKEN && spec.darken.range[1] <= card.at)) {
     fail("concept", `with layout.labelBackdrop off, the card needs darken with alpha ≥ ${CARD_DARKEN} reached by its start (${card.at.toFixed(2)} s)`);
@@ -423,14 +427,15 @@ export const resolveVideo = (rawSpec: unknown, rawTiming: unknown): Video => {
       `spec.json has a time of the wrong kind (a range where one time is expected, or the reverse):\n${z.prettifyError(resolved.error)}`,
     );
   }
-  const spec = resolved.data;
+  const fits = captionFits(resolved.data.captions.size, resolved.data.captions.maxWidth ?? resolved.data.layout.contentWidth);
+  const pages = captionPages(phrases, timing ? timing.words : null, fits);
+  const spec = { ...resolved.data, titles: holdTitles(resolved.data.titles, pages, resolved.data.durationSec) };
   checkPlaceholders(raw);
   check(spec);
 
   const curves = new Map(Object.entries(spec.curves).map(([name, c]) => [name, curveFn(c)]));
   checkTimeline(raw, spec, (name) => curves.get(name) ?? fail("curves", `unknown curve "${name}"`), FPS, phrases);
   checkScript(raw, spec, phrases);
-  const fits = captionFits(spec.captions.size, spec.captions.maxWidth ?? spec.layout.contentWidth);
   const tooLong = raw.template ? [] : captionMisfits(phrases.map((p) => p.text), fits);
   if (tooLong.length) {
     fail(
@@ -441,7 +446,7 @@ export const resolveVideo = (rawSpec: unknown, rawTiming: unknown): Video => {
   return {
     spec,
     phrases,
-    pages: captionPages(phrases, timing ? timing.words : null, fits),
+    pages,
     curve: (name) => curves.get(name) ?? fail("curves", `unknown curve "${name}"`),
     timed: timing !== null,
     voiceoverAudio: spec.voiceover.audio ?? timing?.audio,

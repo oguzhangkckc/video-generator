@@ -45,6 +45,8 @@ export const noteSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R
       top: z.number(),
       size: z.number().positive().default(22),
       align: z.enum(["left", "center", "right"]).default("right"),
+      /** sans: the family of the labels over a footage shot (STYLE "3D görsel dil"). */
+      font: z.enum(["mono", "sans"]).default("mono"),
     })
     .strict();
 
@@ -90,6 +92,8 @@ export const layoutSchema = z
     contentWidth: z.number().positive().max(1080).default(840),
     /** Dark panel behind each column of data lines. */
     labelBackdrop: z.boolean().default(true),
+    /** Dark plate behind each note: over footage the bright parts of the picture pass under it (notes ≥ 4.5:1). */
+    noteBackdrop: z.boolean().default(false),
     /** Move shots so the scene's important elements stay clear of panels, strips and captions (src/kit/framing.ts). */
     framing: z.boolean().default(true),
   })

@@ -14,6 +14,7 @@ import { GROUND_KEY } from "../src/kit/ground.ts";
 import { quantityMismatches } from "../src/spec/quantities.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
+import { backdropFindings, backdropLuminance } from "./lib/legibility.mjs";
 import { flagText } from "./lib/review.mjs";
 import { speechReport } from "./lib/speech.mjs";
 import { ROOT, duration, isPlaceholderVoice, loadSpec, loadTiming, outDir, readPcm, renderFile, requireSlug } from "./lib/video.mjs";
@@ -84,7 +85,7 @@ const probe = async (frame, qa, output) => {
     puppeteerInstance: instance,
     chromiumOptions,
     overwrite: true,
-    scale: qa.probe ? 0.25 : 1,
+    scale: qa.probe || qa.text === false ? 0.25 : 1,
     onBrowserLog: ({ text }) => {
       if (text.startsWith("QA_BOXES ")) logs.boxes = JSON.parse(text.slice(9));
       if (text.startsWith("QA_SPEC ")) logs.spec = JSON.parse(text.slice(8));
@@ -128,6 +129,16 @@ const emptyShare = (png) => {
   return empty / ((W / C) * (H / C));
 };
 
+/** What shows behind each title, caption and note box (under a note's plate): a frame rendered without them, read at probe size. */
+const behind = (png, boxes) => {
+  const [W, H, S] = [270, 480, 0.25];
+  const { stdout } = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", png, "-vf", `scale=${W}:${H}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], {
+    maxBuffer: 16 * 1024 * 1024,
+  });
+  if (stdout.length < W * H * 3) return [];
+  return boxes.map(({ id, kind, text, color, plate, ...box }) => ({ id, kind, text, color, backdrop: backdropLuminance(stdout, W, H, S, box, plate) }));
+};
+
 /** STYLE "Kapak": the first seconds, every COVER.every frames, judged with no grace; frame 0 saved as cover.png. */
 const COVER = { seconds: 3, every: 2 };
 const cover = async (tmp, first, last, labelAlign) => {
@@ -155,10 +166,12 @@ const layout = async () => {
   const overlaps = spans();
   const unsafe = spans();
   const samples = [];
+  const shades = [];
   for (const [i, frame] of frames.entries()) {
     const png = path.join(tmp, "probe.png");
     const { boxes, scene } = frame === 0 ? first : await probe(frame, { probe: true }, png);
     if (!boxes) continue;
+    shades.push({ t: boxes.t, v: boxes.shade ?? 0 });
     // Emptiness needs the full-size frame (fine lines vanish at probe size); every other sample is enough.
     let empty = null;
     if (i % 2 === 0) {
@@ -166,7 +179,14 @@ const layout = async () => {
       await probe(frame, { probe: false, ground: true }, full);
       empty = emptyShare(full);
     }
-    if (scene) samples.push({ t: boxes.t, boxes: boxes.boxes, band: boxes.band, scene, empty });
+    const texts = boxes.boxes.filter((b) => b.color);
+    let shown = null;
+    if (i % 2 === 0 && texts.length) {
+      const bare = path.join(tmp, "bare.png");
+      await probe(frame, { probe: false, text: false }, bare);
+      shown = behind(bare, texts);
+    }
+    if (scene) samples.push({ t: boxes.t, boxes: boxes.boxes, band: boxes.band, scene, empty, ...(shown ? { behind: shown } : {}) });
     for (const b of boxes.boxes) {
       if (b.x2 > SAFE_RIGHT + 0.5) unsafe.add(`${b.id}:right`, boxes.t, `${b.id} "${b.text}" reaches x ${Math.round(b.x2)} (right safe area starts at ${SAFE_RIGHT})`);
       if (b.y2 > SAFE_BOTTOM + 0.5) unsafe.add(`${b.id}:bottom`, boxes.t, `${b.id} "${b.text}" reaches y ${Math.round(b.y2)} (bottom safe area starts at ${SAFE_BOTTOM})`);
@@ -196,11 +216,26 @@ const layout = async () => {
     sections: (first.spec?.sections ?? []).filter((s) => inRange(s.window[0]) && inRange(s.window[1])),
   });
   for (const f of first.spec?.findings ?? []) errors.push(f.replace(/^transitions: /, "geçiş: ").replace(/^camera: /, "kamera: "));
-  errors.push(...found.errors);
+  errors.push(...found.errors, ...backdropFindings(samples));
   warnings.push(...found.warnings);
   if (inRange(0)) errors.push(...(await cover(tmp, first, last, labelAlign)));
   rmSync(tmp, { recursive: true, force: true });
-  return { frames: frames.length, spec: first.spec, stats: found.stats };
+  return { frames: frames.length, spec: first.spec, stats: found.stats, shade: shadeSpans(shades) };
+};
+
+/** Where the caption shade shows (CaptionShade over a bright 3D clip): its spans and strongest opacity. */
+const shadeSpans = (shades) => {
+  const spans = [];
+  let open = null;
+  for (const { t, v } of shades) {
+    if (v <= 0.01) {
+      open = null;
+      continue;
+    }
+    if (open) Object.assign(open, { to: t, max: Math.max(open.max, v) });
+    else spans.push((open = { from: t, to: t, max: v }));
+  }
+  return spans;
 };
 
 /** Stretches of the render where nothing on screen changes. */
@@ -317,6 +352,7 @@ const report = {
   warnings,
   said: laid?.stats?.said ?? null,
   actions: laid?.stats?.actions ?? null,
+  captionShade: laid?.shade ?? null,
   phraseTiming,
   audio: audioResult,
 };
@@ -337,6 +373,7 @@ const rows = [
     ["Eylem (anlatılan hareket çiziliyor)", "eylem"],
     ["Kapak (ilk 3 sn, kare kare)", "kapak"],
     ["Altyazı (sabit boyut)", "altyazı"],
+    ["Yazı zemini (başlık, altyazı ≥ 3:1; not ≥ 4,5:1)", "yazı zemini"],
     ["Bağlam planı (özne bütün ≥ 1 sn)", "siluet"],
     ["Kavram kartı (koyu zemin)", "kart"],
     ["Geçişler", "geçiş"],
@@ -368,6 +405,8 @@ for (const [name, result] of rows) console.log(`  ${name.padEnd(36)} ${result}`)
 if (laid?.stats) {
   const { subjectMin, emptyMax } = laid.stats;
   console.log(`  ${"En küçük özne / en boş kare".padEnd(36)} %${Math.round(subjectMin * 100)} / ${emptyMax == null ? "—" : `%${Math.round(emptyMax * 100)}`}`);
+  const shade = laid.shade.map((s) => `${s.from.toFixed(2)}–${s.to.toFixed(2)} sn (en koyu %${Math.round(s.max * 100)})`);
+  console.log(`  ${"Altyazı gölgesi (3D üstünde)".padEnd(36)} ${shade.length ? shade.join(", ") : "yok"}`);
   for (const [key, drawn, want] of laid?.stats?.actions ?? []) {
     console.log(`  ${"Sıkışma (çizilen / bildirilen)".padEnd(36)} ${key}: %${Math.round(drawn * 100)} / %${Math.round(want * 100)}`);
   }

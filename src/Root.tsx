@@ -1,6 +1,7 @@
 import { Composition, Folder } from "remotion";
 import { z } from "zod";
 import { FPS, HEIGHT, WIDTH } from "./kit/format";
+import { validateFootage } from "./kit/scenes/footage/validate";
 import { validateModels } from "./kit/scenes/model3d/validate";
 import { captionFontReady, draftCaptionMisfits } from "./spec/caption-fit";
 import { resolveVideo } from "./spec/resolve";
@@ -39,6 +40,7 @@ export const RemotionRoot: React.FC = () => (
             await captionFontReady();
             const { spec } = resolveVideo(p.spec, p.timing);
             await validateModels(spec);
+            await validateFootage(spec);
             return { durationInFrames: Math.round(spec.durationSec * FPS) };
           }}
           durationInFrames={1}

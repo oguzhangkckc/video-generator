@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { swings } from "../../src/kit/scenes/trace/swing.ts";
+import { lowRuns, swings } from "../../src/kit/scenes/trace/swing.ts";
 
 /** A carrier drawn as the renderer samples it: `level(x)` scales each cycle (screen px, 15 px per cycle). */
 const carrier = (level, from = 0, to = 900) => {
@@ -23,6 +23,33 @@ test("a part's drawn amplitude: a gap, a dip, and half-dropped single cycles", (
   // Single cycles switched off between full ones (the old "kararmalar") never stay low for two cycles.
   const ragged = carrier((x) => (x >= 300 && x < 360 && Math.floor(x / 15) % 2 === 0 ? 0.05 : 1));
   assert.ok(lowest(ragged, 290, 370) > 0.9);
+});
+
+test("a drop's leader target: only the low stretches, each its own run, never the cycles between them", () => {
+  const off = (x) => (x >= 300 && x < 375) || (x >= 420 && x < 495);
+  const line = carrier((x) => (off(x) ? 0 : 1));
+  const runs = lowRuns(line, swings(line), 0.05, 280, 520);
+  assert.equal(runs.length, 2);
+  for (const run of runs) assert.ok(run.every(([x, y]) => off(x) && Math.abs(y - 1000) < 1), JSON.stringify(run.slice(0, 3)));
+  assert.equal(lowRuns(carrier(() => 1), swings(carrier(() => 1)), 0.05, 280, 520).length, 0);
+});
+
+test("a drop's leader target stays off the slope of the cycle next to it, as the strip draws it (straight lines)", () => {
+  const zigzag = (level) => {
+    const v = (k) => (k % 2 ? -1 : 1) * level(k * 7.5);
+    const out = [];
+    for (let x = 0; x <= 900; x += 1.2) {
+      const k = Math.floor(x / 7.5);
+      const f = x / 7.5 - k;
+      out.push([x, 1000 - 90 * (v(k) * (1 - f) + v(k + 1) * f)]);
+    }
+    return out;
+  };
+  const off = (x) => (x >= 300 && x < 345) || (x >= 390 && x < 435);
+  const line = zigzag((x) => (off(x) ? 0 : 1));
+  const runs = lowRuns(line, swings(line), 0.05, 280, 460);
+  assert.equal(runs.length, 2);
+  for (const run of runs) assert.ok(run.every(([, y]) => Math.abs(y - 1000) < 1), JSON.stringify(run.slice(-3)));
 });
 
 import { sideWeight, squeezeLevel, warpPoint } from "../../src/kit/scenes/flow/squeeze.ts";

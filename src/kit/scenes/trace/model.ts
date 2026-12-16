@@ -9,7 +9,7 @@ import { MONO } from "../../theme";
 import { envelope, ramp } from "../../time";
 import { project, viewAt, type View, type Vec } from "../camera2d/camera";
 import { labelRoom, placeLabels } from "./labels";
-import { swings } from "./swing.ts";
+import { lowRuns, swings } from "./swing.ts";
 import type { Waveform } from "./waveform";
 
 export type TraceLayer = LayerOf<"trace">;
@@ -73,8 +73,8 @@ export const stripScale = (layer: TraceLayer, wave: Waveform) => {
   const vs = samples(wave, 0, wave.period, wave.period / 600).map(wave.value);
   const [max, min] = [Math.max(...vs), Math.min(...vs)];
   const room = labelRoom(LABEL_SIZE * LIT * CAP);
-  const top = layer.panel.top + STRIP_PAD + (layer.parts.some((p) => p.marker === "leader") ? room.above : 0);
-  const bottom = layer.panel.top + layer.panel.height - STRIP_PAD - (layer.parts.some((p) => p.marker === "bracket") ? room.below : 0);
+  const top = layer.panel.top + STRIP_PAD + (layer.parts.some((p) => p.label && p.marker === "leader") ? room.above : 0);
+  const bottom = layer.panel.top + layer.panel.height - STRIP_PAD - (layer.parts.some((p) => p.label && p.marker === "bracket") ? room.below : 0);
   let scale = layer.grid.pxPerY;
   for (const shot of layer.camera) {
     const fy = shot.focus === "frame" ? layer.anchorY : shot.focus === "pen" ? layer.baselineY : shot.focus[1];
@@ -160,13 +160,14 @@ export const traceElements = (st: TraceState, spoken: string): SceneElement[] =>
       p.part.drop !== undefined && measured && inside.length
         ? { drawn: Math.min(...inside.map((w) => w.swing)) / Math.max(1, measured.ref), want: p.part.drop }
         : undefined;
+    const low = p.part.drop !== undefined && measured ? lowRuns(line, measured, p.part.drop, box.x1, box.x2) : [];
     out.push({
       id: `part:${p.part.text}`,
       kind: "part",
       ...box,
       important: p.glow > 0 || drawing || named,
       say: p.part.say,
-      drawn: [thinPoints(line)],
+      drawn: low.length ? low.map((run) => thinPoints(run)) : [thinPoints(line)],
       ...(amplitude ? { amplitude } : {}),
     });
   });
@@ -220,7 +221,7 @@ export const traceLine = (st: TraceState, area: Box): { subject: Box | null; lin
  * line in screen px, which no label may cross; `area` is where they must stay (a strip's panel clips the rest).
  */
 export const traceLabels = (st: TraceState, line: Vec[], area: Box): (SceneLabel & { size: number; glow: number; alpha: number; color: string })[] => {
-  const shown = st.parts.filter((p) => Math.max(p.alpha, p.glow) > 0.05);
+  const shown = st.parts.filter((p) => p.part.label && Math.max(p.alpha, p.glow) > 0.05);
   const sized = shown.map((p) => ({ p, size: LABEL_SIZE * (1 + (LIT - 1) * p.glow) }));
   const placed = placeLabels(
     sized.map(({ p, size }) => ({

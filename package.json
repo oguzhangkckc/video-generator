@@ -17,6 +17,7 @@
     "align": "node scripts/align.mjs",
     "sfx": "node scripts/sfx.mjs",
     "music": "node scripts/music.mjs",
+    "blender": "node scripts/blender.mjs",
     "typecheck": "tsc --noEmit",
     "models": "node scripts/models.mjs",
     "qa": "node scripts/qa.mjs",

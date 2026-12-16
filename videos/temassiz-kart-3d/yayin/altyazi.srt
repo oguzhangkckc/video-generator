@@ -1,0 +1,155 @@
+1
+00:00:00,200 --> 00:00:01,720
+Temassız kartında pil yok.
+
+2
+00:00:02,320 --> 00:00:03,380
+Kendi vericisi de yok.
+
+3
+00:00:04,120 --> 00:00:05,940
+Kart okuyucuya nasıl cevap veriyor?
+
+4
+00:00:06,750 --> 00:00:09,240
+Kasadaki okuyucunun
+içinde bir tel bobin var.
+
+5
+00:00:09,770 --> 00:00:12,010
+Bobin, mıknatıs gibi bir alan yayıyor;
+
+6
+00:00:12,400 --> 00:00:14,960
+alanın yönü saniyede
+milyonlarca kez değişiyor.
+
+7
+00:00:15,470 --> 00:00:17,330
+Kartının içinde, kenarı boyunca
+
+8
+00:00:17,600 --> 00:00:19,200
+ince telden birkaç halka var.
+
+9
+00:00:19,750 --> 00:00:21,710
+Değişen alan bu halkalardan geçince
+
+10
+00:00:21,910 --> 00:00:23,550
+telde elektrik akmaya başlıyor.
+
+11
+00:00:24,170 --> 00:00:25,740
+Telefonunun kablosuz şarjı da
+
+12
+00:00:25,740 --> 00:00:26,570
+böyle çalışıyor.
+
+13
+00:00:27,060 --> 00:00:28,550
+Çip bu elektrikle uyanıyor.
+
+14
+00:00:29,270 --> 00:00:30,340
+Okuyucu önce soruyor:
+
+15
+00:00:31,010 --> 00:00:32,090
+“Orada bir kart var mı?”
+
+16
+00:00:32,890 --> 00:00:35,070
+Fenerle Mors alfabesi çakar gibi,
+
+17
+00:00:35,340 --> 00:00:37,100
+alanını bir anlığına kısıp açıyor.
+
+18
+00:00:37,670 --> 00:00:39,300
+Kart bu kısa kararmaları okuyor.
+
+19
+00:00:40,030 --> 00:00:41,180
+Cevap sırası kartta;
+
+20
+00:00:41,660 --> 00:00:43,500
+ama kartın kısacak bir alanı yok.
+
+21
+00:00:44,190 --> 00:00:46,360
+Bunun yerine okuyucunun
+alanını kullanıyor.
+
+22
+00:00:46,930 --> 00:00:49,090
+Çipte minicik bir elektrik düğmesi var.
+
+23
+00:00:49,640 --> 00:00:50,700
+Kart düğmeye basınca
+
+24
+00:00:50,700 --> 00:00:52,400
+alandan daha çok enerji çekiyor;
+
+25
+00:00:52,700 --> 00:00:53,910
+okuyucuya yük oluyor.
+
+26
+00:00:54,400 --> 00:00:55,640
+Alan bir an zayıflıyor:
+
+27
+00:00:56,080 --> 00:00:57,330
+ütüyü prize taktığında
+
+28
+00:00:57,330 --> 00:00:58,520
+lambanın titremesi gibi.
+
+29
+00:00:59,060 --> 00:01:01,700
+Kart da bu düğmeye
+Mors gibi basıp bırakıyor;
+
+30
+00:01:01,900 --> 00:01:03,150
+okuyucu her titremeyi
+
+31
+00:01:03,150 --> 00:01:04,410
+kendi bobininde hissediyor.
+
+32
+00:01:05,220 --> 00:01:07,220
+Kartın cevabı bu titremelerde saklı.
+
+33
+00:01:07,750 --> 00:01:09,170
+Okuyucu aslında kartı değil,
+
+34
+00:01:09,460 --> 00:01:10,610
+kendi alanını dinliyor.
+
+35
+00:01:11,340 --> 00:01:13,010
+Yani kartın kendi feneri yok;
+
+36
+00:01:13,250 --> 00:01:14,510
+okuyucuya bir yük olup
+
+37
+00:01:14,620 --> 00:01:16,130
+bir hafifleyerek cevap veriyor.
+
+38
+00:01:16,800 --> 00:01:18,170
+Bunun adı yük modülasyonu.

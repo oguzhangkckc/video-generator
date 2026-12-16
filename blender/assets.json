@@ -1,0 +1,11 @@
+{
+  "warm_bar": {
+    "kind": "hdri",
+    "page": "https://polyhaven.com/a/warm_bar",
+    "credit": "Warm Bar HDRI — Greg Zaal, Jarod Guest, Poly Haven",
+    "license": "CC0 1.0 (atıf gerekmez, verildi)",
+    "files": [
+      { "path": "warm_bar_2k.exr", "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/warm_bar_2k.exr", "md5": "f73663226438175994a831e0977f77fa" }
+    ]
+  }
+}

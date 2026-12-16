@@ -33,12 +33,23 @@ kullanılır.
 - Başlıklar ve altyazı: **Inter** (600 / 800).
 - Rakamlar, birimler, etiketler, sayaç: **JetBrains Mono**. Her veri monospace yazılır.
 - Türkçe harfler (İ, ı, Ş, ğ…) `latin-ext` alt kümesinden gelir; büyük harfli metinde "İ" doğru yazılır.
+- **Üst üste satırlarda aksan satıra değmez.** Alt satırın en yüksek işareti (İ'nin noktası, Ö/Ü'nün noktaları, Ğ'nin
+  kaşı, Â'nın şapkası) ile üst satırın en alçak mürekkebi (Ç/Ş çengeli) arasında en az 8 px boşluk kalır; satırlar
+  hangi harflerle yazılırsa yazılsın aynı aralık kullanılır (ardışık başlıklar aynı yerde durur). Kanca başlığında bu
+  aralık alt satırın boyundan hesaplanır (`titleGap`, Inter'in ölçüleriyle).
 
 ## Kanca (ilk 5 saniye)
 
 - İlk 5 saniyede **2'şer saniyelik 3 başlık** (`titles`), birlikte tek bir **soru** kurar. İlk başlık 0. karede
   okunur durumdadır (kapak görseli). Başlık varsayılan olarak y 560'tadır; sahnenin öznesi (örneğin bir veri
   çizgisi) başlık ile altyazı arasına %35'iyle sığmıyorsa başlık yukarı alınır (`titles[].y`).
+- **Kanca başlığı ekrandayken altyazı gizlenir.** Başlık zaten söylenen cümleyi taşır; ikisi aynı sözü iki kez yazmaz.
+  Başlığın altında başlayan cümlenin altyazısı başlık gidince de çıkmaz; altyazı başlıklardan sonraki ilk cümleyle
+  döner. Kural her videoda geçerlidir (`captionHidden`, `src/kit/overlays/HookTitle.tsx`); qa da o sürede altyazı
+  kutusu saymaz.
+- **Başlık, altında başlayan cümle bitene kadar ekranda kalır.** Son kelimeden sonra 0,2 sn'de söner; sonraki başlık
+  daha önce gelirse yerini ona bırakır. Böylece hiçbir söz ne başlıkta ne altyazıda yazılmadan kalmaz. Süre
+  çözümleyicide uzatılır (`holdTitles`, `src/spec/titles.ts`); başlık, altyazı ve qa aynı süreyi görür.
 - **İlk 3 saniye kapaktır ve kare kare temiz olur:** hiçbir yazı (belirirken bile) başka bir yazıya, altyazı bandına
   ya da güvenli alana girmez; önemli öğe örtülmez, özne ≥ %35, kare ≤ %40 boş, ve bunlar tek bir karede bile bozulmaz.
   qa bu aralığı her 2 karede bir payısız ölçer ("Kapak" satırı) ve kare 0'ı `out/<slug>/cover.png` olarak kaydeder.
@@ -211,6 +222,17 @@ Sıra her zaman aynıdır:
   başlık, panel ve altyazıdan uzak tutar, gerekirse uzaklaşarak çizgiyi küçültür. Veri şeridinde ölçek (`pxPerY`)
   kendiliğinden küçülür: çizgi, tepe etiketleri ve parantezleriyle kameranın en yakın çekiminde bile panele sığar; ölçek
   katman boyunca sabittir.
+- **Başlığın ve altyazının arkası karanlık kalır.** Yazının arkasında sahnenin çizdiği görüntünün parlak ucu (kutudaki
+  piksellerin %90'ı ondan koyu) ile yazının en soluk rengi (başlıkta turuncu, altyazıda söylenen kelimenin beyazı)
+  arasında en az **3:1** karşıtlık olur (WCAG 2.2, büyük yazı). qa her 0,5 sn'de yazısız bir kare çizip ölçer
+  ("Yazı zemini"); altında kalan her an hata.
+  - **3D üstünde altyazı gölgesi:** Blender klibi altyazının altında bu sınırın altına düşerse, altyazının arkasına
+    kare boyunca yumuşak, koyu bir bant gelir (`CaptionShade`). Koyuluğu karşıtlığı 3,3:1'e getirecek kadardır, fazlası
+    değil; gerektiği karelerin çevresinde 0,25 sn tam kalır, 0,4 sn'de söner, titremez. Karar klibin kendisinden
+    verilir: kodlanan klibin altyazı satırı 40 px'lik sütunlarla ölçülür (`<shot>.ground.json`, `npm run blender`
+    yazar), sayfanın kelimelerinin altındaki en parlak sütun esas alınır. Bant zemindir, yazı değil: qa'nın yazısız
+    karesinde de çizilir; qa karşıtlığı bantla ölçer ve bandın göründüğü aralıkları yazar ("Altyazı gölgesi").
+    2D sahnelerde bant yoktur; orada zemini sahne karanlık tutar.
 
 ## Kompozisyon
 
@@ -218,6 +240,9 @@ Sıra her zaman aynıdır:
 
 - **Özne** (çekimin konusu: `subject`, yoksa kameranın baktığı bölge) karenin yüksekliğinin **%35'inden** küçük
   kalırsa ve bu **2 sn'den** uzun sürerse hata.
+  - **3D sahnede (`footage`) öznenin büyük kenarı ölçülür:** yüksekliği karenin yüksekliğine, genişliği karenin
+    genişliğine oranlanır, hangisi büyükse o en az %35 olur. Bobin, alanı ve çip gibi yatay ve geniş nesneler dikey
+    karede alçak kalır; enine kareyi dolduran bir özne küçük sayılmaz. 2D sahnelerde kural aynı: yükseklik.
 - Karenin **%40'ından fazlası 1 sn'den uzun süre boş** kalırsa hata. Boş: 40 px'lik hücrede yalnızca zemin görünür
   (sahnenin gradyanı, çıplak uzay, pus; üstünde karartma, panel ya da gölge olsa da). Dolgulu şekil ve silik ızgara
   içeriktir.
@@ -226,6 +251,9 @@ Sıra her zaman aynıdır:
   serbest. Kameranın arkasında kalan öğe görünmüyor sayılır.
 - Görüntü **0,3 sn'den uzun donmaz** (render üzerinde ölçülür).
 - Kasıtlı bir yakın plan (`kind: "close"`) değilse özne kare kenarında kırpılmaz (uyarı).
+- **Blender klibi** (`footage`) özne boyuna ve kenar kırpmasına girer: Blender betiği her karede nesnelerin ekran
+  kutusunu, öznesini ve çekim türünü yazar (`<shot>.boxes.json`). Öteki ölçümler (önemli öğe, bağlam, kapak, siluet,
+  geçiş eşleşmesi, boş alan) klibin içini henüz görmez.
 - **Bağlam:** seslendirmede bir yer ya da öğe adı geçiyorsa (`say` takma adları) o öğe cümlenin en az yarısı boyunca
   karede ve üst yazıların dışında görünür (hata). Konum sözü ("köşe", "üst", "yörünge"…) geçip hiçbir öğeye bağlı
   değilse uyarı. **Görsele gönderen isimler** ("çizgi", "yazı", "tepe", "düzlük", "eğri", "grafik", "şema", "şerit",
@@ -248,6 +276,47 @@ Sıra her zaman aynıdır:
   döngü o düzeyde kalır. Fark yalnız renkle verilmez; abartılı çizilen değişiklik için not konur.
 - qa: etiket teması, yan yana okunma, çizgiyi kesme, kılavuzun başka etikete değmesi, panelden taşma ve çizilen
   genliğin bildirilen `drop`'a inmemesi hatadır.
+
+## 3D görsel dil
+
+Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orada, burada yalnız ilkeler:
+
+- **Ön plan soğuk ya da nötr, arka plan sıcak:** sahne tek renk kalmaz; arkada bulanık sıcak bir pratik ışık
+  (lamba, pencere) soğuk ön planla zıtlık kurar. Turuncu yine yalnız vurgu (başlık, kartın anteni). Tezgâh nötr taş;
+  HDRI yalnız yansıma ve yumuşak fon verir (doygunluğu düşük, soğuk tonlu).
+- **Özne zeminden ayrılır:** koyu cihazın üstünde en net okunan şey özne (açık renk kart) olur. Havada tutulan
+  nesnenin altında, yaklaştıkça koyulaşan bir temas gölgesi vardır.
+- **Gerçek nesne ışık yaymaz.** Kart, cihaz, fincan plastik, metal ya da seramiktir ve ışıkla görünür. Işık yalnız
+  gerçekten ışık yayandan çıkar (durum ışığı, ekran, ampul, şema çizgisi) ve **parıltı yalnız ona** uygulanır
+  (emisyon geçişinden bloom). Logo, marka, tescilli simge yoktur; desen silik ve özgündür.
+- **Üç nokta ışık:** net bir ana ışık, özneyi arka plandan ayıran kenar ışığı, yumuşak dolgu. Kenar ışığı yalnız
+  özneye düşer, zemine düşmez (`ground`, light linking). Yoksa öznenin arkasındaki zemini yalayıp parlatır ve kamera
+  eğildiğinde o parlak zemin başlığın arkasına girer. Alt üçte bir karanlığa gömülmez; vinyet karenin biçimini izler
+  ve altyazı bandında görüntüyü ~%94'te bırakır.
+- **Kamera:** dikey 36 mm sensör; üç ayar: kahraman (50 mm, f/2.2), yaklaşma (55 mm, f/4), şema (70 mm, f/8). Netlik
+  hikâyeyi izler (kart, onu isteyen ekran, onay); okunması gereken yazı (ekrandaki tutar) net bir anda gösterilir.
+- **Kamera eylemi yapanın tarafında durur.** Metin "okuyucu soruyor, kısıyor, hissediyor, dinliyor" diyorsa kamera
+  okuyucunun içinden ya da altından karta bakar; "kart okuyor, basıyor, yük oluyor" diyorsa kartın tarafındadır.
+  Aynı ikili (kart ve bobin) art arda planlarda tekrar ettiğinde bakış açısı kimin konuştuğunu söyler.
+- **Fizik doğru çizilir:** alan çizgileri kapalı halkadır, yönleri akışla gösterilir; hesap ve kaynağı `sources`'ta.
+  Eksenine göre simetrik bir alan tek bir düzlemde çizilir ve bu düzlem her karede kameraya döner: alan her düzlemde
+  aynıdır, çizgiler hiçbir açıdan kenardan görünmez. Sadeleştirme (dipol yaklaşıklığı) ve yavaşlatma kaynak notunda
+  ve ekrandaki notta söylenir.
+- **Footage üstünde yazılar tek tek gelir; resim anlatır:**
+  - Film etiketi Inter, kalın, büyük harf, ~56 px, kutusuz (hafif gölge), nesnenin yanında; kılavuzu nesnenin
+    çizgisinde biter (çizgi gibi nesnelerde çizginin kendisinde).
+  - Aynı anda tek yazı: etiket ya da not. Her etiket en az 1,5 sn kalır; iki yazı arasında en az 0,2 sn boşluk olur.
+  - Dürüstlük notu ("SADELEŞTİRİLDİ", "YAVAŞLATILDI") etiketle aynı anda gelmez. Nitelediği etiketin hemen
+    ardından, en çok 1 sn sonra gelir.
+  - Footage üstündeki veri şeridi (`trace` + `panel`) kendi parça yazısını yazmaz (`label: false`). Parçanın adını
+    bir film etiketi verir; kılavuzu şeritteki parçada biter (`pointTo "<şerit>.part:<metin>"`). Şerit kımıldamaz
+    (`drift` 0), kalemi hep aynı hızla akar; altındaki 3D de donmaz. Şerit yalnız anlattığı anlarda ekrandadır
+    (kararmalar, yük, cevap); benzetme ve yakın plan planlarında (fener, ütü, düğme) kalkar.
+  - Footage üstündeki not koyu bir plakanın üstünde durur (`layout.noteBackdrop`): görüntünün en parlak yerinde de
+    en az 4,5:1 karşıtlık (qa "Yazı zemini").
+  - Denetim çözümleyicide yapılır (`filmTextFindings`, `src/spec/film-text.ts`). 2D sahnelerde veri satırları eskisi
+    gibi üst üste durabilir.
+- Arka plan nesneleri ekran uzayında, kamera hareketinin tamamı hesaba katılarak başlık bandının dışına konur.
 
 ## Ses
 

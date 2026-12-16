@@ -12,6 +12,12 @@ npm install
 npm run studio      # önizleme; videos/ altındaki her tarif "videolar" klasöründe ayrı kompozisyon
 ```
 
+`footage` katmanı (Blender'da render edilen sahne) için ayrıca: `brew install --cask blender`, sonra
+`npm run blender -- fetch` (varlıklar) ve `npm run blender -- smoke` (headless render denemesi). Yeni bir Blender
+sahnesi stil kitinden başlar: `blender/kit/core.py` (render, anahtar kare, geometri, qa kutuları) ve
+`blender/kit/style.py` (palet, malzemeler, üç nokta ışık, kamera ve alan derinliği, parıltı, vinyet; STYLE.md
+"3D görsel dil").
+
 ## Yeni video
 
 Konuyu Claude Code'a verirseniz skill bütün akışı yürütür:
@@ -85,6 +91,11 @@ de kareler incelenebilir.
 | `npm run log -- <slug> start\|end <adım> \| round <check\|qa-layout\|qa> [--errors N] [--fixed] \| fix <kapı\|kontrol-listesi\|editor> "<hata>" --change … --why … \| stop \| user <adım> \| note \| show` | skill otomatik modunun kaydı: `out/<slug>/run-log.jsonl` → `run-log.md` (adım süreleri, düzeltme turları, düzeltmeler, duraklar, müdahaleler). `round` qa sayılarını `qa.json`'dan okur (kısmi çalıştırmayı tur saymaz), hatalı bir turdan sonra `fix` kaydı ister ve döngünün kararını yazar: `devam`, `temiz`, `İHLAL` (düzeltme `say`'e bağlı, o an söylenen bir öğenin ekranda kalma oranını düşürdü; `qa.json` `said`, aynı cümle zamanlamasında son kurala uyan turla karşılaştırılır) ya da `DUR` (iki tur üst üste azalmadı / 5 turda sıfıra inmedi / hata ancak söylenen öğeyi kaldırarak çözülüyor) |
 | `npm run models -- list` | 3D model kütüphanesini doğrular (lisans kaydı) ve parça adlarını listeler |
 | `npm run models -- pack <file.gltf> <id> [--max 1024] [--jpeg]` | glTF'i dokuları küçültülmüş tek GLB'ye paketler → `public/kit/models/<id>.glb` |
+| `npm run blender -- fetch` / `smoke` | `blender/assets.json`'daki CC0 varlıkları (Poly Haven) `out/blender-assets/<id>/`'e indirir, md5 doğrular / Blender'ın headless EEVEE render'ını tek kareyle sınar (`out/blender-smoke.png`, siyah değil). Blender: `$BLENDER`, PATH'teki `blender` ya da `/Applications/Blender.app` |
+| `npm run blender -- <slug> <shot> [--frames a-b] [--preview] [--encode]` | `blender/<slug>/<shot>.py` (bpy, stil kitiyle): kareler (parıltı Blender'ın compositor'ünde, yalnız ışık yayan öğelerde), `boxes.json` (kare kare nesne kutuları, özne, çekim türü), `render-time.json` → ffmpeg (yalnız vinyet, `post.json`) → `public/videos/<slug>/blender/<shot>.mp4` ve yanına `<shot>.boxes.json` ile `<shot>.ground.json` (klibin altyazı satırının parlaklığı, altyazı gölgesi için; gitignore'da; aynı komut yeniden üretir). `--frames`/`--preview` (yarım çözünürlük, 16 örnek): yalnız deneme kareleri, video kodlanmaz; `--frames` tam kalitede bir aralığı yeniden render eder, sonra `--encode` var olan kareleri Blender'sız yeniden kodlar |
+| `npm run blender -- <slug> <shot> --keys` | düzeltme turu: yalnız betiğin `KEYS` kareleri (0 / 1,8 / 3,4 / 4,5 / 5,8 sn) → `out/<slug>/blender/<shot>/keys/`; `public/`'teki klip her kilit kareyi bir sonrakine kadar tutar (`stills` aynı saniyelerde yazılarla gösterir), yanındaki `<shot>.keys.json` işareti varken `npm run render` durur. Her turda `npm run qa -- <slug> --layout` de çalışır. Kural ve akış: `blender/kit/README.md` |
+| `npm run blender -- <slug> <shot> --ground` | `public/`'teki klibin altyazı satırını Blender'sız yeniden ölçer (`<shot>.ground.json`); altyazının yeri ya da boyu değişince (`check` söyler) |
+| `node scripts/compare-versions.mjs <out> <id>=<kareler>=<başlık>… --frames 0,54,…` | sürümleri satır satır karşılaştırır: kareleri `<out>/<id>/`'e kopyalar, `index.html` ve `sheet.png` yazar |
 | `npm run sfx -- --index` | efekt süre dizinini (`src/kit/audio/sfx-durations.json`) model çalıştırmadan yeniden yazar |
 
 ## Tarif formatı (`spec.json`)
@@ -143,6 +154,7 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 | `trace` | monitör/grafik çizgisi; kalem bir saat eğrisini izler (gerçek zaman ya da ağır çekim). Dalga biçimi parametre: `ecg` ön ayarı, `sine`, `square`, `saw`, `samples`. `parts` çizilirken adlandırılır: `marker: "leader"` (üstte, kılavuzla) ya da `"bracket"` (altta, köşeli parantezle). `panel: { top, height }` ile sahne değil, koyu zeminli veri şeridi. `say`: çizginin bütünü için sözler ("çizgi", "yazı"; parçaların kendi `say`'i var). `parts[].drop`: parçanın genlik anlamı (kararma ≈ 0,05, yük çukuru ≈ 0,35); qa çizilen genliği iki döngülük pencerede ölçer | `clock`, `waveform`, `grid`, `parts[]`, `penX`, `baselineY`, `anchorY`, `camera[]`, `beep`, `panel`, `say` |
 | ↳ `camera[]` (2D) | flow ve trace'in ortak düz kamerası (`camera2d`): `{ at, focus, zoom, rotate, easing, kind, subject }` + `drift` (asla donmaz). `kind`: wide/medium/close (yoksa zoom'dan); `subject`: çekimin konusu (qa ≥ %35). Kamera önemli öğeleri panel/şerit/altyazıdan kendiliğinden uzak tutar (`layout.framing`, `src/kit/framing.ts`) | `focus`: düğüm adı, `"pen"` / `"frame"` ya da `[x, y]` |
 | ↳ `transitions[]` | iki sahnenin örtüştüğü her an: `{ at, from, to, kind: "through" \| "match" \| "flash", via: { from, to }, why }`; `npm run check` beyansız geçişi ve gerekçesiz `flash`'ı reddeder. **Şekil eşleştirme:** `via` öğeleri o anda aynı yerde (qa ölçer) | katman adı: `id`, yoksa `tür#sıra` |
+| `footage` | Blender'da render edilmiş sessiz video (`npm run blender`), tam ekran alt katman; `check` klip ya da kutuları yoksa üreten komutu yazar. qa'ya Blender'ın kare kare ölçtüğü özneyi (özne boyu, kenar kırpması) ve `elements`'te adı geçen nesneleri bildirir: etiketler onlara kılavuz çeker (`pointTo: "<katman>.<nesne>"`), qa kılavuzu ve önemli öğeyi 2D'deki gibi ölçer (`blender/kit/README.md`). `say`, kapak, siluet ve boş alan bu katmanda henüz ölçülmez (KALAN-ISLER "Blender pilotu") | `src` (`public/`'e göre), `visible[]`, `elements` |
 | `haze` | **nesnenin içinden geçme:** atmosfer pusu | `envelopes[]` |
 | `speedLines` | ışık hızı çizgileri | `envelope` |
 | `signalPass` | **halkanın içinden geçme:** bir küredeki 3D noktadan çıkıp kameradan geçen halkalar | `anchor` {`layer`, `point`}, `emits[]` |
@@ -256,6 +268,9 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   altyazı boyutu değişiyor ya da sayfa satıra sığmıyor hata; bir seslendirme bölümünde ana sahnenin öznesi 1 sn
   kesintisiz tamamen kadraja girmiyor uyarı (bağlam planı); şekil eşleştirme öğeleri aynı yerde değil, içinden geçişte kare dolmuyor, geçişte kare > %60
   boş hata. Render varsa 0,3 sn'den uzun donma hata. Örnekler: `out/<slug>/qa-samples.json`.
+- **Yazı zemini** (render gerekmez): her 0,5 sn'de başlıksız ve altyazısız bir kare daha çizilir (`qa.text: false`);
+  başlık ve altyazı kutusunun arkasındaki parlak uç (piksellerin %90'ı ondan koyu) yazının en soluk rengine karşı
+  3:1'in altındaysa hata (`scripts/lib/legibility.mjs`). Kanca başlığı ekrandayken altyazı çizilmez, ölçülmez.
 - **Seslendirme** (`vo.wav` üzerinde, dinleyicinin duyduğu gibi): konuşulan sürede 2,6–3,0 kelime/sn dışındaysa
   uyarı; cümle sonu arası 0,25 sn'den kısaysa uyarı, ortalaması 0,35 sn'nin altındaysa hata; sonda +2 yarım tondan
   fazla yükselen ya da 60 ms'den kısa sönen cümle uyarı (insan kaydında "yeniden kaydet"); birimli bir etiket

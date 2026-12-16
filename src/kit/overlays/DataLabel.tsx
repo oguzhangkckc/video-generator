@@ -3,10 +3,14 @@ import { Sfx } from "../audio/Sfx";
 import { useLayout } from "../layout";
 import { COLOR, MONO, SANS, TEXT_SHADOW, tokenColor } from "../theme";
 import { ramp, useTime } from "../time";
+import { noteSpacing } from "./geometry";
 
 type Label = Spec["labels"][number];
 type Note = Spec["notes"][number];
-type TextProps = Omit<Label, "color" | "sound"> & { color: string };
+type TextProps = Omit<Label, "color" | "sound"> & { color: string; plate?: string };
+
+/** Padding of a note's plate (x, y), drawn outside the text box, so the text stays where qa measures it. */
+const PLATE_PAD = [14, 6] as const;
 
 const Check: React.FC<{ size: number; color: string }> = ({ size, color }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" style={{ marginLeft: size * 0.35, verticalAlign: "-0.1em" }}>
@@ -14,7 +18,7 @@ const Check: React.FC<{ size: number; color: string }> = ({ size, color }) => (
   </svg>
 );
 
-const DataText: React.FC<TextProps> = ({ text, at, until, top, color, size, font, align, typeSpeed, bar, check, letterSpacing }) => {
+const DataText: React.FC<TextProps> = ({ text, at, until, top, color, size, font, align, typeSpeed, bar, check, letterSpacing, plate }) => {
   const t = useTime();
   const { rightInset } = useLayout();
   if (t < at || t > until) return null;
@@ -55,7 +59,21 @@ const DataText: React.FC<TextProps> = ({ text, at, until, top, color, size, font
           }}
         />
       ) : null}
-      {shown}
+      {plate ? (
+        <span
+          style={{
+            display: "inline-block",
+            padding: `${PLATE_PAD[1]}px ${PLATE_PAD[0]}px`,
+            margin: `-${PLATE_PAD[1]}px -${PLATE_PAD[0]}px`,
+            borderRadius: 10,
+            background: plate,
+          }}
+        >
+          {shown}
+        </span>
+      ) : (
+        shown
+      )}
       {check && typed ? <Check size={size * 0.9} color={color} /> : null}
     </div>
   );
@@ -69,14 +87,17 @@ export const DataLabel: React.FC<{ label: Label }> = ({ label: { sound, color, .
   </>
 );
 
-/** Honesty note ("ÖLÇEKLİ DEĞİL", "sadeleştirildi") in the quiet secondary tone. */
-export const NoteLabel: React.FC<{ note: Note }> = ({ note }) => (
-  <DataText
-    {...note}
-    color={COLOR.note}
-    font="mono"
-    bar={false}
-    check={false}
-    letterSpacing="0.18em"
-  />
-);
+/** Honesty note ("ÖLÇEKLİ DEĞİL", "sadeleştirildi") in the quiet secondary tone; on its plate in full cyan. */
+export const NoteLabel: React.FC<{ note: Note }> = ({ note }) => {
+  const { noteBackdrop } = useLayout();
+  return (
+    <DataText
+      {...note}
+      color={noteBackdrop ? COLOR.secondary : COLOR.note}
+      plate={noteBackdrop ? COLOR.notePlate : undefined}
+      bar={false}
+      check={false}
+      letterSpacing={noteSpacing(note.font)}
+    />
+  );
+};

@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { IDENTITY, circlePoints, moveBox, nearestDrawn, overlaps, smoothAdjust, solve } from "../../src/kit/framing.ts";
 import { pointerLine, rowsInTheWay } from "../../src/kit/overlays/pointer.ts";
+import { footageElements } from "../../src/kit/scenes/footage/boxes.ts";
+import { filmTextFindings } from "../../src/spec/film-text.ts";
 import { splitPage } from "../../src/spec/timing.ts";
+import { holdTitles } from "../../src/spec/titles.ts";
 import { composition, coverFindings, textFindings } from "../lib/composition.mjs";
 
 const anchor = [540, 960];
@@ -47,6 +50,16 @@ test("composition: a small subject, an empty frame and a covered element are err
   assert.ok(errors.some((e) => e.startsWith("özne")), errors.join("\n"));
   assert.ok(errors.some((e) => e.startsWith("boş alan")), errors.join("\n"));
   assert.ok(errors.some((e) => e.startsWith("önemli öğe")), errors.join("\n"));
+});
+
+test("composition: a 3D subject is measured by its larger side, each against the same side of the frame", () => {
+  const wide = { x1: 60, y1: 800, x2: 960, y2: 1100 };
+  const run = (type, subject) =>
+    composition({ samples: Array.from({ length: 13 }, (_, i) => sample(i * 0.25, [scene({ type, subject })])), step: 0.25, labelAlign: () => "left", phrases: [] }).errors;
+  assert.ok(run("flow", wide).some((e) => e.startsWith("özne")), "2D keeps the height rule");
+  assert.ok(!run("footage", wide).some((e) => e.startsWith("özne")), "a wide flat 3D subject passes on its width");
+  const small = run("footage", { x1: 400, y1: 800, x2: 700, y2: 1100 });
+  assert.ok(small.some((e) => e.startsWith("özne") && e.includes("büyük kenarı")), small.join("\n"));
 });
 
 test("composition: an important element out of the frame is an error unless it is entering or leaving", () => {
@@ -122,6 +135,18 @@ test("composition: a pointer's element must be on screen and its leader may not 
   assert.deepEqual(run(node(700, 700)), []);
   assert.ok(run(node(700, 700, { hidden: true }))[0]?.includes("ekranda değil"));
   assert.ok(run(node(540, 1700))[0]?.includes("altyazının üstünden"));
+});
+
+test("composition: a leader goes into the strip whose part it names, not across another strip", () => {
+  const label = { kind: "label", id: "labels[0]", text: "KARARMALAR", x1: 80, y1: 900, x2: 400, y2: 960 };
+  const part = { id: "part:GAP", kind: "part", important: true, say: [], ...box(700, 1200, 20) };
+  const run = (stripId) => {
+    const s = sample(0, [scene({ layer: "sinyal", type: "strip", elements: [part] }), scene({ layer: "other", type: "strip" })], { boxes: [label] });
+    s.scene.zones = [{ kind: "strip", id: stripId, x1: 40, y1: 1050, x2: 1040, y2: 1360 }];
+    return composition({ samples: [s], step: 0.25, labelAlign: () => "left", labelPointTo: () => "sinyal.part:GAP", phrases: [] }).errors.filter((e) => e.startsWith("kılavuz"));
+  };
+  assert.deepEqual(run("sinyal"), []);
+  assert.ok(run("other")[0]?.includes('"other" üstünden'), run("other").join("\n"));
 });
 
 test("text: a scene's text in the caption band, a strip label out of its panel, the line in a title", () => {
@@ -271,4 +296,94 @@ test("a globe satellite drawn before its glow is measured; drawn under the capti
   const behind = sample(10, [scene({ type: "globe", layer: "earth", elements: [{ ...hero, important: false, y1: 600, y2: 700, drawn: [] }] })]);
   const named = composition({ samples: [behind], step: 0.25, labelAlign: () => "left", phrases: [{ text: "otuzdan fazla uydu dönüyor.", start: 9.9, end: 10.1 }] });
   assert.ok(named.errors.some((e) => e.startsWith("bağlam") && e.includes("earth.hero")), named.errors.join("\n"));
+});
+
+test("composition: a Blender clip counts for subject size and edge, not for the silhouette check", () => {
+  const clip = (subject, kind = "medium") => scene({ layer: "kanca3d", type: "footage", shot: { kind }, subject });
+  const small = { x1: 400, y1: 800, x2: 700, y2: 1100 };
+  const cropped = { x1: -200, y1: 300, x2: 900, y2: 1500 };
+  const run = (layer) =>
+    composition({ samples: Array.from({ length: 13 }, (_, i) => sample(i * 0.25, [layer])), step: 0.25, labelAlign: () => "left", phrases: [], sections: [{ id: "kanca", window: [0, 3] }] });
+  assert.ok(run(clip(small)).errors.some((e) => e.startsWith("özne: ") && e.includes("kanca3d")), "subject size");
+  assert.ok(run(clip(cropped)).warnings.some((w) => w.startsWith("kenar: ") && w.includes("kanca3d")), "edge");
+  assert.ok(!run(clip(cropped, "close")).warnings.some((w) => w.startsWith("kenar")), "a close shot may crop");
+  assert.ok(!run(clip(cropped)).warnings.some((w) => w.startsWith("siluet")), "silhouette not bound yet");
+  assert.equal(run(scene({ subject: cropped })).warnings.filter((w) => w.startsWith("siluet")).length, 1, "a 2D scene still is");
+});
+
+test("cover: a Blender clip's subject is not measured on the cover yet", () => {
+  const small = { x1: 400, y1: 800, x2: 700, y2: 1100 };
+  const samples = [0, 1 / 15].map((t) => sample(t, [scene({ layer: "kanca3d", type: "footage", subject: small })], { strict: [], band: null }));
+  assert.ok(!coverFindings({ samples, labelAlign: () => "left", titled: false }).some((e) => e.includes("öznesi")));
+});
+
+test("footage elements: only the named objects on the frame, with their outline and the hidden ones marked", () => {
+  const ring = [[10, 10], [30, 10], [30, 30], [10, 10]];
+  const frame = {
+    frame: 150,
+    shot: "close",
+    subject: ["card"],
+    boxes: { coil: { x1: 10, y1: 10, x2: 30, y2: 30 }, card: { x1: 0, y1: 0, x2: 50, y2: 40 }, terminal: { x1: 0, y1: 0, x2: 90, y2: 90 } },
+    drawn: { coil: ring },
+    hidden: ["terminal"],
+  };
+  const els = footageElements(frame, ["coil", "terminal", "screen"]);
+  assert.deepEqual(els.map((e) => e.id), ["coil", "terminal"]);
+  assert.deepEqual(els[0].drawn, [ring]);
+  assert.equal(els[0].hidden, undefined);
+  assert.equal(els[1].hidden, true);
+  assert.equal(els[1].drawn, undefined);
+  const leader = pointerLine({ x1: 100, y1: 0, x2: 200, y2: 20 }, { x1: 90, y1: -10, x2: 210, y2: 30 }, els[0]);
+  assert.ok(nearestDrawn(leader.to, els[0].drawn).d < 1e-9, "the leader ends on the outline");
+});
+
+test("footage elements: a line-like object keeps its lines, so a leader ends on a line and not between them", () => {
+  const lines = [
+    [[100, 400], [100, 600]],
+    [[300, 400], [300, 600]],
+  ];
+  const frame = { frame: 300, shot: "close", subject: [], boxes: { field: { x1: 100, y1: 400, x2: 300, y2: 600 } }, drawn: { field: lines } };
+  const [field] = footageElements(frame, ["field"]);
+  assert.deepEqual(field.drawn, lines);
+  const leader = pointerLine({ x1: 180, y1: 100, x2: 220, y2: 160 }, { x1: 170, y1: 90, x2: 230, y2: 170 }, field);
+  assert.ok([100, 300].includes(leader.to[0]), `ends on a line: ${leader.to}`);
+});
+
+test("film text: over footage one text at a time, labels at least 1.5 s, a note right after a label", () => {
+  const spec = (labels, notes, layers = [{ type: "footage", visible: [{}] }]) => ({ durationSec: 30, layers, labels, notes });
+  const label = (text, at, until) => ({ text, at, until });
+  const ok = filmTextFindings(spec([label("A", 1, 3), label("B", 4.5, 6)], [label("N", 3.3, 4.2)]));
+  assert.deepEqual(ok, []);
+  const bad = filmTextFindings(spec([label("A", 1, 2), label("B", 1.9, 4)], [label("N", 0.5, 1.5)]));
+  assert.ok(bad.some((f) => f.includes('"A" shows 1.00 s')), bad.join("\n"));
+  assert.ok(bad.some((f) => f.includes('"B" comes at 1.90 s')), bad.join("\n"));
+  assert.ok(bad.some((f) => f.includes('"N" must follow a label')), bad.join("\n"));
+  const late = filmTextFindings(spec([label("A", 1, 3)], [label("N", 4.5, 6)]));
+  assert.ok(late.some((f) => f.includes('"N" must follow a label')), "too long after the label");
+  const flat = filmTextFindings(spec([label("A", 1, 2), label("B", 1.5, 3)], [], [{ type: "flow", visible: [{}] }]));
+  assert.deepEqual(flat, [], "2D scenes keep their stacked data lines");
+  const strip = (parts, at = 0) => ({ type: "trace", id: "sinyal", panel: { top: 1050, height: 310 }, visible: [{ in: [at, at + 0.5] }], parts });
+  const footage = { type: "footage", visible: [{ out: [10, 10] }] };
+  const written = filmTextFindings(spec([], [], [footage, strip([{ text: "GAP", label: true }, { text: "DIP", label: false }])]));
+  assert.equal(written.length, 1, written.join("\n"));
+  assert.ok(written[0].includes('"GAP"') && written[0].includes('sinyal.part:GAP'), written[0]);
+  assert.deepEqual(filmTextFindings(spec([], [], [footage, strip([{ text: "GAP", label: true }], 12)])), [], "a strip after the footage keeps its labels");
+});
+
+test("hook titles: a title stays until the sentence begun under it ends, unless the next title comes first", () => {
+  const page = (start, end) => ({ startMs: start * 1000, endMs: end * 1000, tokens: [] });
+  const titles = [
+    { top: "A", bottom: "B", from: 0, to: 2 },
+    { top: "C", bottom: "D", from: 2, to: 4 },
+    { top: "E", bottom: "F", from: 4, to: 5 },
+  ];
+  const held = holdTitles(titles, [page(0.2, 1.5), page(1.8, 2.6), page(2.1, 3.0), page(4.1, 5.4)], 30);
+  assert.equal(held[0].to, 2, "the next title takes over the sentence begun under the first");
+  assert.equal(held[1].to, 4, "a sentence ending in time changes nothing");
+  assert.ok(Math.abs(held[2].to - 5.6) < 1e-9, "the last title waits for its sentence, then the 0.2 s fade");
+  assert.equal(holdTitles([{ ...titles[2] }], [page(4.1, 40)], 30)[0].to, 30, "never past the video's end");
+  const carried = holdTitles(titles.slice(0, 2), [page(1.5, 4.5)], 30);
+  assert.ok(Math.abs(carried[1].to - 4.7) < 1e-9, "a sentence begun under one title holds the next one it runs into");
+  const tie = holdTitles(titles.slice(1), [page(4, 5.3)], 30);
+  assert.ok(Math.abs(tie[1].to - 5.5) < 1e-9, "a sentence starting as a title begins is that title's");
 });

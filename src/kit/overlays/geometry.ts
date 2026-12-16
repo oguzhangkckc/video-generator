@@ -24,6 +24,9 @@ export const labelBox = (l: Label, rightInset: number): Box => {
   return { x1, y1: l.top, x2: x1 + w, y2: l.top + l.size * LINE };
 };
 
+/** A note's letter spacing: the mono note is tracked out wide, the sans one only a little. */
+export const noteSpacing = (font: "mono" | "sans") => (font === "mono" ? "0.18em" : "0.06em");
+
 /** DataLabel's fade: in over 0.25 s, out over the last 0.3 s. */
 export const labelAlpha = (l: { at: number; until: number }, t: number) =>
   t < l.at || t > l.until ? 0 : ramp(t, [l.at, l.at + 0.25]) * (1 - ramp(t, [l.until - 0.3, l.until]));

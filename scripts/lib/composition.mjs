@@ -218,7 +218,11 @@ export const coverFindings = ({ samples, labelAlign = () => "left", titled = tru
 };
 
 /** The scene the viewer is looking at: the topmost full-frame layer that is mostly visible. */
-const mainScene = (sample) => [...sample.scene.layers].reverse().find((l) => l.type !== "strip" && l.opacity >= 0.5 && l.subject);
+/** The scene on top. A Blender clip (footage) counts only for the subject size and edge checks (`withFootage`) for now. */
+const mainScene = (sample, withFootage = false) => {
+  const main = [...sample.scene.layers].reverse().find((l) => l.type !== "strip" && l.opacity >= 0.5 && l.subject);
+  return main?.type === "footage" && !withFootage ? undefined : main;
+};
 
 /**
  * samples: [{ t, boxes, scene: { zones, layers }, empty }] at `step` s apart; labelAlign(id) → the label's align;
@@ -336,7 +340,8 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
       const others = s.boxes.filter((x) => x.kind === "label" && x.id !== b.id && labelAlign(x.id) === labelAlign(b.id));
       if (!pointer || rowsInTheWay(pointer, b, others).length) continue;
       for (const c of cover) {
-        if (c.id === own || (c.kind === b.kind && c.id === b.id)) continue;
+        // A part of a strip is named by a film label: its leader has to go into that strip's panel.
+        if (c.id === own || (c.kind === b.kind && c.id === b.id) || (c.kind === "strip" && c.id === name)) continue;
         if (crosses(pointer.from, pointer.to, c)) pointing.add(`${b.id}|${c.id}`, s.t, `"${b.text}" kılavuz çizgisi ${c.kind === "caption" ? "altyazının" : `"${c.text || c.id}"`} üstünden geçiyor`);
       }
     }
@@ -349,7 +354,7 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
         }
       }
     }
-    const main = mainScene(s);
+    const main = mainScene(s, true);
     if (main) {
       const b = main.subject;
       const over = Math.max((0 - b.x1) / W, (b.x2 - W) / W, (0 - b.y1) / H, (b.y2 - H) / H);
@@ -371,15 +376,20 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
   }
   warnings.push(...cropped.list().map((m) => `kenar: ${m}`));
 
+  // A 3D object (a coil, its field, a chip) is often wide and flat: seen in a tall frame its height says little, so a
+  // footage subject is measured by its larger side, each side against the same side of the frame.
   const subjectSeries = samples.map((s) => {
-    const main = mainScene(s);
+    const main = mainScene(s, true);
     const b = main && clip(main.subject);
-    return { t: s.t, v: b ? Math.max(0, b.y2 - b.y1) / H : 1, layer: main?.layer };
+    const tall = b ? Math.max(0, b.y2 - b.y1) / H : 1;
+    const v = b && main.type === "footage" ? Math.max(tall, Math.max(0, b.x2 - b.x1) / W) : tall;
+    return { t: s.t, v, layer: main?.layer, footage: main?.type === "footage" };
   });
   for (const r of runs(subjectSeries, (v) => v < LIMITS.subjectMin, step)) {
     if (r.to - r.from > LIMITS.subjectHold) {
-      const who = subjectSeries.find((x) => x.t === r.from)?.layer;
-      errors.push(`özne: ${fmt(r.from)}–${fmt(r.to)}: ${who} öznesi karenin %${Math.round(r.worst * 100)}'ine iniyor (en az %${LIMITS.subjectMin * 100}, en fazla ${LIMITS.subjectHold} sn)`);
+      const first = subjectSeries.find((x) => x.t === r.from);
+      const what = first?.footage ? `${first.layer} öznesinin büyük kenarı` : `${first?.layer} öznesi`;
+      errors.push(`özne: ${fmt(r.from)}–${fmt(r.to)}: ${what} karenin %${Math.round(r.worst * 100)}'ine iniyor (en az %${LIMITS.subjectMin * 100}, en fazla ${LIMITS.subjectHold} sn)`);
     }
   }
 

@@ -4,17 +4,19 @@ import type { CaptionPage } from "../../spec/timing";
 import { HEIGHT } from "../format";
 import { COLOR, SANS, TEXT_SHADOW } from "../theme";
 import { useTime } from "../time";
+import { captionHidden } from "./HookTitle";
 
-type Props = { pages: CaptionPage[]; captions: Spec["captions"] };
+type Props = { pages: CaptionPage[]; captions: Spec["captions"]; titles: Spec["titles"] };
 
-/** One line at a time: the spoken word is white, the words still to come are grey. */
-export const Karaoke: React.FC<Props> = ({ pages, captions }) => {
-  const ms = useTime() * 1000;
+/** One line at a time: the spoken word is white, the words still to come are grey. Hidden under a hook title. */
+export const Karaoke: React.FC<Props> = ({ pages, captions, titles }) => {
+  const t = useTime();
+  const ms = t * 1000;
   const index = pages.findIndex((page, i) => {
     const nextStart = pages[i + 1]?.startMs ?? Infinity;
     return ms >= page.startMs && ms < Math.min(nextStart, page.endMs + captions.lingerMs);
   });
-  if (index === -1) return null;
+  if (index === -1 || captionHidden(titles, t, pages[index].startMs / 1000)) return null;
 
   const page = pages[index];
   const opacity = interpolate(ms - page.startMs, [0, 120], [0, 1], {
