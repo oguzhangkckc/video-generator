@@ -34,7 +34,7 @@ const kindAt = (shots: Shot2D[], drift: { degPerSec: number; px: number; periodS
 /** Element ids a transition may name in a layer (model3d parts are only known once the file loads). */
 const elementIds = (layer: Layer): string[] | null => {
   if (layer.type === "flow") return [...layer.nodes, ...layer.regions, ...layer.paths].map((e) => e.id);
-  if (layer.type === "trace") return ["pen", ...layer.parts.map((p) => `part:${p.text}`)];
+  if (layer.type === "trace") return ["pen", "line", ...layer.parts.map((p) => `part:${p.text}`)];
   if (layer.type === "globe") return ["hero", "location"];
   if (layer.type === "cityMap") return ["marker"];
   if (layer.type === "footage") return layer.elements;
