@@ -136,6 +136,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - `kor-test/`: video, saniyede bir kare (7 kontak sayfası) ve zaman çizelgesi; niyet ya da rapor yok.
     - `degerlendirme/`: karşılaştırma (tur 9 ile tur 10 yan yana, 3 sayfa), alt ajan raporu ve qa.
     - Paketi üreten betikler oturumun scratchpad'indeydi, repoda değil.
+  - Test kaydı aşağıda "Tur 10 insan testi"nde; test sonrasına bırakılan düzeltme planı "Test sonrası aday
+    düzeltmeler"de. Yayın taslağı `videos/temassiz-kart-3d/yayin/`.
 - **Tur 8 ve cevap bölümünün kilit kareleri bitti; 0–79,9'un tek tam render'ı (2026-12-15)** (aşağıda "Pilot v8").
   - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
   - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
@@ -301,6 +303,141 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - Seçenek "başlık cümleyle kalsın" oldu: altyazıyı cümlenin ortasından başlatmak yarım cümle gösterirdi.
   - Regresyon: yalnız iki başlık değişti; ekg 3. başlık 6,57 → 6,70 sn, gps 3. başlık 5,13 → 5,19 sn. Öbür bütün
     başlık zamanları aynı. Önce/sonra şeritleri `out/baslik-cumle/ekg.png` ve `gps.png`.
+
+## Tur 10 insan testi (temassiz-kart-3d, 2026-12-16)
+
+Video: tur 10, `out/temassiz-kart-3d.mp4` (79,9 sn). Test sonucu gelene kadar videoya görsel değişiklik yok.
+
+**1. Sesli izleme (video sahibi).** İzlerken sesli düşün; şunları not et:
+
+- ilk 3 sn'de kaydırma isteği (var mı, hangi saniyede):
+- sıkılma anları (saniye):
+- ses ile görüntünün koptuğu anlar (saniye, ne söyleniyor, ne görünüyor):
+
+**2. Anlama testi.** Konuyu bilmeyen 2–3 kişi. Önceden hiçbir açıklama yapılmaz; video telefonda bir kez izletilir,
+sonra şu sorular sorulur:
+
+1. "Bu video ne anlatıyordu?"
+2. "Kart okuyucuya nasıl cevap veriyor?"
+3. "Bir yerde kafan karıştı mı?"
+4. "Bir arkadaşına gösterir miydin?"
+
+Başarı ölçütü: 2. soruya "kartın kendi sinyali yok; okuyucunun alanını değiştirerek ya da ona yük olarak cevap
+veriyor" anlamına gelen bir cevap. Terimi ("yük modülasyonu") bilmeleri gerekmiyor.
+
+| Kişi | 1. Ne anlatıyordu | 2. Kart nasıl cevap veriyor | Başarılı mı | 3. Kafa karışıklığı (saniye, ne) | 4. Gösterir mi |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+
+**Gözlemde bakılacak iki aday an.** Kişilere sorulmaz, yalnız izlerken bakılır:
+
+- **40–44 sn (cevap planı):** aynı kafe planı (okuyucu ve üstünde kart) dört saniye sürüyor. Ekranda yeşil onay da
+  var; aşağıda "Test sonrası aday düzeltmeler".
+- **1:02–1:11 (hisset, saklı, dinle):** art arda koyu iç planlar; "neredeyiz" sorusunun görüntüde cevabı yok.
+
+## Test sonrası aday düzeltmeler (temassiz-kart-3d; test sonucu gelmeden uygulanmaz)
+
+### Onay işaretinin zamanı (yalnız plan, 2026-12-16)
+
+**Sorun.**
+
+- Temas kare 116'da (3,87 sn). Hemen ardından, kare 121–124'te (4,0–4,1 sn), okuyucunun ekranı yeşile dönüyor ve onay
+  işareti çıkıyor.
+- İşaret sonraki bütün kafe planlarında duruyor: ortam (15,4–16,5 sn), fener (32,9–35,3 sn; fenerin arkasında bulanık
+  yeşil bir leke olarak), cevap (40,0–44,1 sn) ve son (71,1–79,9 sn).
+- 40–44 sn'de anlatım "Cevap sırası kartta; ama kartın kısacak bir alanı yok" diyor. İzleyici aynı anda ödemenin
+  onaylandığını görüyor.
+- Bu, sahnede bilinçli bir karar: `scene.py`'de "In the café after the hook the payment is done: the terminal keeps
+  showing its approval." Öneri bu kararı geri alıyor.
+
+**Ekran nerede.** Ekran Blender'da: `blender/temassiz-kart-3d/scene.py`, terminal bölümü. Parçaları:
+
+- ekran düzlemi (`screen`);
+- "85,00 TL" ve "Kartı yaklaştırın" yazıları (`ui_mat`);
+- onay işareti (`check`);
+- 4 durum ışığı (`led0`–`led3`).
+
+Remotion'da ekrana ait bir katman yok. `spec.json`'da yalnız iki bip var: temasta (3,86 sn) ve sonda (75,48 sn).
+
+**Değişiklik.** Yalnız `scene.py` değişir, o da yalnız terminalin anahtarları. Remotion dosyaları değişmez.
+
+- **Kafe planları (ortam, fener, cevap ve son'un başı):** Ekran koyu kalır; "85,00 TL" ve "Kartı yaklaştırın"
+  görünür, onay işareti görünmez. Yapılacaklar:
+  - `cut(key_screen, …)` yeşil yerine koyu ekranı anahtarlar.
+  - `ui_mat` için kafe pencerelerine görünür, `check_mat` için görünmez anahtarı eklenir.
+- **Onayın anı:** Onay son planda, "cevap" kelimesinde gelir (75,48 sn; cümle 76,12'de bitiyor). Ekran yeşile döner,
+  yazılar söner, işaret yanar.
+  - O karede bugün zaten üç şey oluyor: ikinci bip, LED'lerin yeniden yanması ve işaretin bir kez parlaması
+    (`t.answer`).
+  - Öneri: onayı bu ana bağlamak. Ses, ışık ve işaret aynı karede olur; istenen "≈1:16" de böylece karşılanır.
+  - Onay tam cümle sonuna (76,12 sn) alınacaksa: `t.answer` "veriyor" kelimesinin sonuna kayar, bip de `spec.json`'da
+    +0,65 sn kaydırılır. Render maliyeti aynı kalır.
+- **Onayın bitişi:** Onay kartın kalkışına kadar durur. Kart `t.final - 66`'da (kare 2330, 77,67 sn) kalkmaya
+  başlıyor; kalkışla birlikte:
+  - işaret söner;
+  - ekran koyuya döner, yazılar geri gelir;
+  - böylece son kare kancanın ilk karesiyle ekranda da aynı olur (döngü). Bugün son karede onay var, ilk karede
+    "85,00 TL".
+- **LED'ler (karar video sahibinin):** Bugün son kareye kadar yeşil kalıyorlar, ilk karede ise sönük. Döngünün tam
+  tutması için kalkışla birlikte sönmeleri önerilir.
+- **Yorumlar:** Docstring'teki "cevap (…): the real card over the approved terminal" ve `t.real`'in yorumu ("After the
+  hook its terminal shows the approval") güncellenir.
+
+**Kapak (0–6 sn).** Kancanın onayı temastan hemen sonra geliyor (4,0–4,1 sn). Dalışta kısılıyor
+(5,0–5,4 sn), röntgende kadrajın köşesinde görünmeye devam ediyor ve 6,1 sn'de (`t.alan`) sönüyor. İki seçenek
+var:
+
+- **A (önerilen): kanca değişmez.**
+  - Temas, bip ve onay, kancanın sorusunu kuruyor: pili yok, ama okuyucu cevabı aldı; nasıl?
+  - Sonrası, kod yorumunun da dediği gibi, okumanın onaydan önceki yavaşlatılmış hali. Kafe planlarında ekranın
+    "85,00 TL"ye dönmesi bununla tutarlı.
+  - Risk: izleyici 15,4 sn'de onayın geri alındığını sanabilir. Düzeltmeden sonraki kontrol izlemesinde 15–17 sn'ye
+    bakılır.
+- **B: kancada da onay yok.**
+  - Temasta yalnız bip ve ışıklar olur; onay ilk kez sonda gelir.
+  - Temasın görünür bir sonucu kalmadığı için kapak merakı zayıflayabilir.
+  - Kanca planı da yeniden render edilir.
+
+**qa kapak kontrolü.**
+
+- "Kapak (ilk 3 sn, kare kare)" kare 0–90'a her 2 karede bir bakıyor. Denetledikleri:
+  - yazı çakışması ve güvenli alan;
+  - önemli öğelerin üst yazı altında kalması;
+  - özne boyu ve boş alan;
+  - kare 0'da başlık.
+- Ekranın içeriğine bakmıyor. Onay zaten pencerenin dışında (kare 121'den sonra).
+- A'da kare 0–90 hiç değişmez. B'de de temastan önceki kareler aynı kalır.
+- İki seçenekte de kontrolün sonucu ve `cover.png` (kare 0) değişmez.
+
+**Yeniden render.** Blender planları sırayla çalışır. Süreler son tam render'ın `render-time.json`'larından:
+
+| Plan | Zaman (sn) | Kare | Son render süresi |
+|---|---|---|---|
+| ortam | 15,40–16,47 | 32 | 2 dk 49 sn |
+| fener | 32,85–35,25 | 71 | 6 dk 58 sn |
+| cevap | 40,00–44,10 | 123 | 10 dk 25 sn |
+| son | 71,15–79,90 | 263 | 35 dk 4 sn |
+| **A toplamı** | | 489 | **≈ 55 dk** |
+| kanca (yalnız B) | 0–6,10 | 183 | 20 dk 14 sn |
+
+Ardından `npm run render` (≈ 2 dk) ve `npm run qa -- temassiz-kart-3d --layout` (≈ 12 dk, donma kontrolü dahil).
+Toplam: **A ≈ 70 dk, B ≈ 90 dk.**
+
+Diğer planlar etkilenmez:
+
+- Röntgen planlarında ekran zaten koyu ve yazısız; onay işareti `t.alan`'dan sonra yalnız kafe pencerelerinde
+  görünüyor.
+- Zayıf planında (54,2–56,1 sn) terminal röntgende görünüyor.
+
+**Uygulanınca doğrulama:**
+
+1. Dört planın kilit karelerini önizleme olarak render et ve tur 10 ile karşılaştır. Kareler (`KEYS`): ortam 15,9;
+   fener 34,0 ve 34,35; cevap 42,5; son 72,6, 75,7, 77,5 ve 79,8 sn.
+2. Tam render, birleştirme ve qa.
+3. Son kare ile ilk karenin ekranda da eşleştiğine bak.
+4. Onayın bip ile aynı karede geldiğine bak.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
