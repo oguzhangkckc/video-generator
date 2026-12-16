@@ -1153,7 +1153,7 @@
           "lit": [[{ "cue": "Kart bu kısa", "offset": 0.65 }, { "cue": "Kart bu kısa", "offset": 2.2 }]]
         },
         {
-          "text": "YÜK",
+          "text": "OKUYUCUYA YÜK",
           "range": [804, 891],
           "marker": "bracket",
           "color": "you",
@@ -1171,7 +1171,7 @@
           "lit": [[{ "cue": "Kartın cevabı" }, { "cue": "Okuyucu aslında" }]]
         },
         {
-          "text": "YÜK · HAFİF",
+          "text": "YÜK · YÜKSÜZ",
           "range": [1173, 1200],
           "marker": "bracket",
           "color": "you",
@@ -1285,6 +1285,18 @@
       "pointTo": "cip3d.chip"
     },
     {
+      "text": "OKUYUCUNUN ALANI",
+      "at": { "cue": "Okuyucu önce", "offset": 0.3 },
+      "until": { "cue": "Okuyucu önce", "offset": 1.8 },
+      "top": 940,
+      "align": "left",
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "sound": "tick",
+      "pointTo": "sinyal.line"
+    },
+    {
       "text": "“KART VAR MI?”",
       "at": { "cue": "“Orada", "offset": 0.3 },
       "until": { "cue": "“Orada", "offset": 1.8 },
@@ -1321,7 +1333,7 @@
       "pointTo": "sinyal.part:KARARMALAR"
     },
     {
-      "text": "KISACAK ALANI YOK",
+      "text": "KARTIN ALANI YOK",
       "at": { "cue": "ama kartın kısacak", "offset": 0.55 },
       "until": { "cue": "ama kartın kısacak", "offset": 2.05 },
       "top": 420,
@@ -1357,7 +1369,7 @@
       "pointTo": "dugme3d.switch"
     },
     {
-      "text": "DAHA ÇOK ENERJİ ÇEKİYOR",
+      "text": "KARTA DAHA ÇOK ENERJİ",
       "at": { "cue": "alandan daha", "offset": 0.4 },
       "until": { "cue": "alandan daha", "offset": 1.9 },
       "top": 420,
@@ -1369,7 +1381,7 @@
       "pointTo": "basinca3d.antenna"
     },
     {
-      "text": "YÜK",
+      "text": "OKUYUCUYA YÜK",
       "at": { "cue": "okuyucuya yük", "offset": 0.1 },
       "until": { "cue": "okuyucuya yük", "offset": 1.6 },
       "top": 940,
@@ -1378,7 +1390,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "sinyal.part:YÜK"
+      "pointTo": "sinyal.part:OKUYUCUYA YÜK"
     },
     {
       "text": "LAMBANIN TİTREMESİ GİBİ",
@@ -1453,7 +1465,7 @@
       "pointTo": "son3d.card"
     },
     {
-      "text": "YÜK · HAFİF",
+      "text": "YÜK · YÜKSÜZ",
       "at": { "cue": "okuyucuya bir yük", "offset": 0.35 },
       "until": { "cue": "okuyucuya bir yük", "offset": 1.85 },
       "top": 940,
@@ -1462,7 +1474,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "sound": "tick",
-      "pointTo": "sinyal.part:YÜK · HAFİF"
+      "pointTo": "sinyal.part:YÜK · YÜKSÜZ"
     }
   ],
   "notes": [
@@ -1696,10 +1708,6 @@
     }
   ],
   "styleExceptions": [
-    {
-      "rule": "grafik-tanitimi",
-      "why": "Video tur 11'de donduruldu (PR #12); görsel değişiklik anlama testinden sonra tartılacak. Sinyal şeridi 29,3 sn'de geliyor: seslendirme onu anmıyor (say yok), bütününü gösteren bir etiket de yok; yalnız parçaları (KARARMALAR, YÜK, CEVAP) film etiketleriyle adlandırılıyor. Kör izlemede grafiğin neyi ölçtüğünün ve renklerinin açıklanmadığı bulundu (out/temassiz-kart-3d/izleme.md)."
-    },
     {
       "rule": "erken-oge",
       "why": "Video tur 11'de donduruldu. Kör izlemenin ilk denemesinde görüntünün sözden önce geldiği bulundu (halkalar ~10 sn, kısma ~4 sn önce; 2026-12-16). qa bunu ölçemiyor: sahneler Blender klibi ve klibin nesnelerinin say'i yok. İstisna, kuralın bilerek çiğnendiğini kaydeder."
