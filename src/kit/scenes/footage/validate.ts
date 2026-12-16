@@ -6,7 +6,8 @@ import { boxesPath, type FootageBoxes } from "./boxes";
 import { groundPath, type FootageGround } from "./ground";
 
 /**
- * Runs in calculateMetadata (so `npm run check` covers it): the clip, its boxes and its caption band are git-ignored
+ * Runs in calculateMetadata, so render and qa stop here; `npm run check` too, except on a video missing a clip, which it
+ * leaves out with a warning (scripts/check-compositions.mjs). The clip, its boxes and its caption band are git-ignored
  * renders, rebuilt by their command. A clip must start where the layer says (`start`), or every leader and qa box would
  * be off by the difference; its caption band must cover the caption line, or the caption shade reads the wrong rows.
  */

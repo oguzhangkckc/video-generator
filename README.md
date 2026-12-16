@@ -69,7 +69,7 @@ de kareler incelenebilir.
 | Komut | Ne yapar |
 |---|---|
 | `npm run studio` | Remotion Studio |
-| `npm run check` | `tsc` + metin denetimi (`npm run text`) + etiket ↔ seslendirme kontrolü (`src/spec/label-speech.ts`) + her `spec.json`'un doğrulanması ve çözülmesi (hatalar alan yoluyla) |
+| `npm run check` | `tsc` + metin denetimi (`npm run text`) + etiket ↔ seslendirme kontrolü (`src/spec/label-speech.ts`) + her `spec.json`'un doğrulanması ve çözülmesi (hatalar alan yoluyla; `scripts/check-compositions.mjs`). Blender klibi eksik bir video atlanır ve uyarılır ("Blender kliplerini yeniden üretme") |
 | `npm run text -- [slug\|metin.json]…` | metin denetimi (`src/spec/script-audit.ts`): "Peki" sınırı, açık final, okunuş, cümle sonu hataları; kaçınılacak ifade uyarıları (`src/spec/avoid.ts`); spec'te görsele gönderen isim ("çizgi", "yazı", "harita"…; `src/spec/visual-words.ts`) hiçbir sahne öğesinin `say`'inde değilse uyarı (`gorsel-soz`). Argümansız bütün videolar; `out/<slug>/metin/metin.json` (skill c taslağı) her kanca ve final seçeneğiyle denetlenir ve spec'in sonra karşılaşacağı metin kontrollerini de geçer: altyazı sığması (tarayıcıda, `npm run check` ile aynı ölçü; gizli `metin-olcu` kompozisyonu), planlanan etiketlerin (`labels: [{ text, cue, offset? }]`) söyleneni göstermesi ve nicelik tutarlılığı (tahmini zamanlamayla). Bilinçli sapma: `styleExceptions: [{ "rule", "why" }]` → "muaf" |
 | `npm run new -- <slug> "<başlık>"` | `videos/sablon`'dan yeni tarif |
 | `npm run stills -- <slug> <kare\|12.5s>… [--every N] [--out dir] [--sheet] [--ground]` | still kareler (+ kare sayfası); `--ground`: zemin anahtar renkte, qa'nın boş alan ölçümünün gördüğü gibi |
@@ -154,7 +154,7 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 | `trace` | monitör/grafik çizgisi; kalem bir saat eğrisini izler (gerçek zaman ya da ağır çekim). Dalga biçimi parametre: `ecg` ön ayarı, `sine`, `square`, `saw`, `samples`. `parts` çizilirken adlandırılır: `marker: "leader"` (üstte, kılavuzla) ya da `"bracket"` (altta, köşeli parantezle). `panel: { top, height }` ile sahne değil, koyu zeminli veri şeridi. `say`: çizginin bütünü için sözler ("çizgi", "yazı"; parçaların kendi `say`'i var). `parts[].drop`: parçanın genlik anlamı (kararma ≈ 0,05, yük çukuru ≈ 0,35); qa çizilen genliği iki döngülük pencerede ölçer | `clock`, `waveform`, `grid`, `parts[]`, `penX`, `baselineY`, `anchorY`, `camera[]`, `beep`, `panel`, `say` |
 | ↳ `camera[]` (2D) | flow ve trace'in ortak düz kamerası (`camera2d`): `{ at, focus, zoom, rotate, easing, kind, subject }` + `drift` (asla donmaz). `kind`: wide/medium/close (yoksa zoom'dan); `subject`: çekimin konusu (qa ≥ %35). Kamera önemli öğeleri panel/şerit/altyazıdan kendiliğinden uzak tutar (`layout.framing`, `src/kit/framing.ts`) | `focus`: düğüm adı, `"pen"` / `"frame"` ya da `[x, y]` |
 | ↳ `transitions[]` | iki sahnenin örtüştüğü her an: `{ at, from, to, kind: "through" \| "match" \| "flash", via: { from, to }, why }`; `npm run check` beyansız geçişi ve gerekçesiz `flash`'ı reddeder. **Şekil eşleştirme:** `via` öğeleri o anda aynı yerde (qa ölçer) | katman adı: `id`, yoksa `tür#sıra` |
-| `footage` | Blender'da render edilmiş sessiz video (`npm run blender`), tam ekran alt katman; `check` klip ya da kutuları yoksa üreten komutu yazar. qa'ya Blender'ın kare kare ölçtüğü özneyi (özne boyu, kenar kırpması) ve `elements`'te adı geçen nesneleri bildirir: etiketler onlara kılavuz çeker (`pointTo: "<katman>.<nesne>"`), qa kılavuzu ve önemli öğeyi 2D'deki gibi ölçer (`blender/kit/README.md`). `say`, kapak, siluet ve boş alan bu katmanda henüz ölçülmez (KALAN-ISLER "Blender pilotu") | `src` (`public/`'e göre), `visible[]`, `elements` |
+| `footage` | Blender'da render edilmiş sessiz video (`npm run blender`), tam ekran alt katman. Klip (`.mp4`) yoksa `check` videoyu atlayıp uyarır; render ve qa durur. Kutular ya da altyazı bandı eksik ya da eskiyse `check` de durur ve üreten komutu yazar. qa'ya Blender'ın kare kare ölçtüğü özneyi (özne boyu, kenar kırpması) ve `elements`'te adı geçen nesneleri bildirir: etiketler onlara kılavuz çeker (`pointTo: "<katman>.<nesne>"`), qa kılavuzu ve önemli öğeyi 2D'deki gibi ölçer (`blender/kit/README.md`). `say`, kapak, siluet ve boş alan bu katmanda henüz ölçülmez (KALAN-ISLER "Blender pilotu") | `src` (`public/`'e göre), `visible[]`, `elements` |
 | `haze` | **nesnenin içinden geçme:** atmosfer pusu | `envelopes[]` |
 | `speedLines` | ışık hızı çizgileri | `envelope` |
 | `signalPass` | **halkanın içinden geçme:** bir küredeki 3D noktadan çıkıp kameradan geçen halkalar | `anchor` {`layer`, `point`}, `emits[]` |
@@ -285,7 +285,16 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 karede bir) hepsi eskisiyle SSIM 1,000; ses bit düzeyinde aynı. Pilot STYLE.md'den önce yapıldı; sapmaları
 `styleExceptions` alanında listeli. Eski kaynak kod `out/legacy/` altında (git dışında) duruyor.
 
-## temassiz-kart-3d'yi sıfırdan üretmek (Blender klipleri repoda yok)
+## Blender kliplerini yeniden üretme
+
+Blender klipleri gitignore'da, repoda yoklar: `public/videos/<slug>/blender/`'daki `<plan>.mp4` dosyaları ve yanlarındaki
+`.boxes.json` ve `.ground.json`. Kareler ve HDRI de `out/` altında. Bir videonun klibi eksikse:
+
+- `npm run check` o videoyu atlar ve uyarır: "`<slug>`: N Blender klibi yok, atlandı". Diğer videolar normal kontrol
+  edilir.
+- `npm run render` ve qa eksik klipte durur ve klibi üreten komutu yazar.
+
+### temassiz-kart-3d'yi sıfırdan üretmek
 
 **Repoda olanlar:**
 
@@ -299,8 +308,6 @@ karede bir) hepsi eskisiyle SSIM 1,000; ses bit düzeyinde aynı. Pilot STYLE.md
 - Blender'ın 21 klibi: `public/videos/temassiz-kart-3d/blender/*.mp4`, yanlarında `.boxes.json` ve `.ground.json`.
   Gitignore'da.
 - Kareler ve HDRI: `out/` altında.
-
-Klipler yokken `npm run check` ilk eksik klipte durur ve onu üreten komutu yazar.
 
 ```bash
 nvm use && npm install                 # Kurulum'daki gibi

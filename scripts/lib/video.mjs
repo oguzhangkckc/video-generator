@@ -1,6 +1,6 @@
 // Shared helpers for the scripts: paths, spec loading (same zod schema as Remotion), ffmpeg, loudness.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { Timing, VideoSpec } from "../../src/spec/schema.ts";
@@ -14,6 +14,12 @@ if (Number(process.versions.node.split(".")[0]) < 22) {
 }
 
 export const videoDir = (slug) => path.join(ROOT, "videos", slug);
+/** Every video that has a spec.json, by slug. */
+export const allSlugs = () =>
+  readdirSync(path.join(ROOT, "videos"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(path.join(videoDir(d.name), "spec.json")))
+    .map((d) => d.name)
+    .sort();
 export const publicDir = (slug) => path.join(ROOT, "public", "videos", slug);
 export const outDir = (slug) => path.join(ROOT, "out", slug);
 /** A draft (placeholder voice) never takes the name of the publishable render. */
