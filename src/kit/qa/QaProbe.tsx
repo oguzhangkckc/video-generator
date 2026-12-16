@@ -1,6 +1,7 @@
 import { useContext, useEffect } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import type { Video } from "../../spec/resolve";
+import { revealFindings } from "../../spec/reveal";
 import { sceneFindings } from "../../spec/scenes";
 
 import { useLayout } from "../layout";
@@ -12,7 +13,8 @@ export type { QaBox } from "../overlays/boxes";
 
 /**
  * QA mode only: logs, for scripts/qa.mjs, the overlay boxes of this frame (QA_BOXES), the reserved zones the camera
- * keeps clear and what each scene drew (QA_SCENE), and the resolved soundtrack, phrases and labels (QA_SPEC).
+ * keeps clear and what each scene drew (QA_SCENE), and the resolved soundtrack, phrases and labels, with the findings
+ * read from the spec alone (QA_SPEC).
  */
 export const QaProbe: React.FC<{ video: Video }> = ({ video }) => {
   const frame = useCurrentFrame();
@@ -33,7 +35,8 @@ export const QaProbe: React.FC<{ video: Video }> = ({ video }) => {
     const shown = labels.map(({ text, at }) => ({ text, at }));
     const findings = sceneFindings(video.spec);
     const sections = video.spec.voiceover.sections.map(({ id, window }) => ({ id, window }));
-    console.log(`QA_SPEC ${JSON.stringify({ sound, durationSec, phrases: video.phrases, labels: shown, findings, transitions: video.spec.transitions, sections })}`);
+    const reveal = revealFindings(video.spec, video.phrases);
+    console.log(`QA_SPEC ${JSON.stringify({ sound, durationSec, phrases: video.phrases, labels: shown, findings, transitions: video.spec.transitions, sections, reveal })}`);
   }, [frame, fps, video, layout, grounds]);
   return null;
 };

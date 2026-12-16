@@ -136,6 +136,109 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
+- **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 açık, merge
+  kararı video sahibinde).** Konuyu bilmeyen bir izleyici bitmiş
+  videoyu izliyor ve sabit 7 soruyu (a–g) Türkçe cevaplıyor.
+  - İlk sürüm Gemini'yle yazıldı (`992301e`). Proje faturalandırılmadığı için çalışmadı (403). Video sahibi Gemini'yi
+    kaldırdı (SDK, ayar, `.env` satırı) ve izleyiciyi Claude alt ajanı yaptı.
+    - ECC'de video izleyip yorum yapan bir skill yok. En yakını `videodb`, ama o bir bulut servisi.
+  - Akış (ikinci turdan beri; alt ajan `kor-izleyici` kaldırıldı):
+    1. `npm run izle -- <slug>` yalnız `out/<slug>.mp4`'ten bir paket hazırlıyor: `out/kor-izleme/<id>/`. İçinde zaman
+       damgalı kontak sayfaları (saniyede 3 kare) ve sesin whisper dökümü var. Pillow projenin `pyproject.toml`'unda
+       (bir kez `uv sync`).
+    2. `npm run izle -- <slug> --izlet` iki koşu yapıyor: **A** kareler + döküm, **B** yalnız kareler. Her koşu paketin
+       `/tmp/kor-izleme-<id>/<koşu>/` kopyasında ayrı, başsız bir `claude -p` oturumu: yalnız Read, `--safe-mode`
+       (CLAUDE.md, bellek, skill, hook, MCP yok), `--restricted` (okuma o klasörle sınırlı). İlk mesaj "Bu video veya
+       proje hakkında önceden bildiğin bir şey var mı?".
+    3. Rapor `out/<slug>/izleme.md`'ye yazılıyor: körlük cevabı, A ile B yan yana a–g, süre, token. Claude sonuna
+       "Değerlendirme" ekliyor (hedef mesaj, zaman damgalarının cümlelere eşlenmesi, kareyle doğrulama).
+  - Sınırlar:
+    - İzleyici sesi duymuyor; tonlama ve vurgu ölçülmüyor, yalnız dökümde belirsiz kelimeler ve duraklamalar görünüyor.
+    - Kısa olaylar (0,25 sn'lik bir titreme) saniyede 3 karede kaçabilir; hareketle anlatılan şeyler (akış yönü)
+      durağan karede hiç görünmez. İki turda da aynı iki yanlış bulguyu üretti (lamba, yön).
+    - **B "yalnız görüntü" değil:** karaoke altyazı karelere yanık, B anlatımın tamamını oradan okuyor.
+  - **İkinci tur (2026-12-16, aynı paket): `out/temassiz-kart-3d/izleme.md`.**
+    - Körlük tam: kullanıcı düzeyindeki dosyalarda proje ya da konu bilgisi yok (ayrı `CLAUDE_CONFIG_DIR` gerekmedi);
+      iki oturum da ilk cevapta "bilmiyorum" dedi, tek çıkarım klasör adından ("kor-izleme" → kör test). Klasör dışı
+      okuma denemesi yok.
+    - A ve B'nin b)'si doğru ve eksiksiz; terim ikisinde de a)'da. A 116 sn, B 95 sn; ikisi API liste fiyatıyla ≈ $2,
+      abonelikle çalıştı.
+    - Yeni ve doğrulanmış: fener benzetmesi ters (fener arada yanıyor, alan arada kısılıyor); alan kısılınca kartın
+      tamamen kararması "kart enerjisiz kaldı" gibi okunuyor; alan çizgileri kartın içinden çıkıyor gibi; final döngüsü
+      (onay kaybolur, 85,00 TL döner) iptal gibi okunuyor. Görsel bulguların çoğu yalnız B'de.
+    - Üç izlemenin ortak bulguları: grafik tanıtılmıyor, 40–44 sn durağan, etiket uçları kayıyor.
+    - Klasör adı bir sonraki koşuda nötr yapılabilir (ör. `/tmp/izleme-<id>/`).
+  - **B′ yazısız koşu (2026-12-16): `out/temassiz-kart-3d/izleme-yazisiz.md`.** Tek seferlik teşhis; betik
+    `scripts/izle-yazisiz.mjs`, `npm run izle`'nin kipi değil.
+    - Kareler Remotion'dan `qa.text: false` ile render edildi. Altyazı, başlık, notlar ve kavram kartı gizli;
+      etiketler, kılavuzlar ve şerit kaldı. Blender'a dokunulmadı.
+    - Körlük A ve B ile aynı. Sorular B'ninki; a–g'den sonra bir tur daha soruldu: plan plan ne gördüğü.
+    - 145 sn; API liste fiyatıyla $1,13.
+    - Sonuçlar:
+      - b) doğru ve neredeyse eksiksiz. Eksik olanlar terimin adı ve alanın yön değiştirmesi.
+      - f) "muhtemelen kaydırırdım". Kancanın sorusu yalnız başlıkta ve seste.
+      - B'nin "alan kartın içinden çıkıyor" ve "kart enerjisiz" yanlışları B′'de çıkmadı.
+      - Plan plan ders aşağıda: "EKG/GPS 3D geçişi için ders".
+  - **Tur 12 (2026-12-16, kullanıcının isteğiyle): yalnız Remotion etiketleri.** B′'nin dört yanlış okumasına göre;
+    ifadeleri metin-editoru seçti. Blender, ses ve onaylı metin değişmedi. Commit'ler `7a3be36`, `b93c0da`,
+    `e104828`.
+    - Etiketler (eski → yeni):
+      - yeni "OKUYUCUNUN ALANI" (29,57–31,07 sn, `pointTo "sinyal.line"`, şeridin hemen üstünde);
+      - "DAHA ÇOK ENERJİ ÇEKİYOR" → "KARTA DAHA ÇOK ENERJİ";
+      - "YÜK" → "OKUYUCUYA YÜK";
+      - "YÜK · HAFİF" → "YÜK · YÜKSÜZ";
+      - "KISACAK ALANI YOK" → "KARTIN ALANI YOK".
+    - Yeni etiket önce `top` 940'taydı. Alan çizgilerinin üstünde zemin karşıtlığı 1,5:1'e iniyordu. Etiketsiz render
+      edilen zeminde ölçüldü; etiketler qa'nın "Yazı zemini" kontrolünde yok. `top` 990'da 17 karenin 16'sında
+      ≥ 5,1:1. Tek istisna 29,77 sn'deki bir karelik parlama (1,9:1).
+    - Aynı ölçüyle tur 11'den kalan iki etiket de 3:1'in altında: "LAMBANIN TİTREMESİ GİBİ" (1,7:1) ve "KARTIN
+      FENERİ YOK" (1,6:1). Görseller donmuş olduğu için yalnız not edildi.
+    - qa `--layout` tur 11 ile aynı: 5 uyarı. Tek fark, "Grafik tanıtımı" satırının muaf yerine temiz olması.
+      `npm run check` temiz, `npm test` 109/109.
+    - Kapak kareleri (f0000, f0184) değişmedi: videodan çözülen kareler tur 11 ile birebir (md5). Yeniden üretilen
+      PNG'ler de yayın klasöründeki kapaklarla pikseli pikseline aynı.
+    - Yan yana karşılaştırma: `out/temassiz-kart-3d/tur12-karsilastirma.png`.
+    - **Kısmi B′** (yalnız değişen dört plan; `scripts/izle-yazisiz.mjs --planlar`):
+      `out/temassiz-kart-3d/izleme-yazisiz-planlar.md`.
+      - cevap3d "kısa" ve son3d "hafif" okumaları kalktı.
+      - Şerit artık adıyla okunuyor. Ama bölümde okuyucu görünmediği için izleyici alanı karta bağladı.
+      - **basinca3d çelişkisi kalkmadı**: "daha çok enerji" ile küçülen dalga hâlâ ters okunuyor.
+  - **İlk deneme (2026-12-16, alt ajan): `out/temassiz-kart-3d/izleme-deneme1.md`.** Rapor git dışında.
+    - `kor-izleyici` ajan türü oturumda henüz yüklü değildi. Aynı talimat genel amaçlı bir alt ajana verildi: 265 sn,
+      yaklaşık 165 bin token.
+    - b) cevabı hedef mesajı doğru ve eksiksiz veriyor: güç okuyucunun alanından, okuyucu alanı kısıp açarak soruyor, kart
+      düğmeyle yük olup cevap veriyor, okuyucu kendi alanını dinliyor; terim a)'da.
+    - Doğrulanmış bulgular:
+      - grafik hiç açıklanmıyor (ne ölçtüğü, renkler, "KARARMALAR"/"YÜK" etiketlerinin ucu);
+      - görüntü sözden önce geliyor (halkalar 10 sn, kısma 4 sn önce);
+      - alttan açılarda parçalar karışıyor;
+      - 40–44 sn'de durağan genel çekim;
+      - 0,8 sn'lik notlar çok kısa.
+    - Görseller dondurulduğu için bunlar anlama testinden sonra tartılacak; şimdi değişiklik önerisi değiller.
+    - Üç bulgu yanlış çıktı (fener, lamba, bitişik cümleler); üçü de paketin kusuru. İkisi düzeltildi (kare seçimi tam
+      k/3 sn; döküm yalnız başlangıç zamanı), biri yöntemin sınırı.
+    - İzleyici oturum bağlamında (commit mesajları, bellek notları) videonun adını gördüğünü beyan etti. Körlük tam değil.
+      Bu yüzden ikinci tur ayrı başsız oturumla yapıldı. İlk paket `out/kor-izleme/54adc0a1dba2-deneme1/`'de duruyor.
+  - qa'ya ve otomatik moda bağlama kararı birkaç videoda denedikten sonra verilecek.
+- **"Görüntü sözle gelir" kuralları (2026-12-16, dal `feat/kor-izleme`).** Kör izlemenin üç bulgusu STYLE.md'ye
+  ("Ritim") kural, qa'ya uyarı olarak girdi; hepsi `styleExceptions` ile muaf tutulabilir:
+  - `grafik-tanitimi`: her `trace` ilk göründüğünde (−1…+1,5 sn) sözle ya da bütününü gösteren etiketle tanıtılır.
+  - `erken-oge`: `say`'e bağlı bir öğe, kendisinden söz eden cümleden en fazla 1 sn önce belirir. Yalnız sahnesinden
+    0,5 sn sonra beliren öğeler sayılır; Blender klipleri ölçülemez (nesneler `say`'e bağlanamıyor).
+  - `not-suresi`: not en az 1,5 sn ekranda.
+  - Mevcut videolarda çıkan uyarılar (değişiklik yapılmadı): ekg şeridi 22,53 sn'de tanıtılmıyor; üç öğesi sözden
+    önce (`body.av` 12,7 sn, `strip.part:BEKLEME` 24,7 sn, `strip.part:HAZIRLIK` 1,45 sn); gps "YAKLAŞIK" notu
+    1,01 sn; temassiz-kart şeridi 28,37 sn'de tanıtılmıyor; demo-trace şeridi (sessiz demo). gps-pilot temiz.
+    Spec kuralları bütün videolarda, erken öğe kayıtlı qa örneklerinden ölçüldü; ekg 18–32 sn'de qa ile de görüldü.
+  - temassiz-kart-3d için `erken-oge` ve `not-suresi` `styleExceptions`'da, gerekçesiyle (görseller tur 11'de dondu).
+    `grafik-tanitimi` muafiyeti tur 12'de kalktı: şerit artık ilk göründüğünde "OKUYUCUNUN ALANI" etiketiyle
+    tanıtılıyor (`pointTo "sinyal.line"`; bunun için `line` öğesi artık her şeritte var, `7a3be36`).
+  - **Ayrı bulgu (bu değişiklikten değil), 3D geçişinde çözülecek:** ekg `notes[2]` "DEĞERLER YAKLAŞIK" yazı zemini
+    kontrolünde 4,3:1 (eşik 4,5:1). Not kontrastı kontrolü ekg'nin son tam qa'sından (12-13) sonra geldi (`d1298e1`).
+    Video sahibinin kararı (2026-12-16): şimdi dokunulmayacak; ekg 3D'ye geçerken zemin zaten değişecek, o turda
+    düzeltilip tam qa'dan geçirilecek.
+  - Video `out/temassiz-kart-3d.mp4`: tur 12, masaüstündeki iki kopyayla (`temassiz-kart-3d-tur12.mp4`, yayın klasörü)
+    aynı sha256. Tur 11'in kopyası `out/temassiz-kart-3d-tur11.mp4` ve `~/Desktop/temassiz-kart-3d-tur11.mp4`.
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
@@ -145,7 +248,7 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - Sıradaki işler:
     1. **Yayın paketi hazır (2026-12-16).**
        - Repoda: `videos/temassiz-kart-3d/yayin/paket.md` (eski adı `taslak.md`) ve `altyazi.srt`.
-       - Yüklemeye hazır kopya: `~/Desktop/temassiz-kart-3d-yayin/`. İçinde video (tur 11), iki kapak PNG, altyazı ve
+       - Yüklemeye hazır kopya: `~/Desktop/temassiz-kart-3d-yayin/`. İçinde video (tur 12), iki kapak PNG, altyazı ve
          `yayin-metni.txt`.
        - Başlık: editörün önerdiği seçenek. Kapak: f0000 önerildi, f0184 yedek.
        - Açıklamaya "Seslendirme: yapay ses (VoxCPM2)." satırı eklendi; VoxCPM2'nin koşulu gereği.
@@ -168,7 +271,7 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - Klipler (63 dosya) worktree'den ana klasöre kopyalandı; gitignore'da, sha256'ları aynı. Klipler yerindeyken
       check temiz ve uyarısız.
     - Yeniden üretme: README "Blender kliplerini yeniden üretme".
-  - Video: `~/Desktop/temassiz-kart-3d-tur11.mp4`.
+  - Video: `~/Desktop/temassiz-kart-3d-tur12.mp4` (tur 11: `~/Desktop/temassiz-kart-3d-tur11.mp4`).
   - Tur 10 için Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`. 2026-12-16'da artık masaüstünde
     değil.
     - Alt klasörler düz, toplam 17 dosya: claude.ai bir mesajda en çok 20 ek alıyor.
@@ -342,6 +445,63 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - Seçenek "başlık cümleyle kalsın" oldu: altyazıyı cümlenin ortasından başlatmak yarım cümle gösterirdi.
   - Regresyon: yalnız iki başlık değişti; ekg 3. başlık 6,57 → 6,70 sn, gps 3. başlık 5,13 → 5,19 sn. Öbür bütün
     başlık zamanları aynı. Önce/sonra şeritleri `out/baslik-cumle/ekg.png` ve `gps.png`.
+
+## EKG/GPS 3D geçişi için ders
+
+Kaynak: temassiz-kart-3d'nin yazısız kör izlemesi (B′, 2026-12-16; `out/temassiz-kart-3d/izleme-yazisiz.md`).
+- İzleyici sesi ve altyazıyı görmedi; etiketleri ve şeridi gördü.
+- Plan adları spec'teki `footage` katmanları.
+- Ölçü: izleyicinin o planda anlattığı, plandaki anlatımla örtüşüyor mu.
+
+**1) Görüntünün tek başına taşıdığı planlar**
+- **Etiketsiz, yalnız resimle:**
+  - kisma3d: alan kesiliyor;
+  - zayif3d: yük alanı dalgalandırıyor;
+  - kanca3d: ödeme anı, ama kancanın sorusu değil.
+- **Resim asıl taşıyıcı, etiket adını koyuyor:**
+  - alan3d: bobin ve alan;
+  - halka3d: alan halkalardan geçiyor;
+  - sarj3d: pil simgesi doluyor;
+  - cip3d: çip parlıyor;
+  - soru3d: bobin sönüyor, şeritte boşluk;
+  - fener3d: fener çakıyor;
+  - okuma3d: alan soluyor;
+  - kullan3d;
+  - dugme3d ve mors3d: anahtar açılıp kapanıyor;
+  - basinca3d;
+  - hisset3d;
+  - utu3d.
+- **Yalnız etiketle** (resim durağan ya da soyut): cevap3d, dinle3d, sakli3d, son3d ("kartın feneri yok").
+
+**2) Yanlış anlaşılan planlar.** Dördünde de yanıltan 3D resim değil, sözcük ya da grafik oldu.
+- basinca3d: "DAHA ÇOK ENERJİ ÇEKİYOR" yazarken şeritteki dalga küçülüyor; izleyici bunu çelişki sandı.
+- son3d: "YÜK · HAFİF" içindeki "hafif", az önceki "daha çok" ile çelişiyor gibi okundu.
+- cevap3d: "KISACAK" önce "kısa" okundu.
+- soru3d: kararanın okuyucu mu kart mı olduğu fener sahnesine kadar belirsiz kaldı.
+- Tur 12'de ilk üçü ve şeridin girişi yalnız etiketle düzeltilmeye çalışıldı. Kısmi B′'ye göre sözcük
+  yanlışlarının ikisi ("hafif", "kısacak") kalktı. basinca3d'deki grafik–söz çelişkisi etiketle kalkmadı.
+  Ders: grafiğin yönü sözün yönüyle ters düşüyorsa etiket bunu kurtarmıyor; bağ görüntüde kurulmalı.
+
+**3) Hiçbir şey anlatmayan planlar**
+- ortam3d: "nefes arası".
+- alan3d'nin son cümlesi: alanın yön değiştirdiği görünmüyor. Durağan kare akışı gösteremediği için bu yöntemle
+  ölçülemiyor.
+- cevap3d'nin ilk 2 sn'si: durağan genel çekim, üstünde yazı yok.
+- dinle3d'nin ilk 2 sn'si: etiketsiz dönen alan çizgileri.
+- halka3d'deki 19–22 sn kamera kayması: "yeni bir bilgi gelmiyor".
+- Kancanın sorusu: resimde yok; izleyici "muhtemelen kaydırırdım" dedi.
+- Şeridin girişi: neyi ölçtüğü söylenmiyor.
+
+**EKG ve GPS için çıkarımlar** (öneri; EKG/GPS planı yazılırken tartılacak):
+- **Bir olayı göstermek, onu adlandırmaktan güçlü.** En iyi anlaşılan planlarda 3D'de bir şey değişiyor: sönen bobin,
+  dolan pil, açılıp kapanan anahtar. Halkalar gibi değişmeyen bir resim, "akım başlıyor" bilgisini etikete bırakıyor.
+- **Kanca görüntüsü kendi sorusunu kurmalı.** Yazısız açılış yalnız bir eylemi gösterdi; merakı başlık ve ses taşıyor.
+- **Durağan genel çekim ve etiketsiz soyut çekim boşa gidiyor.** Her planda en az bir değişen öğe ya da onu tanıtan
+  bir etiket olmalı.
+- **Grafiğin anlamı resimle bağlanmalı.** Şerit "daha çok enerji" sözüyle küçülen dalgayı birbirine bağlamadı. Grafik
+  ilk göründüğünde tanıtılmalı (`grafik-tanitimi`); renk ve yönün anlamı bir kez söylenmeli.
+- **Etiket sözcükleri birbiriyle çelişmemeli.** "DAHA ÇOK" ve "HAFİF" yan yana çelişki gibi okundu. "KISACAK" gibi
+  ekli ve uzun sözcükler ilk okuyuşta takılıyor.
 
 ## Tur 10 insan testi (temassiz-kart-3d, 2026-12-16)
 

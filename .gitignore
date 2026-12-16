@@ -12,3 +12,4 @@ public/videos/*/blender/
 .claude/skills/remotion-*
 skills-lock.json
 __pycache__/
+.venv/

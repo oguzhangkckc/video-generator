@@ -142,8 +142,8 @@ const PEAK_INSET = 40;
 
 /**
  * The pen, which always matters; each drawn part, important while it is drawn, lit or named; the drawn line as a whole
- * when the layer has `say` words ("çizgi", "yazı"), important while one is said; and, for a trace that is a scene, the
- * line's sharp tips, which must stay clear of titles, captions and panels.
+ * (what a label introducing the graph points at), important while one of the layer's `say` words ("çizgi", "yazı") is
+ * said; and, for a trace that is a scene, the line's sharp tips, which must stay clear of titles, captions and panels.
  */
 export const traceElements = (st: TraceState, spoken: string): SceneElement[] => {
   const out: SceneElement[] = [{ id: "pen", kind: "pen", ...pointBox(st.penScreen, 24), important: true, say: [], drawn: [[st.penScreen]] }];
@@ -171,12 +171,10 @@ export const traceElements = (st: TraceState, spoken: string): SceneElement[] =>
       ...(amplitude ? { amplitude } : {}),
     });
   });
-  if (st.say.length) {
-    // Only what is seen: the line's history scrolls on past the frame's left edge.
-    const seen = st.points(st.xFrom, st.now).map(st.toScreen).filter(([x, y]) => x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT);
-    const box = pointsBox(seen);
-    if (box) out.push({ id: "line", kind: "line", ...box, important: st.say.some((a) => mentions(spoken, a)), say: st.say, drawn: [thinPoints(seen, 200)] });
-  }
+  // Only what is seen: the line's history scrolls on past the frame's left edge.
+  const seen = st.points(st.xFrom, st.now).map(st.toScreen).filter(([x, y]) => x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT);
+  const lineBox = pointsBox(seen);
+  if (lineBox) out.push({ id: "line", kind: "line", ...lineBox, important: st.say.some((a) => mentions(spoken, a)), say: st.say, drawn: [thinPoints(seen, 200)] });
   if (!st.strip) {
     for (const { id, at } of st.peaks) {
       const inside = at[0] >= PEAK_INSET && at[0] <= WIDTH - PEAK_INSET && at[1] >= PEAK_INSET && at[1] <= HEIGHT - PEAK_INSET;

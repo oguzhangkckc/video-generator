@@ -1,0 +1,11 @@
+# Python for the Node scripts: scripts/izle-sayfalar.py (npm run izle). Install once with `uv sync`; the scripts run it
+# with `uv run --no-sync`, so nothing is fetched while they run. A script with its own inline dependencies
+# (prosody.py, voice-consistency.py) still runs in an environment of its own, apart from this one.
+[project]
+name = "video-generator-python"
+version = "0.0.0"
+requires-python = ">=3.10"
+dependencies = ["pillow>=10.1,<13"]
+
+[tool.uv]
+package = false

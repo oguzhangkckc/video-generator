@@ -7,7 +7,7 @@ Durum (2026-12-16):
 
 ## Dosyalar
 
-- **Video:** tur 11; 79,9 sn, 1080×1920, 30 kare/sn, −14,3 LUFS.
+- **Video:** tur 12 (tur 11'den farkı yalnız beş film etiketi); 79,9 sn, 1080×1920, 30 kare/sn, −14,3 LUFS.
   - Repoda yok, çünkü `out/` gitignore'da. Üretmek için: `npm run render -- temassiz-kart-3d` → `out/temassiz-kart-3d.mp4`.
   - Blender klipleri gerekir: README, "Blender kliplerini yeniden üretme".
 - **Kapaklar:** f0000 ve f0184. Üretmek için: `npm run stills -- temassiz-kart-3d 0 184 --out <klasör>`.
@@ -68,6 +68,9 @@ Tur 11'de iki kare de değişmedi:
 - Kanca tur 10 ile birebir aynı.
 - Main'de üretilen PNG'ler, tur 11 videosunun aynı kareleriyle 50–53 dB PSNR'da. Fark yalnız videonun
   sıkıştırmasından.
+
+Tur 12'de de değişmedi: iki karenin videodan çözülmüş hali tur 11'dekiyle birebir aynı (md5). Yeniden üretilen PNG'ler
+de masaüstündeki kapaklarla pikseli pikseline aynı.
 
 ## Yüklemeden önce
 

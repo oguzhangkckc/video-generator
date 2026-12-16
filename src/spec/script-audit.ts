@@ -9,8 +9,11 @@ import { endsOnQuestionWord, sentencesOf } from "./sentences.ts";
 import { estimatePhrases } from "./timing.ts";
 import { unboundVisualNouns } from "./visual-words.ts";
 
-/** Rules a spec may knowingly break, named in `styleExceptions` as `{ rule, why }`; "etiket-sozu" is checked by resolve.ts. */
-export const WAIVABLE = ["peki-siniri", "acik-final", "etiket-sozu", "gorsel-soz"] as const;
+/**
+ * Rules a spec may knowingly break, named in `styleExceptions` as `{ rule, why }`; "etiket-sozu" is checked by
+ * resolve.ts, the last three are qa warnings (src/spec/reveal.ts, scripts/lib/composition.mjs).
+ */
+export const WAIVABLE = ["peki-siniri", "acik-final", "etiket-sozu", "gorsel-soz", "grafik-tanitimi", "erken-oge", "not-suresi"] as const;
 export type WaivableRule = (typeof WAIVABLE)[number];
 
 export const PEKI_LIMIT = 2;
