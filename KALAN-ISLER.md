@@ -136,6 +136,23 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
+- **Kör izleme (`npm run izle`, dal `feat/gemini-izle`, 2026-12-16; push yok).** Gemini bitmiş videoyu sesiyle
+  izliyor ve sabit 7 soruyu Türkçe cevaplıyor. Gemini'ye video dışında bir şey gitmiyor; `scripts/test/izle.test.mjs`
+  her videonun spec'ine karşı bunu denetliyor.
+  - Ayar `izle.config.json`'da: `gemini-4-argon`, 3 kare/sn, yüksek çözünürlük.
+    - Model gerekçesi: resmi belgelerde "en yetenekli" model, kararlı sürüm, girdisi video+ses.
+    - Kare hızı gerekçesi: en kısa olaylar 0,4 sn; saniyede 3 kareyle her biri en az bir karede görünür.
+    - Fiyat (2026-12-01'den beri): girdi $4/1M, çıktı ve düşünme $20/1M.
+  - Anahtar `.env`'de (`GEMINI_API_KEY`). İlk deneme 2026-12-16'da 403 ile durdu: projede faturalandırma yok, ücretsiz
+    katman da kapalı. Hiçbir token harcanmadı.
+  - **Bekleyen:** video sahibi aistudio.google.com/billing'de faturalandırmayı açınca `npm run izle -- temassiz-kart-3d`
+    çalışacak. Ardından Claude, `out/temassiz-kart-3d/izleme-gemini.md`'nin sonuna "Değerlendirme" bölümünü ekleyecek:
+    - b) cevabı hedef mesajla karşılaştırılacak. Hedef mesaj: kancanın sorusu, söz → karşılık ("bir yük olup bir
+      hafifleyerek cevap veriyor") ve kavram ("yük modülasyonu").
+    - c, d ve e'deki zaman damgaları `timing.json`'daki cümlelere ve sahnelere eşlenecek.
+    - Kareyle doğrulanamayan iddialar "doğrulanmadı" diye işaretlenecek.
+  - qa'ya ve otomatik moda bağlama kararı birkaç videoda denedikten sonra verilecek.
+  - Video `out/temassiz-kart-3d.mp4`: tur 11, masaüstündeki kopyayla aynı sha256.
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
