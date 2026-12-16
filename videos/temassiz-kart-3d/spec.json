@@ -1288,7 +1288,7 @@
       "text": "OKUYUCUNUN ALANI",
       "at": { "cue": "Okuyucu önce", "offset": 0.3 },
       "until": { "cue": "Okuyucu önce", "offset": 1.8 },
-      "top": 940,
+      "top": 990,
       "align": "left",
       "font": "sans",
       "size": 56,
