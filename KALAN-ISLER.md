@@ -166,9 +166,18 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       tamamen kararması "kart enerjisiz kaldı" gibi okunuyor; alan çizgileri kartın içinden çıkıyor gibi; final döngüsü
       (onay kaybolur, 85,00 TL döner) iptal gibi okunuyor. Görsel bulguların çoğu yalnız B'de.
     - Üç izlemenin ortak bulguları: grafik tanıtılmıyor, 40–44 sn durağan, etiket uçları kayıyor.
-    - **Önerilen sonraki adım: B′.** Kareler qa'nın `text: false` kipiyle (altyazı, başlık, not yok) render edilip
-      aynı sorularla izletilir; görüntünün payı ancak böyle ölçülür. Kullanıcı onayı bekliyor.
     - Klasör adı bir sonraki koşuda nötr yapılabilir (ör. `/tmp/izleme-<id>/`).
+  - **B′ yazısız koşu (2026-12-16): `out/temassiz-kart-3d/izleme-yazisiz.md`.** Tek seferlik teşhis; betik
+    `scripts/izle-yazisiz.mjs`, `npm run izle`'nin kipi değil.
+    - Kareler Remotion'dan `qa.text: false` ile render edildi. Altyazı, başlık, notlar ve kavram kartı gizli;
+      etiketler, kılavuzlar ve şerit kaldı. Blender'a dokunulmadı.
+    - Körlük A ve B ile aynı. Sorular B'ninki; a–g'den sonra bir tur daha soruldu: plan plan ne gördüğü.
+    - 145 sn; API liste fiyatıyla $1,13.
+    - Sonuçlar:
+      - b) doğru ve neredeyse eksiksiz. Eksik olanlar terimin adı ve alanın yön değiştirmesi.
+      - f) "muhtemelen kaydırırdım". Kancanın sorusu yalnız başlıkta ve seste.
+      - B'nin "alan kartın içinden çıkıyor" ve "kart enerjisiz" yanlışları B′'de çıkmadı.
+      - Plan plan ders aşağıda: "EKG/GPS 3D geçişi için ders".
   - **İlk deneme (2026-12-16, alt ajan): `out/temassiz-kart-3d/izleme-deneme1.md`.** Rapor git dışında.
     - `kor-izleyici` ajan türü oturumda henüz yüklü değildi. Aynı talimat genel amaçlı bir alt ajana verildi: 265 sn,
       yaklaşık 165 bin token.
@@ -197,9 +206,10 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     1,01 sn; temassiz-kart şeridi 28,37 sn'de tanıtılmıyor; demo-trace şeridi (sessiz demo). gps-pilot temiz.
     Spec kuralları bütün videolarda, erken öğe kayıtlı qa örneklerinden ölçüldü; ekg 18–32 sn'de qa ile de görüldü.
   - temassiz-kart-3d için üçü de `styleExceptions`'da, gerekçesiyle (görseller tur 11'de dondu).
-  - **Ayrı bulgu (bu değişiklikten değil):** ekg `notes[2]` "DEĞERLER YAKLAŞIK" yazı zemini kontrolünde 4,3:1
-    (eşik 4,5:1). Not kontrastı kontrolü ekg'nin son tam qa'sından (12-13) sonra geldi (`d1298e1`); ekg'nin yeniden
-    tam qa'dan geçmesi gerekiyor.
+  - **Ayrı bulgu (bu değişiklikten değil), 3D geçişinde çözülecek:** ekg `notes[2]` "DEĞERLER YAKLAŞIK" yazı zemini
+    kontrolünde 4,3:1 (eşik 4,5:1). Not kontrastı kontrolü ekg'nin son tam qa'sından (12-13) sonra geldi (`d1298e1`).
+    Video sahibinin kararı (2026-12-16): şimdi dokunulmayacak; ekg 3D'ye geçerken zemin zaten değişecek, o turda
+    düzeltilip tam qa'dan geçirilecek.
   - Video `out/temassiz-kart-3d.mp4`: tur 11, masaüstündeki kopyayla aynı sha256.
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").
@@ -407,6 +417,60 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - Seçenek "başlık cümleyle kalsın" oldu: altyazıyı cümlenin ortasından başlatmak yarım cümle gösterirdi.
   - Regresyon: yalnız iki başlık değişti; ekg 3. başlık 6,57 → 6,70 sn, gps 3. başlık 5,13 → 5,19 sn. Öbür bütün
     başlık zamanları aynı. Önce/sonra şeritleri `out/baslik-cumle/ekg.png` ve `gps.png`.
+
+## EKG/GPS 3D geçişi için ders
+
+Kaynak: temassiz-kart-3d'nin yazısız kör izlemesi (B′, 2026-12-16; `out/temassiz-kart-3d/izleme-yazisiz.md`).
+- İzleyici sesi ve altyazıyı görmedi; etiketleri ve şeridi gördü.
+- Plan adları spec'teki `footage` katmanları.
+- Ölçü: izleyicinin o planda anlattığı, plandaki anlatımla örtüşüyor mu.
+
+**1) Görüntünün tek başına taşıdığı planlar**
+- **Etiketsiz, yalnız resimle:**
+  - kisma3d: alan kesiliyor;
+  - zayif3d: yük alanı dalgalandırıyor;
+  - kanca3d: ödeme anı, ama kancanın sorusu değil.
+- **Resim asıl taşıyıcı, etiket adını koyuyor:**
+  - alan3d: bobin ve alan;
+  - halka3d: alan halkalardan geçiyor;
+  - sarj3d: pil simgesi doluyor;
+  - cip3d: çip parlıyor;
+  - soru3d: bobin sönüyor, şeritte boşluk;
+  - fener3d: fener çakıyor;
+  - okuma3d: alan soluyor;
+  - kullan3d;
+  - dugme3d ve mors3d: anahtar açılıp kapanıyor;
+  - basinca3d;
+  - hisset3d;
+  - utu3d.
+- **Yalnız etiketle** (resim durağan ya da soyut): cevap3d, dinle3d, sakli3d, son3d ("kartın feneri yok").
+
+**2) Yanlış anlaşılan planlar.** Dördünde de yanıltan 3D resim değil, sözcük ya da grafik oldu.
+- basinca3d: "DAHA ÇOK ENERJİ ÇEKİYOR" yazarken şeritteki dalga küçülüyor; izleyici bunu çelişki sandı.
+- son3d: "YÜK · HAFİF" içindeki "hafif", az önceki "daha çok" ile çelişiyor gibi okundu.
+- cevap3d: "KISACAK" önce "kısa" okundu.
+- soru3d: kararanın okuyucu mu kart mı olduğu fener sahnesine kadar belirsiz kaldı.
+
+**3) Hiçbir şey anlatmayan planlar**
+- ortam3d: "nefes arası".
+- alan3d'nin son cümlesi: alanın yön değiştirdiği görünmüyor. Durağan kare akışı gösteremediği için bu yöntemle
+  ölçülemiyor.
+- cevap3d'nin ilk 2 sn'si: durağan genel çekim, üstünde yazı yok.
+- dinle3d'nin ilk 2 sn'si: etiketsiz dönen alan çizgileri.
+- halka3d'deki 19–22 sn kamera kayması: "yeni bir bilgi gelmiyor".
+- Kancanın sorusu: resimde yok; izleyici "muhtemelen kaydırırdım" dedi.
+- Şeridin girişi: neyi ölçtüğü söylenmiyor.
+
+**EKG ve GPS için çıkarımlar** (öneri; EKG/GPS planı yazılırken tartılacak):
+- **Bir olayı göstermek, onu adlandırmaktan güçlü.** En iyi anlaşılan planlarda 3D'de bir şey değişiyor: sönen bobin,
+  dolan pil, açılıp kapanan anahtar. Halkalar gibi değişmeyen bir resim, "akım başlıyor" bilgisini etikete bırakıyor.
+- **Kanca görüntüsü kendi sorusunu kurmalı.** Yazısız açılış yalnız bir eylemi gösterdi; merakı başlık ve ses taşıyor.
+- **Durağan genel çekim ve etiketsiz soyut çekim boşa gidiyor.** Her planda en az bir değişen öğe ya da onu tanıtan
+  bir etiket olmalı.
+- **Grafiğin anlamı resimle bağlanmalı.** Şerit "daha çok enerji" sözüyle küçülen dalgayı birbirine bağlamadı. Grafik
+  ilk göründüğünde tanıtılmalı (`grafik-tanitimi`); renk ve yönün anlamı bir kez söylenmeli.
+- **Etiket sözcükleri birbiriyle çelişmemeli.** "DAHA ÇOK" ve "HAFİF" yan yana çelişki gibi okundu. "KISACAK" gibi
+  ekli ve uzun sözcükler ilk okuyuşta takılıyor.
 
 ## Tur 10 insan testi (temassiz-kart-3d, 2026-12-16)
 
