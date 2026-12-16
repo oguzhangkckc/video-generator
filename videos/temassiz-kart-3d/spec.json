@@ -1276,7 +1276,7 @@
       "text": "ÇİP UYANIYOR",
       "at": { "cue": "Çip bu", "offset": 0.2 },
       "until": { "cue": "Çip bu", "offset": 2.14 },
-      "top": 660,
+      "top": 580,
       "align": "right",
       "font": "sans",
       "size": 56,
