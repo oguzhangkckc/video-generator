@@ -143,8 +143,19 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 - **temassiz-kart-3d: PR #12 birleşti (2026-12-16, `2db65b8`).** Video tur 11; onay düzeltmesi dahil (aşağıda
   "Onay işaretinin zamanı").
   - Sıradaki işler:
-    1. Yayın paketinin son hali. Taslak `videos/temassiz-kart-3d/yayin/`: başlık, açıklama, hashtag'ler, kapak,
-       altyazı.
+    1. **Yayın paketi hazır (2026-12-16).**
+       - Repoda: `videos/temassiz-kart-3d/yayin/paket.md` (eski adı `taslak.md`) ve `altyazi.srt`.
+       - Yüklemeye hazır kopya: `~/Desktop/temassiz-kart-3d-yayin/`. İçinde video (tur 11), iki kapak PNG, altyazı ve
+         `yayin-metni.txt`.
+       - Başlık: editörün önerdiği seçenek. Kapak: f0000 önerildi, f0184 yedek.
+       - Açıklamaya "Seslendirme: yapay ses (VoxCPM2)." satırı eklendi; VoxCPM2'nin koşulu gereği.
+       - YouTube'da yapay ses beyanı öneriliyor.
+       - Hashtag kararı (video sahibi): mevcut 5 etiket kalıyor, karaktersiz yazımlar eklenmedi. Karaktersiz aramayı
+         başlık ve açıklama metni karşılıyor.
+       - `paket.md`'de "Yükleme" notları var; aynısı `yayin-metni.txt`'de de var:
+         - Instagram'da ızgara kırpması en üste alınır.
+         - Altyazı dosyası yalnız YouTube'a yüklenir.
+       - Yayınlama kararı video sahibinde.
     2. EKG ve GPS'in 3D'ye geçiş planı. Worktree `../video-generator-gorsel`'de (`feat/blender-pilot`) yapılacak.
   - Anlama testi (konuyu bilmeyen 2–3 kişi) hâlâ bekliyor; kayıt yeri aşağıda "Tur 10 insan testi". Test sonucu
     gelmeden yeni görsel değişiklik önerilmez.
@@ -158,13 +169,14 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       check temiz ve uyarısız.
     - Yeniden üretme: README "Blender kliplerini yeniden üretme".
   - Video: `~/Desktop/temassiz-kart-3d-tur11.mp4`.
-  - Tur 10 için Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`.
+  - Tur 10 için Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`. 2026-12-16'da artık masaüstünde
+    değil.
     - Alt klasörler düz, toplam 17 dosya: claude.ai bir mesajda en çok 20 ek alıyor.
     - `kor-test/`: video, saniyede bir kare (7 kontak sayfası) ve zaman çizelgesi; niyet ya da rapor yok.
     - `degerlendirme/`: karşılaştırma (tur 9 ile tur 10 yan yana, 3 sayfa), alt ajan raporu ve qa.
     - Paketi üreten betikler oturumun scratchpad'indeydi, repoda değil.
   - Test kaydı aşağıda "Tur 10 insan testi"nde; test sonrasına bırakılan düzeltme planı "Test sonrası aday
-    düzeltmeler"de. Yayın taslağı `videos/temassiz-kart-3d/yayin/`.
+    düzeltmeler"de. Yayın paketi `videos/temassiz-kart-3d/yayin/paket.md`.
 - **Tur 8 ve cevap bölümünün kilit kareleri bitti; 0–79,9'un tek tam render'ı (2026-12-15)** (aşağıda "Pilot v8").
   - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
   - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
