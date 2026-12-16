@@ -136,8 +136,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
-- **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 açık, merge
-  kararı video sahibinde).** Konuyu bilmeyen bir izleyici bitmiş
+- **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 birleşti,
+  `22ed514`).** Konuyu bilmeyen bir izleyici bitmiş
   videoyu izliyor ve sabit 7 soruyu (a–g) Türkçe cevaplıyor.
   - İlk sürüm Gemini'yle yazıldı (`992301e`). Proje faturalandırılmadığı için çalışmadı (403). Video sahibi Gemini'yi
     kaldırdı (SDK, ayar, `.env` satırı) ve izleyiciyi Claude alt ajanı yaptı.
@@ -203,7 +203,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       - cevap3d "kısa" ve son3d "hafif" okumaları kalktı.
       - Şerit artık adıyla okunuyor. Ama bölümde okuyucu görünmediği için izleyici alanı karta bağladı.
       - **basinca3d çelişkisi kalkmadı**: "daha çok enerji" ile küçülen dalga hâlâ ters okunuyor.
-    - **Etiket zemini (2026-12-16, kullanıcının isteğiyle PR #13'e merge öncesi eklendi).**
+    - **Etiket zemini (2026-12-16, kullanıcının isteğiyle).** PR #13'e girmesi istenmişti, ama PR bu iş bitmeden
+      birleşti. Commit'ler `feat/kor-izleme`'de, main'de değil; yeni bir PR gerekiyor.
       - qa'da yeni satır "Etiket zemini (≥ 3:1)" (`4f2100a`, `4740a86`). Her etiketin kutusu, etiketsiz render edilen
         zeminde ölçülüyor (`qa.labels: false`; etiket paneli ve altyazı gölgesi zemin sayılır). Etiket tam
         görünürken 3 karede bir örnek alınıyor, düşük bir örneğin çevresinde kare kare. En çok 2 kare süren düşüş
