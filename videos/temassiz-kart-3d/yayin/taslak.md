@@ -12,7 +12,7 @@ Durum: **TASLAK**, yayına onay bekliyor. Video: tur 10 (`out/temassiz-kart-3d.m
 
 Temassız kartında ne pil var ne verici. Kasadaki okuyucunun içindeki tel bobin, mıknatıs gibi bir alan yayıyor; kart bu
 alandan elektrik alıyor. Cevabını da okuyucuya bir yük olup bir hafifleyerek veriyor: ütüyü prize taktığında lambanın
-titremesi gibi.
+titremesi gibi. Bunun adı yük modülasyonu.
 
 ## Hashtag'ler
 
@@ -67,9 +67,10 @@ Değişenler, eski metin → yeni metin ve gerekçesiyle:
     deyim değil.
   - Üç fiilli uzun cümle ikiye bölündü. Bobin, alan ve "yük olup hafiflemek" videodaki benzetmeleriyle somutlaştı:
     "içindeki tel bobin", "mıknatıs gibi", "lambanın titremesi gibi".
-  - Bu bölmeyle açıklama dört cümleye çıkıyordu; istenen 2–3 cümle sınırında kalmak için son cümle ("Bunun adı yük
-    modülasyonu.") çıkarıldı. Editör o cümlede sorun görmemişti. Terim #yükmodülasyonu etiketinde ve videonun
-    finalinde duruyor; cümle geri istenirse açıklama dört cümle olur.
+  - Bölmeyle açıklama dört cümle oldu. Son cümle ("Bunun adı yük modülasyonu.") kalıyor; editör o cümlede sorun
+    görmedi.
+  - Video sahibinin kararı (2026-12-16): Terim açıklamada geçsin. Böylece arama yapan biri videoyu bulabilir, izleyici
+    de öğrendiği şeyin adını görür. Dört cümle sorun değil.
 - **Hashtag'ler:** değişmedi. Editöre göre #NFC yanıltıcı değil.
   - Açık soru: Türkçe karakterli etiketler (#temassızkart) karaktersiz yazımlarla (#temassizkart) aynı aramada
     birleşiyor mu? Bu platforma göre değişebilir, doğrulanmadı.

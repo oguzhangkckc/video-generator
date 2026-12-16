@@ -380,8 +380,8 @@ Remotion'da ekrana ait bir katman yok. `spec.json`'da yalnız iki bip var: temas
   - ekran koyuya döner, yazılar geri gelir;
   - böylece son kare kancanın ilk karesiyle ekranda da aynı olur (döngü). Bugün son karede onay var, ilk karede
     "85,00 TL".
-- **LED'ler (karar video sahibinin):** Bugün son kareye kadar yeşil kalıyorlar, ilk karede ise sönük. Döngünün tam
-  tutması için kalkışla birlikte sönmeleri önerilir.
+- **LED'ler (video sahibinin kararı, 2026-12-16): kart kalkarken sönerler.** Bugün son kareye kadar yeşil kalıyorlar,
+  ilk karede ise sönük. Ekranın "85,00 TL"ye dönmesiyle aynı mantık: son kare ilk kareye bağlanır, döngü temiz olur.
 - **Yorumlar:** Docstring'teki "cevap (…): the real card over the approved terminal" ve `t.real`'in yorumu ("After the
   hook its terminal shows the approval") güncellenir.
 
@@ -436,7 +436,7 @@ Diğer planlar etkilenmez:
 1. Dört planın kilit karelerini önizleme olarak render et ve tur 10 ile karşılaştır. Kareler (`KEYS`): ortam 15,9;
    fener 34,0 ve 34,35; cevap 42,5; son 72,6, 75,7, 77,5 ve 79,8 sn.
 2. Tam render, birleştirme ve qa.
-3. Son kare ile ilk karenin ekranda da eşleştiğine bak.
+3. Son kare ile ilk karenin ekranda ve LED'lerde de eşleştiğine bak.
 4. Onayın bip ile aynı karede geldiğine bak.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
