@@ -131,6 +131,11 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
 - **temassiz-kart-3d: kullanıcının izleme ve anlama testi bekleniyor (2026-12-16).** Tur 10 bu video için son görsel
   tur (aşağıda "Tur 10"); test sonucu gelmeden yeni görsel değişiklik önerilmez.
+  - Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`.
+    - Alt klasörler düz, toplam 17 dosya: claude.ai bir mesajda en çok 20 ek alıyor.
+    - `kor-test/`: video, saniyede bir kare (7 kontak sayfası) ve zaman çizelgesi; niyet ya da rapor yok.
+    - `degerlendirme/`: karşılaştırma (tur 9 ile tur 10 yan yana, 3 sayfa), alt ajan raporu ve qa.
+    - Paketi üreten betikler oturumun scratchpad'indeydi, repoda değil.
 - **Tur 8 ve cevap bölümünün kilit kareleri bitti; 0–79,9'un tek tam render'ı (2026-12-15)** (aşağıda "Pilot v8").
   - Video: `out/temassiz-kart-3d.mp4`, kopyası `~/Desktop/temassiz-kart-3d.mp4`.
   - Gösterilenler: karşılaştırma sayfası `out/temassiz-kart-3d/karsilastirma-tur8/index.html` ve alt ajan
