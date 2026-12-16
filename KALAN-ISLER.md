@@ -1,9 +1,17 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-13 (`feat/kanal-sesi`: kanalın sesi repoda, okuma hızı ×1,08, ses tutarlılığı ölçümü,
-efektler MOSS-SoundEffect-v2.0'a geçti).
-`feat/genel-sahne-turleri` PR #1 (`55d38de`), `feat/sistem-kurallari` PR #2 (`40fe4f8`) ve `chore/nvmrc-ve-gitignore`
-PR #3 (`fab72e3`, `.nvmrc` + gitignore) main'e birleştirildi; yeni iş yeni branch'te.
+Son güncelleme: 2026-12-16. Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
+(`2db65b8`; merge commit, 27 commit).
+
+- `feat/blender-pilot` dalı silinmedi. Worktree'si `../video-generator-gorsel`'de duruyor; EKG ve GPS'in 3D planı
+  orada yapılacak.
+- Daha önce birleşenler:
+  - `feat/kanal-sesi` PR #11 (`ffd1225`): kanalın sesi repoda, okuma hızı ×1,08, ses tutarlılığı ölçümü, efektler
+    MOSS-SoundEffect-v2.0'a geçti. Yerel dal silindi.
+  - `feat/genel-sahne-turleri` PR #1 (`55d38de`).
+  - `feat/sistem-kurallari` PR #2 (`40fe4f8`).
+  - `chore/nvmrc-ve-gitignore` PR #3 (`fab72e3`, `.nvmrc` + gitignore).
+- Yeni iş yeni branch'te.
 
 ## Yapılanlar (commit sırasıyla)
 
@@ -25,6 +33,9 @@ PR #3 (`fab72e3`, `.nvmrc` + gitignore) main'e birleştirildi; yeni iş yeni bra
 | `311aa68`…`57c31e0` | Son EKG render'ından sistem kuralları (branch `feat/sistem-kurallari`). Ayrıntı: aşağıda "Sistem kuralları". |
 | `04120e7` | Metin kalitesi (branch `feat/metin-kalitesi`). Ayrıntı: aşağıda "Metin kalitesi". |
 | `feat/otomatik-mod` | Skill otomatik modu: iki durak, düzeltme döngüsü, `npm run log`, taslak ses. Ayrıntı: aşağıda "Otomatik mod". |
+| `2db65b8` | PR #12: Blender + Remotion hibrit görsel hattı, temassız kart 3D (11 görsel tur). Ayrıntı: aşağıda "Blender pilotu". |
+| `9db41c6` | README: "temassiz-kart-3d'yi sıfırdan üretmek" (Blender klipleri repoda yok; komutlar, sıra, ≈ 4,5 sa) |
+| `e155674` | check: Blender klibi eksik video atlanır ve uyarılır; render ve qa eksik klipte durur (testli). README bölümü "Blender kliplerini yeniden üretme" oldu. |
 
 **Seslendirme v2 (`27cdfa3`):**
 - bölüm bölüm üretim, duraklamalar sessizlikten açılır;
@@ -129,12 +140,23 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **temassiz-kart-3d: tur 11 PR'ı onay bekliyor; anlama testi sonraya kaldı (2026-12-16).**
-  - Video sahibi tur 10'u izledi ve beğendi. Onay düzeltmesi isteğiyle tur 11'de uygulandı (aşağıda "Onay işaretinin
-    zamanı", sonucu orada).
-  - `feat/blender-pilot` push edildi, main'e PR açıldı (`gh pr view feat/blender-pilot`). Merge kullanıcı onaylayınca.
-  - Anlama testi (konuyu bilmeyen 2–3 kişi) yapılmadı; kayıt yeri aşağıda "Tur 10 insan testi". Test sonucu gelmeden
-    yeni görsel değişiklik önerilmez.
+- **temassiz-kart-3d: PR #12 birleşti (2026-12-16, `2db65b8`).** Video tur 11; onay düzeltmesi dahil (aşağıda
+  "Onay işaretinin zamanı").
+  - Sıradaki işler:
+    1. Yayın paketinin son hali. Taslak `videos/temassiz-kart-3d/yayin/`: başlık, açıklama, hashtag'ler, kapak,
+       altyazı.
+    2. EKG ve GPS'in 3D'ye geçiş planı. Worktree `../video-generator-gorsel`'de (`feat/blender-pilot`) yapılacak.
+  - Anlama testi (konuyu bilmeyen 2–3 kişi) hâlâ bekliyor; kayıt yeri aşağıda "Tur 10 insan testi". Test sonucu
+    gelmeden yeni görsel değişiklik önerilmez.
+  - **Düzeltildi (`e155674`):** main'de `npm run check` Blender klipleri olmadan duruyordu (`kanca.mp4` 404).
+    - Bir videonun klibi eksikse check artık o videoyu atlıyor ve uyarıyor ("`<slug>`: N Blender klibi yok,
+      atlandı"); diğer videolar normal kontrol ediliyor.
+    - Hangi videonun klip kullandığı spec'teki `footage` katmanlarından okunuyor (`scripts/check-compositions.mjs`,
+      `REMOTION_CHECK_SKIP`).
+    - render ve qa eksik klipte eskisi gibi duruyor. Bunu `scripts/test/check-footage.test.mjs` güvenceye alıyor.
+    - Klipler (63 dosya) worktree'den ana klasöre kopyalandı; gitignore'da, sha256'ları aynı. Klipler yerindeyken
+      check temiz ve uyarısız.
+    - Yeniden üretme: README "Blender kliplerini yeniden üretme".
   - Video: `~/Desktop/temassiz-kart-3d-tur11.mp4`.
   - Tur 10 için Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`.
     - Alt klasörler düz, toplam 17 dosya: claude.ai bir mesajda en çok 20 ek alıyor.
