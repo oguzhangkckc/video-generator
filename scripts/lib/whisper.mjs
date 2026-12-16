@@ -45,7 +45,8 @@ const prepare = async (model, printOutput) => {
 };
 
 /**
- * What Whisper hears in `input`: { output (whisper.cpp's JSON), heard: [{ text, start, end }] in seconds }.
+ * What Whisper hears in `input`: { output (whisper.cpp's JSON), heard: [{ text, start, end, p }] }; times in seconds,
+ * p the word's least likely token (how sure Whisper is of it).
  * `prompt` (the script, spoken form) nudges Whisper towards the same spelling, which raises the match rate.
  */
 export const transcribeWords = async (input, { workDir, lang, prompt, model = DEFAULT_WHISPER_MODEL, printOutput = false }) => {
@@ -69,9 +70,10 @@ export const transcribeWords = async (input, { workDir, lang, prompt, model = DE
     .map((item) => {
       const text = item.text.trim();
       const tokens = item.tokens.filter((t) => t.t_dtw >= 0 && !t.text.startsWith("[_"));
-      if (tokens.length === 0) return { text, start: item.offsets.from / 1000, end: item.offsets.to / 1000 };
+      const p = Math.min(1, ...item.tokens.filter((t) => !t.text.startsWith("[_")).map((t) => t.p));
+      if (tokens.length === 0) return { text, start: item.offsets.from / 1000, end: item.offsets.to / 1000, p };
       const start = Math.max(0, tokens[0].t_dtw / 100 - DTW_LEAD);
-      return { text, start, end: Math.max(start + 0.05, tokens[tokens.length - 1].t_dtw / 100) };
+      return { text, start, end: Math.max(start + 0.05, tokens[tokens.length - 1].t_dtw / 100), p };
     })
     .filter((w) => w.text.length > 0);
   return { output, heard };

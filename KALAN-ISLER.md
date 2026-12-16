@@ -136,21 +136,44 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
-- **Kör izleme (`npm run izle`, dal `feat/gemini-izle`, 2026-12-16; push yok).** Gemini bitmiş videoyu sesiyle
-  izliyor ve sabit 7 soruyu Türkçe cevaplıyor. Gemini'ye video dışında bir şey gitmiyor; `scripts/test/izle.test.mjs`
-  her videonun spec'ine karşı bunu denetliyor.
-  - Ayar `izle.config.json`'da: `gemini-4-argon`, 3 kare/sn, yüksek çözünürlük.
-    - Model gerekçesi: resmi belgelerde "en yetenekli" model, kararlı sürüm, girdisi video+ses.
-    - Kare hızı gerekçesi: en kısa olaylar 0,4 sn; saniyede 3 kareyle her biri en az bir karede görünür.
-    - Fiyat (2026-12-01'den beri): girdi $4/1M, çıktı ve düşünme $20/1M.
-  - Anahtar `.env`'de (`GEMINI_API_KEY`). İlk deneme 2026-12-16'da 403 ile durdu: projede faturalandırma yok, ücretsiz
-    katman da kapalı. Hiçbir token harcanmadı.
-  - **Bekleyen:** video sahibi aistudio.google.com/billing'de faturalandırmayı açınca `npm run izle -- temassiz-kart-3d`
-    çalışacak. Ardından Claude, `out/temassiz-kart-3d/izleme-gemini.md`'nin sonuna "Değerlendirme" bölümünü ekleyecek:
-    - b) cevabı hedef mesajla karşılaştırılacak. Hedef mesaj: kancanın sorusu, söz → karşılık ("bir yük olup bir
-      hafifleyerek cevap veriyor") ve kavram ("yük modülasyonu").
-    - c, d ve e'deki zaman damgaları `timing.json`'daki cümlelere ve sahnelere eşlenecek.
-    - Kareyle doğrulanamayan iddialar "doğrulanmadı" diye işaretlenecek.
+- **Kör izleme (`npm run izle`, dal `feat/gemini-izle`, 2026-12-16; push yok).** Konuyu bilmeyen bir izleyici bitmiş
+  videoyu izliyor ve sabit 7 soruyu (a–g) Türkçe cevaplıyor.
+  - İlk sürüm Gemini'yle yazıldı (`992301e`). Proje faturalandırılmadığı için çalışmadı (403). Video sahibi Gemini'yi
+    kaldırdı (SDK, ayar, `.env` satırı) ve izleyiciyi Claude alt ajanı yaptı.
+    - ECC'de video izleyip yorum yapan bir skill yok. En yakını `videodb`, ama o bir bulut servisi.
+  - Akış:
+    1. `npm run izle -- <slug>` yalnız `out/<slug>.mp4`'ten bir paket hazırlıyor: `out/kor-izleme/<id>/`. İçinde zaman
+       damgalı kontak sayfaları (saniyede 3 kare), sesin whisper dökümü ve sorular var.
+    2. `kor-izleyici` ajanı (`.claude/agents/`, yalnız Read) paketi okuyor.
+    3. `npm run izle -- <slug> --cevap <dosya>` cevabı `out/<slug>/izleme.md`'ye yazıyor. Claude sonuna
+       "Değerlendirme" ekliyor:
+       - b) hedef mesajla karşılaştırılıyor: kancanın sorusu, söz → karşılık ve kavram;
+       - c, d, e'deki zaman damgaları `timing.json`'daki cümlelere eşleniyor;
+       - kareyle doğrulanamayan iddialar "doğrulanmadı" diye işaretleniyor.
+  - Sınırlar:
+    - İzleyici sesi duymuyor; tonlama ve vurgu ölçülmüyor, yalnız dökümde belirsiz kelimeler ve duraklamalar görünüyor.
+    - Kör olması talimata dayanıyor: ajan Read'le paketin dışını okuyabilir ama okumaması söyleniyor, cevabın sonunda
+      "Paket dışından bilgi" satırıyla beyan ediyor.
+    - Kısa olaylar (0,25 sn'lik bir titreme) saniyede 3 karede kaçabilir; hareketle anlatılan şeyler (akış yönü)
+      durağan karede hiç görünmez.
+  - **İlk deneme (2026-12-16, temassiz-kart-3d tur 11): `out/temassiz-kart-3d/izleme.md`.** Rapor git dışında.
+    - `kor-izleyici` ajan türü oturumda henüz yüklü değildi. Aynı talimat genel amaçlı bir alt ajana verildi: 265 sn,
+      yaklaşık 165 bin token.
+    - b) cevabı hedef mesajı doğru ve eksiksiz veriyor: güç okuyucunun alanından, okuyucu alanı kısıp açarak soruyor, kart
+      düğmeyle yük olup cevap veriyor, okuyucu kendi alanını dinliyor; terim a)'da.
+    - Doğrulanmış bulgular:
+      - grafik hiç açıklanmıyor (ne ölçtüğü, renkler, "KARARMALAR"/"YÜK" etiketlerinin ucu);
+      - görüntü sözden önce geliyor (halkalar 10 sn, kısma 4 sn önce);
+      - alttan açılarda parçalar karışıyor;
+      - 40–44 sn'de durağan genel çekim;
+      - 0,8 sn'lik notlar çok kısa.
+    - Görseller dondurulduğu için bunlar anlama testinden sonra tartılacak; şimdi değişiklik önerisi değiller.
+    - Üç bulgu yanlış çıktı (fener, lamba, bitişik cümleler); üçü de paketin kusuru. İkisi düzeltildi (kare seçimi tam
+      k/3 sn; döküm yalnız başlangıç zamanı), biri yöntemin sınırı.
+    - İzleyici oturum bağlamında (commit mesajları, bellek notları) videonun adını gördüğünü beyan etti. Körlük tam değil.
+  - **Sıradaki:** düzeltilmiş paket (`out/kor-izleme/54adc0a1dba2/`) `kor-izleyici` ajan türüyle bir kez daha
+    izletilecek; ajan türünün de oturum bağlamını görüp görmediğine bakılacak. İlk paket
+    `out/kor-izleme/54adc0a1dba2-deneme1/`'de duruyor.
   - qa'ya ve otomatik moda bağlama kararı birkaç videoda denedikten sonra verilecek.
   - Video `out/temassiz-kart-3d.mp4`: tur 11, masaüstündeki kopyayla aynı sha256.
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda

@@ -27,7 +27,6 @@
     "test": "node --test scripts/test/*.test.mjs"
   },
   "dependencies": {
-    "@google/genai": "3.10.0",
     "@react-three/fiber": "9.8.2",
     "@remotion/bundler": "4.0.544",
     "@remotion/captions": "4.0.544",

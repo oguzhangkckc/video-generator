@@ -1,94 +1,90 @@
-// Blind watch: Gemini watches out/<slug>.mp4 with its sound and answers fixed questions, knowing nothing else about the
-// video (scripts/lib/izle.mjs builds all it is sent). Writes out/<slug>/izleme-gemini.md and touches nothing else.
-//   npm run izle -- <slug> [--yeniden]
-// A report for a person to weigh: not part of qa or auto mode.
+// Blind watch. Builds what the kor-izleyici agent watches from out/<slug>.mp4 alone, then files its answer:
+//   npm run izle -- <slug>                                       → out/kor-izleme/<id>/: contact sheets (3 frames/s,
+//                                                                  time-stamped), Whisper's transcript, the questions
+//   npm run izle -- <slug> --cevap <file> [--model m] [--yeniden] → out/<slug>/izleme.md: header + the answer
+// The agent is given the package's path and nothing else. A report for a person to weigh: not part of qa or auto mode.
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { GoogleGenAI } from "@google/genai";
 import { parseArgs } from "./lib/args.mjs";
-import { UPLOAD, buildRequest, readConfig, reportMarkdown } from "./lib/izle.mjs";
-import { ROOT, outDir, renderFile, requireSlug } from "./lib/video.mjs";
-
-const KEY = "GEMINI_API_KEY";
-const PROCESSING_LIMIT_MS = 5 * 60_000;
-
-const readKey = () => {
-  const fromEnv = process.env[KEY]?.trim();
-  if (fromEnv) return fromEnv;
-  const envFile = path.join(ROOT, ".env");
-  const line = existsSync(envFile) ? readFileSync(envFile, "utf8").split("\n").find((l) => l.startsWith(`${KEY}=`)) : undefined;
-  return line?.slice(KEY.length + 1).trim().replace(/^["']|["']$/g, "") || null;
-};
+import { FPS, PACKAGE, SHEET, UNSURE, packageDir, questionsMarkdown, reportMarkdown, transcriptMarkdown } from "./lib/izle.mjs";
+import { ROOT, ffmpeg, outDir, renderFile, requireSlug } from "./lib/video.mjs";
+import { DEFAULT_WHISPER_MODEL, transcribeWords } from "./lib/whisper.mjs";
 
 const rel = (file) => path.relative(ROOT, file);
-const seconds = (since) => (performance.now() - since) / 1000;
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { yeniden: "boolean" });
+const { positional, flags } = parseArgs(process.argv.slice(2), { cevap: "string", model: "string", yeniden: "boolean" });
 const slug = requireSlug(positional[0]);
 const video = renderFile(slug);
-const target = path.join(outDir(slug), "izleme-gemini.md");
 if (!existsSync(video)) {
   console.error(`${rel(video)} yok: önce npm run render -- ${slug}`);
   process.exit(1);
 }
-if (existsSync(target) && !flags.yeniden) {
-  console.error(`${rel(target)} zaten var (altında bir değerlendirme olabilir). Yeniden izletmek için: npm run izle -- ${slug} --yeniden`);
-  process.exit(1);
-}
-const config = readConfig();
-const apiKey = readKey();
-if (!apiKey) {
-  console.error(`${KEY} yok. Anahtarı https://aistudio.google.com/apikey adresinden al, .env'e "${KEY}=<anahtar>" satırı olarak yaz (.env git'e girmez).`);
-  process.exit(1);
-}
-// The SDK's errors do not quote the key today; this keeps it so if that changes.
-const hideKey = (text) => String(text).split(apiKey).join("***");
+const sha256 = createHash("sha256").update(readFileSync(video)).digest("hex");
+const dir = packageDir(ROOT, sha256);
 
-const bytes = readFileSync(video);
-const sha256 = createHash("sha256").update(bytes).digest("hex");
-const ai = new GoogleGenAI({ apiKey });
-let file;
-try {
-  await ai.models.get({ model: config.model });
-
-  let since = performance.now();
-  file = await ai.files.upload({ file: new Blob([bytes], { type: UPLOAD.mimeType }), config: UPLOAD });
-  const upload = seconds(since);
-
-  since = performance.now();
-  while (file.state === "PROCESSING") {
-    if (performance.now() - since > PROCESSING_LIMIT_MS) throw new Error(`video ${PROCESSING_LIMIT_MS / 60_000} dakikada işlenmedi`);
-    await new Promise((resolve) => setTimeout(resolve, 3000));
-    file = await ai.files.get({ name: file.name });
-  }
-  if (file.state !== "ACTIVE") throw new Error(`video işlenemedi: ${file.state} ${file.error?.message ?? ""}`);
-  const processing = seconds(since);
-
-  since = performance.now();
-  const response = await ai.models.generateContent(
-    buildRequest({ model: config.model, fileUri: file.uri, mimeType: file.mimeType, fps: config.fps, mediaResolution: config.mediaResolution }),
+const build = async () => {
+  rmSync(dir, { recursive: true, force: true });
+  const work = path.join(dir, ".gecici");
+  const frames = path.join(work, "kareler");
+  mkdirSync(frames, { recursive: true });
+  // Every step-th source frame, so frame k is exactly at k·step/rate s. ffmpeg's fps filter keeps the last frame of each
+  // 1/FPS slot instead: up to 0.17 s late, and a torch's short dark beats all fell between its picks.
+  const [num, den] = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", video], { encoding: "utf8" })
+    .trim()
+    .split("/")
+    .map(Number);
+  const rate = num / (den || 1);
+  const step = Math.max(1, Math.round(rate / FPS));
+  ffmpeg("-i", video, "-vf", `select='not(mod(n\\,${step}))',scale=${SHEET.width}:-2`, "-fps_mode", "passthrough", path.join(frames, "k%04d.png"));
+  const sheets = spawnSync(
+    "uv",
+    ["run", "--quiet", path.join(ROOT, "scripts/izle-sayfalar.py"), frames, path.join(dir, PACKAGE.sheets), String(step / rate), String(SHEET.cols), String(SHEET.rows)],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
   );
-  const request = seconds(since);
-  const answer = response.text;
-  if (!answer) {
-    const why = response.promptFeedback?.blockReason ?? response.candidates?.[0]?.finishReason ?? "bilinmiyor";
-    throw new Error(`boş cevap (${why})`);
-  }
+  if (sheets.status !== 0) throw new Error("kontak sayfaları yapılamadı (uv ve scripts/izle-sayfalar.py)");
+  const [frameCount, sheetCount] = sheets.stdout.trim().split(/\s+/).map(Number);
 
-  const model = response.modelVersion && response.modelVersion !== config.model ? `${config.model} (${response.modelVersion})` : config.model;
-  const usage = response.usageMetadata ?? {};
+  // No script prompt and no language from the spec: the transcript is what a listener would make of the audio.
+  const { heard } = await transcribeWords(video, { workDir: work, lang: "auto" });
+  rmSync(work, { recursive: true });
+
+  writeFileSync(path.join(dir, PACKAGE.questions), questionsMarkdown(sheetCount));
+  writeFileSync(path.join(dir, PACKAGE.transcript), transcriptMarkdown(heard));
+  const info = {
+    sha256,
+    fps: FPS,
+    frames: frameCount,
+    sheets: sheetCount,
+    whisperModel: DEFAULT_WHISPER_MODEL,
+    words: heard.length,
+    unsure: heard.filter((w) => w.p < UNSURE).length,
+    built: new Date().toISOString(),
+  };
+  writeFileSync(path.join(dir, PACKAGE.info), `${JSON.stringify(info, null, 2)}\n`);
+  console.log(`${rel(dir)}: ${sheetCount} sayfa (${frameCount} kare), döküm ${info.words} kelime, ${info.unsure} belirsiz`);
+  console.log(`Sıradaki: kor-izleyici ajanına yalnız "${rel(dir)}" yolunu ver; cevabını bir dosyaya kaydet ve`);
+  console.log(`  npm run izle -- ${slug} --cevap <dosya> --model <izleyicinin modeli>`);
+};
+
+const fileAnswer = () => {
+  const infoFile = path.join(dir, PACKAGE.info);
+  if (!existsSync(infoFile)) {
+    console.error(`${rel(video)} için paket yok (video değişmiş olabilir): önce npm run izle -- ${slug}`);
+    process.exit(1);
+  }
+  const target = path.join(outDir(slug), "izleme.md");
+  if (existsSync(target) && !flags.yeniden) {
+    console.error(`${rel(target)} zaten var (altında bir değerlendirme olabilir). Üzerine yazmak için --yeniden`);
+    process.exit(1);
+  }
+  const answer = readFileSync(flags.cevap, "utf8");
+  const info = JSON.parse(readFileSync(infoFile, "utf8"));
   mkdirSync(outDir(slug), { recursive: true });
-  writeFileSync(
-    target,
-    reportMarkdown({ slug, model, date: new Date().toISOString(), sha256, config, seconds: { upload, processing, request }, usage, answer }),
-  );
+  writeFileSync(target, reportMarkdown({ slug, date: new Date().toISOString(), sha256, info, model: flags.model, answer }));
   console.log(`${rel(target)} yazıldı`);
-  console.log(`model ${model} · istek ${request.toFixed(1)} sn (yükleme ${upload.toFixed(1)}, işleme ${processing.toFixed(1)})`);
-  console.log(`token: girdi ${usage.promptTokenCount ?? "?"}, düşünme ${usage.thoughtsTokenCount ?? 0}, çıktı ${usage.candidatesTokenCount ?? "?"}`);
-} catch (error) {
-  console.error(`Gemini: ${hideKey(error?.message ?? error)}`);
-  process.exitCode = 1;
-} finally {
-  if (file?.name) await ai.files.delete({ name: file.name }).catch(() => {});
-}
+};
+
+if (flags.cevap) fileAnswer();
+else await build();

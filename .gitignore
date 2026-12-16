@@ -8,7 +8,6 @@ public/videos/*/blender/
 .DS_Store
 *.log
 .env*
-!.env.example
 .agents/
 .claude/skills/remotion-*
 skills-lock.json
