@@ -285,6 +285,55 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 karede bir) hepsi eskisiyle SSIM 1,000; ses bit düzeyinde aynı. Pilot STYLE.md'den önce yapıldı; sapmaları
 `styleExceptions` alanında listeli. Eski kaynak kod `out/legacy/` altında (git dışında) duruyor.
 
+## temassiz-kart-3d'yi sıfırdan üretmek (Blender klipleri repoda yok)
+
+**Repoda olanlar:**
+
+- tarif: `videos/temassiz-kart-3d/`;
+- sahne: `blender/temassiz-kart-3d/`;
+- ses: `public/videos/temassiz-kart/vo.wav`, `timing.json`'dan;
+- müzik ve efektler: `public/kit/`.
+
+**Repoda olmayanlar:**
+
+- Blender'ın 21 klibi: `public/videos/temassiz-kart-3d/blender/*.mp4`, yanlarında `.boxes.json` ve `.ground.json`.
+  Gitignore'da.
+- Kareler ve HDRI: `out/` altında.
+
+Klipler yokken `npm run check` ilk eksik klipte durur ve onu üreten komutu yazar.
+
+```bash
+nvm use && npm install                 # Kurulum'daki gibi
+brew install --cask blender            # klipler Blender 5.3.1 ile render edildi
+npm run blender -- fetch               # HDRI (Poly Haven, CC0) → out/blender-assets/
+npm run blender -- smoke               # headless render denemesi
+for shot in kanca alan ortam halka sarj cip soru fener kisma okuma cevap kullan dugme basinca zayif utu mors \
+            hisset sakli dinle son; do
+  npm run blender -- temassiz-kart-3d "$shot" || break
+done
+npm run check
+npm run render -- temassiz-kart-3d     # → out/temassiz-kart-3d.mp4
+npm run qa -- temassiz-kart-3d --layout
+```
+
+**Sıra:** Planlar birbirinden bağımsız. Döngü onları videodaki sırayla, tek tek çalıştırır. Paralel render
+denenmedi.
+
+**Tahmini süre** (Apple M4, 24 GB; son tam render'lardan):
+
+| Adım | Süre |
+|---|---|
+| Blender, 2397 kare | ≈ 4 sa 10 dk |
+| `npm run render` | ≈ 2 dk |
+| qa | 12–16 dk |
+| **Toplam** | **≈ 4,5 sa** |
+
+- Blender'da kare başına 4,5–7,5 sn.
+- En uzun planlar: alan 31 dk, son 24 dk, halka 22 dk, kanca 20 dk.
+
+Tek bir planı yeniden üretmek için: `npm run blender -- temassiz-kart-3d <plan>`. Düzeltme turları kilit karelerle
+yapılır: `blender/kit/README.md`.
+
 ## Lisans notları
 
 - **ElevenLabs ücretsiz plan** çıktıları (pilotun sesi) **ticari kullanılamaz**. Ticari yayın için ücretli plan ya
