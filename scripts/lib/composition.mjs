@@ -38,6 +38,10 @@ export const LIMITS = {
   through: 0.9,
   /** Each voice-over section shows its subject whole, recognisable, for at least this long. */
   wholeHold: 1,
+  /** A said element comes on screen at most this long before a sentence names it… */
+  early: 1,
+  /** …unless it came with its scene (within this long of the scene showing): then it is the scene's picture. */
+  sceneGrace: 0.5,
 };
 const W = 1080;
 const H = 1920;
@@ -226,10 +230,11 @@ const mainScene = (sample, withFootage = false) => {
 
 /**
  * samples: [{ t, boxes, scene: { zones, layers }, empty }] at `step` s apart; labelAlign(id) → the label's align;
- * labelPointTo(id) → its "layer.element" or undefined; phrases: [{ text, start, end }]; sections: the voice-over
- * sections [{ id, window }]. Returns { errors, warnings, stats }.
+ * labelPointTo(id) → its "layer.element" or undefined; phrases: [{ text, start, end }]; spoken: every phrase of the
+ * video, when `phrases` covers only part of it; sections: the voice-over sections [{ id, window }].
+ * Returns { errors, warnings, stats }.
  */
-export const composition = ({ samples, step, labelAlign, labelPointTo = () => undefined, phrases, transitions = [], sections = [] }) => {
+export const composition = ({ samples, step, labelAlign, labelPointTo = () => undefined, phrases, spoken = phrases, transitions = [], sections = [] }) => {
   const errors = [];
   const warnings = [];
   const covered = spans();
@@ -439,6 +444,28 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
     }
     const spatial = SPATIAL.find(({ re }) => words(p.text).some((w) => re.test(w)));
     if (spatial && named.size === 0) warnings.push(`bağlam: ${fmt(p.start)} "${p.text}" bir yer söylüyor ("${spatial.stem}…") ama sahnede bu cümleye bağlı öğe yok (say)`);
+  }
+
+  // STYLE "Ritim": what comes on screen while its scene is already there (a signal, a node lighting up, a part the pen
+  // draws) is named within LIMITS.early, or was named before.
+  const sceneShown = new Map();
+  const arrived = new Map();
+  for (const s of samples) {
+    for (const layer of s.scene.layers.filter((l) => l.opacity >= 0.5)) {
+      if (!sceneShown.has(layer.layer)) sceneShown.set(layer.layer, s.t);
+      for (const e of layer.elements) {
+        const key = `${layer.layer}.${e.id}`;
+        if (!e.say.length || arrived.has(key) || e.hidden || (e.drawn && !e.drawn.length) || !onScreen(e)) continue;
+        arrived.set(key, { t: s.t, say: e.say, scene: sceneShown.get(layer.layer) });
+      }
+    }
+  }
+  for (const [key, a] of arrived) {
+    if (a.t - a.scene <= LIMITS.sceneGrace) continue;
+    const naming = spoken.filter((p) => a.say.some((w) => mentions(p.text, w)));
+    const next = naming[0];
+    if (!next || next.start <= a.t + LIMITS.early) continue;
+    warnings.push(`erken: ${fmt(a.t)} ${key} ekranda beliriyor, ondan ilk ${fmt(next.start)}'de söz ediliyor ("${next.text}", ${(next.start - a.t).toFixed(1)} sn sonra; en fazla ${LIMITS.early} sn)`);
   }
 
   for (const tr of transitions) {

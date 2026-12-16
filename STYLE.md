@@ -154,6 +154,23 @@ Sıra her zaman aynıdır:
   varsa o arada bir sayı da söylenir. Metin değişince geride kalan etiket ya da metnin sade kelimeyle anlattığı
   şeyin teknik adı ("SA DÜĞÜMÜ" ↔ "hücre kümesi") `npm run check` hatasıdır (`src/spec/label-speech.ts`). Ya söyle,
   ya etiketi söylenen kelimeyle yaz, ya da kaldır.
+- **Görüntü sözle gelir.** İzleyici ekrandaki bir şeye, ne olduğu söylenmeden saniyelerce bakmaz (kör izleme,
+  2026-12-16):
+  - **Her grafik ilk göründüğünde tanıtılır.** Veri çizgisi ya da şerit (`trace`) belirdiği andan 1 sn önce ile 1,5 sn
+    sonrası arasında seslendirme onu adıyla anar (`say`: "şerit", "grafik", "çizgi") ya da bütününü gösteren bir etiket
+    gelir (`pointTo: "<şerit>.line"`). Parçasının etiketi ("KARARMALAR") grafiği tanıtmaz. Tanıtım grafiğin neyi
+    gösterdiğini söyler; renkleri bir şey anlatıyorsa onu da. qa: tanıtılmayan grafik uyarı ("Grafik tanıtımı");
+    tanıtımın yetip yetmediğini kör izleme gösterir.
+  - **Bir öğe, kendisinden söz eden cümleden en fazla ~1 sn önce belirir.** Erken gelen görüntü izleyiciyi sözü
+    beklerken tahmine iter. qa, sahne açıkken sonradan beliren ve `say` ile bağlı öğeleri ölçer: öğe göründükten sonra
+    1 sn içinde başlayan (ya da daha önce söylenmiş) bir cümle onu anmıyorsa uyarı ("Öğe sözden önce"). Sahneyle
+    birlikte (ilk 0,5 sn'de) gelen öğeler sahnenin resmidir, sayılmaz. qa'nın göremedikleri: yeni bir sahnenin
+    kendisi, Blender klibinin içi (klibin nesnelerinin `say`'i yok) ve görüntüdeki olaylar (bir kısılma, bir yanıp
+    sönme). Bunları kare kontrolü ve kör izleme denetler.
+  - **Notlar ekranda en az 1,5 sn kalır** (`notes[]`, `at`–`until`). qa: daha kısa not uyarı ("Not süresi").
+
+  Üçü de uyarıdır. Bilerek uyulmayan videoda `styleExceptions`'a gerekçesiyle yazılır (`grafik-tanitimi`,
+  `erken-oge`, `not-suresi`); qa onları "muaf" diye listeler.
 - Ekranda aynı anda en fazla 4 veri satırı bulunur.
 
 ## Kamera ve geçişler
@@ -253,7 +270,7 @@ Sıra her zaman aynıdır:
 - Kasıtlı bir yakın plan (`kind: "close"`) değilse özne kare kenarında kırpılmaz (uyarı).
 - **Blender klibi** (`footage`) özne boyuna ve kenar kırpmasına girer: Blender betiği her karede nesnelerin ekran
   kutusunu, öznesini ve çekim türünü yazar (`<shot>.boxes.json`). Öteki ölçümler (önemli öğe, bağlam, kapak, siluet,
-  geçiş eşleşmesi, boş alan) klibin içini henüz görmez.
+  geçiş eşleşmesi, boş alan, sözden önce belirme) klibin içini henüz görmez.
 - **Bağlam:** seslendirmede bir yer ya da öğe adı geçiyorsa (`say` takma adları) o öğe cümlenin en az yarısı boyunca
   karede ve üst yazıların dışında görünür (hata). Konum sözü ("köşe", "üst", "yörünge"…) geçip hiçbir öğeye bağlı
   değilse uyarı. **Görsele gönderen isimler** ("çizgi", "yazı", "tepe", "düzlük", "eğri", "grafik", "şema", "şerit",
@@ -368,6 +385,8 @@ Still kareler incelenirken (skill adım e) her madde tek tek kontrol edilir:
 - [ ] Cümle harf/kısaltma/sembolle bitmiyor; soru, soru kelimesiyle bitmiyor; her kısaltma sözlükte.
 - [ ] Seslendirmedeki her büyüklük, o an ekrandaki etiketle aynı nicelik (gerilim/akım/süre/hız).
 - [ ] 2–3 sn'de bir yeni rakam/etiket var; aynı anda en fazla 4 veri satırı; her etiket o an söyleneni gösteriyor.
+- [ ] Her grafik ilk göründüğünde sözle ya da bütününü gösteren etiketle tanıtılıyor; hiçbir öğe kendisinden söz eden
+      cümleden ~1 sn'den fazla önce belirmiyor; her not en az 1,5 sn ekranda.
 - [ ] Renkler anlamına uygun: turuncu = senin verin, kırmızı = tehlike, camgöbeği = ikincil.
 - [ ] Hiçbir yazı güvenli alanlara (alt %15, sağ 120 px) ya da altyazının üstüne binmiyor; işaretçiyi örtmüyor.
 - [ ] Hiçbir karede kamera donmuyor; her sahne değişimi `transitions`'ta (içinden geçme > şekil eşleştirme >

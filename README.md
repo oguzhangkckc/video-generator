@@ -10,6 +10,7 @@ Her video tek bir tarif dosyasından üretilir: `videos/<slug>/spec.json`. Görs
 nvm use             # .nvmrc'deki sürüm; Node ≥ 22.18 gerekir: script'ler şemayı doğrudan .ts olarak içe aktarır
 npm install
 npm run studio      # önizleme; videos/ altındaki her tarif "videolar" klasöründe ayrı kompozisyon
+uv sync             # Python bağımlılıkları (pyproject.toml → .venv; şimdilik kör izlemenin Pillow'u)
 ```
 
 `footage` katmanı (Blender'da render edilen sahne) için ayrıca: `brew install --cask blender`, sonra
@@ -88,8 +89,9 @@ de kareler incelenebilir.
 | `npm run music -- list` | lisanslı müzik kütüphanesini listeler ve doğrular |
 | `npm run compare -- <dirA> <dirB>` | kare kare SSIM (ya da iki ses dosyasında null test); regresyon kontrolü |
 | `npm run qa -- <slug> [--layout] [--audio] [--every 0.25] [--from s] [--to s]` | otomatik kalite kontrolü (aşağıda); `out/<slug>/qa.json`, hata varsa çıkış kodu 1. `--from`/`--to`: bir bölüm üzerinde çalışırken yalnız o aralığın yerleşimi; son karar tam çalıştırmada. Geçici seste `out/<slug>.draft.mp4`'i denetler |
-| `npm run izle -- <slug>` | kör izleme paketi: yalnız `out/<slug>.mp4`'ten `out/kor-izleme/<sha256'nın ilk 12'si>/` (adında konu yok). İçinde zaman damgalı kontak sayfaları (saniyede 3 kare, tam k/3 sn'deki kareler, sayfa başına 8; `scripts/izle-sayfalar.py`, `uv` ile Pillow), sesin yerel whisper.cpp dökümü (cümle cümle, yalnız başlangıç zamanı; düşük güvenli kelimeler "(?)") ve sabit sorular (`sorular.md`). Kısa olaylar (≈ 0,25 sn) kaçabilir; izleyici sesi duymaz. Paketi `kor-izleyici` alt ajanı (`.claude/agents/`, yalnız Read) okur; ona klasör yolundan başka bir şey verilmez. Spec, metin ve konu pakete girmez; `scripts/test/izle.test.mjs` bunu denetler. ≈ 20 sn |
-| `npm run izle -- <slug> --cevap <dosya> [--model m] [--yeniden]` | izleyicinin cevabını `out/<slug>/izleme.md`'ye yazar; başına izleyici, tarih, sha256 ve paket bilgisi eklenir. Değerlendirme (hedef mesajla karşılaştırma, zaman damgalarının cümlelere eşlenmesi) dosyanın sonuna eklenir. Yalnız rapor üretir; qa'ya ve otomatik moda bağlı değil. Dosya varsa `--yeniden` olmadan üzerine yazmaz |
+| `npm run izle -- <slug>` | kör izleme paketi: yalnız `out/<slug>.mp4`'ten `out/kor-izleme/<sha256'nın ilk 12'si>/` (adında konu yok). İçinde zaman damgalı kontak sayfaları (saniyede 3 kare, tam k/3 sn'deki kareler, sayfa başına 8; `scripts/izle-sayfalar.py`, Pillow projenin `pyproject.toml`'undan: bir kez `uv sync`), sesin yerel whisper.cpp dökümü (`dokum.md`; cümle cümle, yalnız başlangıç zamanı; düşük güvenli kelimeler "(?)") ve `bilgi.json`. Kısa olaylar (≈ 0,25 sn) ve hareketle anlatılan şeyler (akış yönü) kaçabilir; izleyici sesi duymaz. Spec, metin ve konu pakete girmez; `scripts/test/izle.test.mjs` bunu denetler. ≈ 20 sn |
+| `npm run izle -- <slug> --izlet [--kosu a,b] [--model opus] [--yeniden]` | paketi iki koşuda izletir: **A** kareler + döküm, **B** yalnız kareler (görüntünün payı; altyazı karelere yanık olduğu için B ekrandaki yazıyı da okur). Her koşu paketin repo dışındaki kopyasında (`/tmp/kor-izleme-<kimlik>/<a\|b>/`, iş bitince silinir) ayrı, başsız bir oturum: `claude -p --safe-mode --restricted --strict-mcp-config --disable-slash-commands --tools Read` (CLAUDE.md, bellek, skill, eklenti, hook, MCP yok; okuma o klasörle sınırlı; oturum kaydedilmez; `ANTHROPIC_API_KEY` aktarılmaz, abonelikle çalışır). İlk mesaj "Bu video veya proje hakkında önceden bildiğin bir şey var mı?", ikincisi `sorular.md`'yi açtırır. Oturum kaydı görüntüleri çıkarılarak `out/kor-izleme/<kimlik>/oturum-<a\|b>.jsonl`'ye, rapor (körlük cevabı, A ile B yan yana a–g, süre, token, liste fiyatı) `out/<slug>/izleme.md`'ye yazılır. Değerlendirme (hedef mesaj, zaman damgalarının cümlelere eşlenmesi) elle dosyanın sonuna eklenir. Yalnız rapor üretir; qa'ya ve otomatik moda bağlı değil. Rapor varsa `--yeniden` olmadan üzerine yazmaz. ≈ 2 dk / koşu |
+| `npm run izle -- <slug> --rapor [--yeniden]` | `izleme.md`'yi kayıtlı oturumlardan yeniden kurar, yeni izleme yapmaz (eklenmiş değerlendirmeyi siler) |
 | `npm run log -- <slug> start\|end <adım> \| round <check\|qa-layout\|qa> [--errors N] [--fixed] \| fix <kapı\|kontrol-listesi\|editor> "<hata>" --change … --why … \| stop \| user <adım> \| note \| show` | skill otomatik modunun kaydı: `out/<slug>/run-log.jsonl` → `run-log.md` (adım süreleri, düzeltme turları, düzeltmeler, duraklar, müdahaleler). `round` qa sayılarını `qa.json`'dan okur (kısmi çalıştırmayı tur saymaz), hatalı bir turdan sonra `fix` kaydı ister ve döngünün kararını yazar: `devam`, `temiz`, `İHLAL` (düzeltme `say`'e bağlı, o an söylenen bir öğenin ekranda kalma oranını düşürdü; `qa.json` `said`, aynı cümle zamanlamasında son kurala uyan turla karşılaştırılır) ya da `DUR` (iki tur üst üste azalmadı / 5 turda sıfıra inmedi / hata ancak söylenen öğeyi kaldırarak çözülüyor) |
 | `npm run models -- list` | 3D model kütüphanesini doğrular (lisans kaydı) ve parça adlarını listeler |
 | `npm run models -- pack <file.gltf> <id> [--max 1024] [--jpeg]` | glTF'i dokuları küçültülmüş tek GLB'ye paketler → `public/kit/models/<id>.glb` |
@@ -215,8 +217,8 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 - **Telaffuz sözlüğü:** `src/spec/lexicon.ts`. Kısaltma, birim ve sembollerin okunuşu (QRS → "kü re se"); TTS'e ve
   Whisper eşleştirmesine okunuş, altyazıya yazılış gider. Sözlükte olmayan kısaltma `npm run check`'te hata verir.
 - **Ölçüm:** `scripts/lib/speech.mjs` (duraklama, sessizlik, kesim noktası, sessizlik ekleme) ve `scripts/prosody.py`
-  (Praat/parselmouth ile cümle sonu perde yükselmesi ve sönüm). Python bağımlılıkları `uv run` ile kendiliğinden
-  kurulur; `uv` gerekir.
+  (Praat/parselmouth ile cümle sonu perde yükselmesi ve sönüm). Bu betiklerin Python bağımlılıkları kendi başlıklarında;
+  `uv run` onları kendiliğinden kurar; `uv` gerekir.
 - **Efektler:** `src/kit/audio/sfx-catalog.json` (istem, süre, miks seviyesi, `seed`, `steps`; tek vuruşlu seste
   `peak`) → `npm run sfx`. Üretim bu Mac'te, kredisiz: MOSS-SoundEffect-v2.0 (OpenMOSS, Apache-2.0), model sürümü
   `scripts/sfx-moss.py`'de sabit; aynı istem, tohum ve adım aynı sesi verir. Ham çıktılar `out/sfx-raw/<id>.wav` +
@@ -273,6 +275,13 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 - **Yazı zemini** (render gerekmez): her 0,5 sn'de başlıksız ve altyazısız bir kare daha çizilir (`qa.text: false`);
   başlık ve altyazı kutusunun arkasındaki parlak uç (piksellerin %90'ı ondan koyu) yazının en soluk rengine karşı
   3:1'in altındaysa hata (`scripts/lib/legibility.mjs`). Kanca başlığı ekrandayken altyazı çizilmez, ölçülmez.
+- **Görüntü sözle gelir** (render gerekmez; yalnız uyarı, `styleExceptions` ile muaf tutulabilir):
+  - `grafik-tanitimi` (`src/spec/reveal.ts`): bir `trace` katmanı ilk göründüğü anın 1 sn öncesi ile 1,5 sn sonrası
+    arasında ne bir cümleyle (`say`) ne de bütününü gösteren bir etiketle (`pointTo "<ad>.line"`) tanıtılmıyorsa.
+  - `erken-oge` (`scripts/lib/composition.mjs`): `say`'e bağlı bir öğe, sahnesi geldikten 0,5 sn sonra beliriyor ve
+    kendisinden söz eden ilk cümle ondan 1 sn'den geç başlıyorsa. Sahneyle birlikte gelen öğeler sahnenin resmi
+    sayılır. Blender klibindeki nesneler (`footage`) `say`'e bağlanamadığı için ölçülmez.
+  - `not-suresi` (`src/spec/reveal.ts`): bir not 1,5 sn'den kısa ekranda kalıyorsa.
 - **Seslendirme** (`vo.wav` üzerinde, dinleyicinin duyduğu gibi): konuşulan sürede 2,6–3,0 kelime/sn dışındaysa
   uyarı; cümle sonu arası 0,25 sn'den kısaysa uyarı, ortalaması 0,35 sn'nin altındaysa hata; sonda +2 yarım tondan
   fazla yükselen ya da 60 ms'den kısa sönen cümle uyarı (insan kaydında "yeniden kaydet"); birimli bir etiket

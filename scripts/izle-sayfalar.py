@@ -1,13 +1,10 @@
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["pillow>=10.1,<13"]
-# ///
 """Contact sheets for the blind watch (npm run izle): frames in order, each under its time.
 
-  uv run --quiet scripts/izle-sayfalar.py <frames dir> <out dir> <seconds between frames> <cols> <rows>
+  uv run --no-sync python scripts/izle-sayfalar.py <frames dir> <out dir> <seconds between frames> <cols> <rows>
 
-Frame n (from 0) of the sorted PNGs is at n × <seconds between frames>. The project's ffmpeg has no drawtext (no freetype), so the
-stamps are drawn here. Prints the number of frames and of sheets.
+Pillow comes from the project's environment (pyproject.toml; `uv sync` once). Frame n (from 0) of the sorted PNGs is at
+n × <seconds between frames>. The project's ffmpeg has no drawtext (no freetype), so the stamps are drawn here. Prints
+the number of frames and of sheets.
 """
 
 import sys

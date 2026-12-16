@@ -12,6 +12,7 @@ import { bundle } from "@remotion/bundler";
 import { openBrowser, renderStill, selectComposition } from "@remotion/renderer";
 import { GROUND_KEY } from "../src/kit/ground.ts";
 import { quantityMismatches } from "../src/spec/quantities.ts";
+import { waivedRules } from "../src/spec/script-audit.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
 import { backdropFindings, backdropLuminance } from "./lib/legibility.mjs";
@@ -44,6 +45,14 @@ const every = flags.every ?? 0.25;
 const errors = [];
 const warnings = [];
 const fmt = (t) => `${t.toFixed(2)} s`;
+
+/** STYLE "Ritim" ("Görüntü sözle gelir"): warnings only; a spec waives one in styleExceptions and qa lists it as waived. */
+const REVEAL = [
+  { rule: "grafik-tanitimi", prefix: "grafik", row: "Grafik tanıtımı (ilk göründüğünde)" },
+  { rule: "erken-oge", prefix: "erken", row: "Öğe sözden önce (≤ 1 sn)" },
+  { rule: "not-suresi", prefix: "not süresi", row: "Not süresi (≥ 1,5 sn)" },
+];
+const waived = new Set(waivedRules(rawSpec.styleExceptions ?? []));
 
 /** Collapse a stream of (key, t) findings into one line per key with its time span. */
 const spans = () => {
@@ -212,12 +221,16 @@ const layout = async () => {
     labelAlign,
     labelPointTo,
     phrases: (first.spec?.phrases ?? []).filter((p) => inRange(p.start) && inRange(p.end)),
+    spoken: first.spec?.phrases ?? [],
     transitions: (first.spec?.transitions ?? []).filter((tr) => inRange(tr.at)),
     sections: (first.spec?.sections ?? []).filter((s) => inRange(s.window[0]) && inRange(s.window[1])),
   });
   for (const f of first.spec?.findings ?? []) errors.push(f.replace(/^transitions: /, "geçiş: ").replace(/^camera: /, "kamera: "));
   errors.push(...found.errors, ...backdropFindings(samples));
   warnings.push(...found.warnings);
+  for (const f of (first.spec?.reveal ?? []).filter((x) => inRange(x.at))) {
+    warnings.push(`${REVEAL.find((r) => r.rule === f.rule).prefix}: ${f.message}`);
+  }
   if (inRange(0)) errors.push(...(await cover(tmp, first, last, labelAlign)));
   rmSync(tmp, { recursive: true, force: true });
   return { frames: frames.length, spec: first.spec, stats: found.stats, shade: shadeSpans(shades) };
@@ -337,6 +350,11 @@ const ranged = flags.from != null || flags.to != null;
 const frozen = existsSync(mp4) && !ranged ? freezes() : null;
 if (browserState) await browserState.instance.close({ silent: true });
 
+// A waived rule's findings stay in the report, as waived instead of as warnings.
+const isWaived = (w) => REVEAL.some((r) => waived.has(r.rule) && w.startsWith(`${r.prefix}:`));
+const waivedFindings = warnings.filter(isWaived);
+warnings.splice(0, warnings.length, ...warnings.filter((w) => !isWaived(w)));
+
 const UNMEASURED = "taslak ses, ölçülmedi";
 // Said-element shares compare across fix rounds only while every sentence keeps its time (no new voice, no --widen).
 const phraseTiming = laid?.spec?.phrases
@@ -350,6 +368,7 @@ const report = {
   draftVoice,
   errors,
   warnings,
+  waived: waivedFindings,
   said: laid?.stats?.said ?? null,
   actions: laid?.stats?.actions ?? null,
   captionShade: laid?.shade ?? null,
@@ -382,6 +401,11 @@ const rows = [
     name,
     runLayout ? (errors.some((e) => e.startsWith(prefix)) ? "HATA" : warnings.some((w) => w.startsWith(prefix)) ? "uyarı" : "temiz") : "—",
   ]),
+  ...REVEAL.map(({ rule, prefix, row }) => {
+    const mine = (w) => w.startsWith(`${prefix}:`);
+    const result = waived.has(rule) ? `muaf (${waivedFindings.filter(mine).length})` : warnings.some(mine) ? "uyarı" : "temiz";
+    return [row, runLayout ? result : "—"];
+  }),
   ["Donma (render)", frozen === null ? "—" : frozen ? "HATA" : "temiz"],
   ["Konuşma hızı (konuşulan süre)", runAudio ? (warnings.some((w) => w.startsWith("konuşma")) ? "uyarı" : "temiz") : "—"],
   ["Duraklamalar", runAudio ? (errors.some((e) => e.startsWith("duraklama")) ? "HATA" : warnings.some((w) => w.startsWith("duraklama")) ? "uyarı" : "temiz") : "—"],
@@ -421,5 +445,7 @@ if (audioResult?.rates?.spoken) {
 }
 for (const e of errors) console.log(`  ✗ ${e}`);
 for (const w of warnings) console.log(`  ! ${w}`);
-console.log(errors.length ? `\n${errors.length} hata, ${warnings.length} uyarı → ${path.relative(ROOT, outDir(slug))}/qa.json` : `\nOK (${warnings.length} uyarı)`);
+for (const w of waivedFindings) console.log(`  ~ muaf: ${w}`);
+const tally = `${warnings.length} uyarı${waivedFindings.length ? `, ${waivedFindings.length} muaf` : ""}`;
+console.log(errors.length ? `\n${errors.length} hata, ${tally} → ${path.relative(ROOT, outDir(slug))}/qa.json` : `\nOK (${tally})`);
 if (errors.length) process.exitCode = 1;

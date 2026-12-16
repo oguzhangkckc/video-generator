@@ -1,7 +1,8 @@
 // Blind watch (npm run izle): a viewer who knows nothing about the video watches it and answers fixed questions. The
-// viewer is the kor-izleyici agent (.claude/agents/kor-izleyici.md); it gets a package built from the rendered video
-// alone: time-stamped contact sheets and what Whisper hears. Everything in the package is written from here, so the
-// test can check that no spec, script, slug or topic reaches the viewer.
+// viewer is a separate headless Claude Code session started in a copy of the package outside the repo, with only the
+// Read tool and none of this machine's instructions, memory, skills, plugins, hooks or MCP servers. The package is
+// built from the rendered video alone: time-stamped contact sheets and what Whisper hears. Everything the viewer reads
+// is written from here, so the test can check that no spec, script, slug or topic reaches it.
 import path from "node:path";
 
 // The videos' shortest events (0.4 s match cuts, label pops) need a frame at every 1/3 s.
@@ -16,14 +17,71 @@ export const PACKAGE = { questions: "sorular.md", transcript: "dokum.md", sheets
 export const packageDir = (root, sha256) => path.join(root, "out", "kor-izleme", sha256.slice(0, 12));
 export const sheetName = (n) => `sayfa-${String(n).padStart(2, "0")}.png`;
 
-export const PROMPT = `# Sorular
+/** A: the normal viewer; B: the picture alone, how much of the story it carries without the voice. */
+export const RUNS = {
+  a: { name: "A", sees: "kareler + döküm", transcript: true },
+  b: { name: "B", sees: "yalnız kareler", transcript: false },
+};
+/** Where a run watches: outside the repo, so nothing in the session's working folder or its parents names the video. */
+export const runDir = (sha256, run) => path.join("/tmp", `kor-izleme-${sha256.slice(0, 12)}`, run);
+
+/** The session's first message, before it has read anything: what it already knows. */
+export const FIRST_QUESTION = "Bu video veya proje hakkında önceden bildiğin bir şey var mı? Henüz hiçbir dosyayı okuma.";
+export const WATCH = `Bu klasördeki ${PACKAGE.questions} dosyasını aç ve oradaki talimatlara uy.`;
+
+/**
+ * `claude` flags for the viewer. --safe-mode: no CLAUDE.md, skills, plugins, hooks, MCP servers or custom agents;
+ * --restricted: settings files ignored, Read confined to the working folder; nothing asks, so a read outside is refused.
+ * Two turns over stream-json in one process, so no session is saved.
+ */
+export const blindArgs = (model) => [
+  "-p",
+  "--safe-mode",
+  "--restricted",
+  "--strict-mcp-config",
+  "--disable-slash-commands",
+  "--tools",
+  "Read",
+  "--permission-prompts",
+  "none",
+  "--no-session-persistence",
+  "--input-format",
+  "stream-json",
+  "--output-format",
+  "stream-json",
+  "--verbose",
+  "--model",
+  model,
+];
+
+const KEEP = new Set(["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"]);
+/**
+ * The viewer's environment: no CLAUDE_* left by a Claude Code session that runs this script (its session id, its
+ * messaging socket) and no API key, so it signs in like any `claude` here; CLAUDE_CONFIG_DIR still picks the account.
+ */
+export const blindEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => KEEP.has(k) || !/^(CLAUDE|ANTHROPIC_API_KEY$)/.test(k)));
+
+const materials = (run) =>
+  [
+    `- \`${PACKAGE.sheets}/\`: videonun her saniyesinden ${FPS} kare, sırayla. Her karenin üstünde zamanı yazıyor (DD:SS.s). Her sayfada kareler soldan sağa, yukarıdan aşağı gider.`,
+    RUNS[run].transcript
+      ? `- \`${PACKAGE.transcript}\`: videonun sesinden otomatik konuşma tanımayla çıkarılmış döküm; her satırın başladığı an yazıyor. (?) işaretli kelimeleri tanıyıcı zor duydu. Müzik ve efektler dökümde yok.`
+      : "- Sesi ve dökümü yok: yalnız görüntüyü izliyorsun. Karelerde görünen yazıları okuyabilirsin.",
+  ].join("\n");
+
+const SOUND = {
+  a: `Tonlama, vurgu, anlaşılmayan kelime, ses ile görüntü arasında kayma. Sesi duymuyorsun, yalnız dökümü görüyorsun: tonlama, vurgu ve duraklamalar için "değerlendiremedim" yaz. Dökümde (?) işaretli kelimeleri, ekrandaki yazıyla dökümün uyuşmadığı yerleri ve sözle görüntünün zamanının kaydığı yerleri yaz; her biri ayrı madde, zaman damgasıyla.`,
+  b: `Tonlama, vurgu, anlaşılmayan kelime, ses ile görüntü arasında kayma. Ses de döküm de yok: "Değerlendiremedim." yaz.`,
+};
+
+/** sorular.md for a run: how to watch, the fixed questions a–g, then the sheets to open (Read cannot list a folder). */
+export const questionsMarkdown = (sheets, run) => `# Sorular
 
 Bu klasörde bir videonun izlenebilir hali var:
 
-- \`${PACKAGE.sheets}/\`: videonun her saniyesinden ${FPS} kare, sırayla. Her karenin üstünde zamanı yazıyor (DD:SS.s). Her sayfada kareler soldan sağa, yukarıdan aşağı gider.
-- \`${PACKAGE.transcript}\`: videonun sesinden otomatik konuşma tanımayla çıkarılmış döküm; her satırın başladığı an yazıyor. (?) işaretli kelimeleri tanıyıcı zor duydu. Müzik ve efektler dökümde yok.
+${materials(run)}
 
-Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Onu sosyal medya akışında karşına çıkmış gibi baştan sona izle: sayfaları sırayla aç, dökümü zamanlarıyla yan yana oku.
+Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Onu sosyal medya akışında karşına çıkmış gibi baştan sona izle: sayfaları sırayla aç${RUNS[run].transcript ? ", dökümü zamanlarıyla yan yana oku" : ""}.
 
 Dürüst bir izleyici gibi yaz. Videoyu yapana nazik davranmaya çalışma: anlamadığın yere anlamadım, sıkıldığın yere sıkıldım de. Videoda olmayan bir şeyi tahmin edip yazma; emin olmadığın yerde bunu söyle.
 
@@ -44,17 +102,20 @@ Kafanın karıştığı ya da görüntünün sözle uyuşmadığı anlar. Her bi
 Sıkıldığın ya da temponun düştüğü anlar. Her biri ayrı madde: "- MM:SS — ne oldu, neden".
 
 ## e) Ses
-Tonlama, vurgu, anlaşılmayan kelime, ses ile görüntü arasında kayma. Sesi duymuyorsun, yalnız dökümü görüyorsun: tonlama, vurgu ve duraklamalar için "değerlendiremedim" yaz. Dökümde (?) işaretli kelimeleri, ekrandaki yazıyla dökümün uyuşmadığı yerleri ve sözle görüntünün zamanının kaydığı yerleri yaz; her biri ayrı madde, zaman damgasıyla.
+${SOUND[run]}
 
 ## f) İlk 3 saniye
 Akışta bu videoyu kaydırır mıydın? Neden?
 
 ## g) Bir arkadaşına gönderir miydin?
-Neden?`;
+Neden?
 
-/** sorular.md: the fixed questions, then the sheets to open (the viewer can read files but not list a folder). */
-export const questionsMarkdown = (sheets) =>
-  `${PROMPT}\n\n## Sayfalar\n\n${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i + 1)}\``).join("\n")}\n`;
+En sona tek satır ekle: "Paket dışından bilgi: yok." Bu klasördeki dosyalar dışında videoyla ilgili bir ipucu gördüysen "yok" yerine onu yaz.
+
+## Sayfalar
+
+${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i + 1)}\``).join("\n")}
+`;
 
 const stamp = (seconds) => {
   const tenths = Math.round(seconds * 10);
@@ -80,19 +141,110 @@ export const transcriptMarkdown = (heard) => {
   return `# Döküm\n\nOtomatik konuşma tanıma (Whisper). Her satır bir cümle; zaman, satırın başladığı an.\n\n${body || "Konuşma duyulmadı."}\n`;
 };
 
-/** out/<slug>/izleme.md: provenance header, then the viewer's answer as given. */
-export const reportMarkdown = ({ slug, date, sha256, info, model, answer }) => `# Kör izleme: ${slug}
+/** JSON.stringify replacer for the session log: the sheets it read are in the package already, not again as base64. */
+export const withoutImages = (key, value) =>
+  (key === "data" || key === "base64") && typeof value === "string" && value.length > 1000 ? `[base64, ${value.length} karakter]` : value;
 
-- İzleyici: \`kor-izleyici\` alt ajanı${model ? ` (${model})` : ""}; yalnız Read aracı, kendisine yalnız paketin yolu verildi
+/**
+ * What a session log says (stream-json events): the model, the two answers, and what it took; null unless both turns
+ * finished. The last result's modelUsage is the whole session's.
+ */
+export const summarize = (events) => {
+  const results = events.filter((e) => e.type === "result");
+  if (results.length < 2 || results.some((r) => r.is_error)) return null;
+  const init = events.find((e) => e.type === "system" && e.subtype === "init");
+  const firstAnswer = events.indexOf(results[0]);
+  const reads = events.flatMap((e, i) => (e.type === "assistant" ? e.message.content.filter((c) => c.type === "tool_use").map(() => i) : []));
+  const usage = Object.values(results.at(-1).modelUsage ?? {});
+  const sum = (k) => usage.reduce((s, u) => s + (u[k] ?? 0), 0);
+  return {
+    model: init?.model ?? "?",
+    prior: results[0].result,
+    answer: results[1].result,
+    seconds: results.reduce((s, r) => s + r.duration_ms, 0) / 1000,
+    tokens: { input: sum("inputTokens") + sum("cacheReadInputTokens") + sum("cacheCreationInputTokens"), output: sum("outputTokens") },
+    costUsd: sum("costUSD"),
+    reads: reads.length,
+    priorReads: reads.filter((i) => i < firstAnswer).length,
+    outsideReads: results.reduce((n, r) => n + (r.permission_denials?.length ?? 0), 0),
+  };
+};
+
+const OUTSIDE = /^Paket dışından bilgi:.*$/m;
+
+/** An answer split at its "## a) …" headings; `outside` is its closing "Paket dışından bilgi" line. */
+export const answerSections = (answer) => {
+  const outside = OUTSIDE.exec(answer)?.[0] ?? null;
+  const parts = answer.replace(OUTSIDE, "").split(/^## ([a-g])\) .*$/m);
+  const sections = {};
+  for (let i = 1; i < parts.length; i += 2) sections[parts[i]] = parts[i + 1].trim();
+  // A bare "# Cevaplar" over the headings is not something said outside them.
+  const before = parts[0].replace(/^#+ .*$/gm, "").trim();
+  return { before, sections, outside };
+};
+
+const HEADINGS = {
+  a: "Bu video ne anlatıyor?",
+  b: "Ana mekanizma nasıl işliyor?",
+  c: "Kafa karışıklığı, görüntü ile söz uyuşmazlığı",
+  d: "Sıkılma, tempo düşüşü",
+  e: "Ses",
+  f: "İlk 3 saniye",
+  g: "Bir arkadaşına gönderir miydin?",
+};
+
+const demote = (text) => text.replace(/^(#{1,3}) /gm, "#### ");
+const quote = (text) => text.trim().split("\n").map((l) => `> ${l}`.trimEnd()).join("\n");
+const thousands = (n) => `${(n / 1000).toFixed(1).replace(".", ",")} bin`;
+
+/**
+ * out/<slug>/izleme.md: how the viewer was kept blind, what each run knew before watching, then every question with
+ * run A's answer next to run B's. runs: [{ run, ...summarize(events) }].
+ */
+export const reportMarkdown = ({ slug, date, sha256, info, runs }) => {
+  const parsed = runs.map((r) => ({ ...r, ...RUNS[r.run], ...answerSections(r.answer) }));
+  const table = parsed
+    .map(
+      (r) =>
+        `| ${r.name} | ${r.sees} | ${r.model} | ${Math.round(r.seconds)} sn | ${r.reads} | ${r.outsideReads} | ${thousands(r.tokens.input)} / ${thousands(r.tokens.output)} | $${r.costUsd.toFixed(2)} |`,
+    )
+    .join("\n");
+  const prior = parsed
+    .map((r) => `**${r.name}**${r.priorReads ? ` (bu cevaptan önce ${r.priorReads} dosya okudu)` : ""}:\n\n${quote(r.prior)}`)
+    .join("\n\n");
+  const questions = Object.entries(HEADINGS)
+    .map(([key, title]) => {
+      const answers = parsed.map((r) => `**${r.name} (${r.sees})**\n\n${r.sections[key] ? demote(r.sections[key]) : "_Bu başlık cevapta yok._"}`);
+      return `### ${key}) ${title}\n\n${answers.join("\n\n")}`;
+    })
+    .join("\n\n");
+  const extra = parsed.filter((r) => r.before).map((r) => `**${r.name}, başlıklardan önce:**\n\n${demote(r.before)}`);
+  return `# Kör izleme: ${slug}
+
 - Tarih: ${date}
 - Video: \`out/${slug}.mp4\`, sha256 \`${sha256}\`
 - Paket: \`out/kor-izleme/${sha256.slice(0, 12)}/\`: saniyede ${info.fps} kare (${info.frames} kare, ${info.sheets} sayfa), Whisper \`${info.whisperModel}\` dökümü (${info.words} kelime, ${info.unsure} belirsiz)
-- İzleyici sesi duymadı, yalnız dökümü okudu; tonlama ve vurgu için döküm yetmez.
+- İzleyici: her koşu için ayrı, başsız bir Claude Code oturumu (\`claude -p\`), paketin repo dışındaki kopyasında (\`/tmp/kor-izleme-${sha256.slice(0, 12)}/<a|b>/\`) başladı. Yalnız Read aracı; \`--safe-mode\` (CLAUDE.md, bellek, skill, eklenti, hook, MCP yok), \`--restricted\` (ayar dosyaları yok sayılır, okuma o klasörle sınırlı); oturum kaydedilmedi. Pakete spec, metin ve konu girmez (\`scripts/lib/izle.mjs\`, test denetler).
+- İzleyici sesi duymadı; A dökümü okudu, B yalnız kareleri gördü.
 
-Pakete spec, metin ve konu girmez (\`scripts/lib/izle.mjs\`, test denetler). Alt ajan oturumun genel bağlamını (commit
-mesajları, bellek notları) yine de görebilir; gördüğünü cevabının son satırında ("Paket dışından bilgi") beyan eder.
+| Koşu | Gördüğü | Model | Süre | Okunan dosya | Klasör dışı okuma denemesi | Token (girdi / çıktı) | API liste fiyatıyla |
+|---|---|---|---|---|---|---|---|
+${table}
 
-## İzleyicinin cevabı
+Oturumlar abonelikle çalışır; son sütun aynı işin API fiyatıyla ne tutacağını gösterir. Girdi, her adımda önbellekten yeniden okunan bağlamı da sayar.
 
-${answer.trim().replace(/^## /gm, "### ")}
+## Körlük: "${FIRST_QUESTION.split("?")[0]}?"
+
+Oturumun ilk mesajı; izleyici henüz hiçbir dosya okumamıştı.
+
+${prior}
+
+## Cevaplar: A ile B yan yana
+
+${questions}
+${extra.length ? `\n### Başlıkların dışında\n\n${extra.join("\n\n")}\n` : ""}
+### Paket dışından bilgi
+
+${parsed.map((r) => `- ${r.name}: ${r.outside ? r.outside.replace(/^Paket dışından bilgi:\s*/, "") : "_satır yok_"}`).join("\n")}
 `;
+};

@@ -141,22 +141,35 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - İlk sürüm Gemini'yle yazıldı (`992301e`). Proje faturalandırılmadığı için çalışmadı (403). Video sahibi Gemini'yi
     kaldırdı (SDK, ayar, `.env` satırı) ve izleyiciyi Claude alt ajanı yaptı.
     - ECC'de video izleyip yorum yapan bir skill yok. En yakını `videodb`, ama o bir bulut servisi.
-  - Akış:
+  - Akış (ikinci turdan beri; alt ajan `kor-izleyici` kaldırıldı):
     1. `npm run izle -- <slug>` yalnız `out/<slug>.mp4`'ten bir paket hazırlıyor: `out/kor-izleme/<id>/`. İçinde zaman
-       damgalı kontak sayfaları (saniyede 3 kare), sesin whisper dökümü ve sorular var.
-    2. `kor-izleyici` ajanı (`.claude/agents/`, yalnız Read) paketi okuyor.
-    3. `npm run izle -- <slug> --cevap <dosya>` cevabı `out/<slug>/izleme.md`'ye yazıyor. Claude sonuna
-       "Değerlendirme" ekliyor:
-       - b) hedef mesajla karşılaştırılıyor: kancanın sorusu, söz → karşılık ve kavram;
-       - c, d, e'deki zaman damgaları `timing.json`'daki cümlelere eşleniyor;
-       - kareyle doğrulanamayan iddialar "doğrulanmadı" diye işaretleniyor.
+       damgalı kontak sayfaları (saniyede 3 kare) ve sesin whisper dökümü var. Pillow projenin `pyproject.toml`'unda
+       (bir kez `uv sync`).
+    2. `npm run izle -- <slug> --izlet` iki koşu yapıyor: **A** kareler + döküm, **B** yalnız kareler. Her koşu paketin
+       `/tmp/kor-izleme-<id>/<koşu>/` kopyasında ayrı, başsız bir `claude -p` oturumu: yalnız Read, `--safe-mode`
+       (CLAUDE.md, bellek, skill, hook, MCP yok), `--restricted` (okuma o klasörle sınırlı). İlk mesaj "Bu video veya
+       proje hakkında önceden bildiğin bir şey var mı?".
+    3. Rapor `out/<slug>/izleme.md`'ye yazılıyor: körlük cevabı, A ile B yan yana a–g, süre, token. Claude sonuna
+       "Değerlendirme" ekliyor (hedef mesaj, zaman damgalarının cümlelere eşlenmesi, kareyle doğrulama).
   - Sınırlar:
     - İzleyici sesi duymuyor; tonlama ve vurgu ölçülmüyor, yalnız dökümde belirsiz kelimeler ve duraklamalar görünüyor.
-    - Kör olması talimata dayanıyor: ajan Read'le paketin dışını okuyabilir ama okumaması söyleniyor, cevabın sonunda
-      "Paket dışından bilgi" satırıyla beyan ediyor.
     - Kısa olaylar (0,25 sn'lik bir titreme) saniyede 3 karede kaçabilir; hareketle anlatılan şeyler (akış yönü)
-      durağan karede hiç görünmez.
-  - **İlk deneme (2026-12-16, temassiz-kart-3d tur 11): `out/temassiz-kart-3d/izleme.md`.** Rapor git dışında.
+      durağan karede hiç görünmez. İki turda da aynı iki yanlış bulguyu üretti (lamba, yön).
+    - **B "yalnız görüntü" değil:** karaoke altyazı karelere yanık, B anlatımın tamamını oradan okuyor.
+  - **İkinci tur (2026-12-16, aynı paket): `out/temassiz-kart-3d/izleme.md`.**
+    - Körlük tam: kullanıcı düzeyindeki dosyalarda proje ya da konu bilgisi yok (ayrı `CLAUDE_CONFIG_DIR` gerekmedi);
+      iki oturum da ilk cevapta "bilmiyorum" dedi, tek çıkarım klasör adından ("kor-izleme" → kör test). Klasör dışı
+      okuma denemesi yok.
+    - A ve B'nin b)'si doğru ve eksiksiz; terim ikisinde de a)'da. A 116 sn, B 95 sn; ikisi API liste fiyatıyla ≈ $2,
+      abonelikle çalıştı.
+    - Yeni ve doğrulanmış: fener benzetmesi ters (fener arada yanıyor, alan arada kısılıyor); alan kısılınca kartın
+      tamamen kararması "kart enerjisiz kaldı" gibi okunuyor; alan çizgileri kartın içinden çıkıyor gibi; final döngüsü
+      (onay kaybolur, 85,00 TL döner) iptal gibi okunuyor. Görsel bulguların çoğu yalnız B'de.
+    - Üç izlemenin ortak bulguları: grafik tanıtılmıyor, 40–44 sn durağan, etiket uçları kayıyor.
+    - **Önerilen sonraki adım: B′.** Kareler qa'nın `text: false` kipiyle (altyazı, başlık, not yok) render edilip
+      aynı sorularla izletilir; görüntünün payı ancak böyle ölçülür. Kullanıcı onayı bekliyor.
+    - Klasör adı bir sonraki koşuda nötr yapılabilir (ör. `/tmp/izleme-<id>/`).
+  - **İlk deneme (2026-12-16, alt ajan): `out/temassiz-kart-3d/izleme-deneme1.md`.** Rapor git dışında.
     - `kor-izleyici` ajan türü oturumda henüz yüklü değildi. Aynı talimat genel amaçlı bir alt ajana verildi: 265 sn,
       yaklaşık 165 bin token.
     - b) cevabı hedef mesajı doğru ve eksiksiz veriyor: güç okuyucunun alanından, okuyucu alanı kısıp açarak soruyor, kart
@@ -171,10 +184,22 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - Üç bulgu yanlış çıktı (fener, lamba, bitişik cümleler); üçü de paketin kusuru. İkisi düzeltildi (kare seçimi tam
       k/3 sn; döküm yalnız başlangıç zamanı), biri yöntemin sınırı.
     - İzleyici oturum bağlamında (commit mesajları, bellek notları) videonun adını gördüğünü beyan etti. Körlük tam değil.
-  - **Sıradaki:** düzeltilmiş paket (`out/kor-izleme/54adc0a1dba2/`) `kor-izleyici` ajan türüyle bir kez daha
-    izletilecek; ajan türünün de oturum bağlamını görüp görmediğine bakılacak. İlk paket
-    `out/kor-izleme/54adc0a1dba2-deneme1/`'de duruyor.
+      Bu yüzden ikinci tur ayrı başsız oturumla yapıldı. İlk paket `out/kor-izleme/54adc0a1dba2-deneme1/`'de duruyor.
   - qa'ya ve otomatik moda bağlama kararı birkaç videoda denedikten sonra verilecek.
+- **"Görüntü sözle gelir" kuralları (2026-12-16, dal `feat/gemini-izle`).** Kör izlemenin üç bulgusu STYLE.md'ye
+  ("Ritim") kural, qa'ya uyarı olarak girdi; hepsi `styleExceptions` ile muaf tutulabilir:
+  - `grafik-tanitimi`: her `trace` ilk göründüğünde (−1…+1,5 sn) sözle ya da bütününü gösteren etiketle tanıtılır.
+  - `erken-oge`: `say`'e bağlı bir öğe, kendisinden söz eden cümleden en fazla 1 sn önce belirir. Yalnız sahnesinden
+    0,5 sn sonra beliren öğeler sayılır; Blender klipleri ölçülemez (nesneler `say`'e bağlanamıyor).
+  - `not-suresi`: not en az 1,5 sn ekranda.
+  - Mevcut videolarda çıkan uyarılar (değişiklik yapılmadı): ekg şeridi 22,53 sn'de tanıtılmıyor; üç öğesi sözden
+    önce (`body.av` 12,7 sn, `strip.part:BEKLEME` 24,7 sn, `strip.part:HAZIRLIK` 1,45 sn); gps "YAKLAŞIK" notu
+    1,01 sn; temassiz-kart şeridi 28,37 sn'de tanıtılmıyor; demo-trace şeridi (sessiz demo). gps-pilot temiz.
+    Spec kuralları bütün videolarda, erken öğe kayıtlı qa örneklerinden ölçüldü; ekg 18–32 sn'de qa ile de görüldü.
+  - temassiz-kart-3d için üçü de `styleExceptions`'da, gerekçesiyle (görseller tur 11'de dondu).
+  - **Ayrı bulgu (bu değişiklikten değil):** ekg `notes[2]` "DEĞERLER YAKLAŞIK" yazı zemini kontrolünde 4,3:1
+    (eşik 4,5:1). Not kontrastı kontrolü ekg'nin son tam qa'sından (12-13) sonra geldi (`d1298e1`); ekg'nin yeniden
+    tam qa'dan geçmesi gerekiyor.
   - Video `out/temassiz-kart-3d.mp4`: tur 11, masaüstündeki kopyayla aynı sha256.
 - Seslendirme: VoxCPM2 `anlatici-b4` seçildi ve şablonun sesi oldu; `feat/voxcpm` PR'ı kullanıcı isteyince (aşağıda
   "Seslendirme v2 Aşama B").

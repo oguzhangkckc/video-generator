@@ -1694,5 +1694,19 @@
       "license": "CC0 1.0 (atıf gerekmez, verildi)",
       "url": "https://polyhaven.com/a/warm_bar"
     }
+  ],
+  "styleExceptions": [
+    {
+      "rule": "grafik-tanitimi",
+      "why": "Video tur 11'de donduruldu (PR #12); görsel değişiklik anlama testinden sonra tartılacak. Sinyal şeridi 29,3 sn'de geliyor: seslendirme onu anmıyor (say yok), bütününü gösteren bir etiket de yok; yalnız parçaları (KARARMALAR, YÜK, CEVAP) film etiketleriyle adlandırılıyor. Kör izlemede grafiğin neyi ölçtüğünün ve renklerinin açıklanmadığı bulundu (out/temassiz-kart-3d/izleme.md)."
+    },
+    {
+      "rule": "erken-oge",
+      "why": "Video tur 11'de donduruldu. Kör izlemenin ilk denemesinde görüntünün sözden önce geldiği bulundu (halkalar ~10 sn, kısma ~4 sn önce; 2026-12-16). qa bunu ölçemiyor: sahneler Blender klibi ve klibin nesnelerinin say'i yok. İstisna, kuralın bilerek çiğnendiğini kaydeder."
+    },
+    {
+      "rule": "not-suresi",
+      "why": "Video tur 11'de donduruldu. Beş dürüstlük notu 0,8 sn ekranda (ALAN ÇİZGİLERİ SADELEŞTİRİLDİ, iki kez ÇOK YAVAŞLATILDI, SADELEŞTİRİLDİ, ÇUKURLAR ABARTILI); kör izlemede notların okunamayacak kadar kısa olduğu bulundu. Uzatmak anlama testinden sonra tartılacak."
+    }
   ]
 }

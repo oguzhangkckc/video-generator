@@ -2,18 +2,34 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { FPS, PACKAGE, PROMPT, UNSURE, packageDir, questionsMarkdown, reportMarkdown, transcriptMarkdown } from "../lib/izle.mjs";
+import {
+  FIRST_QUESTION,
+  FPS,
+  PACKAGE,
+  RUNS,
+  UNSURE,
+  WATCH,
+  blindArgs,
+  blindEnv,
+  packageDir,
+  questionsMarkdown,
+  reportMarkdown,
+  runDir,
+  summarize,
+  transcriptMarkdown,
+  withoutImages,
+} from "../lib/izle.mjs";
 import { ROOT, allSlugs, loadSpec, videoDir } from "../lib/video.mjs";
 
-const agentFile = readFileSync(path.join(ROOT, ".claude/agents/kor-izleyici.md"), "utf8");
-const [, frontmatter, agentPrompt] = agentFile.split(/^---$/m);
+const SHA = "0".repeat(64);
 // Everything the viewer is given besides the frames and what Whisper hears in the audio.
 const sent = [
-  agentPrompt,
-  questionsMarkdown(30),
+  FIRST_QUESTION,
+  WATCH,
+  ...Object.keys(RUNS).flatMap((run) => [questionsMarkdown(30, run), runDir(SHA, run)]),
   transcriptMarkdown([]),
   JSON.stringify(PACKAGE),
-  path.relative(ROOT, packageDir(ROOT, "0".repeat(64))),
+  path.relative(ROOT, packageDir(ROOT, SHA)),
 ].join("\n");
 
 const fold = (s) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/\p{M}/gu, "").replace(/ı/g, "i");
@@ -56,9 +72,43 @@ const textsOf = (slug) => {
   return { shown, said };
 };
 
-test("the viewer can only read files", () => {
-  assert.match(frontmatter, /^tools: Read$/m);
-  assert.match(frontmatter, /^name: kor-izleyici$/m);
+test("the viewer is a headless session with only the Read tool and none of this machine's setup", () => {
+  const args = blindArgs("m");
+  for (const flag of ["-p", "--safe-mode", "--restricted", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]) {
+    assert.ok(args.includes(flag), flag);
+  }
+  assert.equal(args[args.indexOf("--tools") + 1], "Read");
+  assert.equal(args[args.indexOf("--permission-prompts") + 1], "none");
+  assert.equal(args[args.indexOf("--model") + 1], "m");
+});
+
+test("the viewer's environment drops the calling session and the API key, and keeps the account", () => {
+  const env = blindEnv({
+    PATH: "/bin",
+    HOME: "/h",
+    CLAUDECODE: "1",
+    CLAUDE_CODE_SESSION_ID: "s",
+    CLAUDE_CODE_MESSAGING_TOKEN: "t",
+    CLAUDE_PID: "1",
+    ANTHROPIC_API_KEY: "k",
+    CLAUDE_CONFIG_DIR: "/c",
+    CLAUDE_CODE_OAUTH_TOKEN: "o",
+  });
+  assert.deepEqual(Object.keys(env).sort(), ["CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CONFIG_DIR", "HOME", "PATH"]);
+});
+
+test("each run watches outside the repo", () => {
+  for (const run of Object.keys(RUNS)) {
+    const dir = runDir(SHA, run);
+    assert.ok(path.relative(ROOT, dir).startsWith(".."), dir);
+    assert.ok(dir.startsWith(`/tmp/kor-izleme-${SHA.slice(0, 12)}/`), dir);
+  }
+});
+
+test("run B is given no transcript", () => {
+  assert.equal(RUNS.b.transcript, false);
+  assert.ok(!questionsMarkdown(30, "b").includes(PACKAGE.transcript));
+  assert.ok(questionsMarkdown(30, "a").includes(PACKAGE.transcript));
 });
 
 test("the frame rate is 2–4 frames a second", () => {
@@ -109,11 +159,54 @@ test("the transcript breaks at sentence ends and pauses, and marks the words Whi
   assert.match(md, /^- \[01:01\.0\] beş$/m);
 });
 
-test("the report starts with the viewer, the date and the video's sha256", () => {
+test("the report puts what each run knew first, then every question with A next to B", () => {
   const sha256 = "a".repeat(64);
   const info = { fps: FPS, frames: 240, sheets: 30, whisperModel: "large-v3-turbo", words: 180, unsure: 3 };
-  const md = reportMarkdown({ slug: "x", date: "2026-12-16T00:00:00Z", sha256, info, model: "m", answer: "## a) Bu video ne anlatıyor?\nYok." });
-  const head = md.split("## İzleyicinin cevabı")[0];
-  for (const part of ["`kor-izleyici` alt ajanı (m)", "2026-12-16T00:00:00Z", sha256]) assert.ok(head.includes(part), part);
-  assert.match(md, /^### a\) Bu video ne anlatıyor\?$/m);
+  const run = (key, b) => ({
+    run: key,
+    model: "m",
+    prior: "Hayır, bilmiyorum.",
+    answer: `# Cevaplar\n\n## a) Bu video ne anlatıyor?\n${key}-a\n\n## b) Ana mekanizma nasıl işliyor?\n${b}\n\n### Ayrıntı\nx\n\nPaket dışından bilgi: yok.`,
+    seconds: 200,
+    tokens: { input: 150_000, output: 4_000 },
+    costUsd: 0.98,
+    reads: 31,
+    outsideReads: 0,
+    priorReads: 0,
+  });
+  const md = reportMarkdown({ slug: "x", date: "2026-12-16T00:00:00Z", sha256, info, runs: [run("a", "A'nın cevabı"), run("b", "B'nin cevabı")] });
+  for (const part of ["2026-12-16T00:00:00Z", sha256, "| A | kareler + döküm |", "| B | yalnız kareler |", "| 150,0 bin / 4,0 bin | $0.98 |", "> Hayır, bilmiyorum."]) {
+    assert.ok(md.includes(part), part);
+  }
+  assert.match(md, /### b\) Ana mekanizma nasıl işliyor\?\n\n\*\*A \(kareler \+ döküm\)\*\*\n\nA'nın cevabı\n\n#### Ayrıntı\nx\n\n\*\*B \(yalnız kareler\)\*\*\n\nB'nin cevabı/);
+  assert.match(md, /^- A: yok\.$/m);
+  assert.match(md, /### c\) [^\n]+\n\n\*\*A \(kareler \+ döküm\)\*\*\n\n_Bu başlık cevapta yok\._/);
+  assert.ok(!md.includes("Başlıkların dışında"), "a bare heading over the answers is not text outside them");
+});
+
+test("a session log gives both answers, the reads and the whole session's usage", () => {
+  const result = (text, extra = {}) => ({ type: "result", result: text, duration_ms: 2000, is_error: false, permission_denials: [], ...extra });
+  const read = { type: "assistant", message: { content: [{ type: "tool_use", name: "Read", input: { file_path: "sorular.md" } }] } };
+  const usage = { m: { inputTokens: 10, cacheReadInputTokens: 900, cacheCreationInputTokens: 90, outputTokens: 50, costUSD: 0.5 } };
+  const events = [
+    { type: "system", subtype: "init", model: "m" },
+    result("Bilmiyorum."),
+    read,
+    read,
+    result("## a) Bu video ne anlatıyor?\nx", { permission_denials: [{ tool_name: "Read" }], modelUsage: usage }),
+  ];
+  assert.deepEqual(summarize(events), {
+    model: "m",
+    prior: "Bilmiyorum.",
+    answer: "## a) Bu video ne anlatıyor?\nx",
+    seconds: 4,
+    tokens: { input: 1000, output: 50 },
+    costUsd: 0.5,
+    reads: 2,
+    priorReads: 0,
+    outsideReads: 1,
+  });
+  assert.equal(summarize(events.slice(0, 2)), null, "one turn is not a watch");
+  const logged = JSON.parse(JSON.stringify({ source: { type: "base64", data: "x".repeat(5000) }, file: { base64: "y".repeat(2000), content: "z" } }, withoutImages));
+  assert.deepEqual(logged, { source: { type: "base64", data: "[base64, 5000 karakter]" }, file: { base64: "[base64, 2000 karakter]", content: "z" } });
 });

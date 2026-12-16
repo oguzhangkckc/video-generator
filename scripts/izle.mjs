@@ -1,20 +1,41 @@
-// Blind watch. Builds what the kor-izleyici agent watches from out/<slug>.mp4 alone, then files its answer:
-//   npm run izle -- <slug>                                       → out/kor-izleme/<id>/: contact sheets (3 frames/s,
-//                                                                  time-stamped), Whisper's transcript, the questions
-//   npm run izle -- <slug> --cevap <file> [--model m] [--yeniden] → out/<slug>/izleme.md: header + the answer
-// The agent is given the package's path and nothing else. A report for a person to weigh: not part of qa or auto mode.
-import { execFileSync, spawnSync } from "node:child_process";
+// Blind watch, from out/<slug>.mp4 alone:
+//   npm run izle -- <slug>          → out/kor-izleme/<id>/: contact sheets (3 frames/s, time-stamped), Whisper's transcript
+//   npm run izle -- <slug> --izlet [--kosu a,b] [--model opus] [--yeniden]
+//                                   → run A (sheets + transcript) and B (sheets alone), each a headless claude session in
+//                                     /tmp/kor-izleme-<id>/<run>/; its log beside the package (oturum-<run>.jsonl), the
+//                                     report in out/<slug>/izleme.md
+//   npm run izle -- <slug> --rapor [--yeniden]  → the report again from the saved logs, no new run
+// A report for a person to weigh: not part of qa or auto mode.
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "./lib/args.mjs";
-import { FPS, PACKAGE, SHEET, UNSURE, packageDir, questionsMarkdown, reportMarkdown, transcriptMarkdown } from "./lib/izle.mjs";
+import {
+  FIRST_QUESTION,
+  FPS,
+  PACKAGE,
+  RUNS,
+  SHEET,
+  UNSURE,
+  WATCH,
+  blindArgs,
+  blindEnv,
+  packageDir,
+  questionsMarkdown,
+  reportMarkdown,
+  runDir,
+  summarize,
+  transcriptMarkdown,
+  withoutImages,
+} from "./lib/izle.mjs";
 import { ROOT, ffmpeg, outDir, renderFile, requireSlug } from "./lib/video.mjs";
 import { DEFAULT_WHISPER_MODEL, transcribeWords } from "./lib/whisper.mjs";
 
+const TIMEOUT_MIN = 30;
 const rel = (file) => path.relative(ROOT, file);
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { cevap: "string", model: "string", yeniden: "boolean" });
+const { positional, flags } = parseArgs(process.argv.slice(2), { izlet: "boolean", rapor: "boolean", kosu: "string", model: "string", yeniden: "boolean" });
 const slug = requireSlug(positional[0]);
 const video = renderFile(slug);
 if (!existsSync(video)) {
@@ -38,19 +59,19 @@ const build = async () => {
   const rate = num / (den || 1);
   const step = Math.max(1, Math.round(rate / FPS));
   ffmpeg("-i", video, "-vf", `select='not(mod(n\\,${step}))',scale=${SHEET.width}:-2`, "-fps_mode", "passthrough", path.join(frames, "k%04d.png"));
+  // --no-sync: Pillow comes from the project's environment (pyproject.toml, `uv sync` once), never fetched on the fly.
   const sheets = spawnSync(
     "uv",
-    ["run", "--quiet", path.join(ROOT, "scripts/izle-sayfalar.py"), frames, path.join(dir, PACKAGE.sheets), String(step / rate), String(SHEET.cols), String(SHEET.rows)],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+    ["run", "--no-sync", "--quiet", "python", path.join(ROOT, "scripts/izle-sayfalar.py"), frames, path.join(dir, PACKAGE.sheets), String(step / rate), String(SHEET.cols), String(SHEET.rows)],
+    { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
   );
-  if (sheets.status !== 0) throw new Error("kontak sayfaları yapılamadı (uv ve scripts/izle-sayfalar.py)");
+  if (sheets.status !== 0) throw new Error("kontak sayfaları yapılamadı: Pillow kurulu mu? (bir kez: uv sync)");
   const [frameCount, sheetCount] = sheets.stdout.trim().split(/\s+/).map(Number);
 
   // No script prompt and no language from the spec: the transcript is what a listener would make of the audio.
   const { heard } = await transcribeWords(video, { workDir: work, lang: "auto" });
   rmSync(work, { recursive: true });
 
-  writeFileSync(path.join(dir, PACKAGE.questions), questionsMarkdown(sheetCount));
   writeFileSync(path.join(dir, PACKAGE.transcript), transcriptMarkdown(heard));
   const info = {
     sha256,
@@ -64,27 +85,107 @@ const build = async () => {
   };
   writeFileSync(path.join(dir, PACKAGE.info), `${JSON.stringify(info, null, 2)}\n`);
   console.log(`${rel(dir)}: ${sheetCount} sayfa (${frameCount} kare), döküm ${info.words} kelime, ${info.unsure} belirsiz`);
-  console.log(`Sıradaki: kor-izleyici ajanına yalnız "${rel(dir)}" yolunu ver; cevabını bir dosyaya kaydet ve`);
-  console.log(`  npm run izle -- ${slug} --cevap <dosya> --model <izleyicinin modeli>`);
+  console.log(`Sıradaki: npm run izle -- ${slug} --izlet`);
 };
 
-const fileAnswer = () => {
-  const infoFile = path.join(dir, PACKAGE.info);
+/** One headless session, two turns: what it knows before reading anything, then the watch. */
+const session = (cwd, model) =>
+  new Promise((resolve, reject) => {
+    const child = spawn("claude", blindArgs(model), { cwd, env: blindEnv(process.env), stdio: ["pipe", "pipe", "inherit"] });
+    const turns = [FIRST_QUESTION, WATCH];
+    const events = [];
+    const results = [];
+    const send = (text) => child.stdin.write(`${JSON.stringify({ type: "user", message: { role: "user", content: text } })}\n`);
+    const timer = setTimeout(() => child.kill(), TIMEOUT_MIN * 60_000);
+    let buffer = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk) => {
+      buffer += chunk;
+      for (let i = buffer.indexOf("\n"); i >= 0; i = buffer.indexOf("\n")) {
+        const line = buffer.slice(0, i).trim();
+        buffer = buffer.slice(i + 1);
+        if (!line) continue;
+        const event = JSON.parse(line);
+        events.push(event);
+        if (event.type !== "result") continue;
+        results.push(event);
+        if (results.length < turns.length && !event.is_error) send(turns[results.length]);
+        else child.stdin.end();
+      }
+    });
+    child.on("error", (e) => reject(new Error(`claude başlatılamadı: ${e.message}`)));
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      const failed = results.find((r) => r.is_error);
+      if (results.length === turns.length && !failed) resolve(events);
+      else reject(Object.assign(new Error(`claude ${code ?? "zaman aşımı"} ile çıktı, ${results.length}/${turns.length} cevap${failed ? `: ${failed.result ?? failed.subtype}` : ""}`), { events }));
+    });
+    send(turns[0]);
+  });
+
+const logFile = (run) => path.join(dir, `oturum-${run}.jsonl`);
+const saveLog = (run, events) => writeFileSync(logFile(run), `${events.map((e) => JSON.stringify(e, withoutImages)).join("\n")}\n`);
+
+const watch = async (run, info, model) => {
+  const where = runDir(sha256, run);
+  rmSync(where, { recursive: true, force: true });
+  mkdirSync(where, { recursive: true });
+  cpSync(path.join(dir, PACKAGE.sheets), path.join(where, PACKAGE.sheets), { recursive: true });
+  if (RUNS[run].transcript) copyFileSync(path.join(dir, PACKAGE.transcript), path.join(where, PACKAGE.transcript));
+  writeFileSync(path.join(where, PACKAGE.questions), questionsMarkdown(info.sheets, run));
+  console.log(`${RUNS[run].name} (${RUNS[run].sees}) izliyor: ${where}`);
+  try {
+    const events = await session(where, model);
+    saveLog(run, events);
+    const s = summarize(events);
+    console.log(`  ${s.model}, ${Math.round(s.seconds)} sn, ${s.reads} dosya, klasör dışı deneme ${s.outsideReads}`);
+  } catch (e) {
+    if (e.events) saveLog(run, e.events);
+    throw e;
+  } finally {
+    rmSync(where, { recursive: true, force: true });
+  }
+};
+
+const target = path.join(outDir(slug), "izleme.md");
+const infoFile = path.join(dir, PACKAGE.info);
+const ready = () => {
   if (!existsSync(infoFile)) {
     console.error(`${rel(video)} için paket yok (video değişmiş olabilir): önce npm run izle -- ${slug}`);
     process.exit(1);
   }
-  const target = path.join(outDir(slug), "izleme.md");
   if (existsSync(target) && !flags.yeniden) {
     console.error(`${rel(target)} zaten var (altında bir değerlendirme olabilir). Üzerine yazmak için --yeniden`);
     process.exit(1);
   }
-  const answer = readFileSync(flags.cevap, "utf8");
-  const info = JSON.parse(readFileSync(infoFile, "utf8"));
+  return JSON.parse(readFileSync(infoFile, "utf8"));
+};
+
+const report = (info) => {
+  const runs = Object.keys(RUNS).map((run) => {
+    const events = existsSync(logFile(run)) ? readFileSync(logFile(run), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+    return { run, ...summarize(events) };
+  });
+  const missing = runs.filter((r) => !r.answer).map((r) => RUNS[r.run].name);
+  if (missing.length) {
+    console.log(`Rapor yazılmadı: ${missing.join(", ")} koşusunun tamam bir kaydı yok (${rel(dir)}/oturum-<koşu>.jsonl)`);
+    return;
+  }
   mkdirSync(outDir(slug), { recursive: true });
-  writeFileSync(target, reportMarkdown({ slug, date: new Date().toISOString(), sha256, info, model: flags.model, answer }));
+  writeFileSync(target, reportMarkdown({ slug, date: new Date().toISOString(), sha256, info, runs }));
   console.log(`${rel(target)} yazıldı`);
 };
 
-if (flags.cevap) fileAnswer();
+const izlet = async () => {
+  const info = ready();
+  const runs = (flags.kosu ?? "a,b").split(",").map((r) => r.trim().toLowerCase());
+  const unknown = runs.filter((r) => !RUNS[r]);
+  if (unknown.length) throw new Error(`--kosu: ${unknown.join(", ")} yok (a, b)`);
+  for (const run of runs) await watch(run, info, flags.model ?? "opus");
+  rmSync(path.dirname(runDir(sha256, "a")), { recursive: true, force: true });
+  report(info);
+};
+
+if (flags.izlet) await izlet();
+else if (flags.rapor) report(ready());
 else await build();
