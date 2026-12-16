@@ -15,7 +15,7 @@ import { quantityMismatches } from "../src/spec/quantities.ts";
 import { waivedRules } from "../src/spec/script-audit.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
-import { backdropFindings, backdropLuminance, LABEL_CONTRAST, LABEL_FLASH_FRAMES, labelBackdropFindings, textContrast } from "./lib/legibility.mjs";
+import { backdropFindings, backdropLuminance, LABEL_CONTRAST, LABEL_FLASH_FRAMES, labelBackdropFindings, labelFrames, textContrast } from "./lib/legibility.mjs";
 import { flagText } from "./lib/review.mjs";
 import { speechReport } from "./lib/speech.mjs";
 import { ROOT, duration, isPlaceholderVoice, loadSpec, loadTiming, outDir, readPcm, renderFile, requireSlug } from "./lib/video.mjs";
@@ -171,10 +171,10 @@ const behind = (png, boxes) => {
  * frame around a low one, so a run's length is known. A run of LABEL_STEP frames or more cannot fall between samples.
  */
 const LABEL_STEP = LABEL_FLASH_FRAMES + 1;
-const labelBackdrops = async (tmp, labels) => {
+const labelBackdrops = async (tmp, labels, lastFrame) => {
   const started = Date.now();
   const shown = (labels ?? [])
-    .map((l) => ({ ...l, first: Math.ceil(l.from * FPS - 1e-6), last: Math.floor(l.to * FPS + 1e-6) }))
+    .map((l) => ({ ...l, ...labelFrames(l, FPS, lastFrame) }))
     .filter((l) => l.last >= l.first && inRange(l.first / FPS) && inRange(l.last / FPS));
   const measures = new Map();
   const png = path.join(tmp, "unlabelled.png");
@@ -280,7 +280,7 @@ const layout = async () => {
   for (const f of first.spec?.findings ?? []) errors.push(f.replace(/^transitions: /, "geçiş: ").replace(/^camera: /, "kamera: "));
   errors.push(...found.errors, ...backdropFindings(samples));
   warnings.push(...found.warnings);
-  const labelled = await labelBackdrops(tmp, first.spec?.labelBoxes);
+  const labelled = await labelBackdrops(tmp, first.spec?.labelBoxes, last);
   errors.push(...labelled.errors);
   warnings.push(...labelled.warnings);
   for (const f of (first.spec?.reveal ?? []).filter((x) => inRange(x.at))) {

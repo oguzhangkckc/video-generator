@@ -7,6 +7,7 @@ import {
   hexLuminance,
   LABEL_FLASH_FRAMES,
   labelBackdropFindings,
+  labelFrames,
   textContrast,
 } from "../lib/legibility.mjs";
 
@@ -78,6 +79,11 @@ test(`a glint of at most ${LABEL_FLASH_FRAMES} frames behind a label is a warnin
 test("a label on a dark backdrop throughout passes", () => {
   assert.deepEqual(labelBackdropFindings(run([5.1, 6.4, 13.1, 3]), 30), { errors: [], warnings: [] });
   assert.deepEqual(labelBackdropFindings([], 30), { errors: [], warnings: [] });
+});
+
+test("a label still up when the video ends is sampled only up to its last frame", () => {
+  assert.deepEqual(labelFrames({ from: 66.1, to: 67.4 }, 30, 2015), { first: 1983, last: 2015 });
+  assert.deepEqual(labelFrames({ from: 27.56, to: 28.9 }, 30, 2396), { first: 827, last: 867 });
 });
 
 test("measured on a frame: a white label beside a lamp's glow fails, moved off it onto the dark table it passes", () => {

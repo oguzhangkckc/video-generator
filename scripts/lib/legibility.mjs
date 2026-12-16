@@ -76,6 +76,12 @@ export const LABEL_CONTRAST = TEXT_CONTRAST;
 /** A brighter backdrop for at most this many frames in a row (a glint passing behind) is a warning, not an error. */
 export const LABEL_FLASH_FRAMES = 2;
 
+/** The frames a label is fully shown ({ from, to } in seconds), cut at the video's last frame: a label may outlast it. */
+export const labelFrames = ({ from, to }, fps, lastFrame) => ({
+  first: Math.ceil(from * fps - 1e-6),
+  last: Math.min(lastFrame, Math.floor(to * fps + 1e-6)),
+});
+
 /**
  * measures: [{ id, text, frame, ratio }], each label's contrast over the frame rendered without labels, sampled while it
  * is fully shown and taken frame by frame around a low sample (scripts/qa.mjs). Consecutive low frames make a run; a run
