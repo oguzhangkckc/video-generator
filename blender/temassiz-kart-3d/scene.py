@@ -17,7 +17,8 @@
 - kisma (35.25–37.40 s): inside the reader from its side, the field going dark twice ("kısıp açıyor").
 - okuma (37.40–40.00 s): the card's antenna and chip; at each dark gap the current stops, and the chip flashes once as
   it comes back.
-- cevap (40.00–44.10 s): the café, the real card over the approved terminal: plain plastic, no light of its own.
+- cevap (40.00–44.10 s): the café, the real card over the terminal, its screen still showing the amount: plain plastic,
+  no light of its own.
 - kullan (44.10–46.70 s): the X-ray from low, rising: every line comes out of the reader's coil and passes the card.
 - dugme (46.70–49.50 s): into the chip: the die, and drawn on it a switch between the antenna's two ends (its
   schematic symbol, lit like the antenna: nothing on the card to press).
@@ -31,8 +32,9 @@
 - sakli (65.00–67.55 s): card and reader from the side, the field breathing with the answer.
 - dinle (67.55–71.15 s): inside the reader, straight up through its coil at the card; at "kartı değil" over to its
   chip, which is listening, its leads and the card's antenna above.
-- son (71.15–79.90 s): the café again, the hook's angle; the terminal beeps, its four lights turn green, and the last
-  frame is the hook's first.
+- son (71.15–79.90 s): the café again, the hook's angle; at "cevap" the terminal beeps, its screen shows the check and
+  its four lights turn green; as the card is taken up they go out and the amount comes back: the last frame is the
+  hook's first.
 
 The camera stands with whoever acts: in the reader's shots (it asks, dims, feels, listens) inside the reader, looking
 through its see-through board and coil up at the card; in the card's (it reads, presses, loads) on the card's side.
@@ -112,7 +114,7 @@ KEYS = {
     "hisset": (62.6, 63.63),
     "sakli": (66.0,),
     "dinle": (68.0, 70.15),
-    "son": (72.6, 75.7, 77.5, 79.8),
+    "son": (72.6, 75.9, 77.5, 79.8),
 }
 # The field while the reader has switched it off: a trace of the lines is left, so the viewer sees what went dark.
 DIM = 0.06
@@ -163,6 +165,8 @@ def timeline(cfg):
     t.dinle = f(v.start("Okuyucu aslında", -0.21))
     t.son = f(v.start("Yani kartın", -0.20))
     t.final = round(79.9 * cfg["fps"]) - 1
+    # The card is taken up for the loop; the terminal goes back to its first frame with it.
+    t.lift = t.final - 66
     # The iron's plug goes in at "taktığında"; the terminal has its answer at "cevap".
     t.plug = f(v.word("ütüyü prize", "taktığında"))
     t.answer = f(v.word("bir hafifleyerek", "cevap"))
@@ -170,7 +174,8 @@ def timeline(cfg):
     t.turn = f(v.word("Okuyucu aslında", "kartı"))
     # The strip over the 3D is gone by then (its "out" in spec.json): the end's camera may come down to the hook's frame.
     t.strip_out = f(v.start("Bunun adı", 0.3))
-    # The café: the real world again, cut in and out of the X-ray. After the hook its terminal shows the approval.
+    # The café: the real world again, cut in and out of the X-ray. After the hook its terminal shows the amount again:
+    # the read is shown slowed down, before the approval, which comes once more with the answer at the end.
     t.real = ((t.ortam, t.halka), (t.fener, t.kisma), (t.cevap, t.kullan), (t.son, t.final + 1))
     t.home = (t.utu, t.mors)
     # The reader's shots, filmed from under it: its board turns see-through so the coil and the card show above.
@@ -548,17 +553,17 @@ def build(scene, cfg, t, frames):
         c.key_socket(screen_mat, "emit", f, color, "Color")
         c.key_socket(screen_mat, "emit", f, strength, "Strength")
 
-    # In the café after the hook the payment is done: the terminal keeps showing its approval.
-    def key_screen(f, v):
-        c.key_socket(screen_mat, "emit", f, v[0], "Color")
-        c.key_socket(screen_mat, "emit", f, v[1], "Strength")
-
-    cut(key_screen, (c.linear(P["screen"]), 1.0), (green, 2.2))
+    # Green again only with the answer at the end ("cevap", its beep), as in the hook, and back as the card is taken up.
+    for f, color, strength in ((t.answer + 3, c.linear(P["screen"]), 1.0), (t.answer + 7, green, 2.2), (t.lift + 6, green, 2.2), (t.lift + 10, c.linear(P["screen"]), 1.0)):
+        c.key_socket(screen_mat, "emit", f, color, "Color")
+        c.key_socket(screen_mat, "emit", f, strength, "Strength")
 
     # A generic payment prompt (no payment brand, no contactless mark), replaced by a check once the card is read.
     inter = c.font()
     ui_mat = s.emission("screenText", c.linear(P["screenText"]), 1.4)
     s.fade(ui_mat, ((t.contact + 2, 1.0), (t.contact + 5, 0.0)))
+    cut(lambda f, v: s.fade(ui_mat, ((f, v),)), 0.0, 1.0)
+    s.fade(ui_mat, ((t.answer + 2, 1.0), (t.answer + 5, 0.0), (t.lift + 8, 0.0), (t.lift + 11, 1.0)))
     amount = c.text("amount", "85,00 TL", 0.0102, inter, ui_mat, offset=0.00018)
     amount.location = (0, -0.0255, Z_TOP + 0.0005)
     prompt = c.text("prompt", "Kartı yaklaştırın", 0.0046, inter, ui_mat)
@@ -566,16 +571,13 @@ def build(scene, cfg, t, frames):
     check_mat = s.emission("check", c.linear("#FFFFFF"), 5.0, visible=0.0)
     c.curve("check", [(-0.012, -0.030, Z_TOP + 0.0008), (-0.003, -0.039, Z_TOP + 0.0008), (0.014, -0.020, Z_TOP + 0.0008)], 0.0016, check_mat)
     # From the cut to "alan" on, the read is shown slowed down, before the approval: the check and the status lights
-    # are off (lit, they told of an approval during steps that come before it, and the frame's edge cut the check to a
-    # lone bright bar).
+    # are off, in the café's shots too (lit, they told of an approval during steps that come before it, and the frame's
+    # edge cut the check to a lone bright bar). The check comes once more with the answer at the end.
     s.fade(check_mat, ((t.contact + 5, 0.0), (t.contact + 8, 1.0), (t.alan - 1, 1.0), (t.alan, 0.0)))
-    cut(lambda f, v: s.fade(check_mat, ((f, v),)), 0.0, 1.0)
+    s.fade(check_mat, ((t.answer + 5, 0.0), (t.answer + 8, 1.0), (t.lift + 6, 1.0), (t.lift + 9, 0.0)))
     for f, strength in ((t.dive, 5.0), (t.dive + 12, 2.0)):
         c.key_socket(check_mat, "emit", f, strength, "Strength")
     cut(lambda f, v: c.key_socket(check_mat, "emit", f, v, "Strength"), 2.0, 5.0)
-    # The answer read: the check flares once with the beep.
-    for f, strength in ((t.answer, 5.0), (t.answer + 3, 9.0), (t.answer + 14, 5.0)):
-        c.key_socket(check_mat, "emit", f, strength, "Strength")
 
     off = c.linear("#2A2F38")
     w.leds = leds = []
@@ -586,8 +588,8 @@ def build(scene, cfg, t, frames):
         on = t.contact + 3 * i
         again = t.answer + 3 * i
         # Out in the dive: seen through the clearing card, lit ones read as on it. On again, one by one, with the answer at
-        # the end, and on to the last frame.
-        for f, color, strength in ((0, off, 0.3), (on, off, 0.3), (on + 2, green, 9.0), (t.dive, green, 9.0), (t.dive + 18, off, 0.3), (again, off, 0.3), (again + 2, green, 9.0)):
+        # the end, and out as the card is taken up.
+        for f, color, strength in ((0, off, 0.3), (on, off, 0.3), (on + 2, green, 9.0), (t.dive, green, 9.0), (t.dive + 18, off, 0.3), (again, off, 0.3), (again + 2, green, 9.0), (t.lift + 6, green, 9.0), (t.lift + 9, off, 0.3)):
             c.key_socket(mat, "emit", f, color, "Color")
             c.key_socket(mat, "emit", f, strength, "Strength")
         leds.append(led)
@@ -832,7 +834,7 @@ def build(scene, cfg, t, frames):
         (t.alan + 4, (0, Y_TAP, Z_HOVER), (0, 0, 0)),
         (t.alan + 34, (0, Y_TAP + 0.040, Z_HOVER + 0.030), (-8, 0, 0)),
         (t.ortam - 3, (0, Y_TAP, Z_READ), (0, 0, 0)),
-        (t.final - 66, (0, Y_TAP, Z_READ), (0, 0, 0)),
+        (t.lift, (0, Y_TAP, Z_READ), (0, 0, 0)),
         (t.final, *cover),
     ):
         card.location = loc

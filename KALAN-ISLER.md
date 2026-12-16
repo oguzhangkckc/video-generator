@@ -129,9 +129,14 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   "Seslendirme v2 Aşama B").
 - Blender yolu: v3 onaylandı (2026-12-13); videonun tamamı Blender'a geçecek. Kit düzeltmeleri v4'te yapıldı
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
-- **temassiz-kart-3d: kullanıcının izleme ve anlama testi bekleniyor (2026-12-16).** Tur 10 bu video için son görsel
-  tur (aşağıda "Tur 10"); test sonucu gelmeden yeni görsel değişiklik önerilmez.
-  - Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`.
+- **temassiz-kart-3d: tur 11 PR'ı onay bekliyor; anlama testi sonraya kaldı (2026-12-16).**
+  - Video sahibi tur 10'u izledi ve beğendi. Onay düzeltmesi isteğiyle tur 11'de uygulandı (aşağıda "Onay işaretinin
+    zamanı", sonucu orada).
+  - `feat/blender-pilot` push edildi, main'e PR açıldı (`gh pr view feat/blender-pilot`). Merge kullanıcı onaylayınca.
+  - Anlama testi (konuyu bilmeyen 2–3 kişi) yapılmadı; kayıt yeri aşağıda "Tur 10 insan testi". Test sonucu gelmeden
+    yeni görsel değişiklik önerilmez.
+  - Video: `~/Desktop/temassiz-kart-3d-tur11.mp4`.
+  - Tur 10 için Claude'a verilecek paket: `~/Desktop/temassiz-kart-3d-tur10-claude/`.
     - Alt klasörler düz, toplam 17 dosya: claude.ai bir mesajda en çok 20 ek alıyor.
     - `kor-test/`: video, saniyede bir kare (7 kontak sayfası) ve zaman çizelgesi; niyet ya da rapor yok.
     - `degerlendirme/`: karşılaştırma (tur 9 ile tur 10 yan yana, 3 sayfa), alt ajan raporu ve qa.
@@ -153,8 +158,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - 6 uyarı.
     - 8. madde (kısmada alanın kararmalarla sönmesi) tam render'da zaten çalışıyordu; tur 8 kareleri kararmaların
       arasına düşmüştü.
-  - **Tur 10 render edildi; bu video için son görsel tur (2026-12-16).** Kullanıcının izleme ve anlama testi
-    bekleniyor; sonucu gelmeden yeni görsel değişiklik önerilmez.
+  - **Tur 10 render edildi (2026-12-16).** Video sahibi izledi ve beğendi. Ardından yalnız onay düzeltmesi geldi
+    (tur 11, aşağıda "Onay işaretinin zamanı").
     - Video: `~/Desktop/temassiz-kart-3d-tur10.mp4`. Tur 9 ve tur 8 kopyaları masaüstünde duruyor.
     - Tam render: soru, kisma, hisset, dinle (00:01–00:41), ardından utu (6,5 dk). `npm run render`: 2397 kare,
       79,9 sn, −14,3 LUFS, −2,0 dBTP.
@@ -306,7 +311,13 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Tur 10 insan testi (temassiz-kart-3d, 2026-12-16)
 
-Video: tur 10, `out/temassiz-kart-3d.mp4` (79,9 sn). Test sonucu gelene kadar videoya görsel değişiklik yok.
+Video: tur 10, `out/temassiz-kart-3d.mp4` (79,9 sn).
+
+**Durum (2026-12-16):**
+
+- Video sahibi tur 10'u izledi ve beğendi; sesli izleme notu yok.
+- Anlama testi (2. madde) henüz yapılmadı, sonraya kaldı.
+- Onay düzeltmesi kullanıcının isteğiyle tur 11'de uygulandı (aşağıda, "Test sonrası aday düzeltmeler").
 
 **1. Sesli izleme (video sahibi).** İzlerken sesli düşün; şunları not et:
 
@@ -333,13 +344,18 @@ veriyor" anlamına gelen bir cevap. Terimi ("yük modülasyonu") bilmeleri gerek
 
 **Gözlemde bakılacak iki aday an.** Kişilere sorulmaz, yalnız izlerken bakılır:
 
-- **40–44 sn (cevap planı):** aynı kafe planı (okuyucu ve üstünde kart) dört saniye sürüyor. Ekranda yeşil onay da
-  var; aşağıda "Test sonrası aday düzeltmeler".
+- **40–44 sn (cevap planı):** aynı kafe planı (okuyucu ve üstünde kart) dört saniye sürüyor. Tur 11'den beri ekranda
+  onay yerine "85,00 TL" var.
+- **15–17 sn (ortam):** kancadaki onay burada "85,00 TL"ye dönüyor; izleyici onayın geri alındığını sanıyor mu
+  (aşağıda "Onay işaretinin zamanı", A seçeneğinin riski).
 - **1:02–1:11 (hisset, saklı, dinle):** art arda koyu iç planlar; "neredeyiz" sorusunun görüntüde cevabı yok.
 
 ## Test sonrası aday düzeltmeler (temassiz-kart-3d; test sonucu gelmeden uygulanmaz)
 
-### Onay işaretinin zamanı (yalnız plan, 2026-12-16)
+Onay işaretinin zamanı bunun dışında: video sahibi tur 10'u izleyip beğendikten sonra istedi, testten önce tur 11'de
+uygulandı.
+
+### Onay işaretinin zamanı (tur 11'de uygulandı, A seçeneği, 2026-12-16)
 
 **Sorun.**
 
@@ -438,6 +454,40 @@ Diğer planlar etkilenmez:
 2. Tam render, birleştirme ve qa.
 3. Son kare ile ilk karenin ekranda ve LED'lerde de eşleştiğine bak.
 4. Onayın bip ile aynı karede geldiğine bak.
+
+**Tur 11 sonucu (2026-12-16).**
+
+- **Kod:** Yalnız `scene.py`.
+  - `t.lift = t.final - 66`.
+  - Ekran, yazılar, işaret ve LED anahtarları planlandığı gibi değişti.
+  - `KEYS["son"]`'da 75,7 → 75,9 sn: işaret 75,73'te tam yanıyor, 75,7 geçişin ortasına düşüyordu.
+- **Kilit kareler:** 6 kare (ortam 15,9; cevap 42,5; son 72,6, 75,9, 77,5, 79,8 sn).
+  - Fener atlandı: onda yalnız bulanık leke değişiyor.
+  - Tur 10 ile yan yana sorunsuz.
+- **Tam render:** 489 kare, toplam çalışma süresi 46 dk 19 sn.
+
+  | Plan | Süre |
+  |---|---|
+  | ortam | 2 dk 52 sn |
+  | fener | 7 dk 25 sn |
+  | cevap | 11 dk 44 sn |
+  | son | 23 dk 46 sn |
+
+  - Kare başına ortalama 5,2–6,2 sn.
+  - `npm run render`: 2397 kare, 79,90 sn, −14,3 LUFS, −2,0 dBTP.
+- **Denetimler:**
+  - qa `--layout`: 0 hata, aynı 5 uyarı, donma temiz.
+  - `npm run check` temiz, `npm test` 92/92.
+- **Karşılaştırma:** `out/temassiz-kart-3d/karsilastirma-tur11/` (4 sayfa, SSIM kayıtları).
+  - Kanca (kare 0–183) tur 10 ile birebir aynı (PSNR sonsuz).
+  - Değişen kareler (SSIM < 0,995) yalnız şu aralıklarda: 15,40–16,43; 32,87–34,23; 40,00–44,07; 71,13–76,57;
+    77,93–79,87 sn.
+  - Onay: bip 75,48'de. Ekran 75,60'ta yeşile dönüyor, işaret 75,73'te tam. Bu, kancadaki aralıkla aynı: temas
+    3,87, işaret 4,03–4,13.
+  - Son kare ile ilk kare:
+    - ekranda "85,00 TL", LED'ler sönük, kart aynı yerde;
+    - son kare kapanış başlığının altında daha karanlık; tur 10'da da böyleydi.
+- **Video:** `~/Desktop/temassiz-kart-3d-tur11.mp4`.
 
 ## Blender pilotu: temassız kartın kancası (2026-12-12, `feat/blender-pilot`, worktree `../video-generator-gorsel`)
 
