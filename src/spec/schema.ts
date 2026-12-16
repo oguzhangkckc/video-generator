@@ -217,6 +217,8 @@ export const VideoProps = z.object({
       overlays: z.boolean().default(true),
       /** false: everything but the titles and captions, to measure what shows behind them. */
       text: z.boolean().default(true),
+      /** false: no labels and no leaders, to measure what shows behind a label (a label panel stays: it is ground). */
+      labels: z.boolean().default(true),
       ground: z.boolean().default(false),
     })
     .strict()

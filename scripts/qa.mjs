@@ -15,7 +15,7 @@ import { quantityMismatches } from "../src/spec/quantities.ts";
 import { waivedRules } from "../src/spec/script-audit.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
-import { backdropFindings, backdropLuminance } from "./lib/legibility.mjs";
+import { backdropFindings, backdropLuminance, LABEL_CONTRAST, LABEL_FLASH_FRAMES, labelBackdropFindings, textContrast } from "./lib/legibility.mjs";
 import { flagText } from "./lib/review.mjs";
 import { speechReport } from "./lib/speech.mjs";
 import { ROOT, duration, isPlaceholderVoice, loadSpec, loadTiming, outDir, readPcm, renderFile, requireSlug } from "./lib/video.mjs";
@@ -77,11 +77,22 @@ const browser = async () => {
   return browserState;
 };
 
+// Selecting resolves the whole spec (≈ 0.5 s, as long as rendering a probe frame); the result depends only on the props.
+const compositions = new Map();
+const compositionFor = async (inputProps) => {
+  const key = JSON.stringify(inputProps);
+  if (!compositions.has(key)) {
+    const { serveUrl, instance } = await browser();
+    compositions.set(key, await selectComposition({ serveUrl, id: slug, inputProps, puppeteerInstance: instance, chromiumOptions }));
+  }
+  return compositions.get(key);
+};
+
 /** Renders one frame and returns what QaProbe logged (boxes, resolved soundtrack). */
 const probe = async (frame, qa, output) => {
   const { serveUrl, instance } = await browser();
   const inputProps = { qa };
-  const composition = await selectComposition({ serveUrl, id: slug, inputProps, puppeteerInstance: instance, chromiumOptions });
+  const composition = await compositionFor(inputProps);
   const logs = { boxes: null, spec: null, scene: null };
   // A scene logs again when it renders again (a 3D model that loaded): the last report per layer counts.
   const layers = new Map();
@@ -138,14 +149,54 @@ const emptyShare = (png) => {
   return empty / ((W / C) * (H / C));
 };
 
-/** What shows behind each title, caption and note box (under a note's plate): a frame rendered without them, read at probe size. */
-const behind = (png, boxes) => {
-  const [W, H, S] = [270, 480, 0.25];
-  const { stdout } = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", png, "-vf", `scale=${W}:${H}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], {
+/** A frame rendered at probe size (0.25) as RGB24, or null. */
+const [PW, PH, PS] = [270, 480, 0.25];
+const probeRgb = (png) => {
+  const { stdout } = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", png, "-vf", `scale=${PW}:${PH}`, "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], {
     maxBuffer: 16 * 1024 * 1024,
   });
-  if (stdout.length < W * H * 3) return [];
-  return boxes.map(({ id, kind, text, color, plate, ...box }) => ({ id, kind, text, color, backdrop: backdropLuminance(stdout, W, H, S, box, plate) }));
+  return stdout.length < PW * PH * 3 ? null : stdout;
+};
+
+/** What shows behind each title, caption and note box (under a note's plate): a frame rendered without them, read at probe size. */
+const behind = (png, boxes) => {
+  const rgb = probeRgb(png);
+  if (!rgb) return [];
+  return boxes.map(({ id, kind, text, color, plate, ...box }) => ({ id, kind, text, color, backdrop: backdropLuminance(rgb, PW, PH, PS, box, plate) }));
+};
+
+/**
+ * STYLE "Etiketin arkası": each label's box over the frame rendered without labels (and without the other texts; a label
+ * panel and the caption shade stay, they are ground), every LABEL_STEP frames while it is fully shown, then frame by
+ * frame around a low one, so a run's length is known. A run of LABEL_STEP frames or more cannot fall between samples.
+ */
+const LABEL_STEP = LABEL_FLASH_FRAMES + 1;
+const labelBackdrops = async (tmp, labels) => {
+  const started = Date.now();
+  const shown = (labels ?? [])
+    .map((l) => ({ ...l, first: Math.ceil(l.from * FPS - 1e-6), last: Math.floor(l.to * FPS + 1e-6) }))
+    .filter((l) => l.last >= l.first && inRange(l.first / FPS) && inRange(l.last / FPS));
+  const measures = new Map();
+  const png = path.join(tmp, "unlabelled.png");
+  let rendered = 0;
+  const measure = async (frames) => {
+    for (const frame of [...new Set(frames)].sort((a, b) => a - b)) {
+      const here = shown.filter((l) => frame >= l.first && frame <= l.last && !measures.has(`${l.id}@${frame}`));
+      if (!here.length) continue;
+      await probe(frame, { probe: false, text: false, labels: false }, png);
+      rendered++;
+      const rgb = probeRgb(png);
+      for (const l of here) {
+        const backdrop = rgb && backdropLuminance(rgb, PW, PH, PS, l);
+        if (backdrop != null) measures.set(`${l.id}@${frame}`, { id: l.id, text: l.text, frame, ratio: textContrast(l.color, backdrop) });
+      }
+    }
+  };
+  await measure(shown.flatMap((l) => [...Array.from({ length: Math.floor((l.last - l.first) / LABEL_STEP) + 1 }, (_, k) => l.first + k * LABEL_STEP), l.last]));
+  const low = [...measures.values()].filter((m) => m.ratio < LABEL_CONTRAST);
+  const around = Array.from({ length: LABEL_STEP - 1 }, (_, k) => k + 1).flatMap((d) => [-d, d]);
+  await measure(low.flatMap((m) => around.map((d) => m.frame + d)));
+  return { ...labelBackdropFindings([...measures.values()], FPS), frames: rendered, seconds: (Date.now() - started) / 1000 };
 };
 
 /** STYLE "Kapak": the first seconds, every COVER.every frames, judged with no grace; frame 0 saved as cover.png. */
@@ -164,6 +215,7 @@ const cover = async (tmp, first, last, labelAlign) => {
 };
 
 const layout = async () => {
+  const started = Date.now();
   const tmp = mkdtempSync(path.join(os.tmpdir(), `qa-${slug}-`));
   const first = await probe(0, { probe: true }, path.join(tmp, "probe.png"));
   const last = first.durationInFrames - 1;
@@ -228,12 +280,22 @@ const layout = async () => {
   for (const f of first.spec?.findings ?? []) errors.push(f.replace(/^transitions: /, "geçiş: ").replace(/^camera: /, "kamera: "));
   errors.push(...found.errors, ...backdropFindings(samples));
   warnings.push(...found.warnings);
+  const labelled = await labelBackdrops(tmp, first.spec?.labelBoxes);
+  errors.push(...labelled.errors);
+  warnings.push(...labelled.warnings);
   for (const f of (first.spec?.reveal ?? []).filter((x) => inRange(x.at))) {
     warnings.push(`${REVEAL.find((r) => r.rule === f.rule).prefix}: ${f.message}`);
   }
   if (inRange(0)) errors.push(...(await cover(tmp, first, last, labelAlign)));
   rmSync(tmp, { recursive: true, force: true });
-  return { frames: frames.length, spec: first.spec, stats: found.stats, shade: shadeSpans(shades) };
+  return {
+    frames: frames.length,
+    spec: first.spec,
+    stats: found.stats,
+    shade: shadeSpans(shades),
+    labelBackdrop: { frames: labelled.frames, seconds: Math.round(labelled.seconds) },
+    seconds: Math.round((Date.now() - started) / 1000),
+  };
 };
 
 /** Where the caption shade shows (CaptionShade over a bright 3D clip): its spans and strongest opacity. */
@@ -372,6 +434,8 @@ const report = {
   said: laid?.stats?.said ?? null,
   actions: laid?.stats?.actions ?? null,
   captionShade: laid?.shade ?? null,
+  labelBackdrop: laid?.labelBackdrop ?? null,
+  layoutSeconds: laid?.seconds ?? null,
   phraseTiming,
   audio: audioResult,
 };
@@ -393,6 +457,7 @@ const rows = [
     ["Kapak (ilk 3 sn, kare kare)", "kapak"],
     ["Altyazı (sabit boyut)", "altyazı"],
     ["Yazı zemini (başlık, altyazı ≥ 3:1; not ≥ 4,5:1)", "yazı zemini"],
+    ["Etiket zemini (≥ 3:1)", "etiket zemini"],
     ["Bağlam planı (özne bütün ≥ 1 sn)", "siluet"],
     ["Kavram kartı (koyu zemin)", "kart"],
     ["Geçişler", "geçiş"],
@@ -431,6 +496,8 @@ if (laid?.stats) {
   console.log(`  ${"En küçük özne / en boş kare".padEnd(36)} %${Math.round(subjectMin * 100)} / ${emptyMax == null ? "—" : `%${Math.round(emptyMax * 100)}`}`);
   const shade = laid.shade.map((s) => `${s.from.toFixed(2)}–${s.to.toFixed(2)} sn (en koyu %${Math.round(s.max * 100)})`);
   console.log(`  ${"Altyazı gölgesi (3D üstünde)".padEnd(36)} ${shade.length ? shade.join(", ") : "yok"}`);
+  const { frames: labelFrames, seconds: labelSeconds } = laid.labelBackdrop;
+  console.log(`  ${"Etiketsiz zemin (kare / süre)".padEnd(36)} ${labelFrames} kare, ${labelSeconds} sn (yerleşim toplamı ${laid.seconds} sn)`);
   for (const [key, drawn, want] of laid?.stats?.actions ?? []) {
     console.log(`  ${"Sıkışma (çizilen / bildirilen)".padEnd(36)} ${key}: %${Math.round(drawn * 100)} / %${Math.round(want * 100)}`);
   }

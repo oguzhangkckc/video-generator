@@ -45,15 +45,19 @@ export const backdropLuminance = (rgb, width, height, scale, box, plate) => {
   return values[Math.min(values.length - 1, Math.floor(values.length * BACKDROP_PERCENTILE))];
 };
 
+/** Contrast of text in `color` over a backdrop of luminance `backdrop`; a see-through colour as drawn over it (a grey). */
+export const textContrast = (color, backdrop) => {
+  const grey = gamma(backdrop) * 255;
+  return contrast(luminance(over(parseColor(color), [grey, grey, grey])), backdrop);
+};
+
 /** samples: [{ t, behind: [{ id, kind, text, color, backdrop }] }] → error messages, one per text and time span. */
 export const backdropFindings = (samples) => {
   const found = new Map();
   for (const s of samples) {
     for (const b of s.behind ?? []) {
       if (b.backdrop == null) continue;
-      // A see-through colour is judged as drawn over that backdrop (taken as a grey of its luminance).
-      const grey = gamma(b.backdrop) * 255;
-      const ratio = contrast(luminance(over(parseColor(b.color), [grey, grey, grey])), b.backdrop);
+      const ratio = textContrast(b.color, b.backdrop);
       if (ratio >= limitFor(b.kind)) continue;
       const f = found.get(b.id) ?? { from: s.t, to: s.t, worst: ratio, text: b.text, kind: b.kind };
       Object.assign(f, { to: s.t, worst: Math.min(f.worst, ratio) });
@@ -65,4 +69,44 @@ export const backdropFindings = (samples) => {
     ([id, f]) =>
       `yazı zemini: ${f.from === f.to ? fmt(f.from) : `${fmt(f.from)}–${fmt(f.to)}`}: ${f.kind === "caption" ? "altyazının" : `${id} "${f.text}"`} arkası çok parlak (karşıtlık en az ${f.worst.toFixed(1)}:1, en az ${limitFor(f.kind)}:1)`,
   );
+};
+
+/** Labels are held to the large-text limit, as titles and captions. */
+export const LABEL_CONTRAST = TEXT_CONTRAST;
+/** A brighter backdrop for at most this many frames in a row (a glint passing behind) is a warning, not an error. */
+export const LABEL_FLASH_FRAMES = 2;
+
+/**
+ * measures: [{ id, text, frame, ratio }], each label's contrast over the frame rendered without labels, sampled while it
+ * is fully shown and taken frame by frame around a low sample (scripts/qa.mjs). Consecutive low frames make a run; a run
+ * longer than LABEL_FLASH_FRAMES is an error, a shorter one a warning. → { errors, warnings }, one line per label each.
+ */
+export const labelBackdropFindings = (measures, fps) => {
+  const byLabel = new Map();
+  for (const m of measures) byLabel.set(m.id, [...(byLabel.get(m.id) ?? []), m]);
+  const sec = (frame) => `${(frame / fps).toFixed(2)} s`;
+  const span = (a, b) => (a === b ? sec(a) : `${sec(a)}–${sec(b)}`);
+  const errors = [];
+  const warnings = [];
+  for (const [id, list] of byLabel) {
+    const runs = [];
+    for (const m of [...list].sort((a, b) => a.frame - b.frame)) {
+      if (m.ratio >= LABEL_CONTRAST) continue;
+      const last = runs.at(-1);
+      if (last && last.to === m.frame - 1) Object.assign(last, { to: m.frame, worst: Math.min(last.worst, m.ratio) });
+      else runs.push({ from: m.frame, to: m.frame, worst: m.ratio });
+    }
+    const long = runs.filter((r) => r.to - r.from + 1 > LABEL_FLASH_FRAMES);
+    const short = runs.filter((r) => r.to - r.from + 1 <= LABEL_FLASH_FRAMES);
+    const worst = (rs) => Math.min(...rs.map((r) => r.worst)).toFixed(1);
+    const { text } = list[0];
+    if (long.length) {
+      errors.push(`etiket zemini: ${span(long[0].from, long.at(-1).to)}: ${id} "${text}" arkası çok parlak (karşıtlık en az ${worst(long)}:1, en az ${LABEL_CONTRAST}:1)`);
+    }
+    if (short.length) {
+      const where = short.map((r) => `${span(r.from, r.to)} (${r.to - r.from + 1} kare)`).join(", ");
+      warnings.push(`etiket zemini: ${where}: ${id} "${text}" arkasında kısa parlama (karşıtlık en az ${worst(short)}:1); ${LABEL_FLASH_FRAMES} kareyi geçmediği için hata değil`);
+    }
+  }
+  return { errors, warnings };
 };
