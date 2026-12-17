@@ -1,7 +1,10 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-16. Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
-(`2db65b8`; merge commit, 27 commit).
+Son güncelleme: 2026-12-17. Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
+(`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
+`feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
+
+- `feat/kor-izleme` dalı yerelde ve origin'de silinmedi.
 
 - `feat/blender-pilot` dalı silinmedi. Worktree'si `../video-generator-gorsel`'de duruyor; EKG ve GPS'in 3D planı
   orada yapılacak.
@@ -203,8 +206,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       - cevap3d "kısa" ve son3d "hafif" okumaları kalktı.
       - Şerit artık adıyla okunuyor. Ama bölümde okuyucu görünmediği için izleyici alanı karta bağladı.
       - **basinca3d çelişkisi kalkmadı**: "daha çok enerji" ile küçülen dalga hâlâ ters okunuyor.
-    - **Etiket zemini (2026-12-16, kullanıcının isteğiyle).** PR #13'e girmesi istenmişti, ama PR bu iş bitmeden
-      birleşti. Commit'ler `feat/kor-izleme`'de, main'de değil; yeni bir PR gerekiyor.
+    - **Etiket zemini (2026-12-16, kullanıcının isteğiyle; PR #14, `3ad5926`).** PR #13'e girmesi istenmişti, ama
+      PR bu iş bitmeden birleşti; ayrı PR'la main'e girdi.
       - qa'da yeni satır "Etiket zemini (≥ 3:1)" (`4f2100a`, `4740a86`). Her etiketin kutusu, etiketsiz render edilen
         zeminde ölçülüyor (`qa.labels: false`; etiket paneli ve altyazı gölgesi zemin sayılır). Etiket tam
         görünürken 3 karede bir örnek alınıyor, düşük bir örneğin çevresinde kare kare. En çok 2 kare süren düşüş
@@ -221,6 +224,8 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       - Süre: tam qa'da etiket geçişi 259 kare, 304 sn; yerleşim toplamı 1197 sn (≈ 20 dk; önceki tam qa'lar 12–16
         dk, makinenin yüküne göre değişiyor). Kompozisyon artık önbellekte. Bir parçada (55–60 sn) ölçülen kazanç
         83 sn → 51 sn.
+      - **Hızlandırma adayı (EKG/GPS'in 3D geçişinde):** tam qa ≈ 20 dk. Etiket geçişi her kareyi 0,25 ölçekte
+        bütün render ediyor; yalnız etiket bölgesini render etmek denenebilir.
       - Diğer videolarda "Etiket zemini" temiz; dokunulmadı:
         - ekg: 458 kare, 208 sn;
         - gps: 377 kare, 433 sn;
@@ -277,11 +282,15 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   (aşağıda "Pilot v4"). v3'teki çizgi için kanca yeniden render edilmedi; düzeltme bir sonraki tam render'la gelir.
 - **temassiz-kart-3d: PR #12 birleşti (2026-12-16, `2db65b8`).** Video tur 11; onay düzeltmesi dahil (aşağıda
   "Onay işaretinin zamanı").
+  - **Yayına hazır (2026-12-17): tur 12.** main'deki spec ve sahne dosyaları, yayınlanacak videonun render
+    edildiği hâlle aynı (`3ad5926`). Yayınlama kararı video sahibinde.
   - Sıradaki işler:
     1. **Yayın paketi hazır (2026-12-16).**
        - Repoda: `videos/temassiz-kart-3d/yayin/paket.md` (eski adı `taslak.md`) ve `altyazi.srt`.
        - Yüklemeye hazır kopya: `~/Desktop/temassiz-kart-3d-yayin/`. İçinde video (tur 12), iki kapak PNG, altyazı ve
          `yayin-metni.txt`.
+         - 2026-12-17'de bu klasör ve `~/Desktop/temassiz-kart-3d-tur12.mp4` masaüstünde yoktu (taşınmış olabilir).
+         - Video `out/temassiz-kart-3d.mp4`'te duruyor; sha256 `e7716a14f935e69d…`, son kopyalarla aynı.
        - Başlık: editörün önerdiği seçenek. Kapak: f0000 önerildi, f0184 yedek.
        - Açıklamaya "Seslendirme: yapay ses (VoxCPM2)." satırı eklendi; VoxCPM2'nin koşulu gereği.
        - YouTube'da yapay ses beyanı öneriliyor.
