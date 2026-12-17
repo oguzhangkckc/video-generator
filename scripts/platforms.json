@@ -1,0 +1,70 @@
+{
+  "frame": { "width": 1080, "height": 1920 },
+  "platforms": {
+    "reels": {
+      "name": "Instagram Reels",
+      "checked": "2026-12-17",
+      "official": false,
+      "note": "Organik Reels (kanalın yayın biçimi). Instagram organik Reels için bir güvenli alan yayınlamıyor; değerler üçüncü taraf ölçümleri, kesin değil. Altta hesap adı, 1–2 satır açıklama ve ses satırı var: üçüncü taraf kaynaklar bunu 310–320 px veriyor. Açıklama uzunsa 'devamı' açılınca alan yukarı büyür; STYLE altyazıyı yine de reklam bandının üstünde tutar (y ≤ 1240). Reklam rehberinin %35'lik alt bandı ayrı profil: reels-reklam.",
+      "zones": [
+        {
+          "id": "ust",
+          "label": "üst başlık alanı",
+          "box": { "x1": 0, "y1": 0, "x2": 1080, "y2": 269 },
+          "source": "Meta Reels reklam rehberi, üst %14 (1920 × 0,14 ≈ 269 px); organik için üçüncü taraf değerler daha dar (≈ 220 px), sıkı olanı kullanıldı"
+        },
+        {
+          "id": "sag-sutun",
+          "label": "sağdaki düğme sütunu",
+          "box": { "x1": 880, "y1": 970, "x2": 1080, "y2": 1670 },
+          "source": "Mark Studios, App Store ekran görüntülerinden ölçüm: düğmeler ve ses kutucuğu x 880–970, y 970–1670; sütunun sağı kenara kadar alındı"
+        },
+        {
+          "id": "alt",
+          "label": "alttaki hesap adı ve açıklama",
+          "box": { "x1": 0, "y1": 1600, "x2": 1080, "y2": 1920 },
+          "source": "Organik Reels alt boşluğu ≈ 320 px (Krumzi: normal Reels 320 px, reklam 672 px; PostPlanify: 310 px)"
+        }
+      ],
+      "sources": [
+        "https://www.krumzi.com/tools/safe-zone-checker/instagram-reels",
+        "https://postplanify.com/tools/instagram-safe-zone-checker",
+        "https://www.markstudios.com/tools/instagram-reels-safe-zone",
+        "https://www.facebook.com/business/ads-guide/update/video/instagram-reels"
+      ]
+    },
+    "reels-reklam": {
+      "name": "Instagram Reels reklamı",
+      "checked": "2026-12-17",
+      "official": false,
+      "note": "Reklam ya da öne çıkarılan gönderi. Üst ve alt bant Meta'nın Reels reklam rehberindeki yüzdeler (%14 üst, %35 alt); ikinci el kaynaklarda aynı. Rehberin yüzdeleri resmî, piksel karşılıkları ve sağ sütun ölçüm. Organik gönderide alt bant daha dar: reels.",
+      "zones": [
+        {
+          "id": "ust",
+          "label": "üst başlık alanı",
+          "box": { "x1": 0, "y1": 0, "x2": 1080, "y2": 269 },
+          "source": "Meta Reels reklam rehberi, üst %14 (1920 × 0,14 ≈ 269 px)"
+        },
+        {
+          "id": "sag-sutun",
+          "label": "sağdaki düğme sütunu",
+          "box": { "x1": 880, "y1": 970, "x2": 1080, "y2": 1670 },
+          "source": "Mark Studios, App Store ekran görüntülerinden ölçüm: düğmeler ve ses kutucuğu x 880–970, y 970–1670; sütunun sağı kenara kadar alındı"
+        },
+        {
+          "id": "alt",
+          "label": "alttaki hesap adı, açıklama ve reklam düğmesi",
+          "box": { "x1": 0, "y1": 1248, "x2": 1080, "y2": 1920 },
+          "source": "Meta Reels reklam rehberi, alt %35 (1920 × 0,35 = 672 px)"
+        }
+      ],
+      "sources": [
+        "https://www.facebook.com/business/ads-guide/update/video/instagram-reels",
+        "https://www.markstudios.com/tools/instagram-reels-safe-zone",
+        "https://adkit.so/tools/safe-zones/instagram",
+        "https://www.chipscat.com/en/blog/instagram-reels-safe-zone/",
+        "https://lovino.ai/blog/instagram-reels-size-specs-2026"
+      ]
+    }
+  }
+}

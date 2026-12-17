@@ -149,6 +149,15 @@ test("a loop that stopped is closed: the gate's next round is 1 and needs no fix
   assert.equal(nextRound(events, { gate: "qa-layout", errors: 0 }).round, 1);
 });
 
+test("each blind-watch run's tokens and price go to the log", () => {
+  const watch = (min, run, usd) => ({ at: at(min), type: "izle", step: "f", run, model: "m", seconds: 195, tokens: { input: 150_000, output: 4_000 }, costUsd: usd });
+  assert.match(renderLog("deneme", []), /## Kör izleme\n\nYok\./);
+  const one = renderLog("deneme", [watch(0, "A", 0.98)]);
+  assert.match(one, /\| .* \| A \| m \| 3 dk \| 150,0 bin \/ 4,0 bin \| \$0\.98 \|/);
+  assert.ok(!one.includes("Toplam"), "one run needs no total");
+  assert.match(renderLog("deneme", [watch(0, "A", 0.98), watch(5, "B", 0.5)]), /Toplam: \$1\.48/);
+});
+
 test("a placeholder voice renders only as the draft file", () => {
   assert.equal(renderFile("gps"), path.join(ROOT, "out", "gps.mp4"));
   assert.equal(renderFile("gps", { draft: true }), path.join(ROOT, "out", "gps.draft.mp4"));

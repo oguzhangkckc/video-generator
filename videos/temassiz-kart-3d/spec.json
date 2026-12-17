@@ -1715,6 +1715,10 @@
     {
       "rule": "not-suresi",
       "why": "Video tur 11'de donduruldu. Beş dürüstlük notu 0,8 sn ekranda (ALAN ÇİZGİLERİ SADELEŞTİRİLDİ, iki kez ÇOK YAVAŞLATILDI, SADELEŞTİRİLDİ, ÇUKURLAR ABARTILI); kör izlemede notların okunamayacak kadar kısa olduğu bulundu. Uzatmak anlama testinden sonra tartılacak."
+    },
+    {
+      "rule": "platform:reels",
+      "why": "Video, Reels düzeni kararından (2026-12-17) önce tur 11'de donduruldu; Blender kadrajları eski düzene göre kuruldu (başlık y 140, altyazı merkezi y ≈ 1478, satır 840 px). qa --platform reels: kanca başlıkları, bir etiket ve kavram kartı üst bantta, uzun altyazı satırları sağdaki düğme sütununda. Düzeni değiştirmek kadrajları ve yazı zeminlerini yeniden açar. Yeni düzen (altyazı y 1150–1240, x < 880; başlık y 280) EKG'den itibaren geçerli."
     }
   ]
 }

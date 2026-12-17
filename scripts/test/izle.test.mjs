@@ -11,6 +11,8 @@ import {
   WATCH,
   blindArgs,
   blindEnv,
+  confusions,
+  durakSummary,
   packageDir,
   questionsMarkdown,
   reportMarkdown,
@@ -182,6 +184,39 @@ test("the report puts what each run knew first, then every question with A next 
   assert.match(md, /^- A: yok\.$/m);
   assert.match(md, /### c\) [^\n]+\n\n\*\*A \(kareler \+ döküm\)\*\*\n\n_Bu başlık cevapta yok\._/);
   assert.ok(!md.includes("Başlıkların dışında"), "a bare heading over the answers is not text outside them");
+});
+
+test("auto mode's run A alone: the report and Durak 2's part (b as written, c's moments, no verdict filled in)", () => {
+  const answer = [
+    "## a) Bu video ne anlatıyor?",
+    "Kart.",
+    "## b) Ana mekanizma nasıl işliyor?",
+    "Okuyucu bir alan kurar.",
+    "",
+    "Kart o alandan güç alır.",
+    "## c) Kafa karışıklığı, görüntü ile söz uyuşmazlığı",
+    "- 00:07 — şerit ne gösteriyor,",
+    "  anlamadım",
+    "- 00:31–00:33 — halka iki kez göründü",
+    "## d) Sıkılma, tempo düşüşü",
+    "Yok.",
+    "Paket dışından bilgi: yok.",
+  ].join("\n");
+  const a = { run: "a", model: "m", prior: "Hayır.", answer, seconds: 190.4, tokens: { input: 120_000, output: 3_500 }, costUsd: 0.81, reads: 30, outsideReads: 0, priorReads: 0 };
+  const info = { fps: FPS, frames: 240, sheets: 30, whisperModel: "w", words: 180, unsure: 3 };
+  const md = reportMarkdown({ slug: "x", video: "out/x.draft.mp4", date: "d", sha256: SHA, info, runs: [a] });
+  assert.match(md, /^## Cevaplar: A$/m);
+  assert.match(md, /^- İzleyici sesi duymadı; A dökümü okudu\.$/m);
+  assert.ok(md.includes("`out/x.draft.mp4`"));
+  assert.ok(!md.includes("**B ("), "no column for a run that did not watch");
+
+  assert.deepEqual(confusions("Yok."), []);
+  const part = durakSummary(a);
+  assert.ok(part.includes("> Okuyucu bir alan kurar.\n>\n> Kart o alandan güç alır."), "b) quoted as written");
+  assert.ok(part.includes("- 00:07 — şerit ne gösteriyor, anlamadım\n- 00:31–00:33 — halka iki kez göründü"));
+  assert.match(part, /\*\*Hedef mesajla örtüşme:\*\* tam \/ eksik \/ yanlış/);
+  assert.match(part, /düzeltme turu başlatmaz/);
+  assert.match(part, /m, 190 sn, 120,0 bin \/ 3,5 bin token, API liste fiyatıyla \$0\.81/);
 });
 
 test("a session log gives both answers, the reads and the whole session's usage", () => {

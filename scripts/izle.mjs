@@ -1,11 +1,13 @@
-// Blind watch, from out/<slug>.mp4 alone:
+// Blind watch, from out/<slug>.mp4 alone (out/<slug>.draft.mp4 while the voice is the placeholder):
 //   npm run izle -- <slug>          → out/kor-izleme/<id>/: contact sheets (3 frames/s, time-stamped), Whisper's transcript
 //   npm run izle -- <slug> --izlet [--kosu a,b] [--model opus] [--yeniden]
 //                                   → run A (sheets + transcript) and B (sheets alone), each a headless claude session in
-//                                     /tmp/kor-izleme-<id>/<run>/; its log beside the package (oturum-<run>.jsonl), the
-//                                     report in out/<slug>/izleme.md
+//                                     /tmp/kor-izleme-<id>/<run>/; its log beside the package (oturum-<run>.jsonl), its
+//                                     tokens and cost in run-log, the report in out/<slug>/izleme.md
 //   npm run izle -- <slug> --rapor [--yeniden]  → the report again from the saved logs, no new run
-// A report for a person to weigh: not part of qa or auto mode.
+//   npm run izle -- <slug> --ozet   → Durak 2's blind-watch part from run A's saved log
+//   npm run izle -- <slug> --yazisiz [its flags]  → B′, the frames without on-screen text (scripts/izle-yazisiz.mjs)
+// Auto mode runs A alone before Durak 2 and lists what it found; nothing in it starts a fix round. Not part of qa.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,6 +23,7 @@ import {
   WATCH,
   blindArgs,
   blindEnv,
+  durakSummary,
   packageDir,
   questionsMarkdown,
   reportMarkdown,
@@ -29,15 +32,27 @@ import {
   transcriptMarkdown,
   withoutImages,
 } from "./lib/izle.mjs";
-import { ROOT, ffmpeg, outDir, renderFile, requireSlug } from "./lib/video.mjs";
+import { ROOT, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
 import { DEFAULT_WHISPER_MODEL, transcribeWords } from "./lib/whisper.mjs";
 
 const TIMEOUT_MIN = 30;
 const rel = (file) => path.relative(ROOT, file);
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { izlet: "boolean", rapor: "boolean", kosu: "string", model: "string", yeniden: "boolean" });
+if (process.argv.includes("--yazisiz")) {
+  const args = process.argv.slice(2).filter((a) => a !== "--yazisiz");
+  process.exit(spawnSync(process.execPath, [path.join(ROOT, "scripts/izle-yazisiz.mjs"), ...args], { stdio: "inherit" }).status ?? 1);
+}
+
+const { positional, flags } = parseArgs(process.argv.slice(2), {
+  izlet: "boolean",
+  rapor: "boolean",
+  ozet: "boolean",
+  kosu: "string",
+  model: "string",
+  yeniden: "boolean",
+});
 const slug = requireSlug(positional[0]);
-const video = renderFile(slug);
+const video = renderFile(slug, { draft: isPlaceholderVoice(loadTiming(slug)) });
 if (!existsSync(video)) {
   console.error(`${rel(video)} yok: önce npm run render -- ${slug}`);
   process.exit(1);
@@ -125,6 +140,14 @@ const session = (cwd, model) =>
 
 const logFile = (run) => path.join(dir, `oturum-${run}.jsonl`);
 const saveLog = (run, events) => writeFileSync(logFile(run), `${events.map((e) => JSON.stringify(e, withoutImages)).join("\n")}\n`);
+const loadRun = (run) => ({ run, ...summarize(existsSync(logFile(run)) ? readFileSync(logFile(run), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : []) });
+
+/** Through the run-log CLI, so its tables are rewritten as for every other event. */
+const logCost = (run, s) => {
+  const args = ["izle", run, "--model", s.model, "--seconds", String(s.seconds), "--girdi", String(s.tokens.input), "--cikti", String(s.tokens.output), "--usd", String(s.costUsd)];
+  const logged = spawnSync(process.execPath, [path.join(ROOT, "scripts/runlog.mjs"), slug, ...args], { cwd: ROOT, encoding: "utf8" });
+  if (logged.status !== 0) console.error(`  run-log'a yazılamadı: ${(logged.stderr || logged.stdout).trim()}`);
+};
 
 const watch = async (run, info, model) => {
   const where = runDir(sha256, run);
@@ -138,7 +161,8 @@ const watch = async (run, info, model) => {
     const events = await session(where, model);
     saveLog(run, events);
     const s = summarize(events);
-    console.log(`  ${s.model}, ${Math.round(s.seconds)} sn, ${s.reads} dosya, klasör dışı deneme ${s.outsideReads}`);
+    console.log(`  ${s.model}, ${Math.round(s.seconds)} sn, ${s.reads} dosya, klasör dışı deneme ${s.outsideReads}, API liste fiyatıyla $${s.costUsd.toFixed(2)}`);
+    logCost(run, s);
   } catch (e) {
     if (e.events) saveLog(run, e.events);
     throw e;
@@ -161,19 +185,28 @@ const ready = () => {
   return JSON.parse(readFileSync(infoFile, "utf8"));
 };
 
+/** The runs with a complete log; a run never started is left out, a broken log is said. */
 const report = (info) => {
-  const runs = Object.keys(RUNS).map((run) => {
-    const events = existsSync(logFile(run)) ? readFileSync(logFile(run), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
-    return { run, ...summarize(events) };
-  });
-  const missing = runs.filter((r) => !r.answer).map((r) => RUNS[r.run].name);
-  if (missing.length) {
-    console.log(`Rapor yazılmadı: ${missing.join(", ")} koşusunun tamam bir kaydı yok (${rel(dir)}/oturum-<koşu>.jsonl)`);
+  const logged = Object.keys(RUNS).filter((run) => existsSync(logFile(run)));
+  const runs = logged.map(loadRun).filter((r) => r.answer);
+  const broken = logged.filter((run) => !runs.some((r) => r.run === run)).map((run) => RUNS[run].name);
+  if (broken.length) console.log(`${broken.join(", ")} koşusunun kaydı yarım: rapora girmedi (${rel(dir)}/oturum-<koşu>.jsonl)`);
+  if (!runs.length) {
+    console.log("Rapor yazılmadı: tamam bir koşu kaydı yok");
     return;
   }
   mkdirSync(outDir(slug), { recursive: true });
-  writeFileSync(target, reportMarkdown({ slug, date: new Date().toISOString(), sha256, info, runs }));
+  writeFileSync(target, reportMarkdown({ slug, video: rel(video), date: new Date().toISOString(), sha256, info, runs }));
   console.log(`${rel(target)} yazıldı`);
+};
+
+const ozet = () => {
+  const a = loadRun("a");
+  if (!a.answer) {
+    console.error(`A koşusunun tamam bir kaydı yok (${rel(logFile("a"))}): önce npm run izle -- ${slug} --izlet --kosu a`);
+    process.exit(1);
+  }
+  console.log(durakSummary(a));
 };
 
 const izlet = async () => {
@@ -184,8 +217,10 @@ const izlet = async () => {
   for (const run of runs) await watch(run, info, flags.model ?? "opus");
   rmSync(path.dirname(runDir(sha256, "a")), { recursive: true, force: true });
   report(info);
+  if (runs.includes("a")) console.log(`\n${durakSummary(loadRun("a"))}`);
 };
 
 if (flags.izlet) await izlet();
 else if (flags.rapor) report(ready());
+else if (flags.ozet) ozet();
 else await build();

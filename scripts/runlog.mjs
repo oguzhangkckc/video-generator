@@ -3,6 +3,7 @@
 //                                  | round <check|qa-layout|qa> [--errors N] [--warnings N] [--fixed] ["ne değişti"]
 //                                  | fix <check|qa-layout|qa|kontrol-listesi|editor> "<hata>" --change "<ne değiştirildi>" --why "<neden>"
 //                                  | stop "<sebep>" | user <adım> "<istek>" | note "<metin>" | show
+//                                  | izle <koşu> --model M --seconds N --girdi N --cikti N --usd N   (npm run izle writes it)
 // qa rounds read their counts and said-element shares from out/<slug>/qa.json; a run limited with --from/--to is not a
 // round. After a round with errors, the gate's next round needs the fixes logged first.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -16,13 +17,25 @@ const USAGE = [
   "  | round <check|qa-layout|qa> [--errors N] [--warnings N] [--fixed] [\"ne değişti\"]",
   '  | fix <check|qa-layout|qa|kontrol-listesi|editor> "<hata>" --change "<ne değiştirildi>" --why "<neden>"',
   '  | stop "<sebep>" | user <adım> "<istek>" | note "<metin>" | show',
+  "  | izle <koşu> --model M --seconds N --girdi N --cikti N --usd N",
 ].join("\n");
 const fail = (message) => {
   console.error(message);
   process.exit(1);
 };
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { errors: "number", warnings: "number", fixed: "boolean", change: "string", why: "string" });
+const { positional, flags } = parseArgs(process.argv.slice(2), {
+  errors: "number",
+  warnings: "number",
+  fixed: "boolean",
+  change: "string",
+  why: "string",
+  model: "string",
+  seconds: "number",
+  girdi: "number",
+  cikti: "number",
+  usd: "number",
+});
 const [slugArg, cmd, ...rest] = positional;
 const slug = requireSlug(slugArg);
 const dir = outDir(slug);
@@ -104,6 +117,10 @@ if (cmd === "start" || cmd === "end") {
 } else if (cmd === "user") {
   if (rest.length < 2) fail(USAGE);
   add({ type: "user", step: rest[0], text });
+} else if (cmd === "izle") {
+  const numbers = [flags.seconds, flags.girdi, flags.cikti, flags.usd];
+  if (!rest[0] || !flags.model || numbers.some((n) => !Number.isFinite(n))) fail(USAGE);
+  add({ type: "izle", step: lastStartedStep(events), run: rest[0].toUpperCase(), model: flags.model, seconds: flags.seconds, tokens: { input: flags.girdi, output: flags.cikti }, costUsd: flags.usd });
 } else if (cmd === "note") {
   if (!rest.length) fail(USAGE);
   add({ type: "note", step: lastStartedStep(events), text: rest.join(" ") });

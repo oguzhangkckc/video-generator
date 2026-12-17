@@ -102,6 +102,7 @@ export const formatDuration = (ms) => {
   return `${Math.floor(m / 60)} sa ${m % 60} dk`;
 };
 
+const thousands = (n) => `${(n / 1000).toFixed(1).replace(".", ",")} bin`;
 const pad = (n) => String(n).padStart(2, "0");
 export const formatTime = (iso) => {
   const d = new Date(iso);
@@ -174,6 +175,10 @@ export const renderLog = (slug, events, { voice } = {}) => {
   const fixes = events.filter((e) => e.type === "fix").map((e) => [formatTime(e.at), e.gate, e.round, e.text, e.change, e.why]);
   const stops = stopSpans(events).map((e) => [formatTime(e.at), e.step, e.text, e.answered ? formatDuration(ms(e.at, e.answered)) : "yanıt bekliyor"]);
   const byTime = (type) => events.filter((e) => e.type === type).map((e) => [formatTime(e.at), e.step, e.text]);
+  const watches = events
+    .filter((e) => e.type === "izle")
+    .map((e) => [formatTime(e.at), e.run, e.model, formatDuration(e.seconds * 1000), `${thousands(e.tokens.input)} / ${thousands(e.tokens.output)}`, `$${e.costUsd.toFixed(2)}`]);
+  const spent = events.filter((e) => e.type === "izle").reduce((s, e) => s + e.costUsd, 0);
   return [
     `# Run log: ${slug}`,
     "",
@@ -199,6 +204,12 @@ export const renderLog = (slug, events, { voice } = {}) => {
     "## Müdahaleler",
     "",
     table(["Zaman", "Adım", "İstek"], byTime("user")),
+    "",
+    "## Kör izleme",
+    "",
+    table(["Zaman", "Koşu", "Model", "Süre", "Token (girdi / çıktı)", "API liste fiyatıyla"], watches),
+    ...(watches.length > 1 ? ["", `Toplam: $${spent.toFixed(2)}`] : []),
+    ...(watches.length ? ["", "Oturumlar abonelikle çalışır; fiyat aynı işin API'de ne tutacağıdır. Girdi önbellekten yeniden okunan bağlamı da sayar."] : []),
     "",
     "## Notlar",
     "",

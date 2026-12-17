@@ -1,4 +1,5 @@
-// One-off diagnosis (B′, 2026-12-16), not a mode of npm run izle: how much of the story the picture carries alone.
+// Diagnosis on request (B′, 2026-12-16; npm run izle -- <slug> --yazisiz runs this), never automatic: how much of the
+// story the picture carries alone.
 // Captions, titles, notes and the term card are left out of the frames (labels, their pointers and the strip stay;
 // Blender clips are drawn as they are). The viewer is kept blind exactly as in npm run izle (scripts/lib/izle.mjs) and
 // gets run B's questions; after its a–g answer, one more turn asks it shot by shot what it sees and makes of it.
