@@ -19,8 +19,8 @@ export const sheetName = (n) => `sayfa-${String(n).padStart(2, "0")}.png`;
 
 /** A: the normal viewer; B: the picture alone, how much of the story it carries without the voice. */
 export const RUNS = {
-  a: { name: "A", sees: "kareler + döküm", transcript: true },
-  b: { name: "B", sees: "yalnız kareler", transcript: false },
+  a: { name: "A", sees: "kareler + döküm", did: "dökümü okudu", transcript: true },
+  b: { name: "B", sees: "yalnız kareler", did: "yalnız kareleri gördü", transcript: false },
 };
 /** Where a run watches: outside the repo, so nothing in the session's working folder or its parents names the video. */
 export const runDir = (sha256, run) => path.join("/tmp", `kor-izleme-${sha256.slice(0, 12)}`, run);
@@ -197,11 +197,44 @@ const demote = (text) => text.replace(/^(#{1,3}) /gm, "#### ");
 const quote = (text) => text.trim().split("\n").map((l) => `> ${l}`.trimEnd()).join("\n");
 const thousands = (n) => `${(n / 1000).toFixed(1).replace(".", ",")} bin`;
 
+/** c)'s items, one per "- " line (a wrapped line joins its item); "Yok." gives none. */
+export const confusions = (section) =>
+  (section ?? "")
+    .split("\n")
+    .reduce((items, line) => {
+      if (/^\s*[-*] /.test(line)) items.push(line.replace(/^\s*[-*] /, "").trim());
+      else if (items.length && line.trim()) items[items.length - 1] += ` ${line.trim()}`;
+      return items;
+    }, []);
+
+/**
+ * Durak 2's blind-watch part, from run A: its b) as written and its c) moments. Whether b) matches the target message
+ * is the producer's call (the target message is never in the package), so that line is left to fill.
+ */
+export const durakSummary = (run) => {
+  const { sections } = answerSections(run.answer);
+  const moments = confusions(sections.c);
+  return `### Kör izleme (${RUNS[run.run].name}: ${RUNS[run.run].sees})
+
+**b) Ana mekanizma, izleyicinin cevabı (aynen):**
+
+${sections.b ? quote(sections.b) : "_Bu başlık cevapta yok._"}
+
+**Hedef mesajla örtüşme:** tam / eksik / yanlış: _anlatma cümlesi ve söz → karşılıkla karşılaştır, bir cümle gerekçe_
+
+**Karışıklık anları:**
+
+${moments.length ? moments.map((m) => `- ${m}`).join("\n") : "Yok."}
+
+Bu bulgular düzeltme turu başlatmaz; neyin düzeltileceğine kullanıcı karar verir. ${run.model}, ${Math.round(run.seconds)} sn, ${thousands(run.tokens.input)} / ${thousands(run.tokens.output)} token, API liste fiyatıyla $${run.costUsd.toFixed(2)}.
+`;
+};
+
 /**
  * out/<slug>/izleme.md: how the viewer was kept blind, what each run knew before watching, then every question with
- * run A's answer next to run B's. runs: [{ run, ...summarize(events) }].
+ * the runs' answers side by side. runs: [{ run, ...summarize(events) }], the runs that have a complete log.
  */
-export const reportMarkdown = ({ slug, date, sha256, info, runs }) => {
+export const reportMarkdown = ({ slug, video = `out/${slug}.mp4`, date, sha256, info, runs }) => {
   const parsed = runs.map((r) => ({ ...r, ...RUNS[r.run], ...answerSections(r.answer) }));
   const table = parsed
     .map(
@@ -222,10 +255,10 @@ export const reportMarkdown = ({ slug, date, sha256, info, runs }) => {
   return `# Kör izleme: ${slug}
 
 - Tarih: ${date}
-- Video: \`out/${slug}.mp4\`, sha256 \`${sha256}\`
+- Video: \`${video}\`, sha256 \`${sha256}\`
 - Paket: \`out/kor-izleme/${sha256.slice(0, 12)}/\`: saniyede ${info.fps} kare (${info.frames} kare, ${info.sheets} sayfa), Whisper \`${info.whisperModel}\` dökümü (${info.words} kelime, ${info.unsure} belirsiz)
 - İzleyici: her koşu için ayrı, başsız bir Claude Code oturumu (\`claude -p\`), paketin repo dışındaki kopyasında (\`/tmp/kor-izleme-${sha256.slice(0, 12)}/<a|b>/\`) başladı. Yalnız Read aracı; \`--safe-mode\` (CLAUDE.md, bellek, skill, eklenti, hook, MCP yok), \`--restricted\` (ayar dosyaları yok sayılır, okuma o klasörle sınırlı); oturum kaydedilmedi. Pakete spec, metin ve konu girmez (\`scripts/lib/izle.mjs\`, test denetler).
-- İzleyici sesi duymadı; A dökümü okudu, B yalnız kareleri gördü.
+- İzleyici sesi duymadı; ${parsed.map((r) => `${r.name} ${r.did}`).join(", ")}.
 
 | Koşu | Gördüğü | Model | Süre | Okunan dosya | Klasör dışı okuma denemesi | Token (girdi / çıktı) | API liste fiyatıyla |
 |---|---|---|---|---|---|---|---|
@@ -239,7 +272,7 @@ Oturumun ilk mesajı; izleyici henüz hiçbir dosya okumamıştı.
 
 ${prior}
 
-## Cevaplar: A ile B yan yana
+## Cevaplar: ${parsed.length > 1 ? `${parsed.map((r) => r.name).join(" ile ")} yan yana` : parsed[0].name}
 
 ${questions}
 ${extra.length ? `\n### Başlıkların dışında\n\n${extra.join("\n\n")}\n` : ""}

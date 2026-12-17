@@ -57,8 +57,10 @@ yeniden yazılır.
 | zorunlu durma noktası | `end <adım> "durdu"`, `stop "<sebep>"`; yanıt gelince `user <adım> "<ne istedi>"`, `start <adım>` |
 | kullanıcı akış sırasında bir şey isterse | `user <adım> "<ne istedi>"` |
 | kontrol listesi sonucu, kısmi qa denemesi, ses kararı | `note "<metin>"` |
+| Durak 1 onayı gelince: onaylanan anlatma cümlesi ve söz → karşılık (Durak 2'de kör izleme bunlarla karşılaştırılır) | `note "hedef: <anlatma cümlesi> \| söz: <soru> → <cevap>"` |
+| kör izleme koşusu | yazma: `npm run izle -- … --izlet` her koşunun token ve API fiyatını kendisi yazar (`izle <koşu>`) |
 
-Adım adları: `a`, `b`, `c`, `durak-1`, `d`, `e`, `f`, `durak-2`, `gercek-ses`. Slug'ı a'nın başında seç (küçük harf,
+Adım adları: `a`, `b`, `c`, `durak-1`, `d`, `e`, `f`, `izle`, `durak-2`, `gercek-ses`. Slug'ı a'nın başında seç (küçük harf,
 rakam ve tire); kayıt oradan başlar. Kullanıcının isteğini kendi kelimelerine yakın, kısa yaz. Durak süreleri
 "kullanıcı bekleme" olarak ayrı toplanır.
 
@@ -179,6 +181,17 @@ f bitince tek mesajda:
   "Seslendirme: VoxCPM2 (yapay ses)" satırı (OpenBMB, Apache-2.0) olmalı.
 - `npm run log -- <slug> show`: müdahale kaydının özet tablosu ve düzeltme listesi (her düzeltme: hangi hata, ne
   değiştirildi, neden; ihlaller ve geri almalar dahil).
+- **Kör izleme (A)**, kısa bölüm (f/7'nin bastığı; tam rapor `out/<slug>/izleme.md`):
+  - izleyicinin b) cevabı, olduğu gibi;
+  - hedef mesajla örtüşme: run-log'daki `hedef:` notuyla (anlatma cümlesi, söz → karşılık) karşılaştır, bir cümle
+    gerekçe yaz. **tam**: anlatma cümlesindeki bilgi ve kancadaki sorunun cevabı b)'de doğru var. **eksik**: yanlış
+    bir şey yok, ama bunlardan biri yok ya da zincirde bir halka kopuk. **yanlış**: b) mekanizmayı hedef mesajla
+    çelişen biçimde anlatıyor;
+  - zaman damgalı karışıklık anları (c);
+  - tek satır maliyet (model, süre, token, API liste fiyatı).
+
+  Bulgulara göre kendiliğinden düzeltme yapma ve öneri listesi uzatma: kullanıcı hangisinin düzeltileceğini seçer,
+  seçtiği `user durak-2 …` ile kaydedilir.
 
 Kullanıcı değişiklik isterse kaydet (`user durak-2 …`), "önce sistemi düzelt" kuralına göre ilerle, ilgili
 kapılardan yeniden geç ve Durak 2'yi yeniden göster.
@@ -477,7 +490,22 @@ Seslendirme dosyası verildiğinde:
    ≥ 0,35 sn), tonlama (işaretli cümleler), nicelik tutarlılığı, dijital sessizlik, yatak sürekliliği. Hata varsa
    düzelt, yeniden render et. Taslak seste qa `out/<slug>.draft.mp4`'i denetler; hız ve duraklamalar ölçülür,
    tonlama "taslak ses, ölçülmedi". Otomatik: `qa` kapısı.
-7. Kullanıcıya bildir: dosya yolu, süre, loudness, **qa sonuç tablosu**, kontrol listesinin son durumu, kredilerin
+7. **Kör izleme A (otomatik mod).** qa kapısı temiz geçince, Durak 2'den önce `izle` adımı:
+   - `npm run izle -- <slug>`: paket (kontak sayfaları + Whisper dökümü). Taslak seste `out/<slug>.draft.mp4`'ten.
+   - `npm run izle -- <slug> --izlet --kosu a`: A koşusu (kareler + döküm). Önceki bir turdan `out/<slug>/izleme.md`
+     kaldıysa `--yeniden` ekle; içine elle yazılmış bir değerlendirme varsa önce onu sakla.
+   - Körlük kuralı aynı: paket repo dışı bir klasöre kopyalanır, başsız oturum, yalnız Read (`scripts/lib/izle.mjs`).
+   - Koşunun token ve API fiyatı run-log'a kendiliğinden yazılır ("Kör izleme" tablosu).
+   - Çıktının sonundaki "Kör izleme" bölümü Durak 2'ye girer; `npm run izle -- <slug> --ozet` aynı bölümü kayıtlı
+     oturumdan yeniden basar.
+   - **Bulgular kapı değildir:** düzeltme turu başlatmaz, `fix` ya da `round` yazılmaz; yalnız listelenir. Neyin
+     düzeltileceğine kullanıcı Durak 2'de karar verir.
+   - B (yalnız kareler, `--kosu b`) ve B′ (yazısız, `--yazisiz`) otomatik çalışmaz; yalnız kullanıcı isterse.
+   - Koşu başarısız olursa (zaman aşımı, oturum hatası) bir kez yeniden dene; yine olmazsa Durak 2'de söyle, video
+     yine gösterilir.
+
+   Adım adımda kör izleme isteğe bağlıdır.
+8. Kullanıcıya bildir: dosya yolu, süre, loudness, **qa sonuç tablosu**, kontrol listesinin son durumu, kredilerin
    özeti. Otomatik: Durak 2.
 
 Seslendirme dosyası yoksa (adım adım): gerçek ses için sağlayıcı `voiceover.tts.provider` (elevenlabs, azure ya da
