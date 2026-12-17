@@ -287,10 +287,12 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
   - Sıradaki işler:
     1. **Yayın paketi hazır (2026-12-16).**
        - Repoda: `videos/temassiz-kart-3d/yayin/paket.md` (eski adı `taslak.md`) ve `altyazi.srt`.
-       - Yüklemeye hazır kopya: `~/Desktop/temassiz-kart-3d-yayin/`. İçinde video (tur 12), iki kapak PNG, altyazı ve
-         `yayin-metni.txt`.
-         - 2026-12-17'de bu klasör ve `~/Desktop/temassiz-kart-3d-tur12.mp4` masaüstünde yoktu (taşınmış olabilir).
-         - Video `out/temassiz-kart-3d.mp4`'te duruyor; sha256 `e7716a14f935e69d…`, son kopyalarla aynı.
+       - Yüklemeye hazır kopya: `npm run yayin -- temassiz-kart-3d` → `~/Desktop/temassiz-kart-3d-yayin/`. İçinde:
+         video (tur 12), iki kapak PNG, altyazı, `yayin-metni.txt` ve `MANIFEST.txt` (sha256).
+         - **Kapandı (2026-12-17):** Klasör ve `~/Desktop/temassiz-kart-3d-tur12.mp4` masaüstünden kaybolmuştu.
+           Klasör artık elle kopyalanmıyor, komutla üretiliyor; yeniden üretildi.
+         - Video ve iki kapak dünkü sha256'larla aynı: video `e7716a14…`, f0000 `e9de2575…`, f0184 `0e578d71…`.
+         - `altyazi.srt` repodakiyle bayt bayt aynı. `tur12.mp4` kopyası yeniden yapılmadı; aynı video klasörde.
        - Başlık: editörün önerdiği seçenek. Kapak: f0000 önerildi, f0184 yedek.
        - Açıklamaya "Seslendirme: yapay ses (VoxCPM2)." satırı eklendi; VoxCPM2'nin koşulu gereği.
        - YouTube'da yapay ses beyanı öneriliyor.
