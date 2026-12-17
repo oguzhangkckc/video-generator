@@ -11,14 +11,20 @@ Durum (2026-12-16):
   79,9 sn, 1080×1920, 30 kare/sn, −14,3 LUFS.
   - Repoda yok, çünkü `out/` gitignore'da. Üretmek için: `npm run render -- temassiz-kart-3d` → `out/temassiz-kart-3d.mp4`.
   - Blender klipleri gerekir: README, "Blender kliplerini yeniden üretme".
-- **Kapaklar:** f0000 ve f0184. Üretmek için: `npm run stills -- temassiz-kart-3d 0 184 --out <klasör>`.
-- **Altyazı:** `altyazi.srt`, bu klasörde.
-- **Masaüstü kopyası:** hepsi bir arada `~/Desktop/temassiz-kart-3d-yayin/`. İçinde video, iki kapak, altyazı ve
-  yapıştırmaya hazır `yayin-metni.txt` var.
+- **Kapaklar:** f0000 ve f0184 ("Kapak" bölümündeki liste).
+- **Altyazı:** `altyazi.srt`, bu klasörde; `timing.json`'dan üretilir.
+- **Masaüstü kopyası:** `npm run yayin -- temassiz-kart-3d` → `~/Desktop/temassiz-kart-3d-yayin/`. İçinde:
+  - video;
+  - iki kapak, tam çözünürlük;
+  - altyazı;
+  - yapıştırmaya hazır `yayin-metni.txt`;
+  - her dosyanın sha256'sı: `MANIFEST.txt`.
+  - Klasör varsa `--yeniden` olmadan üzerine yazılmaz.
+- Alıntıdaki (>) metinler olduğu gibi yapıştırılır; `yayin-metni.txt`'ye yalnız onlar ve "Yükleme" notları girer.
 
 ## Başlık
 
-Temassız kartında pil de verici de yok. Kasadaki okuyucuya nasıl cevap veriyor?
+> Temassız kartında pil de verici de yok. Kasadaki okuyucuya nasıl cevap veriyor?
 
 Bu başlık 80 karakter; YouTube'un sınırı 100. Editörün önerdiği seçenek buydu.
 
@@ -29,18 +35,18 @@ Yedekler (ikisi de editörden geçti):
 
 ## Açıklama
 
-Temassız kartında ne pil var ne verici. Kasadaki okuyucunun içindeki tel bobin, mıknatıs gibi bir alan yayıyor; kart bu
-alandan elektrik alıyor. Cevabını da okuyucuya bir yük olup bir hafifleyerek veriyor: ütüyü prize taktığında lambanın
-titremesi gibi. Bunun adı yük modülasyonu.
-
-Seslendirme: yapay ses (VoxCPM2).
+> Temassız kartında ne pil var ne verici. Kasadaki okuyucunun içindeki tel bobin, mıknatıs gibi bir alan yayıyor; kart
+> bu alandan elektrik alıyor. Cevabını da okuyucuya bir yük olup bir hafifleyerek veriyor: ütüyü prize taktığında
+> lambanın titremesi gibi. Bunun adı yük modülasyonu.
+>
+> Seslendirme: yapay ses (VoxCPM2).
 
 Son satır VoxCPM2'nin kullanım koşulu: yapay ses etiketlenir (KALAN-ISLER, "Seslendirme v2 Aşama B"). Dört cümlelik
 metinden boş bir satırla ayrı duruyor.
 
 ## Hashtag'ler
 
-#temassızkart #temassızödeme #yükmodülasyonu #NFC #nasılçalışır
+> #temassızkart #temassızödeme #yükmodülasyonu #NFC #nasılçalışır
 
 Karaktersiz arama başlık ve açıklama metniyle karşılanıyor; tekrar eden etiketler eklenmedi.
 
@@ -50,6 +56,8 @@ Karaktersiz arama başlık ve açıklama metniyle karşılanıyor; tekrar eden e
 
 - 42 karakteri aşan dört cümle iki satıra bölündü; kelimeler aynı.
 - 2026-12-16'da yeniden doğrulandı: 38 ipucunda fark 0, en uzun satır 39 karakter.
+- `npm run yayin` aynı dosyayı `timing.json`'dan üretir. İkisinin bayt bayt aynı olduğunu
+  `scripts/test/yayin.test.mjs` denetler.
 
 ## Kapak
 
@@ -94,6 +102,7 @@ de masaüstündeki kapaklarla pikseli pikseline aynı.
 
 - Instagram: profil ızgarası 3:4 kırpıyor; kapakta üstteki başlık kesilmesin diye yüklerken ızgara kırpmasını en üste sürükle.
 - Altyazı dosyası: YouTube'a yüklenecek; Instagram'a gerek yok, altyazı videoda gömülü.
+- YouTube'a yüklerken "değiştirilmiş ya da sentetik içerik" sorusuna Evet: ses yapay.
 
 ## Editör kontrolü (metin-editoru, 2026-12-16)
 

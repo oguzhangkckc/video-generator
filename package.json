@@ -23,6 +23,7 @@
     "qa": "node scripts/qa.mjs",
     "review": "node scripts/review.mjs",
     "izle": "node scripts/izle.mjs",
+    "yayin": "node scripts/yayin.mjs",
     "log": "node scripts/runlog.mjs",
     "test": "node --test scripts/test/*.test.mjs"
   },
