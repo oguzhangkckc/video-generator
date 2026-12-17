@@ -1,12 +1,15 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-17 (`feat/duzenli-uretim`: kanal kararları, Reels düzeni ve qa, otomatik kör izleme, EKG 3D
+Son güncelleme: 2026-12-17 (PR #15 birleşti; `docs/ekg-3d-kisa`: EKG 3D kısa planı. Önce: kanal kararları, Reels düzeni, EKG 3D
 planı).
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
 
-- **Dal `feat/duzenli-uretim` (2026-12-17, main `fc44009`'dan; main'e PR ile, merge commit):**
+- **Açık dal `docs/ekg-3d-kisa` (2026-12-17, main `20e2d6a`'dan; push edildi, PR yok):** EKG 3D planının kısa
+  sürümü `blender/ekg-3d/PLAN-KISA.md` (≈ 19,6 sa, 6 plan; render ve model yok). Uzun planın gerçek toplamı
+  ≈ 69–78 sa (53–60 yalnız modelleme, altyapı ve betiklerdi). Hangisi uygulanacak: video sahibinin kararı.
+- **`feat/duzenli-uretim` PR #15 birleşti (`20e2d6a`, merge commit; 2026-12-17, main `fc44009`'dan):**
   - kanal kararları (aşağıda);
   - Reels düzeni (STYLE "Yerleşim", şablon) ve qa `--platform reels` / `reels-reklam`, `platform:<id>` muafiyeti;
   - kör izleme A otomatik modda Durak 2'den önce;
@@ -199,8 +202,9 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - B (`--kosu b`) ve B′ (`--yazisiz`) isteğe bağlı.
     - Henüz gerçek bir otomatik koşuda denenmedi.
   - **EKG 3D planının kararları verildi** (`blender/ekg-3d/PLAN.md`, "Kararlar"): Reels düzeni; gövde kodla kurulan
-    yüzsüz eğitim mankeni, model indirilmez; "YAVAŞLATILDI" notu onaylandı. Açık kalan: R14 (yukarıda) ve planın
-    uzunluğu (53–60 sa düzenli üretim için fazla; kısa sürüm ayrı dalda).
+    yüzsüz eğitim mankeni, model indirilmez; "YAVAŞLATILDI" notu onaylandı. Açık kalan: R14 (yukarıda) ve hangi
+    plan: uzun (`PLAN.md`, ≈ 69–78 sa, 16 plan) ya da kısa (`PLAN-KISA.md`, ≈ 19,6 sa, 6 plan; kayıpları §7'de).
+    Karar gelene kadar render ve modelleme yok.
 
 - **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 birleşti,
   `22ed514`).** Konuyu bilmeyen bir izleyici bitmiş

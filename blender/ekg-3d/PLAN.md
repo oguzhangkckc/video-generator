@@ -1,7 +1,7 @@
 # EKG 3D planı
 
 Durum: yalnız plan (2026-12-17). Render, model ve kod yok. Slug `ekg-3d`: 2D `ekg` olduğu gibi kalır, 3D sürüm
-temassiz-kart-3d gibi ayrı bir video olur.
+temassiz-kart-3d gibi ayrı bir video olur. Kısa sürüm (≈ 19,6 sa, 6 plan): `PLAN-KISA.md`.
 
 ## Sabitler
 
@@ -173,7 +173,7 @@ Hepsi prosedürel (bpy). İndirme yok (Karar 2).
 | Kalem pil | `lathe`, iki ton; yazısız, markasız | 0,5 sa |
 | Alan halkaları ve kablo darbesi | `line_material` + `face_camera` | 1,5 sa |
 | Çekim betikleri | `scene.py` ve 16 kısa çekim betiği: `KEYS`, `framing()`, `boxes.json` nesneleri (`pointTo` hedefleri: SA, AV, His, elektrot, pil) | ≈ 16 sa |
-| **Toplam** (yukarıdaki kit, Remotion ve spec işleriyle) | | **≈ 53–60 sa** |
+| **Toplam** (yukarıdaki kit, Remotion ve spec işleriyle) | | **≈ 53–60 sa**. Turların düzeltme işçiliği, render, qa ve kör izleme dahil değil; hepsiyle ≈ 69–78 sa (`PLAN-KISA.md` §1) |
 
 ## Riskler ve tur 1'den önce kapatılacaklar
 
