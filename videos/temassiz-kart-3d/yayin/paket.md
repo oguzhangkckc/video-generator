@@ -7,7 +7,8 @@ Durum (2026-12-16):
 
 ## Dosyalar
 
-- **Video:** tur 12 (tur 11'den farkı yalnız beş film etiketi); 79,9 sn, 1080×1920, 30 kare/sn, −14,3 LUFS.
+- **Video:** tur 12 (tur 11'den farkı yalnız film etiketleri: beşi yeni ya da değişti, üçü karanlık zemine taşındı);
+  79,9 sn, 1080×1920, 30 kare/sn, −14,3 LUFS.
   - Repoda yok, çünkü `out/` gitignore'da. Üretmek için: `npm run render -- temassiz-kart-3d` → `out/temassiz-kart-3d.mp4`.
   - Blender klipleri gerekir: README, "Blender kliplerini yeniden üretme".
 - **Kapaklar:** f0000 ve f0184. Üretmek için: `npm run stills -- temassiz-kart-3d 0 184 --out <klasör>`.

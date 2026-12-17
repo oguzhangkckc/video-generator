@@ -398,7 +398,8 @@ gerekiyorsa zorunlu durma noktasıdır.
    öznenin silueti tanınıyor mu (gövdede omuz ve boyun çizgisi)? Kare 0 kapaktır: `out/<slug>/cover.png`'e ayrıca bak.
 6. **`npm run qa -- <slug> --layout` zorunlu.** Satırlar: yerleşim, önemli öğe (üst yazı altı, kare dışı), özne boyu, boş alan,
    kenar kırpması, bağlam, veri etiketleri, kılavuz, kapak (ilk 3 sn, kare kare), altyazı (sabit boyut), yazı zemini
-   (başlık ve altyazının arkası ≥ 3:1), bağlam planı (özne bütün ≥ 1 sn), geçişler, kamera. Hatalar kesin: önce çekimi, özneyi ya da geçişi
+   (başlık ve altyazının arkası ≥ 3:1), etiket zemini (etiketin arkası ≥ 3:1; ≤ 2 karelik parlama uyarı; düşük etiket
+   karanlık bir yere taşınır), bağlam planı (özne bütün ≥ 1 sn), geçişler, kamera. Hatalar kesin: önce çekimi, özneyi ya da geçişi
    düzelt (kamera, zoom, `subject`, `say`, `transitions`), sonra tekrarla. Örnekler `out/<slug>/qa-samples.json`'da.
    Otomatik: `qa-layout` kapısı.
 7. Spec'in etiketleri metin.json'daki plandan farklıysa (eklenen ya da değişen etiket, not, kavram kartı) editörü

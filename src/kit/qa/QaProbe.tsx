@@ -5,9 +5,11 @@ import { revealFindings } from "../../spec/reveal";
 import { sceneFindings } from "../../spec/scenes";
 
 import { useLayout } from "../layout";
-import { captionBand, overlayBoxes, reservedZones } from "../overlays/boxes";
+import { captionBand, overlayBoxes, reservedZones, SETTLE } from "../overlays/boxes";
 import { captionShade } from "../overlays/CaptionShade";
+import { labelBox } from "../overlays/geometry";
 import { FootageGroundContext } from "../scenes/footage/loaded";
+import { tokenColor } from "../theme";
 
 export type { QaBox } from "../overlays/boxes";
 
@@ -36,7 +38,18 @@ export const QaProbe: React.FC<{ video: Video }> = ({ video }) => {
     const findings = sceneFindings(video.spec);
     const sections = video.spec.voiceover.sections.map(({ id, window }) => ({ id, window }));
     const reveal = revealFindings(video.spec, video.phrases);
-    console.log(`QA_SPEC ${JSON.stringify({ sound, durationSec, phrases: video.phrases, labels: shown, findings, transitions: video.spec.transitions, sections, reveal })}`);
+    // Each label's text box and colour while it is fully faded in, for the check of what shows behind it.
+    const labelBoxes = labels.map((l, i) => ({
+      id: `labels[${i}]`,
+      text: l.text,
+      from: l.at + SETTLE,
+      to: l.until - SETTLE,
+      color: tokenColor(l.color),
+      ...labelBox(l, layout.rightInset),
+    }));
+    console.log(
+      `QA_SPEC ${JSON.stringify({ sound, durationSec, phrases: video.phrases, labels: shown, labelBoxes, findings, transitions: video.spec.transitions, sections, reveal })}`,
+    );
   }, [frame, fps, video, layout, grounds]);
   return null;
 };

@@ -275,6 +275,10 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
 - **Yazı zemini** (render gerekmez): her 0,5 sn'de başlıksız ve altyazısız bir kare daha çizilir (`qa.text: false`);
   başlık ve altyazı kutusunun arkasındaki parlak uç (piksellerin %90'ı ondan koyu) yazının en soluk rengine karşı
   3:1'in altındaysa hata (`scripts/lib/legibility.mjs`). Kanca başlığı ekrandayken altyazı çizilmez, ölçülmez.
+- **Etiket zemini** (render gerekmez): her etiket tamamen göründüğü sürece her 3 karede bir etiketsiz ve yazısız
+  bir kare daha çizilir (`qa.labels: false`; etiket paneli ve altyazı gölgesi zemin olarak kalır). Etiket kutusunun
+  arkasındaki parlak uç etiketin rengine karşı 3:1'in altındaysa, komşu kareler tek tek ölçülür. 3 kare ve daha uzun
+  düşüş hata, en çok 2 karelik parlama uyarı. qa çizilen kare sayısını ve süresini yazar ("Etiketsiz zemin").
 - **Görüntü sözle gelir** (render gerekmez; yalnız uyarı, `styleExceptions` ile muaf tutulabilir):
   - `grafik-tanitimi` (`src/spec/reveal.ts`): bir `trace` katmanı ilk göründüğü anın 1 sn öncesi ile 1,5 sn sonrası
     arasında ne bir cümleyle (`say`) ne de bütününü gösteren bir etiketle (`pointTo "<ad>.line"`) tanıtılmıyorsa.

@@ -250,6 +250,11 @@ Sıra her zaman aynıdır:
     yazar), sayfanın kelimelerinin altındaki en parlak sütun esas alınır. Bant zemindir, yazı değil: qa'nın yazısız
     karesinde de çizilir; qa karşıtlığı bantla ölçer ve bandın göründüğü aralıkları yazar ("Altyazı gölgesi").
     2D sahnelerde bant yoktur; orada zemini sahne karanlık tutar.
+- **Etiketin arkası da karanlık kalır:** aynı ölçüyle, etiketin rengine karşı en az **3:1**. qa etiket tamamen
+  göründüğü sürece her 3 karede bir etiketsiz bir kare çizer (`qa.labels: false`; etiket paneli zemin sayılır ve
+  çizilir), sınırın altındaki örneğin komşu karelerini tek tek ölçer ("Etiket zemini"). Üç kare ya da daha uzun
+  süren düşüş hata. En çok 2 karelik parlama (arkadan geçen bir ışık) uyarıdır. Kutusuz film etiketi parlak
+  nesnenin (lamba, ışık havuzu, alan çizgisi demeti) üstüne değil, karanlık bir yere konur; kılavuzu nesneye uzanır.
 
 ## Kompozisyon
 
@@ -389,6 +394,7 @@ Still kareler incelenirken (skill adım e) her madde tek tek kontrol edilir:
       cümleden ~1 sn'den fazla önce belirmiyor; her not en az 1,5 sn ekranda.
 - [ ] Renkler anlamına uygun: turuncu = senin verin, kırmızı = tehlike, camgöbeği = ikincil.
 - [ ] Hiçbir yazı güvenli alanlara (alt %15, sağ 120 px) ya da altyazının üstüne binmiyor; işaretçiyi örtmüyor.
+- [ ] Her etiketin arkası ≥ 3:1 (qa "Etiket zemini"); parlak nesnenin üstündeki etiket karanlık bir yere taşındı.
 - [ ] Hiçbir karede kamera donmuyor; her sahne değişimi `transitions`'ta (içinden geçme > şekil eşleştirme >
       gerekçeli parlama), boş kareye erime yok.
 - [ ] İlk yakın plandan önce nesnenin yerini gösteren geniş plan var; sağ/sol söylenen yerde yön ipucu var.

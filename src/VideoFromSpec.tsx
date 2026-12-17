@@ -92,10 +92,8 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
         {qa?.overlays === false ? null : (
           <>
             {s.layout.labelBackdrop ? <LabelBackdrop labels={s.labels} concept={s.concept} /> : null}
-            <LabelPointers labels={s.labels} />
-            {s.labels.map((label, i) => (
-              <DataLabel key={`label-${i}`} label={label} />
-            ))}
+            {qa?.labels === false ? null : <LabelPointers labels={s.labels} />}
+            {qa?.labels === false ? null : s.labels.map((label, i) => <DataLabel key={`label-${i}`} label={label} />)}
             {qa?.text === false ? null : s.notes.map((note, i) => <NoteLabel key={`note-${i}`} note={note} />)}
             {qa?.text === false ? null : s.titles.map((title, i) => <HookTitle key={`title-${i}`} {...title} />)}
             {s.darken ? <Darken darken={s.darken} /> : null}
