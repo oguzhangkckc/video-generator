@@ -12,6 +12,9 @@ const AREA_SHARE = 0.25;
 const MERGE_GAP = 2;
 const KIND_NAMES = { pen: "canlı uç" };
 
+/** The styleExceptions rule that waives a profile's warnings for one video. */
+export const platformRule = (id) => `platform:${id}`;
+
 export const loadPlatform = (name, file = PLATFORMS_FILE) => {
   const { platforms } = JSON.parse(readFileSync(file, "utf8"));
   if (!platforms[name]) throw new Error(`--platform ${name} yok; ${path.basename(file)} içindekiler: ${Object.keys(platforms).join(", ")}`);

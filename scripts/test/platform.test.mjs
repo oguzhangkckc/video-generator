@@ -3,9 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { loadPlatform, platformFindings } from "../lib/platform.mjs";
+import { loadPlatform, platformFindings, platformRule } from "../lib/platform.mjs";
 
 const reels = loadPlatform("reels");
+const reelsAd = loadPlatform("reels-reklam");
 const box = (x1, y1, x2, y2) => ({ x1, y1, x2, y2 });
 const pen = (x, y, extra = {}) => ({ id: "pen", kind: "pen", ...box(x - 24, y - 24, x + 24, y + 24), important: true, say: [], ...extra });
 const sample = (t, { boxes = [], elements = [], opacity = 1 } = {}) => ({ t, boxes, scene: { zones: [], layers: [{ layer: "sinyal", opacity, elements }] } });
@@ -21,20 +22,35 @@ test("the Reels profile: top band, right button column and bottom band, inside t
   }
   assert.equal(reels.official, false);
   assert.throws(() => loadPlatform("tiktok"), /reels/);
+  assert.equal(platformRule("reels"), "platform:reels");
+});
+
+test("organic Reels' bottom band is narrower than the ad guide's 35 %; top band and button column are the same", () => {
+  const zone = (p, id) => p.zones.find((z) => z.id === id).box;
+  assert.equal(zone(reelsAd, "alt").y1, 1248);
+  assert.ok(zone(reels, "alt").y1 > zone(reelsAd, "alt").y1);
+  assert.deepEqual(zone(reels, "ust"), zone(reelsAd, "ust"));
+  assert.deepEqual(zone(reels, "sag-sutun"), zone(reelsAd, "sag-sutun"));
 });
 
 test("a title in the top band, a caption in the bottom band and a live tip in the button column are warned", () => {
   const title = { kind: "title", id: "titles[0]", text: "PİL YOK", ...box(281, 140, 799, 335) };
   const caption = { kind: "caption", id: "captions", text: "Kart cevap veriyor.", ...box(120, 1442, 860, 1514) };
-  const warnings = platformFindings({
-    samples: [sample(0, { boxes: [title] }), sample(10, { boxes: [caption], elements: [pen(930, 1000)] })],
-    profile: reels,
-    step: 0.25,
-  });
-  assert.equal(warnings.length, 3);
-  assert.match(warnings[0], /^reels: 0\.00 s: titles\[0\] "PİL YOK" üst başlık alanı içinde/);
-  assert.ok(warnings.some((w) => /captions "Kart cevap veriyor\." alttaki hesap adı ve açıklama içinde/.test(w)));
-  assert.ok(warnings.some((w) => /sinyal "pen" \(canlı uç\) sağdaki düğme sütunu içinde/.test(w)));
+  const samples = [sample(0, { boxes: [title] }), sample(10, { boxes: [caption], elements: [pen(930, 1000)] })];
+  const ad = platformFindings({ samples, profile: reelsAd, step: 0.25 });
+  assert.equal(ad.length, 3);
+  assert.match(ad[0], /^reels-reklam: 0\.00 s: titles\[0\] "PİL YOK" üst başlık alanı içinde/);
+  assert.ok(ad.some((w) => /captions "Kart cevap veriyor\." alttaki hesap adı, açıklama ve reklam düğmesi içinde/.test(w)));
+  assert.ok(ad.some((w) => /sinyal "pen" \(canlı uç\) sağdaki düğme sütunu içinde/.test(w)));
+  const organic = platformFindings({ samples, profile: reels, step: 0.25 });
+  assert.equal(organic.length, 2, "the old caption line (y 1442) is above organic Reels' account name and caption");
+  assert.ok(!organic.some((w) => w.includes("captions")));
+});
+
+test("STYLE's caption line from EKG on (y 1150–1240, x < 880) and a title at y 280 are clear in both profiles", () => {
+  const caption = { kind: "caption", id: "captions", text: "Kart cevap veriyor.", ...box(210, 1159, 870, 1231) };
+  const title = { kind: "title", id: "titles[0]", text: "BU ÇİZGİ", ...box(281, 280, 799, 475) };
+  for (const profile of [reels, reelsAd]) assert.deepEqual(platformFindings({ samples: [sample(0, { boxes: [caption, title] })], profile, step: 0.25 }), [], profile.id);
 });
 
 test("clear of the zones, hidden, unimportant or faded out: no warning", () => {
@@ -52,7 +68,7 @@ test("clear of the zones, hidden, unimportant or faded out: no warning", () => {
 });
 
 test("appearances less than 2 s apart are one finding; a longer gap starts another", () => {
-  const caption = (t) => sample(t, { boxes: [{ kind: "caption", id: "captions", text: "…", ...box(120, 1442, 860, 1514) }] });
+  const caption = (t) => sample(t, { boxes: [{ kind: "caption", id: "captions", text: "…", ...box(120, 1650, 860, 1722) }] });
   const warnings = platformFindings({ samples: [caption(5), caption(5.25), caption(6.5), caption(12)], profile: reels, step: 0.25 });
   assert.deepEqual(
     warnings.map((w) => w.split(": ")[1]),

@@ -17,7 +17,7 @@ import { waivedRules } from "../src/spec/script-audit.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
 import { backdropFindings, backdropLuminance, LABEL_CONTRAST, LABEL_FLASH_FRAMES, labelBackdropFindings, labelFrames, textContrast } from "./lib/legibility.mjs";
-import { loadPlatform, platformFindings } from "./lib/platform.mjs";
+import { loadPlatform, platformFindings, platformRule } from "./lib/platform.mjs";
 import { flagText } from "./lib/review.mjs";
 import { speechReport } from "./lib/speech.mjs";
 import { ROOT, duration, isPlaceholderVoice, loadSpec, loadTiming, outDir, readPcm, renderFile, requireSlug } from "./lib/video.mjs";
@@ -424,7 +424,8 @@ const frozen = existsSync(mp4) && !ranged ? freezes() : null;
 if (browserState) await browserState.instance.close({ silent: true });
 
 // A waived rule's findings stay in the report, as waived instead of as warnings.
-const isWaived = (w) => REVEAL.some((r) => waived.has(r.rule) && w.startsWith(`${r.prefix}:`));
+const platformWaived = platform !== null && waived.has(platformRule(platform.id));
+const isWaived = (w) => REVEAL.some((r) => waived.has(r.rule) && w.startsWith(`${r.prefix}:`)) || (platformWaived && w.startsWith(`${platform.id}:`));
 const waivedFindings = warnings.filter(isWaived);
 warnings.splice(0, warnings.length, ...warnings.filter((w) => !isWaived(w)));
 
@@ -498,7 +499,18 @@ const rows = [
   ],
   ["Nicelik tutarlılığı", warnings.some((w) => w.startsWith("nicelik")) ? "uyarı" : "temiz"],
   ...(platform
-    ? [[`${platform.name} arayüzü${platform.official ? "" : " (resmî değil)"}`, runLayout ? (warnings.some((w) => w.startsWith(`${platform.id}:`)) ? "uyarı" : "temiz") : "—"]]
+    ? [
+        [
+          `${platform.name} arayüzü${platform.official ? "" : " (resmî değil)"}`,
+          !runLayout
+            ? "—"
+            : platformWaived
+              ? `muaf (${waivedFindings.filter((w) => w.startsWith(`${platform.id}:`)).length})`
+              : warnings.some((w) => w.startsWith(`${platform.id}:`))
+                ? "uyarı"
+                : "temiz",
+        ],
+      ]
     : []),
   ["Dijital sessizlik", runAudio ? (errors.some((e) => e.startsWith("sessizlik")) ? "HATA" : "temiz") : "—"],
   ["Yatak sürekliliği", runAudio ? (errors.some((e) => e.startsWith("yatak")) ? "HATA" : warnings.some((w) => w.startsWith("yatak")) ? "uyarı" : "temiz") : "—"],

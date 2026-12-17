@@ -175,8 +175,13 @@ const buildSpec = <T extends z.ZodType, R extends z.ZodType, N extends z.ZodType
             .strict(),
         )
         .default([]),
-      /** Where this video knowingly departs from STYLE.md, and why; `{ rule, why }` also lifts that check. */
-      styleExceptions: z.array(z.union([z.string(), z.object({ rule: z.enum(WAIVABLE), why: z.string() }).strict()])).default([]),
+      /**
+       * Where this video knowingly departs from STYLE.md, and why; `{ rule, why }` also lifts that check.
+       * `platform:<id>` waives qa --platform <id> (a profile in scripts/platforms.json).
+       */
+      styleExceptions: z
+        .array(z.union([z.string(), z.object({ rule: z.union([z.enum(WAIVABLE), z.string().regex(/^platform:[a-z0-9-]+$/)]), why: z.string() }).strict()]))
+        .default([]),
     })
     .strict();
 
