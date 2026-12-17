@@ -1,6 +1,7 @@
 // Automatic quality checks (STYLE.md). Layout runs in the browser bundle before any render; audio checks the render.
-//   node scripts/qa.mjs <slug> [--layout] [--audio] [--every 0.25] [--from s] [--to s]
+//   node scripts/qa.mjs <slug> [--layout] [--audio] [--every 0.25] [--from s] [--to s] [--platform reels]
 //   --from/--to: layout only over that stretch (for iterating on a section); the full run decides.
+//   --platform: also warn where the platform's interface covers an overlay or a live tip (scripts/platforms.json).
 //   No flag: layout, plus audio when the render exists (out/<slug>.mp4; out/<slug>.draft.mp4 with a placeholder voice).
 //   Writes out/<slug>/qa.json and exits 1 on any error.
 import { spawnSync } from "node:child_process";
@@ -16,6 +17,7 @@ import { waivedRules } from "../src/spec/script-audit.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { composition, coverFindings } from "./lib/composition.mjs";
 import { backdropFindings, backdropLuminance, LABEL_CONTRAST, LABEL_FLASH_FRAMES, labelBackdropFindings, labelFrames, textContrast } from "./lib/legibility.mjs";
+import { loadPlatform, platformFindings } from "./lib/platform.mjs";
 import { flagText } from "./lib/review.mjs";
 import { speechReport } from "./lib/speech.mjs";
 import { ROOT, duration, isPlaceholderVoice, loadSpec, loadTiming, outDir, readPcm, renderFile, requireSlug } from "./lib/video.mjs";
@@ -32,7 +34,7 @@ const GROUND = { tolerance: 12, minShade: 0.1 };
 /** Longer than this with no change on screen is a freeze (ffmpeg freezedetect noise in dB). */
 const FREEZE = { seconds: 0.3, noiseDb: -60 };
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { layout: "boolean", audio: "boolean", every: "number", from: "number", to: "number" });
+const { positional, flags } = parseArgs(process.argv.slice(2), { layout: "boolean", audio: "boolean", every: "number", from: "number", to: "number", platform: "string" });
 const inRange = (t) => t >= (flags.from ?? 0) && t <= (flags.to ?? Infinity);
 const slug = requireSlug(positional[0]);
 const { json: rawSpec } = loadSpec(slug);
@@ -41,6 +43,13 @@ const mp4 = renderFile(slug, { draft: draftVoice });
 const runLayout = flags.layout || !flags.audio;
 const runAudio = flags.audio || (!flags.layout && existsSync(mp4));
 const every = flags.every ?? 0.25;
+let platform = null;
+try {
+  platform = flags.platform ? loadPlatform(flags.platform) : null;
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}
 
 const errors = [];
 const warnings = [];
@@ -267,9 +276,11 @@ const layout = async () => {
   const labelOf = (id) => rawSpec.labels[Number(/\[(\d+)\]/.exec(id)?.[1])];
   const labelAlign = (id) => labelOf(id)?.align ?? "left";
   const labelPointTo = (id) => labelOf(id)?.pointTo;
+  const step = frames.length > 1 ? (frames[1] - frames[0]) / FPS : every;
+  if (platform) warnings.push(...platformFindings({ samples, profile: platform, step }));
   const found = composition({
     samples,
-    step: frames.length > 1 ? (frames[1] - frames[0]) / FPS : every,
+    step,
     labelAlign,
     labelPointTo,
     phrases: (first.spec?.phrases ?? []).filter((p) => inRange(p.start) && inRange(p.end)),
@@ -436,6 +447,7 @@ const report = {
   captionShade: laid?.shade ?? null,
   labelBackdrop: laid?.labelBackdrop ?? null,
   layoutSeconds: laid?.seconds ?? null,
+  platform: platform ? { id: platform.id, name: platform.name, official: platform.official, zones: platform.zones } : null,
   phraseTiming,
   audio: audioResult,
 };
@@ -485,6 +497,9 @@ const rows = [
       : "—",
   ],
   ["Nicelik tutarlılığı", warnings.some((w) => w.startsWith("nicelik")) ? "uyarı" : "temiz"],
+  ...(platform
+    ? [[`${platform.name} arayüzü${platform.official ? "" : " (resmî değil)"}`, runLayout ? (warnings.some((w) => w.startsWith(`${platform.id}:`)) ? "uyarı" : "temiz") : "—"]]
+    : []),
   ["Dijital sessizlik", runAudio ? (errors.some((e) => e.startsWith("sessizlik")) ? "HATA" : "temiz") : "—"],
   ["Yatak sürekliliği", runAudio ? (errors.some((e) => e.startsWith("yatak")) ? "HATA" : warnings.some((w) => w.startsWith("yatak")) ? "uyarı" : "temiz") : "—"],
 ];
