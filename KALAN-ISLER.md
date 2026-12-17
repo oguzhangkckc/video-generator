@@ -1,13 +1,14 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-17 (`feat/duzenli-uretim`: kanal kararları, Reels qa, otomatik kör izleme, EKG 3D planı).
+Son güncelleme: 2026-12-17 (`feat/duzenli-uretim`: kanal kararları, Reels düzeni ve qa, otomatik kör izleme, EKG 3D
+planı).
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
 
-- **Açık dal `feat/duzenli-uretim` (2026-12-17, main `fc44009`'dan; push edildi, PR açılmadı, merge yok):**
+- **Dal `feat/duzenli-uretim` (2026-12-17, main `fc44009`'dan; main'e PR ile, merge commit):**
   - kanal kararları (aşağıda);
-  - qa `--platform reels`;
+  - Reels düzeni (STYLE "Yerleşim", şablon) ve qa `--platform reels` / `reels-reklam`, `platform:<id>` muafiyeti;
   - kör izleme A otomatik modda Durak 2'den önce;
   - EKG 3D planı `blender/ekg-3d/PLAN.md`.
 
@@ -29,8 +30,12 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 - Kanal anonim.
 - İçerik: "nasıl çalışır" videoları.
 - İlk platform Instagram Reels. Aynı video sonra YouTube Shorts ve TikTok'a da gidebilir.
-  - qa'da `--platform reels` profili var (`scripts/platforms.json`). Shorts ve TikTok profilleri aynı dosyaya
-    eklenecek; kod değişmez.
+  - qa'da `--platform reels` (organik) ve `--platform reels-reklam` profilleri var (`scripts/platforms.json`).
+    Shorts ve TikTok profilleri aynı dosyaya eklenecek; kod değişmez.
+  - **Reels düzeni (EKG'den itibaren):** altyazı alt bandın hemen üstünde, y ≈ 1150–1240, satır x < 880; başlık
+    y ≈ 280 (STYLE "Yerleşim", `videos/sablon`). temassiz-kart-3d eski düzende kaldı (kadrajları ona göre),
+    `styleExceptions` `platform:reels` gerekçesiyle.
+- EKG 3D: gövde kodla kurulan yüzsüz eğitim mankeni, model indirilmez; "YAVAŞLATILDI" notu onaylandı.
 - Yayın en son evre. Şimdiki evre düzenli üretim, kör izleyiciyle eleştiri ve düzeltme.
   - Otomatik modda kör izleme A koşusu Durak 2'den önce kendiliğinden çalışıyor; bulgular yalnız listeleniyor,
     neyin düzeltileceğine video sahibi Durak 2'de karar veriyor. B ve B′ (`--yazisiz`) isteğe bağlı.
@@ -160,26 +165,31 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 ## Bekleyen kararlar (kullanıcıya sor)
 
 - **Düzenli üretime geçiş (2026-12-17, dal `feat/duzenli-uretim`).**
-  - **Reels güvenli alanı.**
-    - Instagram, organik Reels için resmî bir güvenli alan yayınlamıyor. Bölgeler yaygın kabul gören değerler
+  - **Reels güvenli alanı ve düzeni (karar verildi, 2026-12-17).**
+    - Instagram, organik Reels için resmî bir güvenli alan yayınlamıyor. Bölgeler üçüncü taraf ölçümleri
       (`scripts/platforms.json`, kaynaklarıyla):
-      - üst başlık alanı y 0–269 (%14), alt hesap adı ve açıklama y 1248–1920 (%35): Meta'nın Reels reklam
-        rehberindeki oranlar;
-      - sağdaki düğme sütunu x 880–1080, y 970–1670: App Store ekran görüntülerinden ölçülmüş.
-    - `npm run qa -- <slug> --layout --platform reels` yalnız uyarı verir.
-    - temassiz-kart-3d'de 20 uyarı (video değişmedi):
-      - başlıklar 0,53–6,40 sn üst bantta (kutu y 140–335);
-      - altyazı 7,20–79,20 sn boyunca alt bantta (y 1442–1514);
+      - üst bant y 0–269 ve sağdaki düğme sütunu x 880–1080 / y 970–1670 iki profilde aynı;
+      - `reels` (organik): alt bant y 1600 altı, hesap adı ve 1–2 satır açıklama (Krumzi 320 px, PostPlanify 310 px);
+      - `reels-reklam`: alt bant y 1248 altı (Meta'nın reklam rehberindeki %35).
+    - Düzen kararı STYLE'da (altyazı y ≈ 1150–1240, x < 880; başlık y ≈ 280). Altyazı organik profilde de reklam
+      bandının üstünde kalıyor.
+    - temassiz-kart-3d eski düzende kaldı: `styleExceptions` `platform:reels` (gerekçesiyle). Spec'te değişen yalnız bu
+      alan; render ve yayın klasörü etkilenmiyor. Organik profille aynı yerleşim örneklerinde 13 uyarı, hepsi "muaf":
+      - başlıklar üst bantta;
       - uzun altyazı satırları 8 aralıkta düğme sütununda (x 955'e kadar);
-      - `labels[20]` "KENDİ ALANINI DİNLİYOR" ve kavram kartı "YÜK MODÜLASYONU" üst bantta.
-    - **Şeridin sağ ucu:**
-      - Kalem hep x ≈ 778'de (kutusu en çok x 802), düğme sütununun 78 px solunda: sağ sütuna hiç girmiyor.
-      - Ama y 1090–1276 arasında gidip geliyor ve 103 örneğin 20'sinde alt banda giriyor (5 aralık; ör. 30,67–32,27
-        ve 69,07–77,07 sn).
-      - Panelin sağ ucu (x 880–1040) sütunun altında, ama orada yalnız kalemin sağındaki boş "gelecek" kısmı var.
-    - **Karar:** STYLE'daki başlık (y 140) ve altyazı (y ≈ 1442) yerleri Reels arayüzüyle çakışıyor. Değişsin mi?
-      Öneri: EKG 3D'den önce altyazı y ≈ 1000–1200'e, başlık y ≈ 280'e. Shorts ve TikTok profilleri aynı dosyaya
-      eklenecek.
+      - `labels[20]` ve kavram kartı üst bantta;
+      - altyazı ve şeridin kalemi organik alt banda (y 1600) girmiyor; reklam profilinde (20 uyarı) giriyordu.
+    - `out/temassiz-kart-3d/qa.json` bu değişiklikten önceki tam koşu (Reels uyarıları reklam bandına göre). Muafiyet
+      0–7 sn'lik aralıklı koşuyla doğrulandı ("muaf (3)").
+    - **Açık karar: altyazı genişliği (EKG 3D PLAN R14).** x < 880 ve ortalanmış satır en çok 680 px demek. EKG'nin
+      onaylı metni 60 px'te buna sığmıyor: 2D render'ında 38 sayfanın 14'ü 680'den geniş; "Artık okumaya başladın."
+      722 px ve 3 kelime, iki sayfaya bölünemez (`npm run check` hatası). Seçenekler:
+      - (a) kanalın altyazı boyu 56 px: kod yok, tahminle bütün sayfalar sığar (öneri);
+      - (b) altyazıyı düğme sütununun solundaki alana ortalamak (x 60–820, 760 px, boy 60): ≈ 1 sa kod, eksen başlıktan
+        100 px sola kayar;
+      - (c) iki cümleyi kısaltmak: metin onaylıydı, ses yeniden üretilir.
+    - **Açık karar: sayaç.** ZAMAN sayacı kodda top 150'de sabit, Reels'in üst bandında. EKG 3D planında
+      `counter.top` seçeneği var (≈ 0,25 sa); yeni sayaç yeri onayla.
   - **Kör izleme otomatik modda.**
     - Durak 2'den önce A koşusu çalışıyor (SKILL f/7). Bulgular kapı değil, düzeltme turu başlatmıyor.
     - Durak 2'deki bölüm: b) aynen, hedef mesajla örtüşme (tam / eksik / yanlış), zaman damgalı karışıklık anları.
@@ -188,10 +198,9 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - Koşu başına token ve API fiyatı run-log'un "Kör izleme" tablosunda.
     - B (`--kosu b`) ve B′ (`--yazisiz`) isteğe bağlı.
     - Henüz gerçek bir otomatik koşuda denenmedi.
-  - **EKG 3D planının kararları** (`blender/ekg-3d/PLAN.md`, "Kararlar"):
-    1. Reels düzeni (yukarıdaki);
-    2. gövde modeli: prosedürel manken gövdesi (öneri) ya da CC0 indirme (önce sorulur);
-    3. ağır çekim için "YAVAŞLATILDI" notu (yeni ekran yazısı).
+  - **EKG 3D planının kararları verildi** (`blender/ekg-3d/PLAN.md`, "Kararlar"): Reels düzeni; gövde kodla kurulan
+    yüzsüz eğitim mankeni, model indirilmez; "YAVAŞLATILDI" notu onaylandı. Açık kalan: R14 (yukarıda) ve planın
+    uzunluğu (53–60 sa düzenli üretim için fazla; kısa sürüm ayrı dalda).
 
 - **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 birleşti,
   `22ed514`).** Konuyu bilmeyen bir izleyici bitmiş

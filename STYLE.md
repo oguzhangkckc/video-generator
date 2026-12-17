@@ -41,8 +41,8 @@ kullanılır.
 ## Kanca (ilk 5 saniye)
 
 - İlk 5 saniyede **2'şer saniyelik 3 başlık** (`titles`), birlikte tek bir **soru** kurar. İlk başlık 0. karede
-  okunur durumdadır (kapak görseli). Başlık varsayılan olarak y 560'tadır; sahnenin öznesi (örneğin bir veri
-  çizgisi) başlık ile altyazı arasına %35'iyle sığmıyorsa başlık yukarı alınır (`titles[].y`).
+  okunur durumdadır (kapak görseli). EKG'den itibaren başlık y 280'dedir (`titles[].y`, "Yerleşim"deki Reels
+  düzeni): Reels'in üst bandının hemen altı. Kodun varsayılanı (y 560; özne sığmazsa yukarı) eski videolar içindir.
 - **Kanca başlığı ekrandayken altyazı gizlenir.** Başlık zaten söylenen cümleyi taşır; ikisi aynı sözü iki kez yazmaz.
   Başlığın altında başlayan cümlenin altyazısı başlık gidince de çıkmaz; altyazı başlıklardan sonraki ilk cümleyle
   döner. Kural her videoda geçerlidir (`captionHidden`, `src/kit/overlays/HookTitle.tsx`); qa da o sürede altyazı
@@ -208,9 +208,14 @@ Sıra her zaman aynıdır:
 ## Yerleşim
 
 - **Sayaç** sağ üstte, sabit (`counter`).
-- **Altyazı** yüksekliğin **%77'sinde**, tek satır karaoke: söylenen kelime beyaz, sıradakiler gri. **Yazı boyutu
-  video boyunca sabittir** (`captions.size`, varsayılan 60); sığdırmak için asla küçültülmez. qa: boyut değişirse ya da
-  bir sayfa satıra sığmazsa hata.
+- **Altyazı** tek satır karaoke: söylenen kelime beyaz, sıradakiler gri. **Yazı boyutu video boyunca sabittir**
+  (`captions.size`, varsayılan 60); sığdırmak için asla küçültülmez. qa: boyut değişirse ya da bir sayfa satıra
+  sığmazsa hata.
+  - **Yeri (Reels düzeni, EKG'den itibaren):** Reels reklam rehberinin %35'lik alt bandının hemen üstü. Satır
+    y ≈ 1150–1240 arasında: merkezi y 1195 (`captions.y` 0,6224). Satır sağdaki düğme sütununa girmez: x < 880,
+    ortalanmış satırda en çok 680 px (`captions.maxWidth` 680).
+  - Kodun varsayılanı (yüksekliğin %77'si, satır 840 px) eski videolar içindir. temassiz-kart-3d o düzende kaldı;
+    kadrajları ona göre kuruldu (`styleExceptions` `platform:reels`).
 - **Sahne her zaman tüm kareyi kullanır;** sabit bir bant ya da pencere yoktur. Koyu zeminli etiket panelleri
   (`layout.labelBackdrop`), veri şeritleri (`trace` + `panel`) ve altyazı sahnenin üstüne bindirilir.
 - Veri satırları üst yarıda (`top` ≈ 380–850). Ekranda kanca başlığı yokken ve sahnenin önemli öğeleri bu bandı
@@ -231,6 +236,15 @@ Sıra her zaman aynıdır:
 - **Güvenli alanlar:** alt %15 (≈ 1630 px altı) ve sağ kenarın son 120 px'i platform arayüzü için boş kalır.
   Okunması gereken hiçbir şey oraya konmaz. Varsayılan `layout` (sağ boşluk 132 px, ortalanmış genişlik 840 px) bunu
   sağlar; `npm run qa` taşan ya da çakışan her yazıyı hata olarak bildirir.
+- **Reels arayüzü.** İlk platform Instagram Reels. Arayüzün bindiği bölgeler `scripts/platforms.json`'da, kaynaklarıyla.
+  Instagram'ın resmî bir organik Reels ölçüsü yok; değerler üçüncü taraf ölçümleri.
+  - `reels` (organik, kanalın biçimi): üst bant y 0–269, sağdaki düğme sütunu x 880–1080 / y 970–1670, alt bant
+    y 1600 altı. Organik Reels'in altında yalnız hesap adı ve 1–2 satır açıklama var (≈ 320 px).
+  - `reels-reklam`: aynısı, ama alt bant y 1248 altı. %35'lik bant Meta'nın Reels reklam rehberinden; organik
+    Reels'te o kadar yer kaplanmaz. Altyazı yine de onun üstünde durur (yukarıdaki "Altyazı").
+  - EKG'den itibaren her video `npm run qa -- <slug> --layout --platform reels` ile uyarısız çıkar. Kalan bir uyarı
+    bilerek bırakılıyorsa `styleExceptions`'a `{ "rule": "platform:reels", "why": "…" }` olarak yazılır; qa o
+    profilin uyarılarını "muaf" diye sayar.
 - **Yazı yazıya, altyazıya değmez — sahnenin kendi yazıları da.** Üst yazılar (etiket, not, başlık, sayaç, kart) ve
   sahnelerin çizdiği yazılar (veri çizgisi etiketleri, ölçek notu) birbirine değmez; hiçbir yazı altyazı bandına
   (altyazının her sayfada kaplayabileceği şerit, o anki sayfa değil) girmez. Veri şeridinin yazıları panelinin

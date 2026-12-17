@@ -16,27 +16,27 @@ temassiz-kart-3d gibi ayrı bir video olur.
   - Kalbin iç saati spec'in `curves.beat` eğrisinden ve `timeline` anahtarlarından gelir: `saFire` 0, `avArrive` 50,
     `atriaDone` 90, `avLeave` 150, `hisDone` 175, `ventDone` 250, `tStart` 350, `tEnd` 500 ms.
   - Şerit (Remotion `trace`) aynı eğriyle çizilir. Böylece 3D'deki her olay şeritteki parçasıyla aynı karede olur.
-- **İlk platform Reels.**
-  - Özne, kılavuz uçları ve şeridin canlı ucu Reels arayüzünün dışında durur: x ≤ 860, 280 ≤ y ≤ 1240.
-  - Her turda `npm run qa -- ekg-3d --layout --platform reels` çalışır (`scripts/platforms.json`).
+- **İlk platform Reels; düzen STYLE "Yerleşim"deki Reels düzeni (Karar 1).**
+  - Başlık y 280. Altyazı y ≈ 1150–1240 (`captions.y` 0,6224), satır x < 880 (`maxWidth` 680).
+  - Özne, kılavuz uçları ve şeridin canlı ucu x ≤ 860, 280 ≤ y ≤ 1130'da durur. Şerit ekrandayken özne y 280–820.
+  - 2D'den gelen yazıların yerleri Reels'e taşınır (2D `qa-samples`'tan ölçüldü):
+    - etiketler top 150 ve 220'de, kavram kartı y 180–325'te: üst banda giriyor; hepsi top ≥ 280'e iner;
+    - notlar sağa hizalı, x 948'e kadar uzanıyor (y 1345–1436): düğme sütununa giriyor; sola ya da ortaya hizalanır
+      (`notes[].align`, kod gerekmez);
+    - ZAMAN sayacı kodda top 150'de sabit (`Counter.tsx`): üst banda giriyor. `counter.top` seçeneği eklenir
+      (≈ 0,25 sa).
+  - Her turda `npm run qa -- ekg-3d --layout --platform reels` çalışır (`scripts/platforms.json`). Hedef uyarısız;
+    kalan uyarı ancak `styleExceptions` `platform:reels` gerekçesiyle kalır.
 
-## Kararlar (tur 1'den önce, video sahibi)
+## Kararlar (2026-12-17, video sahibi verdi)
 
-1. **Reels düzeni.**
-   - temassiz-kart-3d'nin Reels qa'sında başlıklar (y 140–335) üst banda giriyor. Altyazı (y 1442–1514) neredeyse
-     video boyunca alt bantta. Uzun altyazı satırları (x 955'e kadar) sağdaki düğme sütununa da giriyor.
-   - Bu EKG'ye özgü değil, bir STYLE kararı.
-   - Önerim: EKG 3D'den önce STYLE'da altyazıyı y ≈ 1000–1200'e, başlığı y ≈ 280'e almak.
-   - Karar gelmezse plan iki düzene de uyar: 3D özne y 280–900'de, şerit paneli y 930–1230'da.
-2. **Gövde modeli.** Göğüs için yüzsüz, mat bir eğitim mankeni gövdesi (CPR mankeni gibi) ve açık bir hastane önlüğü.
-   - (a) Prosedürel: `loft` + subdivision, 4–6 sa.
-   - (b) CC0 bir model: 1–2 sa. İndirmeden önce adayları lisans ve kredi metinleriyle sana sorarım.
-   - Önerim (a): lisans riski yok, temassiz-kart-3d'deki gibi her şey bpy.
-3. **Ağır çekim notu.**
-   - "Her vuruştan önce … emir yolluyor" planında dalga ×0,25 hızla gösterilir. Gerçek hızda dalga 7 kare sürer;
-     saniyede 3 karelik kör izlemede hiç görünmez.
-   - 2D'de bu anda not yok. Öneri: "YAVAŞLATILDI" notu. Yeni bir ekran yazısı olduğu için onay gerekir.
-   - Onay gelmezse plan gerçek hızda kalır; o zaman 8. ders o planda zayıf kalır.
+1. **Reels düzeni.** Altyazı alt bandın hemen üstünde (y ≈ 1150–1240), satır sağdaki düğme sütununa girmez
+   (x < 880); başlık y ≈ 280. EKG'den itibaren STYLE kuralı. temassiz-kart-3d eski düzende kaldı (`styleExceptions`
+   `platform:reels`). Açık kalan: altyazı genişliği (R14).
+2. **Gövde modeli.** Kodla kurulan (bpy, `loft` + subdivision), yüzsüz, mat bir eğitim mankeni gövdesi (CPR mankeni
+   gibi) ve açık bir hastane önlüğü. Model indirilmez.
+3. **Ağır çekim notu.** "Her vuruştan önce … emir yolluyor" planında dalga ×0,25 hızla gösterilir (gerçek hızda
+   7 kare sürer; saniyede 3 karelik kör izlemede hiç görünmez). "YAVAŞLATILDI" notu onaylandı ("Etiketler ve notlar").
 
 ## Dersler: planda nerede karşılanıyor
 
@@ -94,6 +94,7 @@ STYLE "3D görsel dil" kuralları:
 | Yazı | Olay ekranda başlıyor | 3D'de (sn) | 2D'de (sn) |
 |---|---|---|---|
 | ŞEMA VE İZ SADELEŞTİRİLDİ (not) | röntgen 6,9 | 7,6–9,1 | 7,87'den sona kadar |
+| YAVAŞLATILDI (not, Karar 3) | ağır çekim dalga ≈ 9,0 | 9,3–10,8 | yok (yeni yazı) |
 | GERİLİM ≈ 1 mV (`pointTo sinyal.line`) | ilk tepe ≈ 14,4 | 14,97–16,47 | 15,47 |
 | KALEM PİL: 1,5 V | pil 15,02 | 16,67–18,10 (tek yazı kuralı yüzünden geç; kesme 18,12'ye kaydı) | 15,87 |
 | KALBİN SAATİ (`pointTo` SA) | ritmik parlama ≈ 18,3 | 18,85–20,35 ("saati var" sözüyle aynı sırada) | 20,37 |
@@ -127,9 +128,10 @@ STYLE "3D görsel dil" kuralları:
   - Parçaların rengi 3D'deki odalarınki: P ve kulakçıklar A; QRS, ST, T ve alt odalar B (T açık tonu).
   - Renk anlamı tek başına taşımaz; parçaların adını film etiketi verir (STYLE).
 - **Yer.**
-  - Panel y 930–1230 (Karar 1). `penX` 0,7 ile kalem x ≈ 778'de, düğme sütununun 100 px solunda.
+  - Panel y ≈ 840–1130: altyazının (y 1150–1240) hemen üstünde (Karar 1). `penX` 0,7 ile kalem x ≈ 778'de, düğme
+    sütununun 100 px solunda.
   - temassiz-kart-3d'de kalem y 1090–1276 arasında gidip geliyordu, 103 örneğin 20'sinde alt banda giriyordu.
-    Burada kalemin en alt noktası y 1240'ın üstünde kalır.
+    Burada kalemin en alt noktası y 1130'un üstünde kalır.
 - **Gerekli Remotion işi (≈ 3 sa):**
   - `trace` için kalibrasyon basamağı seçeneği.
   - Parça başına renk (yoksa).
@@ -155,7 +157,7 @@ Süreler Claude'un tahmini iş süresi; render süresi ayrı.
 
 ## Blender: yeni modellenecekler
 
-Hepsi prosedürel (bpy). İndirme yok; Karar 2'de (b) seçilirse önce sorulur.
+Hepsi prosedürel (bpy). İndirme yok (Karar 2).
 
 | Nesne | Nasıl | Süre |
 |---|---|---|
@@ -164,7 +166,7 @@ Hepsi prosedürel (bpy). İndirme yok; Karar 2'de (b) seçilirse önce sorulur.
 | İletim sistemi | 2D yolları (`internodal`, `bachmann`, `avNode`, `his`, `rbb`, `lbb`, `lbbAnt`, `pk1–5`) kesit düzleminin üstünde `tube` olur. SA ve AV yayıcı elipsoitler. İlerleme 2D'deki `signals` aralıklarıyla | 2 sa |
 | Kasılma | Kulakçık ve alt oda gruplarına ölçek/lattice; merkez 2D `squeeze`'ten | 2–3 sa |
 | Kan (şema) | Yarı saydam koyu kırmızı hacim, seviye ve akış oku | 2 sa |
-| Gövde ve önlük | Karar 2 | 4–6 sa (ya da 1–2) |
+| Gövde ve önlük | Yüzsüz eğitim mankeni, `loft` + subdivision (Karar 2) | 4–6 sa |
 | Elektrot ×3 ve kablolar | Köpük ped, jel disk, çıtçıt, klips (`lathe`, `extrude`); kablolar `catmull` | 1,5 sa |
 | EKG monitörü (yatak başı) | Gövde, çerçeve, `screen()`, iz `tube` + `grow` (`ecg.py`'den), nabız rakamı, kol. Markasız | 3–4 sa |
 | Oda | Yatak korkuluğu, yastık, duvar, panjurdan ışık, arkada `table_lamp` | 3 sa |
@@ -181,7 +183,7 @@ kurgu ve kadraj incelemesi yok.
 
 | # | Risk (temassiz-kart-3d'deki karşılığı) | Tur 1'den önce ne yapılır | Ölçüt |
 |---|---|---|---|
-| R0 | Reels arayüzü yazıların üstüne biniyor (bu oturumun qa'sı) | Karar 1; şerit paneli ve özne alanı ona göre | `--platform reels`'te yalnız bilinen başlık ve altyazı uyarıları kalır |
+| R0 | Reels arayüzü yazıların üstüne biniyor (temassiz-kart-3d'nin Reels qa'sı) | Karar 1; yazı yerleri, şerit paneli ve özne alanı "Sabitler"deki gibi | `--platform reels` uyarısız |
 | R1 | Nesne tanınmıyor (bobin ikinci anten sanıldı; ütü çaydanlık; telefonun yüzü belirsiz) | Kalp maketi, monitör ve elektrot için tek başına önizleme kareleri; her biri için sıfır bağlamlı ajana "bu nesne ne?" | Üçü de ilk denemede doğru adlandırılır |
 | R2 | Dithered saydamlık çizgi ve tane bıraktı (tur 1–4, tur 10) | Bütün röntgen malzemeleri baştan BLENDED (`card_method`). Cam göğüs + cam kalp + yayıcı yollar tam kalitede tek kare | Dikiş, bant, tane yok |
 | R3 | Parlak 3D üstünde yazı okunmuyor (başlık 2,1:1, altyazı 1,9:1, etiket 1,5:1) | Başlık ve altyazı bantları her çekimin ışığında koyu; yayıcılar o bantlara girmez. Önizleme kilit karelerinde qa "Yazı zemini" ve "Etiket zemini" | İkisi de temiz |
@@ -195,6 +197,7 @@ kurgu ve kadraj incelemesi yok.
 | R11 | Süreç kaymaları: `stills` klasörü sildi; kilit kare turunda qa unutuldu | `blender/kit/README.md` kilit kare kuralı aynen; her turda qa ve `--platform reels` | — |
 | R12 | Anlama: grafik–söz çelişkisi, durağan geniş plan, kancanın sorusu yok | **Animatik:** bütün video yarım çözünürlük, 16 örnek (`--preview`), Remotion yazılarıyla; üstünde otomatik kör izleme A. Kanca için 2. dersteki tek başına test | A'nın b)'si hedef mesajla örtüşür; c)'de 6. dersteki türden çelişki yok |
 | R13 | Etiket sözcüğü takılıyor ("KISACAK", "HAFİF") | `metin-editoru` etiket geçişi | Bulgu yok ya da gerekçeli |
+| R14 | Altyazı satırı x < 880 için en çok 680 px; EKG'nin onaylı metni 60 px'te buna sığmıyor (2D render'ındaki sayfa genişlikleri: 38 sayfanın 14'ü 680'den geniş). "Artık okumaya başladın." 722 px ve 3 kelime: iki sayfaya bölünemez, `npm run check` hatası. "Alt odalar ancak bundan sonra kasılıyor:" sınırda (697 px'lik sayfa; öbür bölme ≈ 690 px, tahmin) | Video sahibinin kararı, tur 0'dan önce: (a) kanalın altyazı boyu 56 px (sayfalar %7 dar, tahminle hepsi sığar; kod yok); (b) altyazı, düğme sütununun solundaki serbest alana ortalanır: x 60–820, satır 760 px, boy 60 (hepsi sığar; Remotion ve qa bandı ≈ 1 sa; altyazı ekseni başlıktan 100 px sola kayar); (c) iki cümle kısaltılır (metin onaylıydı, ses yeniden üretilir) | `npm run check` temiz |
 
 ## Turlar ve render süresi
 

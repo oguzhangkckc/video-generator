@@ -119,7 +119,7 @@ de kareler incelenebilir.
 | `layers[]` | sahneler ve geçişler, dizi sırasıyla çizilir (aşağıdaki tablo) |
 | `labels[]`, `notes[]`, `titles[]` | monospace veri satırları (sesiyle; `pointTo: "katman.öğe"` ile panelden sahne öğesine kılavuz çizgisi, öğe adları geçişlerdeki `via` ile aynı), dürüstlük notları, kanca başlıkları |
 | `counter`, `countdown`, `concept`, `darken` | sağ üst sayaç, doruk geri sayımı, kavram kartı, final kararması |
-| `captions` | karaoke altyazı ayarları (varsayılanlar STYLE'a uygun). `size` sabit yazı boyutu: sayfa küçülmez, uzun cümle 2–6 kelimelik iki sayfaya bölünür |
+| `captions` | karaoke altyazı ayarları. `size` sabit yazı boyutu: sayfa küçülmez, uzun cümle 2–6 kelimelik iki sayfaya bölünür. Kodun varsayılanları (`y` 0,77, satır 840 px) eski düzen; EKG'den itibaren Reels düzeni `y` 0,6224, `maxWidth` 680 (STYLE "Yerleşim", `videos/sablon`) |
 | `sound` | `beds[]` (konuşmada kısılan ambiyans), `hits[]` (efektler), `music` (lisanslı parça) |
 | `sources[]` | her iddia: değer, url, erişim tarihi, `verified` / `simplified` / `disputed` |
 | `credits[]` | her model, ses, doku, yazı tipi, müzik ve kod: sahibi + lisansı |
@@ -286,8 +286,9 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   etiket, not, kavram ve sayaç kutuları ile sahnelerin önemli öğeleri (ör. şeridin canlı ucu `pen`; gizli ya da
   yarı saydam katmandakiler hariç) platform arayüzünün bindiği bir bölgeye girerse uyarı. Nokta öğeler değince, alan
   öğeleri %25'ten fazlası örtülünce sayılır; 2 sn'den yakın aralıklar birleşir. Bölgeler ve kaynakları kodda değil
-  `scripts/platforms.json`'da (şimdilik `reels`; Shorts ve TikTok aynı biçimde eklenir). Özet satırı resmî olmayan
-  değerleri "(resmî değil)" diye işaretler.
+  `scripts/platforms.json`'da: `reels` (organik; alt bant y 1600 altı) ve `reels-reklam` (Meta'nın %35'lik reklam
+  bandı, y 1248 altı); Shorts ve TikTok aynı biçimde eklenir. Özet satırı resmî olmayan değerleri "(resmî değil)" diye
+  işaretler. `styleExceptions`'ta `{ "rule": "platform:<ad>", "why": "…" }` o profilin uyarılarını "muaf" sayar.
 - **Görüntü sözle gelir** (render gerekmez; yalnız uyarı, `styleExceptions` ile muaf tutulabilir):
   - `grafik-tanitimi` (`src/spec/reveal.ts`): bir `trace` katmanı ilk göründüğü anın 1 sn öncesi ile 1,5 sn sonrası
     arasında ne bir cümleyle (`say`) ne de bütününü gösteren bir etiketle (`pointTo "<ad>.line"`) tanıtılmıyorsa.
