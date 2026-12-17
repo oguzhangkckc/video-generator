@@ -1,13 +1,21 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-17. Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
+Son güncelleme: 2026-12-17 (`feat/duzenli-uretim`: kanal kararları, Reels qa, otomatik kör izleme, EKG 3D planı).
+Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
 
+- **Açık dal `feat/duzenli-uretim` (2026-12-17, main `fc44009`'dan; push edildi, PR açılmadı, merge yok):**
+  - kanal kararları (aşağıda);
+  - qa `--platform reels`;
+  - kör izleme A otomatik modda Durak 2'den önce;
+  - EKG 3D planı `blender/ekg-3d/PLAN.md`.
+
+  Ayrıntı: aşağıda "Düzenli üretime geçiş".
 - `feat/kor-izleme` dalı yerelde ve origin'de silinmedi.
 
-- `feat/blender-pilot` dalı silinmedi. Worktree'si `../video-generator-gorsel`'de duruyor; EKG ve GPS'in 3D planı
-  orada yapılacak.
+- `feat/blender-pilot` dalı silinmedi. Worktree'si `../video-generator-gorsel`'de duruyor. EKG 3D planı onun yerine
+  ana klasörde yazıldı (`blender/ekg-3d/PLAN.md`); GPS'in planı bekliyor.
 - Daha önce birleşenler:
   - `feat/kanal-sesi` PR #11 (`ffd1225`): kanalın sesi repoda, okuma hızı ×1,08, ses tutarlılığı ölçümü, efektler
     MOSS-SoundEffect-v2.0'a geçti. Yerel dal silindi.
@@ -15,6 +23,18 @@ Son güncelleme: 2026-12-17. Blender + Remotion hibrit görsel hattı main'de: `
   - `feat/sistem-kurallari` PR #2 (`40fe4f8`).
   - `chore/nvmrc-ve-gitignore` PR #3 (`fab72e3`, `.nvmrc` + gitignore).
 - Yeni iş yeni branch'te.
+
+## Kanal kararları (video sahibi, 2026-12-17)
+
+- Kanal anonim.
+- İçerik: "nasıl çalışır" videoları.
+- İlk platform Instagram Reels. Aynı video sonra YouTube Shorts ve TikTok'a da gidebilir.
+  - qa'da `--platform reels` profili var (`scripts/platforms.json`). Shorts ve TikTok profilleri aynı dosyaya
+    eklenecek; kod değişmez.
+- Yayın en son evre. Şimdiki evre düzenli üretim, kör izleyiciyle eleştiri ve düzeltme.
+  - Otomatik modda kör izleme A koşusu Durak 2'den önce kendiliğinden çalışıyor; bulgular yalnız listeleniyor,
+    neyin düzeltileceğine video sahibi Durak 2'de karar veriyor. B ve B′ (`--yazisiz`) isteğe bağlı.
+  - `npm run yayin` hazır; yayınlama sırası gelmedi.
 
 ## Yapılanlar (commit sırasıyla)
 
@@ -139,6 +159,40 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
 
 ## Bekleyen kararlar (kullanıcıya sor)
 
+- **Düzenli üretime geçiş (2026-12-17, dal `feat/duzenli-uretim`).**
+  - **Reels güvenli alanı.**
+    - Instagram, organik Reels için resmî bir güvenli alan yayınlamıyor. Bölgeler yaygın kabul gören değerler
+      (`scripts/platforms.json`, kaynaklarıyla):
+      - üst başlık alanı y 0–269 (%14), alt hesap adı ve açıklama y 1248–1920 (%35): Meta'nın Reels reklam
+        rehberindeki oranlar;
+      - sağdaki düğme sütunu x 880–1080, y 970–1670: App Store ekran görüntülerinden ölçülmüş.
+    - `npm run qa -- <slug> --layout --platform reels` yalnız uyarı verir.
+    - temassiz-kart-3d'de 20 uyarı (video değişmedi):
+      - başlıklar 0,53–6,40 sn üst bantta (kutu y 140–335);
+      - altyazı 7,20–79,20 sn boyunca alt bantta (y 1442–1514);
+      - uzun altyazı satırları 8 aralıkta düğme sütununda (x 955'e kadar);
+      - `labels[20]` "KENDİ ALANINI DİNLİYOR" ve kavram kartı "YÜK MODÜLASYONU" üst bantta.
+    - **Şeridin sağ ucu:**
+      - Kalem hep x ≈ 778'de (kutusu en çok x 802), düğme sütununun 78 px solunda: sağ sütuna hiç girmiyor.
+      - Ama y 1090–1276 arasında gidip geliyor ve 103 örneğin 20'sinde alt banda giriyor (5 aralık; ör. 30,67–32,27
+        ve 69,07–77,07 sn).
+      - Panelin sağ ucu (x 880–1040) sütunun altında, ama orada yalnız kalemin sağındaki boş "gelecek" kısmı var.
+    - **Karar:** STYLE'daki başlık (y 140) ve altyazı (y ≈ 1442) yerleri Reels arayüzüyle çakışıyor. Değişsin mi?
+      Öneri: EKG 3D'den önce altyazı y ≈ 1000–1200'e, başlık y ≈ 280'e. Shorts ve TikTok profilleri aynı dosyaya
+      eklenecek.
+  - **Kör izleme otomatik modda.**
+    - Durak 2'den önce A koşusu çalışıyor (SKILL f/7). Bulgular kapı değil, düzeltme turu başlatmıyor.
+    - Durak 2'deki bölüm: b) aynen, hedef mesajla örtüşme (tam / eksik / yanlış), zaman damgalı karışıklık anları.
+      `npm run izle -- <slug> --ozet` basıyor.
+    - Hedef mesaj Durak 1 onayında run-log'a `note "hedef: …"` olarak yazılıyor.
+    - Koşu başına token ve API fiyatı run-log'un "Kör izleme" tablosunda.
+    - B (`--kosu b`) ve B′ (`--yazisiz`) isteğe bağlı.
+    - Henüz gerçek bir otomatik koşuda denenmedi.
+  - **EKG 3D planının kararları** (`blender/ekg-3d/PLAN.md`, "Kararlar"):
+    1. Reels düzeni (yukarıdaki);
+    2. gövde modeli: prosedürel manken gövdesi (öneri) ya da CC0 indirme (önce sorulur);
+    3. ağır çekim için "YAVAŞLATILDI" notu (yeni ekran yazısı).
+
 - **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 birleşti,
   `22ed514`).** Konuyu bilmeyen bir izleyici bitmiş
   videoyu izliyor ve sabit 7 soruyu (a–g) Türkçe cevaplıyor.
@@ -171,8 +225,9 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       (onay kaybolur, 85,00 TL döner) iptal gibi okunuyor. Görsel bulguların çoğu yalnız B'de.
     - Üç izlemenin ortak bulguları: grafik tanıtılmıyor, 40–44 sn durağan, etiket uçları kayıyor.
     - Klasör adı bir sonraki koşuda nötr yapılabilir (ör. `/tmp/izleme-<id>/`).
-  - **B′ yazısız koşu (2026-12-16): `out/temassiz-kart-3d/izleme-yazisiz.md`.** Tek seferlik teşhis; betik
-    `scripts/izle-yazisiz.mjs`, `npm run izle`'nin kipi değil.
+  - **B′ yazısız koşu (2026-12-16): `out/temassiz-kart-3d/izleme-yazisiz.md`.** İstek üzerine yapılan teşhis;
+    betik `scripts/izle-yazisiz.mjs`. 2026-12-17'den beri `npm run izle -- <slug> --yazisiz` ile de çalışıyor;
+    otomatik çalışmıyor.
     - Kareler Remotion'dan `qa.text: false` ile render edildi. Altyazı, başlık, notlar ve kavram kartı gizli;
       etiketler, kılavuzlar ve şerit kaldı. Blender'a dokunulmadı.
     - Körlük A ve B ile aynı. Sorular B'ninki; a–g'den sonra bir tur daha soruldu: plan plan ne gördüğü.
@@ -302,7 +357,9 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
          - Instagram'da ızgara kırpması en üste alınır.
          - Altyazı dosyası yalnız YouTube'a yüklenir.
        - Yayınlama kararı video sahibinde.
-    2. EKG ve GPS'in 3D'ye geçiş planı. Worktree `../video-generator-gorsel`'de (`feat/blender-pilot`) yapılacak.
+    2. EKG ve GPS'in 3D'ye geçiş planı. **EKG yazıldı (2026-12-17):** `blender/ekg-3d/PLAN.md`, dal
+       `feat/duzenli-uretim`. Render yok. Tur 1'den önce üç karar bekliyor (aşağıda "Düzenli üretime geçiş"). GPS
+       planı bekliyor.
   - Anlama testi (konuyu bilmeyen 2–3 kişi) hâlâ bekliyor; kayıt yeri aşağıda "Tur 10 insan testi". Test sonucu
     gelmeden yeni görsel değişiklik önerilmez.
   - **Düzeltildi (`e155674`):** main'de `npm run check` Blender klipleri olmadan duruyordu (`kanca.mp4` 404).
