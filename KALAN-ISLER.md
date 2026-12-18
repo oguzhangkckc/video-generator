@@ -1,7 +1,7 @@
 # Kalan işler
 
 Son güncelleme: 2026-12-18 (`docs/ekg-3d-kisa`: EKG 3D kısa planı iki eklemeyle seçildi, altyazı 56 px; sonra
-`feat/ekg-3d`: modelleme, sahne kurulumu, tur 0, tur 0b).
+`feat/ekg-3d`: modelleme, sahne kurulumu, tur 0, tur 0b, tur 1, tam render, tur 2 durağı).
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
@@ -12,31 +12,37 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     ≈ 69–78 sa idi.
   - Altyazı 56 px (STYLE, şablon). Taslak altyazı denetimi (`npm run text`) şablonun satırıyla ölçüyor; eski
     videolar kendi değerleriyle (temassiz-kart-3d 60 / 840) denetleniyor.
-- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18, origin'de, PR yok):** modelleme, sahne kurulumu, tur 0 ve
-  tur 0b bitti. **Tur 0b durağında, kullanıcının onayı bekleniyor.** Onay gelmeden tam render yok. Süreler
-  `out/ekg-3d/run-log.md`'de (≈ 3,0 sa / 24 sa).
+- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18, origin'de, PR yok):** modelleme, sahne kurulumu, tur 0, tur 0b,
+  tur 1 ve tam render bitti. **Tur 2 durağında, kullanıcının kararı bekleniyor.** Süreler `out/ekg-3d/run-log.md`'de
+  (≈ 6 sa / 24 sa).
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
-    - tur 0b: `out/ekg-3d/durak-0b-claude/` (`00-OKU-BENI.md`, kontak sayfaları, kapı/kasılma 4'er kare, kör izleme,
-      qa özeti).
-  - Animatik `out/ekg-3d.draft.mp4`.
+    - tur 0b: `out/ekg-3d/durak-0b-claude/`;
+    - tur 2: `out/ekg-3d/durak-2-claude/` (`00-OKU-BENI.md`, kontak sayfaları, açılış/kapı/kasılma şeritleri, kör
+      izleme tur 0b ile karşılaştırmalı, qa, süre).
+  - Tam video `out/ekg-3d.mp4` (masaüstünde `ekg-3d-tur2.mp4`), animatik `out/ekg-3d.draft.mp4`.
+  - Tur 1 (kararların hepsi uygulandı, commit `a7d2cc1`):
+    - açılışta tek kesit;
+    - şerit 37,86'ya kadar büyük, kalem sabit;
+    - kapıda düğüm %20, araya giren geniş kesit (`kesit` planı), "ODALAR ARASI KAPI";
+    - kasılma: tepeden ≈ %23 sıkışma + geri sekme, kırmızı jet, yakın kadraj;
+    - sayaç notları YAVAŞLATILDI / DURAKLATILDI (kit, isteğe bağlı `counter.notes`);
+    - pil 15 sn'de;
+    - kumlanma: dolgu ışığı gölgesiz, cam arka yüzü kapalı;
+    - hayalet kalp: blended cam;
+    - 5,37 monitör kadrajda.
+  - Tur 2:
+    - qa 0 hata, 15 uyarı.
+    - Kör izleyici kasılmayı yine görmedi.
+    - Yeni bulgular: kanca mankeninin burnu kulak gibi okunuyor; 38 sn'de şerit küçülmesi DURAKLATILDI ile aynı
+      anda; sayaç rakamları ile "0,1 sn" tutarsız görünüyor; YAVAŞLATILDI kaybolunca "artık yavaş değil mi?".
+    - Karar listesi `00-OKU-BENI.md` sonunda.
   - Tur 0 kararları uygulandı:
     - sayaç 675, çarpansız, durunca sönük + "II";
     - kapı planı kesitte, AV düğümüne yaklaşma (%32), 35,0'tan sonra akan kan parçacıkları;
     - 12 düzeltme.
-  - Tur 0b qa: 1 hata, 15 uyarı (tur 0: 12/15). Kalan hata: 5,37 sn "Bu çizgi ne anlatıyor?" sırasında monitör
-    kadrajda değil.
-  - Tur 1'e:
-    - cam göğüs kumlanması (kilit kareler tam kalitede, gerekirse denoiser);
-    - 59,7 sn hayalet çift kalp (final, tur 0'dan beri değişmedi);
-    - qa'nın kalan hatası.
-  - Kör izlemenin kalan bulguları, kullanıcı seçecek:
-    - açılırken dönen ön yarım "ikinci kalp" (24,3–25,3);
-    - şerit büyütmesinin 35,0'ta geri dönmesi;
-    - kapıda düğüm %32'de yön kayboluyor;
-    - kasılmadaki beyaz halkalar ve damlalar okunmuyor;
-    - "sağ üst köşe" sözü ile ekrandaki sol;
-    - 29–41 sn tempo.
+  - Tur 0b qa: 1 hata, 15 uyarı (tur 0: 12/15). Tur 0b'nin kararları tur 1'de uygulandı; "sağ üst köşe" / ekranın
+    solu bilerek kabul edildi.
   - Kod değişiklikleri:
     - `sameWord` artık p→b, ç→c, t→d, k→ğ/g yumuşamasını tanıyor;
     - `npm run izle -- <slug> --draft` animatiği izletiyor;
@@ -45,6 +51,8 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     - sayaçta `pause`;
     - başlıkta `shade` (koyu bant);
     - footage katmanında öğe adına göre `say` (`sayAliases` de bunu okuyor).
+  - Tur 1'de eklenen (isteğe bağlı): sayaçta `notes` (`start` {text, sec}, `pause`), sayının altında not plakasıyla;
+    `pausedAmount` ve `counterNote` `src/kit/overlays/counter-note.ts`'te (testli).
 - **`feat/duzenli-uretim` PR #15 birleşti (`20e2d6a`, merge commit; 2026-12-17, main `fc44009`'dan):**
   - kanal kararları (aşağıda);
   - Reels düzeni (STYLE "Yerleşim", şablon) ve qa `--platform reels` / `reels-reklam`, `platform:<id>` muafiyeti;
