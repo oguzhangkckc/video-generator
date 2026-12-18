@@ -57,6 +57,8 @@ export const counterSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       label: z.string(),
       unit: z.string(),
       curve: z.string(),
+      /** Top of the counter, right-aligned. 150 sits in Reels' top band (STYLE "Reels arayüzü"). */
+      top: z.number().min(0).default(150),
       fadeIn: k.range,
       dim: z.object({ range: k.range, amount: z.number().min(0).max(1) }).strict().optional(),
       /** The curve's units per real second; when it runs slower or faster the counter says so ("×100 YAVAŞ"). */

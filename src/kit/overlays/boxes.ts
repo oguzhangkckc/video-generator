@@ -67,7 +67,7 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
       const text = counterText(c, value, t, s.lang);
       const speed = speedLabel(c, s.curves[c.curve], t, s.lang);
       const w = Math.max(width(c.label, MONO, 24, 500, "0.22em"), width(text, MONO, 76, 700), speed ? width(speed, MONO, 42, 700) * 1.18 : 0);
-      add("counter", "counter", text, WIDTH - rightInset - w, 150, w, 24 * LINE + 76 * 1.05 + (speed ? 42 * 1.1 : 0));
+      add("counter", "counter", text, WIDTH - rightInset - w, c.top, w, 24 * LINE + 76 * 1.05 + (speed ? 42 * 1.1 : 0));
     }
   }
   if (s.countdown) {

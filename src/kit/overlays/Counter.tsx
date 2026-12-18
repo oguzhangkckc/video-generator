@@ -63,7 +63,7 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
   }
 
   return (
-    <div style={{ position: "absolute", top: 150, right: rightInset, textAlign: "right", opacity }}>
+    <div style={{ position: "absolute", top: counter.top, right: rightInset, textAlign: "right", opacity }}>
       <div
         style={{
           fontFamily: MONO,

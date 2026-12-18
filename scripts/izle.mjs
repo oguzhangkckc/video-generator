@@ -1,4 +1,5 @@
-// Blind watch, from out/<slug>.mp4 alone (out/<slug>.draft.mp4 while the voice is the placeholder):
+// Blind watch, from out/<slug>.mp4 alone (out/<slug>.draft.mp4 while the voice is the placeholder, or with --draft for
+// an animatic; every form below takes it):
 //   npm run izle -- <slug>          → out/kor-izleme/<id>/: contact sheets (3 frames/s, time-stamped), Whisper's transcript
 //   npm run izle -- <slug> --izlet [--kosu a,b] [--model opus] [--yeniden]
 //                                   → run A (sheets + transcript) and B (sheets alone), each a headless claude session in
@@ -50,9 +51,11 @@ const { positional, flags } = parseArgs(process.argv.slice(2), {
   kosu: "string",
   model: "string",
   yeniden: "boolean",
+  draft: "boolean",
 });
 const slug = requireSlug(positional[0]);
-const video = renderFile(slug, { draft: isPlaceholderVoice(loadTiming(slug)) });
+// --draft: an animatic (npm run render -- <slug> --draft) is watched before the full render, with the real voice too.
+const video = renderFile(slug, { draft: Boolean(flags.draft) || isPlaceholderVoice(loadTiming(slug)) });
 if (!existsSync(video)) {
   console.error(`${rel(video)} yok: önce npm run render -- ${slug}`);
   process.exit(1);

@@ -1,5 +1,5 @@
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { FPS } from "./format";
+import { FPS } from "./format.ts";
 
 export const sec = (s: number) => Math.round(s * FPS);
 

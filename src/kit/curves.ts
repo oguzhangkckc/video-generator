@@ -1,5 +1,5 @@
 import type { Spec } from "../spec/schema";
-import { EASING, ramp } from "./time";
+import { EASING, ramp } from "./time.ts";
 
 export type Curve = Spec["curves"][string];
 export type CurveFn = (t: number) => number;

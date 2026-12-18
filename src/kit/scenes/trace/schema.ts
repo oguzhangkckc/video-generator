@@ -59,6 +59,16 @@ export const traceSchema = <T extends z.ZodType, R extends z.ZodType, N extends 
       /** Curve name: where the pen is, in waveform x units. */
       clock: z.string(),
       waveform: waveformSchema(k),
+      /** Clock value where the line begins: before it the paper is empty, as on a strip that has just started writing. */
+      start: k.num.optional(),
+      /**
+       * A square pulse at clock `at`, as an ECG machine writes before the record (1 mV, 200 ms on standard paper): the
+       * size the rest of the line is read against. It does not beep and does not change the strip's scale.
+       */
+      calibration: z
+        .object({ at: k.num, mv: z.number().default(1), width: z.number().positive().default(200) })
+        .strict()
+        .optional(),
       /** Defaults: ECG paper at 16 px/mm (25 mm/s → 0.4 px/ms, 10 mm/mV → 160 px/mV, 1 mm squares). */
       grid: z
         .object({

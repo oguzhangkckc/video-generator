@@ -156,6 +156,9 @@ test("a label must show what the voice-over says around it", async () => {
   assert.equal(sameWord("sağın", "sağ"), true);
   assert.equal(sameWord("karıncıklar", "odalar"), false);
   assert.equal(sameWord("sa", "sağ"), false);
+  assert.equal(sameWord("kalp", "kalbin"), true);
+  assert.equal(sameWord("renk", "rengi"), true);
+  assert.equal(sameWord("kalp", "kalın"), false);
   const phrases = [
     { text: "Kalbinin kendi saati var:", start: 10, end: 11.2 },
     { text: "sağ üst köşede bir hücre kümesi.", start: 11.4, end: 13 },

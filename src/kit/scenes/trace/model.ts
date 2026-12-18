@@ -29,13 +29,14 @@ const CAP = 0.75;
 export const samples = (wave: Waveform, from: number, to: number, step: number) => {
   const xs: number[] = [];
   for (let x = from; x < to; x += step) xs.push(x);
+  const corner = (x: number) => {
+    if (x - EDGE > from && x - EDGE < to) xs.push(x - EDGE);
+    if (x > from && x < to) xs.push(x);
+  };
   for (let k = Math.floor(from / wave.period); k <= Math.floor(to / wave.period); k++) {
-    for (const c of wave.corners) {
-      const x = k * wave.period + c;
-      if (x - EDGE > from && x - EDGE < to) xs.push(x - EDGE);
-      if (x > from && x < to) xs.push(x);
-    }
+    for (const c of wave.corners) corner(k * wave.period + c);
   }
+  wave.marks.forEach(corner);
   xs.push(to);
   return xs.sort((a, b) => a - b);
 };
@@ -46,7 +47,7 @@ const waveExtremes = (wave: Waveform) => {
   const hit = extremesOf.get(wave);
   if (hit) return hit;
   const xs = samples(wave, 0, wave.period, wave.period / 600);
-  const vs = xs.map(wave.value);
+  const vs = xs.map(wave.periodic);
   const swing = Math.max(...vs.map(Math.abs));
   const out = xs.flatMap((x, i) => {
     const [a, v, b] = [vs[i - 1] ?? vs[i], vs[i], vs[i + 1] ?? vs[i]];
@@ -70,7 +71,7 @@ export const stripScale = (layer: TraceLayer, wave: Waveform) => {
   if (!layer.panel) return layer.grid.pxPerY;
   const hit = scaleOf.get(layer);
   if (hit !== undefined) return hit;
-  const vs = samples(wave, 0, wave.period, wave.period / 600).map(wave.value);
+  const vs = samples(wave, 0, wave.period, wave.period / 600).map(wave.periodic);
   const [max, min] = [Math.max(...vs), Math.min(...vs)];
   const room = labelRoom(LABEL_SIZE * LIT * CAP);
   const top = layer.panel.top + STRIP_PAD + (layer.parts.some((p) => p.label && p.marker === "leader") ? room.above : 0);
@@ -103,10 +104,13 @@ export const traceState = (layer: TraceLayer, wave: Waveform, clock: CurveFn, t:
   const left = Math.max(view.fx - reach, pen[0] - HISTORY_PX);
   const xAt = (x: number) => pen[0] - (now - x) * pxPerX;
   const yAt = (v: number) => pen[1] - v * pxPerY;
-  const xFrom = now - (pen[0] - left) / pxPerX;
+  /** Where the paper (its grid) starts on the left; the line starts there too, or at `start` if that is later. */
+  const paperFrom = now - (pen[0] - left) / pxPerX;
+  const xFrom = Math.max(paperFrom, layer.start ?? -Infinity);
   const step = Math.min(2, 1.2 / view.zoom) / pxPerX;
   /** The line between two signal positions, in world px. */
-  const points = (from: number, to: number): Vec[] => samples(wave, from, to, step).map((x) => [xAt(x), yAt(wave.value(x))]);
+  const points = (from: number, to: number): Vec[] =>
+    to > from ? samples(wave, from, to, step).map((x) => [xAt(x), yAt(wave.value(x))]) : [];
 
   const parts = layer.parts.flatMap((part) => {
     const periods = part.once
@@ -116,7 +120,7 @@ export const traceState = (layer: TraceLayer, wave: Waveform, clock: CurveFn, t:
       const from = k * (part.once ? 0 : wave.period) + part.range[0];
       const to = k * (part.once ? 0 : wave.period) + part.range[1];
       const drawnTo = Math.min(to, now);
-      if (drawnTo <= from || to < xFrom) return [];
+      if (drawnTo <= Math.max(from, xFrom)) return [];
       const glow = Math.max(0, ...part.lit.map(([a, b]) => envelope(t, [a, a + 0.2], [Math.max(a + 0.2, b - 0.2), b])));
       return [{ part, from: Math.max(from, xFrom), to, drawnTo, glow, alpha: ramp(drawnTo - from, [0, (to - from) * 0.15]) }];
     });
@@ -133,7 +137,7 @@ export const traceState = (layer: TraceLayer, wave: Waveform, clock: CurveFn, t:
       }),
   );
   const lowest = Math.min(0, ...tips.map((p) => p.v));
-  return { pen, view, anchor, toScreen, now, xAt, yAt, xFrom, points, parts, penScreen, reach, left, pxPerY, peaks, lowest, strip: Boolean(layer.panel), say: layer.say };
+  return { pen, view, anchor, toScreen, now, xAt, yAt, xFrom, paperFrom, points, parts, penScreen, reach, left, pxPerY, peaks, lowest, strip: Boolean(layer.panel), say: layer.say };
 };
 export type TraceState = ReturnType<typeof traceState>;
 

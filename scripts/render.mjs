@@ -24,6 +24,10 @@ for (const layer of loadSpec(slug).spec.layers.filter((l) => l.type === "footage
     console.error(`${slug}: public/${layer.src} holds only the key frames of a fix round — render the whole shot first (npm run blender -- <slug> <shot>)`);
     process.exit(1);
   }
+  if (!draft && existsSync(path.join(ROOT, "public", layer.src.replace(/\.mp4$/, ".preview.json")))) {
+    console.error(`${slug}: public/${layer.src} is a preview (half size, an animatic) — render the shot in full first, or render an animatic with --draft`);
+    process.exit(1);
+  }
 }
 mkdirSync(outDir(slug), { recursive: true });
 const raw = path.join(outDir(slug), "render-raw.mkv");
