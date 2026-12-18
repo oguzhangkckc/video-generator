@@ -1,7 +1,7 @@
 # Kalan işler
 
 Son güncelleme: 2026-12-18 (`docs/ekg-3d-kisa`: EKG 3D kısa planı iki eklemeyle seçildi, altyazı 56 px; sonra
-`feat/ekg-3d`: modelleme, sahne kurulumu, tur 0).
+`feat/ekg-3d`: modelleme, sahne kurulumu, tur 0, tur 0b).
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
@@ -12,19 +12,39 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     ≈ 69–78 sa idi.
   - Altyazı 56 px (STYLE, şablon). Taslak altyazı denetimi (`npm run text`) şablonun satırıyla ölçüyor; eski
     videolar kendi değerleriyle (temassiz-kart-3d 60 / 840) denetleniyor.
-- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18), commit yok:** modelleme, sahne kurulumu, tur 0 bitti; **durak
-  (c)'de, kullanıcının onayı bekleniyor.** Onay gelmeden tam render yok. Süreler `out/ekg-3d/run-log.md`'de (≈ 1,6 sa).
-  - Animatik `out/ekg-3d.draft.mp4` (9 plan `--preview`); kör izleme A `out/ekg-3d/izleme.md`; sayacın iki yeri ve
-    nesne önizlemeleri `out/ekg-3d/tur0/`.
-  - Bekleyen kararlar:
-    - sayacın yeri, 290 ya da 675 (`node blender/ekg-3d/spec3d.mjs --counter-top N`);
-    - 3. kurulumun kamerası oyuğun içinde değil, kesit yüzünün 1 cm önünde ve 35 mm. İçeriden çekilen kareler düz
-      parıltı olarak kalıyordu. Kullanıcı onaylamadı.
-  - Tur 1'e: qa'nın 12 hatası (`out/ekg-3d/qa.json`) ve kör izlemenin karışıklık anları.
+- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18, origin'de, PR yok):** modelleme, sahne kurulumu, tur 0 ve
+  tur 0b bitti. **Tur 0b durağında, kullanıcının onayı bekleniyor.** Onay gelmeden tam render yok. Süreler
+  `out/ekg-3d/run-log.md`'de (≈ 3,0 sa / 24 sa).
+  - Durak klasörleri:
+    - tur 0: `out/ekg-3d/durak-c-claude/`;
+    - tur 0b: `out/ekg-3d/durak-0b-claude/` (`00-OKU-BENI.md`, kontak sayfaları, kapı/kasılma 4'er kare, kör izleme,
+      qa özeti).
+  - Animatik `out/ekg-3d.draft.mp4`.
+  - Tur 0 kararları uygulandı:
+    - sayaç 675, çarpansız, durunca sönük + "II";
+    - kapı planı kesitte, AV düğümüne yaklaşma (%32), 35,0'tan sonra akan kan parçacıkları;
+    - 12 düzeltme.
+  - Tur 0b qa: 1 hata, 15 uyarı (tur 0: 12/15). Kalan hata: 5,37 sn "Bu çizgi ne anlatıyor?" sırasında monitör
+    kadrajda değil.
+  - Tur 1'e:
+    - cam göğüs kumlanması (kilit kareler tam kalitede, gerekirse denoiser);
+    - 59,7 sn hayalet çift kalp (final, tur 0'dan beri değişmedi);
+    - qa'nın kalan hatası.
+  - Kör izlemenin kalan bulguları, kullanıcı seçecek:
+    - açılırken dönen ön yarım "ikinci kalp" (24,3–25,3);
+    - şerit büyütmesinin 35,0'ta geri dönmesi;
+    - kapıda düğüm %32'de yön kayboluyor;
+    - kasılmadaki beyaz halkalar ve damlalar okunmuyor;
+    - "sağ üst köşe" sözü ile ekrandaki sol;
+    - 29–41 sn tempo.
   - Kod değişiklikleri:
     - `sameWord` artık p→b, ç→c, t→d, k→ğ/g yumuşamasını tanıyor;
     - `npm run izle -- <slug> --draft` animatiği izletiyor;
     - `--keys --preview` artık doğru kodluyor.
+  - Tur 0b'de eklenenler (hepsi isteğe bağlı, varsayılanı eski davranış):
+    - sayaçta `pause`;
+    - başlıkta `shade` (koyu bant);
+    - footage katmanında öğe adına göre `say` (`sayAliases` de bunu okuyor).
 - **`feat/duzenli-uretim` PR #15 birleşti (`20e2d6a`, merge commit; 2026-12-17, main `fc44009`'dan):**
   - kanal kararları (aşağıda);
   - Reels düzeni (STYLE "Yerleşim", şablon) ve qa `--platform reels` / `reels-reklam`, `platform:<id>` muafiyeti;

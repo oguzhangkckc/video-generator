@@ -38,6 +38,16 @@ export const counterText = (counter: CounterSpec, value: CurveFn, t: number, loc
   return `${text} ${unit}`;
 };
 
+/** 0 running … 1 stood still for the last PAUSE_FADE s (counter.pause). */
+const PAUSE_FADE = 0.2;
+export const pausedAmount = (value: CurveFn, t: number) => {
+  const still = (x: number) => Math.abs(value(x + 1 / 60) - value(x - 1 / 60)) < 1e-3;
+  const steps = 6;
+  let n = 0;
+  for (let i = 0; i < steps; i++) if (still(t - (i * PAUSE_FADE) / steps)) n++;
+  return n / steps;
+};
+
 export const counterOpacity = (counter: CounterSpec, t: number, conceptAt?: number) => {
   const end = Math.min(conceptAt ?? Infinity, counter.until ?? Infinity);
   const hidden = Number.isFinite(end) ? ramp(t, [end - 0.3, end]) : 0;
@@ -52,6 +62,7 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
   const opacity = counterOpacity(counter, t, conceptAt);
   if (opacity <= 0) return null;
   const speed = speedLabel(counter, curve, t, locale);
+  const paused = counter.pause ? pausedAmount(value, t) : 0;
   let pop = 0;
   if (speed) {
     for (let dt = 1 / 30; dt <= HIGHLIGHT; dt += 1 / 30) {
@@ -76,8 +87,16 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
       >
         {counter.label}
       </div>
-      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 76, lineHeight: 1.05, color: COLOR.you, textShadow: TEXT_SHADOW }}>
-        {counterText(counter, value, t, locale)}
+      <div style={{ position: "relative", fontFamily: MONO, fontWeight: 700, fontSize: 76, lineHeight: 1.05, color: COLOR.you, textShadow: TEXT_SHADOW }}>
+        <span style={{ opacity: 1 - 0.55 * paused }}>{counterText(counter, value, t, locale)}</span>
+        {paused > 0 ? (
+          // Drawn, not a glyph: the mono font has no pause sign and an emoji would not match the counter.
+          <span style={{ position: "absolute", right: "100%", top: "50%", transform: "translate(-22px, -50%)", display: "flex", gap: 9, opacity: paused }}>
+            {[0, 1].map((i) => (
+              <span key={i} style={{ width: 11, height: 46, borderRadius: 2, background: COLOR.you, boxShadow: TEXT_SHADOW }} />
+            ))}
+          </span>
+        ) : null}
       </div>
       {speed ? (
         <div

@@ -296,7 +296,12 @@
         "torso",
         "electrode",
         "cable"
-      ]
+      ],
+      "say": {
+        "screen": [
+          "çizgi"
+        ]
+      }
     },
     {
       "type": "footage",
@@ -477,7 +482,13 @@
         "monitor",
         "screen",
         "torso"
-      ]
+      ],
+      "say": {
+        "screen": [
+          "çizgi",
+          "yazı"
+        ]
+      }
     },
     {
       "type": "trace",
@@ -549,6 +560,28 @@
           "at": 0,
           "focus": "frame",
           "zoom": 1
+        },
+        {
+          "at": 26.6,
+          "focus": "frame",
+          "zoom": 1
+        },
+        {
+          "at": 27.4,
+          "focus": "pen",
+          "zoom": 2.2,
+          "easing": "inOutCubic"
+        },
+        {
+          "at": 35,
+          "focus": "pen",
+          "zoom": 2.2
+        },
+        {
+          "at": 35.8,
+          "focus": "frame",
+          "zoom": 1,
+          "easing": "inOutCubic"
         }
       ],
       "drift": {
@@ -704,7 +737,8 @@
       "to": {
         "cue": "Bu çizgi ne anlatıyor"
       },
-      "y": 280
+      "y": 280,
+      "shade": 0.85
     },
     {
       "top": "BU ÇİZGİ",
@@ -713,7 +747,8 @@
         "cue": "Bu çizgi ne anlatıyor"
       },
       "to": "@toBody.start",
-      "y": 280
+      "y": 280,
+      "shade": 0.85
     }
   ],
   "labels": [
@@ -784,22 +819,6 @@
       "letterSpacing": "0.01em",
       "sound": "tick",
       "pointTo": "saat3d.sa"
-    },
-    {
-      "text": "◀ SENİN SAĞIN",
-      "at": {
-        "cue": "sağ üst köşede",
-        "offset": 0.73
-      },
-      "until": {
-        "cue": "sağ üst köşede",
-        "offset": 2.23
-      },
-      "top": 330,
-      "font": "sans",
-      "size": 56,
-      "letterSpacing": "0.01em",
-      "sound": "tick"
     },
     {
       "text": "ÜST",
@@ -913,7 +932,7 @@
         "cue": "önce emir",
         "offset": 1.6
       },
-      "top": 740,
+      "top": 330,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
@@ -1086,14 +1105,12 @@
       23.53
     ],
     "until": "@summary",
-    "timeScale": {
-      "unitPerSec": 1000
-    },
     "format": {
       "zeroBelow": 0.5,
       "oneDecimalBelow": 0
     },
-    "top": 290
+    "top": 675,
+    "pause": true
   },
   "sound": {
     "music": {

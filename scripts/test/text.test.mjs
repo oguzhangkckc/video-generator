@@ -203,8 +203,9 @@ test("a visual noun is bound when the phrase says an element's say alias that co
     { type: "trace", say: ["çizgi", "yazı"], parts: [{ say: ["tepe"] }] },
     { type: "cityMap", say: ["harita"] },
     { type: "globe", location: { say: [] }, hero: { say: ["uydu"] } },
+    { type: "footage", say: { screen: ["ekran", "monitör"], torso: ["göğüs"] } },
   ];
-  assert.deepEqual(sayAliases(layers), ["kalp", "düğme", "çizgi", "yazı", "tepe", "harita", "uydu"]);
+  assert.deepEqual(sayAliases(layers), ["kalp", "düğme", "çizgi", "yazı", "tepe", "harita", "uydu", "ekran", "monitör", "göğüs"]);
 });
 
 test("a spec's unbound visual nouns are warnings, and a spec can waive them", () => {

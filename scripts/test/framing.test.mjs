@@ -349,6 +349,14 @@ test("footage elements: a line-like object keeps its lines, so a leader ends on 
   assert.ok([100, 300].includes(leader.to[0]), `ends on a line: ${leader.to}`);
 });
 
+test("footage elements: the layer's say words go to the object they name, none to the rest", () => {
+  const frame = { frame: 6, shot: "medium", subject: [], boxes: { screen: box(540, 700), torso: box(540, 1200) } };
+  const [screen, torso] = footageElements(frame, ["screen", "torso"], { screen: ["çizgi", "yazı"] });
+  assert.deepEqual(screen.say, ["çizgi", "yazı"]);
+  assert.deepEqual(torso.say, []);
+  assert.deepEqual(footageElements(frame, ["screen"])[0].say, []);
+});
+
 test("film text: over footage one text at a time, labels at least 1.5 s, a note right after a label", () => {
   const spec = (labels, notes, layers = [{ type: "footage", visible: [{}] }]) => ({ durationSec: 30, layers, labels, notes });
   const label = (text, at, until) => ({ text, at, until });

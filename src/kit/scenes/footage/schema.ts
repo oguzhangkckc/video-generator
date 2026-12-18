@@ -20,5 +20,7 @@ export const footageSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       visible: z.array(windowSchema(k)).min(1),
       /** Named objects of the shot (blender boxes.json): the only ids a transition's `via` or a label's `pointTo` may name. */
       elements: z.array(z.string()).default([]),
+      /** Words the narration uses for an element (as a 2D element's `say`), so qa checks it is on screen when said. */
+      say: z.record(z.string(), z.array(z.string()).min(1)).default({}),
     })
     .strict();

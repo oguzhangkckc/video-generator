@@ -6,7 +6,17 @@ import { ColorToken, SfxId, type Kit } from "../../spec/primitives.ts";
  * subject needs the room below it (a data line between the title and the captions).
  */
 export const titleSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R>) =>
-  z.object({ top: z.string(), bottom: z.string(), from: k.time, to: k.time, y: z.number().default(560) }).strict();
+  z
+    .object({
+      top: z.string(),
+      bottom: z.string(),
+      from: k.time,
+      to: k.time,
+      y: z.number().default(560),
+      /** Opacity of a soft dark band behind the title, for a bright 3D picture there (it is ground: qa measures over it). */
+      shade: z.number().min(0).max(1).optional(),
+    })
+    .strict();
 
 /** Monospace data line, optionally typed out, with an accent bar or a check mark. */
 export const labelSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R>) =>
@@ -65,6 +75,8 @@ export const counterSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       timeScale: z.object({ unitPerSec: z.number().positive() }).strict().optional(),
       /** Where the shown value may stand still for more than 3 s; anywhere else `npm run check` fails. */
       holds: z.array(k.range).default([]),
+      /** While the value stands still the counter dims and shows a pause mark, so it does not read as frozen. */
+      pause: z.boolean().default(false),
       /** Fades the counter out here (it also hides itself for the concept card). */
       until: k.time.optional(),
       format: z

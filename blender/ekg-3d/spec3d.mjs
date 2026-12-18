@@ -93,6 +93,8 @@ const beepsIn = (a, b) => {
 };
 const monitorBeeps = [...beepsIn(0, 6.6), ...beepsIn(58.6, END)].map((at) => ({ id: "monitor-beep", at, gain: 0.8 }));
 
+// The monitor's trace is the line the hook and the ending name, while the strip is not on screen.
+const SAY = { oda: { screen: ["çizgi"] }, final: { screen: ["çizgi", "yazı"] } };
 const footage = SHOTS.map(([shot, a, b, elements], i) => ({
   type: "footage",
   id: `${shot}3d`,
@@ -100,8 +102,11 @@ const footage = SHOTS.map(([shot, a, b, elements], i) => ({
   start: a,
   visible: [{ ...(i > 0 ? { in: [a, a] } : {}), ...(i < SHOTS.length - 1 ? { out: [b, b] } : {}) }],
   elements,
+  ...(SAY[shot] ? { say: SAY[shot] } : {}),
 }));
 
+const { timeScale: _speed, ...counterBase } = src.counter;
+const STRIP_ZOOM = 2.2;
 const strip2d = src.layers.find((l) => l.id === "strip");
 const PART_COLOR = { ÜST: "secondary", BEKLEME: "text", ALT: "you", HAZIRLIK: "you" };
 const strip = {
@@ -120,7 +125,14 @@ const strip = {
   penX: 0.7,
   baselineY: 1030,
   anchorY: 985,
-  camera: [{ at: 0, focus: "frame", zoom: 1 }],
+  // Close on the pen while the small P and the flat wait are named: at zoom 1 a blind viewer saw neither.
+  camera: [
+    { at: 0, focus: "frame", zoom: 1 },
+    { at: 26.6, focus: "frame", zoom: 1 },
+    { at: 27.4, focus: "pen", zoom: STRIP_ZOOM, easing: "inOutCubic" },
+    { at: 35.0, focus: "pen", zoom: STRIP_ZOOM },
+    { at: 35.8, focus: "frame", zoom: 1, easing: "inOutCubic" },
+  ],
   drift: { degPerSec: 0, px: 0 },
   color: "muted",
   parts: strip2d.parts.map((p) => ({ ...p, color: PART_COLOR[p.text], label: false })),
@@ -133,7 +145,7 @@ if (mod(STRIP_CLOCK) < keys.tEnd || mod(STRIP_CLOCK + 10 + 200) > PERIOD) throw 
 // label it qualifies. Times follow PLAN.md "Etiketler ve notlar", moved where that rule needs it.
 const FILM = { font: "sans", size: 56, letterSpacing: "0.01em", sound: "tick" };
 const ABOVE_STRIP = 740;
-const COUNTER_TOP = flags["counter-top"] ?? 290;
+const COUNTER_TOP = flags["counter-top"] ?? 675;
 // The one label wide enough to reach the counter's column takes the slot the counter leaves free.
 const WIDE_TOP = COUNTER_TOP < ABOVE_STRIP - 200 ? ABOVE_STRIP : 330;
 const label = (text, cue, at, until, top, extra = {}) => ({ text, at: near(cue, at), until: near(cue, until), top, ...FILM, ...extra });
@@ -142,7 +154,6 @@ const labels = [
   label("GERİLİM ≈ 1 mV", "gerilimi, kalem", 14.9, 16.4, ABOVE_STRIP, { pointTo: "sinyal.line" }),
   label("KALEM PİL: 1,5 V", "gerilimi, kalem", 16.6, 18.1, 330, { pointTo: "gogus3d.battery" }),
   label("KALBİN SAATİ", "Kalbinin kendi", 18.85, 20.35, 330, { pointTo: "saat3d.sa" }),
-  label("◀ SENİN SAĞIN", "sağ üst köşede", 20.55, 22.05, 330),
   label("ÜST", "çizgide ilk", 27.1, 28.6, ABOVE_STRIP, { pointTo: "sinyal.part:ÜST" }),
   label("KAPI", "Emir alt odaların", 31.48, 32.98, 330, { pointTo: "kapi3d.av", sound: "lock" }),
   label("≈ 0,1 SN BEKLEME", "saniyenin onda", 33.44, 34.94, ABOVE_STRIP, { pointTo: "sinyal.part:BEKLEME" }),
@@ -175,11 +186,13 @@ const spec = {
   layout: { noteBackdrop: true },
   captions: { y: 0.6224, size: 56, maxWidth: 680 },
   layers: [...footage, strip],
-  titles: src.titles.map((t) => ({ ...t, y: 280 })),
+  // The hook's last two titles stand over the cables and the cream chest (qa "yazı zemini" 2.3 and 1.0 without it).
+  titles: src.titles.map((t, i) => ({ ...t, y: 280, ...(i > 0 ? { shade: 0.85 } : {}) })),
   labels,
   notes,
   concept: { ...src.concept, top: 300 },
-  counter: { ...src.counter, fadeIn: [FIRE, round(FIRE + 0.4)], top: COUNTER_TOP },
+  // No speed factor: the note "YAVAŞLATILDI" says the beat is slowed; a held beat shows as paused, not frozen.
+  counter: { ...counterBase, fadeIn: [FIRE, round(FIRE + 0.4)], top: COUNTER_TOP, pause: true },
   sound: {
     ...src.sound,
     hits: [
