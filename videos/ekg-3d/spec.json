@@ -386,6 +386,16 @@
             28.6
           ],
           "out": [
+            33.24,
+            33.24
+          ]
+        },
+        {
+          "in": [
+            34.74,
+            34.74
+          ],
+          "out": [
             37.86,
             37.86
           ]
@@ -394,6 +404,28 @@
       "elements": [
         "av",
         "valve"
+      ]
+    },
+    {
+      "type": "footage",
+      "id": "kesit3d",
+      "src": "videos/ekg-3d/blender/kesit.mp4",
+      "start": 33.24,
+      "visible": [
+        {
+          "in": [
+            33.24,
+            33.24
+          ],
+          "out": [
+            34.74,
+            34.74
+          ]
+        }
+      ],
+      "elements": [
+        "section",
+        "av"
       ]
     },
     {
@@ -438,7 +470,8 @@
       ],
       "elements": [
         "heart",
-        "ventricles"
+        "ventricles",
+        "outflow"
       ]
     },
     {
@@ -548,7 +581,7 @@
       },
       "grid": {
         "pxPerX": 0.275,
-        "pxPerY": 90,
+        "pxPerY": 50.4,
         "minorX": 40,
         "minorY": 0.1
       },
@@ -567,21 +600,225 @@
           "zoom": 1
         },
         {
-          "at": 27.4,
-          "focus": "pen",
-          "zoom": 2.2,
-          "easing": "inOutCubic"
+          "at": 26.667,
+          "focus": [
+            540.39,
+            985.08
+          ],
+          "zoom": 1.0018,
+          "easing": "linear"
         },
         {
-          "at": 35,
-          "focus": "pen",
+          "at": 26.733,
+          "focus": [
+            543.13,
+            985.65
+          ],
+          "zoom": 1.0147,
+          "easing": "linear"
+        },
+        {
+          "at": 26.8,
+          "focus": [
+            550.39,
+            987.16
+          ],
+          "zoom": 1.0505,
+          "easing": "linear"
+        },
+        {
+          "at": 26.867,
+          "focus": [
+            563.81,
+            989.96
+          ],
+          "zoom": 1.1239,
+          "easing": "linear"
+        },
+        {
+          "at": 26.933,
+          "focus": [
+            584.06,
+            994.18
+          ],
+          "zoom": 1.2563,
+          "easing": "linear"
+        },
+        {
+          "at": 27,
+          "focus": [
+            610.37,
+            999.66
+          ],
+          "zoom": 1.4832,
+          "easing": "linear"
+        },
+        {
+          "at": 27.067,
+          "focus": [
+            632.66,
+            1004.3
+          ],
+          "zoom": 1.7512,
+          "easing": "linear"
+        },
+        {
+          "at": 27.133,
+          "focus": [
+            645.65,
+            1007.01
+          ],
+          "zoom": 1.9575,
+          "easing": "linear"
+        },
+        {
+          "at": 27.2,
+          "focus": [
+            652.86,
+            1008.51
+          ],
+          "zoom": 2.0942,
+          "easing": "linear"
+        },
+        {
+          "at": 27.267,
+          "focus": [
+            656.37,
+            1009.24
+          ],
+          "zoom": 2.1681,
+          "easing": "linear"
+        },
+        {
+          "at": 27.333,
+          "focus": [
+            657.64,
+            1009.51
+          ],
+          "zoom": 2.196,
+          "easing": "linear"
+        },
+        {
+          "at": 27.4,
+          "focus": [
+            657.82,
+            1009.55
+          ],
+          "zoom": 2.2,
+          "easing": "linear"
+        },
+        {
+          "at": 37.86,
+          "focus": [
+            657.82,
+            1009.55
+          ],
           "zoom": 2.2
         },
         {
-          "at": 35.8,
+          "at": 37.927,
+          "focus": [
+            657.64,
+            1009.51
+          ],
+          "zoom": 2.196,
+          "easing": "linear"
+        },
+        {
+          "at": 37.993,
+          "focus": [
+            656.37,
+            1009.24
+          ],
+          "zoom": 2.1681,
+          "easing": "linear"
+        },
+        {
+          "at": 38.06,
+          "focus": [
+            652.86,
+            1008.51
+          ],
+          "zoom": 2.0942,
+          "easing": "linear"
+        },
+        {
+          "at": 38.127,
+          "focus": [
+            645.65,
+            1007.01
+          ],
+          "zoom": 1.9575,
+          "easing": "linear"
+        },
+        {
+          "at": 38.193,
+          "focus": [
+            632.66,
+            1004.3
+          ],
+          "zoom": 1.7512,
+          "easing": "linear"
+        },
+        {
+          "at": 38.26,
+          "focus": [
+            610.37,
+            999.66
+          ],
+          "zoom": 1.4832,
+          "easing": "linear"
+        },
+        {
+          "at": 38.327,
+          "focus": [
+            584.06,
+            994.18
+          ],
+          "zoom": 1.2563,
+          "easing": "linear"
+        },
+        {
+          "at": 38.393,
+          "focus": [
+            563.81,
+            989.96
+          ],
+          "zoom": 1.1239,
+          "easing": "linear"
+        },
+        {
+          "at": 38.46,
+          "focus": [
+            550.39,
+            987.16
+          ],
+          "zoom": 1.0505,
+          "easing": "linear"
+        },
+        {
+          "at": 38.527,
+          "focus": [
+            543.13,
+            985.65
+          ],
+          "zoom": 1.0147,
+          "easing": "linear"
+        },
+        {
+          "at": 38.593,
+          "focus": [
+            540.39,
+            985.08
+          ],
+          "zoom": 1.0018,
+          "easing": "linear"
+        },
+        {
+          "at": 38.66,
           "focus": "frame",
           "zoom": 1,
-          "easing": "inOutCubic"
+          "easing": "linear"
         }
       ],
       "drift": {
@@ -838,7 +1075,7 @@
       "pointTo": "sinyal.part:ÜST"
     },
     {
-      "text": "KAPI",
+      "text": "ODALAR ARASI KAPI",
       "at": {
         "cue": "Emir alt odaların",
         "offset": 0.4
@@ -1110,7 +1347,14 @@
       "oneDecimalBelow": 0
     },
     "top": 675,
-    "pause": true
+    "pause": true,
+    "notes": {
+      "start": {
+        "text": "YAVAŞLATILDI",
+        "sec": 1.5
+      },
+      "pause": "DURAKLATILDI"
+    }
   },
   "sound": {
     "music": {

@@ -12,8 +12,9 @@ Set B, the heart alone on the project's navy: one model in two halves, the front
 cover, the back one's face the section (chambers, walls, conduction paths). Two setups:
 1. outside (saat, kasilma): the closed heart, the SA node on its surface, the wave over it, the ventricles squeezing
    and the blood leaving them;
-2. section (yayilma, kapi, emir, ozet): the front half opened and taken away, the wave in the chambers; in kapi the
-   camera closes on the AV node (the gate), then the blood goes through the valve into the right ventricle.
+2. section (yayilma, kapi, kesit, emir, ozet): the front half swung toward the camera and out, the wave in the
+   chambers; in kapi the camera closes on the AV node (the gate), kesit cuts in the whole section with the gate lit
+   for one phrase, then the blood goes through the valve into the right ventricle.
 Set A's light is white: the colours (cyan the atria, orange the ventricles) are named from 24 s on.
 
 Shapes come from the 2D body layer of videos/ekg/spec.json (heart outline, septa, AV line, conduction paths), at
@@ -79,6 +80,7 @@ COLORS = {
     "monitor": "#1E2228",
     "trace": "#2BE07A",
     "flow": "#DCE6F5",
+    "blood": "#F0403C",
     "battery": "#2D3238",
     "batteryBand": "#8E959E",
     "ghost": "#AEB8C6",
@@ -91,6 +93,8 @@ SHOTS = {
     "saat": (18.12, 24.26),
     "yayilma": (24.26, 28.6),
     "kapi": (28.6, 37.86),
+    # Cut into kapi over "saniyenin onda biri kadar": the whole section, the gate lit (spec3d.mjs hides kapi meanwhile).
+    "kesit": (33.24, 34.74),
     "emir": (37.86, 43.39),
     "kasilma": (43.39, 51.38),
     "ozet": (51.38, 58.6),
@@ -99,13 +103,14 @@ SHOTS = {
 SET_A = ("oda", "gogus", "final")
 # Key frames of each shot (seconds) for a fix round (--keys) and the lock-frame round.
 KEYS = {
-    "oda": [0.0, 3.4, 6.6],
-    "gogus": [7.8, 10.0, 13.4, 15.5, 17.5],
+    "oda": [0.0, 3.4, 5.5, 6.6],
+    "gogus": [7.8, 10.0, 13.4, 15.2, 17.5],
     "saat": [18.2, 19.6, 21.3, 23.6],
-    "yayilma": [24.4, 25.0, 26.4, 28.2],
-    "kapi": [29.5, 32.3, 34.6, 36.4],
+    "yayilma": [24.4, 24.8, 25.1, 25.4, 26.4, 28.2],
+    "kapi": [29.5, 32.3, 33.1, 35.6],
+    "kesit": [33.4, 34.0, 34.6],
     "emir": [38.5, 41.2, 42.6],
-    "kasilma": [43.6, 45.6, 47.5, 50.0],
+    "kasilma": [43.8, 44.1, 44.4, 44.7, 47.5, 50.0],
     "ozet": [52.6, 54.4, 56.2, 57.9],
     "final": [59.5, 62.5, 66.0, 67.17],
 }
@@ -324,6 +329,8 @@ CFG_COLORS = {"secondary": "#3FD8E6", "you": "#FFB547", "space": "#0B1220"}
 WHITE = "#F4F6F8"
 AV_AT = h3((-32, -62), 0.003)
 AV_RADIUS = 0.0045
+PUMP_UP = 0.25
+PUMP_IN = 0.20
 
 
 # ------------------------------------------------------------------------------------------------------------- heart
@@ -446,6 +453,17 @@ def squeeze_keys(obj):
             w = smooth01((side + 0.004) / 0.012)
             d = p - centre
             kv.co = to_local @ (p - Vector((d.x * amount, d.y * amount * 0.6, d.z * amount)) * w)
+    # kasilma's "pump": the ventricles drawn up toward the AV plane, most at the apex, and in toward their axis. Larger
+    # than life on purpose: the true squeeze read as no movement in frames 0.3 s apart.
+    axis_foot = h3((40, 150))
+    axis_foot -= nrm * (axis_foot - a).dot(nrm)
+    key = obj.shape_key_add(name="pump", from_mix=False)
+    for v, kv in zip(obj.data.vertices, key.data):
+        p = to_heart @ v.co
+        depth = -(p - a).dot(nrm)
+        w = smooth01((depth + 0.004) / 0.012)
+        radial = p - (axis_foot - nrm * depth)
+        kv.co = to_local @ (p + (nrm * depth * PUMP_UP - Vector((radial.x, radial.y * 0.6, radial.z)) * PUMP_IN) * w)
 
 
 def ray_front(obj, p2, from_back=False):
@@ -514,15 +532,21 @@ def build_heart(root, w, neutral=False):
     # Great vessels: aorta (behind, arching to the left and back), pulmonary trunk (in front, forking), SVC, IVC.
     aorta = vessel("aorta", [h3((30, -250), 0.006), h3((40, -360), 0.004), h3((70, -455), 0.010), h3((150, -480), 0.024), h3((215, -420), 0.036), h3((225, -300), 0.040)], 0.0105, artery)
     on_back(*aorta)
+    # Where the blood leaves in kasilma: each open end and the way it points.
+    w.outlets = []
     for i, (x, lean) in enumerate(((55, -0.15), (105, 0.0), (150, 0.18))):
         top = h3((x, -470 - 8 * (i == 1)), 0.008 + 0.006 * i)
-        stub = vessel(f"branch{i}", [top + Vector((lean * 0.002, 0, -0.004)), top + Vector((lean * 0.006, 0, 0.012)), top + Vector((lean * 0.010, 0, 0.022))], 0.0038 - 0.0004 * i, artery)
+        ends = [top + Vector((lean * 0.002, 0, -0.004)), top + Vector((lean * 0.006, 0, 0.012)), top + Vector((lean * 0.010, 0, 0.022))]
+        stub = vessel(f"branch{i}", ends, 0.0038 - 0.0004 * i, artery)
         on_back(*stub)
+        w.outlets.append((ends[-1], (ends[-1] - ends[-2]).normalized()))
     trunk = vessel("pulmonary", [h3((95, -205), -0.016), h3((110, -300), -0.013), h3((105, -370), -0.006)], 0.0098, vein)
     on_front(*trunk)
     for name, end in (("pulmonaryR", h3((-30, -385), 0.020)), ("pulmonaryL", h3((240, -365), 0.014))):
-        branch = vessel(name, [h3((105, -370), -0.006), (h3((105, -370), -0.006) + end) / 2 + Vector((0, 0, 0.006)), end], 0.0072, vein)
+        bend = (h3((105, -370), -0.006) + end) / 2 + Vector((0, 0, 0.006))
+        branch = vessel(name, [h3((105, -370), -0.006), bend, end], 0.0072, vein)
         on_front(*branch)
+        w.outlets.append((end, (end - bend).normalized()))
     svc = vessel("svc", [h3((-150, -280), 0.006), h3((-155, -390), 0.008), h3((-160, -500), 0.008)], 0.0080, vein)
     on_back(*svc)
     # Behind the back half: nearer the cut it stood inside the right ventricle's cavity.
@@ -547,10 +571,10 @@ def build_heart(root, w, neutral=False):
         return parts
 
     coronaries = groove([(-300, 10), (-220, -10), (-140, -32), (-60, -52)], "rca") + groove([(-10, 12), (30, 140), (80, 280), (108, 345)], "lad") + groove([(40, -80), (140, -100), (260, -130)], "lcx")
-    # What lies on the surface squeezes with it: a still LAD stood off the squeezed wall.
-    for o in [right_aur, left_aur] + coronaries:
+    # What lies on the surface squeezes with it: a still LAD stood off the squeezed wall, a still IVC off the pumping one.
+    for o in [right_aur, left_aur] + coronaries + ivc:
         squeeze_keys(o)
-    w.squeezers = [back, front, right_aur, left_aur] + coronaries
+    w.squeezers = [back, front, right_aur, left_aur] + coronaries + ivc
 
     # The section's paths and nodes, on the back half's face.
     w.paths = {}
@@ -629,12 +653,15 @@ def beat_state(ms, keys):
         "atria": bump(ph, 125, 148, 260),
         # A quick squeeze, a slow release: rising over the whole slowed systole it read as no movement.
         "vent": ramp(ph, k["ventDone"], k["ventDone"] + 20) * (1 - ramp(ph, 380, 520)),
+        # kasilma's pump over a 0.3 s-apart reading: in across three such frames, a small spring back, out with T.
+        "pump": (ramp(ph, k["ventDone"], k["ventDone"] + 24) - 0.14 * ramp(ph, k["ventDone"] + 24, k["ventDone"] + 40)) * (1 - ramp(ph, 380, 520)),
         "ph": ph,
     }
 
 
-def key_heart(w, f, st, waves=True, paths=True, squeeze=True, vent_glow=1.0, throb=0.0):
-    """`vent_glow` scales the ventricles' light; `throb` -1 … 1, the lit AV node's pulse round its steady look (0)."""
+def key_heart(w, f, st, waves=True, paths=True, squeeze=True, vent_glow=1.0, throb=0.0, pump=False, av_size=1.0):
+    """`vent_glow` scales the ventricles' light; `throb` -1 … 1, the lit AV node's pulse round its steady look (0);
+    `pump`: the ventricles squeeze by the exaggerated "pump" key instead of "vent"; `av_size` scales the AV node."""
     for mat in w.heart_mats:
         for n in ("reachA", "fadeA", "reachB", "fadeB", "wipeB"):
             v = (st[n] * (vent_glow if n == "fadeB" else 1.0)) if waves else 0.0
@@ -642,7 +669,7 @@ def key_heart(w, f, st, waves=True, paths=True, squeeze=True, vent_glow=1.0, thr
     c.key_socket(w.sa_surface.mat, "emit", f, 6.0 * st["sa"], socket="Strength")
     c.key_socket(w.sa_section.mat, "emit", f, 6.0 * st["sa"], socket="Strength")
     c.key_socket(w.av.mat, "emit", f, 1.2 + 7.0 * st["av"] * (1 + 0.45 * throb), socket="Strength")
-    w.av.obj.scale = (1 + 0.12 * st["av"] * throb,) * 3
+    w.av.obj.scale = (av_size * (1 + 0.12 * st["av"] * throb),) * 3
     w.av.obj.keyframe_insert("scale", frame=f)
     groups = {"internodal": "internodal", "bachmann": "bachmann", "avNode": "avNode", "his": "bundle", "rbb": "bundle", "lbb": "bundle", "lbbAnt": "bundle"}
     for pid, p in w.paths.items():
@@ -654,10 +681,11 @@ def key_heart(w, f, st, waves=True, paths=True, squeeze=True, vent_glow=1.0, thr
             fade = 1 - ramp(st["ph"], 420, 560)
         c.key_socket(p.mat, "grow", f, grow + (0.002 if grow > 0 else -0.01))
         c.key_socket(p.mat, "fade", f, fade)
+    shape = {"atria": st["atria"], "vent": 0.0 if pump else st["vent"], "pump": st["pump"] if pump else 0.0}
     for o in w.squeezers:
         keys = o.data.shape_keys.key_blocks
-        for n in ("atria", "vent"):
-            keys[n].value = st[n] if squeeze else 0.0
+        for n, v in shape.items():
+            keys[n].value = v if squeeze else 0.0
             keys[n].keyframe_insert("value", frame=f)
 
 
@@ -779,6 +807,7 @@ LEAD_AT = {"ra": (-0.105, 0.335), "la": (0.110, 0.335), "ll": (0.100, 0.105)}
 MONITOR_AT = Vector((0.36, -0.17, 0.0))
 MONITOR_YAW = math.radians(24)
 BATTERY_AT = Vector((0.215, -0.085, 0.0))
+BATTERY_FROM = 15.0
 SWEEP_BEATS = 3
 
 
@@ -848,6 +877,11 @@ def build_room(scene, cfg, w):
 
     skin = s.principled("manikin", c.linear(COLORS["manikin"]), rough=0.55, coat=0.15, alpha=1.0)
     s.ghost(skin, COLORS["ghost"], facing=(0.75, 1.0), strength=1.2)
+    # Blended, not dithered: half-clear, the dithered glass drew a pale second heart beside the heart, and grain.
+    # Its far side unseen: through the near side it laid a streaked grey haze over the base.
+    if hasattr(skin, "surface_render_method"):
+        skin.surface_render_method = "BLENDED"
+        skin.show_transparent_back = False
     rings = [superellipse(a, b, TORSO_BASE + z, chest=0.016 if 0.15 < z < 0.34 else 0.0) for z, a, b in TORSO]
     torso = loft("torso", rings, skin, dome=0.01)
     sub = torso.modifiers.new("smooth", "SUBSURF")
@@ -938,7 +972,11 @@ def build_room(scene, cfg, w):
     nub = c.lathe("batteryTip", [(0.0, 0.0), (0.0028, 0.0), (0.0028, 0.0016), (0.0, 0.0016)], 24, tip)
     for o, z in ((cell, 0.0), (ring, 0.0), (nub, 0.0502)):
         o.location = BATTERY_AT + Vector((0, 0, z))
+    for o in (ring, nub):
+        o.parent = cell
+        o.matrix_parent_inverse = Matrix.Translation(-BATTERY_AT)
     w.battery = cell
+    w.battery_parts = [cell, ring, nub]
 
     # Rings from the heart to the skin at each beat.
     w.rings = []
@@ -957,6 +995,8 @@ def build_room(scene, cfg, w):
     target = Vector((0.08, -0.08, 0.16))
     rig = {k: {**v, "offset": tuple(x * 2.4 for x in v["offset"]), "energy": v["energy"] * 6.0, "size": v["size"] * 2.0} for k, v in s.LIGHTS.items()}
     w.lights = s.three_point(target, rig=rig, ground=[table])
+    # The monitor stands between the wide fill and the torso: the fill's soft shadow of it lay on the torso as grain.
+    w.lights["fill"].use_shadow = False
     s.table_lamp("lamp", (-0.46, 0.55, 0.0), height=0.42, shade=0.10, glow=4.0, energy=40.0, lit=[table])
     # A soft light on the near table alone: under the strip the frame shows the table going on, not a black band.
     near = bpy.data.lights.new("tableFill", "AREA")
@@ -1043,12 +1083,14 @@ def room_keys(w):
     path = w.leads["la"].path
     n = len(path)
     start = view(0.46, -14, 7, screen, (50, 2.8), sy=760)
-    # The hook ends on the bust, neck and shoulder line in frame: closer, the shoulders read as a knee or a hip.
-    bust = view(0.92, -6, 6, Vector((0.04, -0.10, TORSO_BASE + 0.38)), (50, 4.0), sy=900)
+    # The hook ends on the bust, neck and shoulder line in frame (closer, the shoulders read as a knee or a hip), with
+    # the monitor's line at the right edge while "Bu çizgi ne anlatıyor?" is said.
+    two_shot = Vector((0.12, -0.10, TORSO_BASE + 0.34))
+    bust = view(0.97, 17, 7, two_shot, (40, 4.5), sy=880)
     heart = view(0.62, -3, 8, HEART_AT, (55, 5.6), sy=560)
     end = room_keys_static()
     return {
-        "oda": [(0.0, start), (2.2, view(0.42, -11, 9, screen, (50, 2.8), sy=760)), (3.4, view(0.42, -8, 10, path[int(0.8 * n)], (50, 3.5), sy=760)), (4.9, view(0.50, -6, 10, path[int(0.4 * n)], (50, 4.0), sy=760)), (6.9, bust)],
+        "oda": [(0.0, start), (2.2, view(0.42, -11, 9, screen, (50, 2.8), sy=760)), (3.3, view(0.42, -8, 10, path[int(0.8 * n)], (50, 3.5), sy=760)), (4.5, view(0.50, -6, 10, path[int(0.4 * n)], (50, 4.0), sy=760)), (5.9, view(1.00, 18, 7, two_shot, (40, 4.5), sy=880)), (6.9, bust)],
         "gogus": [(6.9, bust), (8.0, heart), (12.46, view(0.58, 2, 8, HEART_AT, (55, 5.6), sy=560)), (14.0, view(1.25, 4, 10, (0.02, -0.06, TORSO_BASE + 0.22), (50, 8.0), sy=550)), (15.4, view(1.30, 10, 10, (0.12, -0.06, TORSO_BASE + 0.10), (50, 8.0), sy=520)), (18.12, end)],
         "final": [(58.6, heart), (60.8, view(0.32, -4, 12, la, (55, 4.0), sy=700)), (63.6, view(0.40, -6, 11, path[int(0.5 * n)], (50, 4.0), sy=740)), (66.4, start), (67.2, start)],
         "_end": end,
@@ -1060,20 +1102,24 @@ def studio_keys(gogus_end):
     first = shifted(gogus_end, -HEART_AT)
     # The AV node left of the counter's column from the first frame of kapi.
     section_in = view(0.30, 0, 2, h3((-50, -110), 0.004), (60, 11.0), sy=560)
-    # The gate in the section: the node near a third of the frame's width at 34.6, over the counter's row and clear of
-    # the label panel; then back and down for the blood going through the valve into the right ventricle.
-    gate = view(0.085, -6, 5, AV_AT, (60, 32.0), sy=480)
+    # The gate in the section: the node a fifth of the frame's width at its closest, below the label panel and left of
+    # the counter; after kesit, back and down for the blood going through the valve into the right ventricle.
+    gate = view(0.133, -6, 5, AV_AT, (60, 22.0), sy=560)
     fill = view(0.20, -6, 5, h3((-130, -40), 0.004), (60, 16.0), sy=520)
+    # kasilma: the whole heart with its vessels' open ends and the blood leaving them, left of the counter's column.
+    pumping = h3((120, -115))
     return {
         # A quick push in: the SA node is below the label "KALBİN SAATİ" (from 18.85) before it is read.
         "saat": [(18.12, first), (19.0, view(0.74, -22, 10, h3((0, -60)), (50, 5.6), sy=760)), (22.4, view(0.80, -30, 12, h3((-60, -120)), (50, 5.6), sy=560)), (24.26, view(0.80, -34, 12, h3((-60, -120)), (50, 5.6), sy=560))],
         "yayilma": [(24.26, view(1.30, -28, 10, h3((20, -20)), (85, 8.0), sy=560)), (25.6, view(1.25, -4, 2, h3((20, -20)), (85, 8.0), sy=560)), (26.8, view(1.10, -2, 2, h3((-60, -100)), (85, 8.0), sy=560)), (28.6, section_in)],
-        "kapi": [(28.6, section_in), (34.6, gate), (35.3, gate), (37.86, fill)],
+        # 33.24–34.74 hidden under kesit: the camera gets to the valve there, still when kapi shows again.
+        "kapi": [(28.6, section_in), (32.6, gate), (33.24, view(0.128, -6, 5, AV_AT, (60, 22.0), sy=560)), (34.6, view(0.15, -6, 5, h3((-70, -55), 0.004), (60, 18.0), sy=540)), (34.74, view(0.15, -6, 5, h3((-70, -55), 0.004), (60, 18.0), sy=540)), (37.86, fill)],
+        "kesit": [(33.24, view(1.30, -3, 2, h3((20, -20)), (85, 8.0), sy=540)), (34.74, view(1.26, -3, 2, h3((20, -20)), (85, 8.0), sy=540))],
         # Back to the section before the label "EMİR YAYILIYOR" (41.37, top 330): the His bundle below its panel, and
         # off the counter's column, where the filling view had it.
         "emir": [(37.86, fill), (39.6, view(0.19, -6, 5, h3((-130, -40), 0.004), (60, 16.0), sy=520)), (41.2, view(0.32, -3, 3, h3((-12, -20)), (60, 8.0), sy=580)), (43.39, view(0.31, -3, 3, h3((-12, -20)), (60, 8.0), sy=580))],
-        # Nearly still: the squeeze is the movement. The ventricles above the strip, the trunk's branches and the arch in.
-        "kasilma": [(43.39, view(0.80, 22, 6, h3((40, -40)), (70, 8.0), sy=440)), (51.38, view(0.79, 20, 6, h3((40, -40)), (70, 8.0), sy=440))],
+        # Nearly still: the squeeze is the movement.
+        "kasilma": [(43.39, view(1.08, 22, 6, pumping, (70, 8.0), sy=500)), (51.38, view(1.06, 20, 6, pumping, (70, 8.0), sy=500))],
         "ozet": [(51.38, view(1.25, -3, 2, h3((20, -20)), (85, 8.0), sy=560)), (58.6, view(1.21, -2, 2, h3((20, -20)), (85, 8.0), sy=560))],
     }
 
@@ -1088,11 +1134,11 @@ def summary_state(sec, k):
     top, gate, low = env(51.8, 53.5), env(53.7, 55.2), env(55.4, 56.9)
     return {
         "sa": 0.3, "reachA": 1.0, "fadeA": top, "av": gate, "reachB": 1.0, "fadeB": max(low, ramp(sec, 57.1, 57.3)), "wipeB": ramp(sec, 57.4, 58.5),
-        "internodal": top, "bachmann": top, "avNode": gate, "bundle": low, "purkinje": low, "atria": 0.0, "vent": 0.0, "ph": 200.0,
+        "internodal": top, "bachmann": top, "avNode": gate, "bundle": low, "purkinje": low, "atria": 0.0, "vent": 0.0, "pump": 0.0, "ph": 200.0,
     }
 
 
-def animate(shot, t, w, frames):
+def animate(shot, t, w, frames, cam):
     f0, f1 = frames[0] - 1, frames[1] + 1
     for f in range(f0, f1 + 1):
         ms = beat_at(t, f)
@@ -1106,12 +1152,14 @@ def animate(shot, t, w, frames):
             key_heart(w, f, st, waves=on, paths=on, squeeze=on)
         elif shot == "ozet":
             key_heart(w, f, summary_state(sec, t.keys))
-        elif shot == "kapi":
-            # The wait: the node throbs (about one a second) until the gate opens for the blood at 35.0.
-            key_heart(w, f, st, throb=math.cos(2 * math.pi * (sec - 28.6) / 1.05) * (1 - ramp(sec, 34.6, 35.2)))
+        elif shot in ("kapi", "kesit"):
+            # The wait: the node throbs (about one a second) until the gate opens for the blood at 35.0; seen whole in
+            # kesit, it is drawn larger so it reads as the lit gate.
+            throb = math.cos(2 * math.pi * (sec - 28.6) / 1.05) * (1 - ramp(sec, 34.6, 35.2))
+            key_heart(w, f, st, throb=throb, av_size=2.2 if shot == "kesit" else 1.0)
         elif shot == "kasilma":
             # The squeeze is the news here; the orange stays a tint on the wall.
-            key_heart(w, f, st, vent_glow=0.07)
+            key_heart(w, f, st, vent_glow=0.07, pump=True)
         else:
             key_heart(w, f, st)
     if shot in SET_A:
@@ -1122,35 +1170,95 @@ def animate(shot, t, w, frames):
             c.key_socket(w.skin, "ghost", t.f(sec), ghost)
     if shot == "gogus":
         beats_ring(t, w, frames)
+    if shot in SET_A:
+        battery_shown(shot, t, w, frames)
     if shot == "saat":
         # White until the SA node fires: the colours are named from the first wave on.
         for m in (w.sa_surface.mat, w.sa_section.mat):
             c.key_socket(m, "emit", t.fire - 1, c.linear(WHITE), socket="Color")
             c.key_socket(m, "emit", t.fire, c.linear(CFG_COLORS["secondary"]), socket="Color")
-    open_front(shot, t, w, frames)
+    open_front(shot, t, w, frames, cam)
     if shot in ("kapi", "emir"):
         filling(t, w, frames)
     if shot == "kasilma":
         ejection(t, w, frames)
 
 
-def open_front(shot, t, w, frames):
-    """The front half: closed in saat and kasilma. In yayilma it opens like a book cover and then slides out of the
-    frame (left open beside the section it read as a second heart); in kapi, emir and ozet it is gone."""
-    front = [w.front] + list(w.hinge.children_recursive)
+def open_front(shot, t, w, frames, cam):
+    """The front half: closed in saat and kasilma. In yayilma it swings open toward the camera, flies past it and
+    fades, gone by 25.0 (its inside is a section too: left in sight it read as a second heart); in kapi, kesit, emir
+    and ozet it is gone."""
+    front = sorted({w.front, *w.hinge.children_recursive}, key=lambda o: o.name)
     if shot == "yayilma":
         home = w.hinge.location.copy()
-        for sec, deg, away in ((24.3, 0.0, 0.0), (25.3, -160.0, 0.0), (26.1, -160.0, 1.0)):
+        # Toward the camera as it stands at the swing's middle, and off to the frame's left.
+        mid = t.f(24.65)
+        bpy.context.scene.frame_set(mid)
+        to_cam = w.root.matrix_world.inverted() @ cam.matrix_world.translation - home
+        left = to_cam.cross(Vector((0, 0, 1))).normalized()
+        for sec, deg, toward, aside in ((24.3, 0.0, 0.0, 0.0), (24.65, -55.0, 0.12, 0.02), (25.0, -105.0, 0.55, 0.10)):
             w.hinge.rotation_euler = (0, 0, math.radians(deg))
             w.hinge.keyframe_insert("rotation_euler", index=2, frame=t.f(sec))
-            w.hinge.location = home + Vector((-0.30, 0.10, 0.0)) * away
+            w.hinge.location = home + to_cam * toward + left * aside
             w.hinge.keyframe_insert("location", frame=t.f(sec))
-        for o in set(front):
-            c.key(o, "hide_render", t.f(26.1), False)
-            c.key(o, "hide_render", t.f(26.2), True)
-    elif shot in ("kapi", "emir", "ozet"):
+        vanish = []
+        for o in front:
+            for slot in o.material_slots:
+                if slot.material:
+                    slot.material = fading(slot.material)
+                    vanish.append(slot.material)
+        for m in set(vanish):
+            c.key_socket(m, "vanish", t.f(24.45), 1.0)
+            c.key_socket(m, "vanish", t.f(24.95), 0.0)
+        for o in front:
+            c.key(o, "hide_render", t.f(25.0) - 1, False)
+            c.key(o, "hide_render", t.f(25.0), True)
+    elif shot in ("kapi", "kesit", "emir", "ozet"):
         w.hinge.rotation_euler = (0, 0, math.radians(-160))
-        for o in set(front):
+        for o in front:
+            o.hide_render = True
+
+
+FADED = {}
+
+
+def fading(mat):
+    """A copy of `mat` that a Value node "vanish" (1 shown … 0 gone) mixes into clear; blended, so no grain."""
+    if mat.name in FADED:
+        return FADED[mat.name]
+    copy = mat.copy()
+    copy.name = f"{mat.name}Fading"
+    nodes, links = copy.node_tree.nodes, copy.node_tree.links
+    out = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
+    body = out.inputs["Surface"].links[0].from_socket
+    clear = nodes.new("ShaderNodeBsdfTransparent")
+    mix = nodes.new("ShaderNodeMixShader")
+    amount = nodes.new("ShaderNodeValue")
+    amount.name = "vanish"
+    amount.outputs[0].default_value = 1.0
+    links.new(amount.outputs[0], mix.inputs["Fac"])
+    links.new(clear.outputs[0], mix.inputs[1])
+    links.new(body, mix.inputs[2])
+    links.new(mix.outputs[0], out.inputs["Surface"])
+    if hasattr(copy, "surface_render_method"):
+        copy.surface_render_method = "BLENDED"
+    FADED[mat.name] = copy
+    return copy
+
+
+def battery_shown(shot, t, w, frames):
+    """The battery stays out of the hook (oda, and final that loops into it) and grows up from the table at 15.0, as
+    the strip compares the heart's voltage with it."""
+    if shot == "gogus":
+        for o in w.battery_parts:
+            c.key(o, "hide_render", frames[0], True)
+            c.key(o, "hide_render", t.f(BATTERY_FROM), False)
+        # The band and the tip ride on the cell, so it grows from its foot.
+        for sec, k in ((BATTERY_FROM, 0.05), (BATTERY_FROM + 0.35, 1.0)):
+            w.battery.scale = (k, k, k)
+            w.battery.keyframe_insert("scale", frame=t.f(sec))
+    else:
+        for o in w.battery_parts:
             o.hide_render = True
 
 
@@ -1184,7 +1292,7 @@ def particles(name, runs, t, frames, root, mat, radius, vanish):
 def filling(t, w, frames):
     """kapi from 35.0 (and its last drops held into emir): the atria push the blood through the tricuspid valve into
     the right ventricle, drop after drop, until it fills; then they fade out in emir."""
-    flow = s.emission("blood", c.linear(COLORS["flow"]), 2.0)
+    flow = s.emission("blood", c.linear(COLORS["blood"]), 3.0)
     rng = random.Random(11)
     runs = []
     for i in range(45):
@@ -1197,33 +1305,21 @@ def filling(t, w, frames):
 
 
 def ejection(t, w, frames):
-    """kasilma: the squeezed ventricles send the blood out. A light runs up the aorta and the pulmonary trunk at each
-    push, and drops leave the trunk's two branches."""
-    flow = s.emission("blood", c.linear(COLORS["flow"]), 2.6)
+    """kasilma: the squeezed ventricles send the blood out: red jets (the colour of the blood in kapi) from the aorta's
+    branches and the pulmonary trunk's two, thick while the ventricles squeeze, thinning out as the push ends."""
+    blood = s.emission("ejected", c.linear(COLORS["blood"]), 3.0)
     rng = random.Random(5)
-    outlets = [(h3((-30, -385), 0.020), h3((105, -370), -0.006)), (h3((240, -365), 0.014), h3((105, -370), -0.006))]
     runs = []
-    for k, (end, root) in enumerate(outlets):
-        d = (end - root).normalized()
-        for j in range(14):
-            side = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * 0.25
+    n = 36
+    for end, d in w.outlets:
+        for j in range(n):
+            start = 43.85 + 1.4 * (j / n) ** 1.6 + rng.uniform(0, 0.03)
+            side = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * 0.10
             out = (d + side).normalized()
-            runs.append(([end - d * 0.006, end + out * rng.uniform(0.035, 0.05)], 44.0 + 0.18 * j + 0.07 * k, rng.uniform(0.8, 1.1)))
-    particles("ejected", runs, t, frames, w.root, flow, 0.0016, vanish=True)
-    pushes = [44.0, 44.9, 45.8]
-    for name, path, radius in (("aorta", w.aorta_path, 0.0113), ("trunk", w.trunk_path, 0.0106)):
-        mat = pulse_material(f"push_{name}", COLORS["flow"], 5.0)
-        band = c.tube(f"push_{name}", path, radius, mat, sides=24, closed=False)
-        band.parent = w.root
-        band.visible_shadow = False
-        c.key_socket(mat, "sweep", frames[0], -1.0)
-        for at in pushes:
-            a, b = t.f(at), t.f(at + 0.8)
-            c.key_socket(mat, "sweep", a - 1, -1.0)
-            c.key_socket(mat, "sweep", a, 0.0)
-            c.key_socket(mat, "sweep", b, 1.1)
-            c.key_socket(mat, "sweep", b + 1, -1.0)
-        c.linear_keys(mat.node_tree)
+            reach = rng.uniform(0.032, 0.046) * (1 - 0.5 * (j / n))
+            sag = Vector((0, 0, -0.25 * reach))
+            runs.append(([end - d * 0.003, end + out * reach * 0.55, end + out * reach + sag], start, rng.uniform(0.35, 0.5)))
+    particles("ejected", runs, t, frames, w.root, blood, 0.0024, vanish=True)
 
 
 def beats_ring(t, w, frames):
@@ -1282,8 +1378,9 @@ def framing(shot, t, w, frames, cam, focus):
         "saat": lambda: {"heart": heart, "sa": pts(w.sa_surface.obj)},
         "yayilma": lambda: {"heart": heart, "section": section(OUTLINE), "sa": pts(w.sa_section.obj), "av": pts(w.av.obj)},
         "kapi": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D]},
+        "kesit": lambda: {"section": section(OUTLINE), "av": pts(w.av.obj)},
         "emir": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D], "his": lambda dg: [w.root.matrix_world @ p for p in w.paths["his"].points], "section": section(OUTLINE)},
-        "kasilma": lambda: {"heart": heart, "ventricles": section(vent)},
+        "kasilma": lambda: {"heart": heart, "ventricles": section(vent), "outflow": lambda dg: [w.root.matrix_world @ p for p, _ in w.outlets]},
         "ozet": lambda: {"section": section(OUTLINE), "atria": section(atria), "av": pts(w.av.obj), "ventricles": section(vent)},
         "final": lambda: {"monitor": pts(w.monitor), "screen": pts(w.screen), "torso": lambda dg: w.torso_points},
     }[shot]()
@@ -1294,23 +1391,27 @@ def framing(shot, t, w, frames, cam, focus):
     def subject(f):
         x = sec(f)
         return {
-            "oda": ("medium", ["monitor"]) if x < 3.0 else ("close", ["cable"]) if x < 5.6 else ("medium", ["torso"]),
+            "oda": ("medium", ["monitor"]) if x < 3.0 else ("close", ["cable"]) if x < 4.8 else ("medium", ["torso"]),
             "gogus": ("medium", ["torso"]) if x < 7.5 else ("close", ["heart"]) if x < 12.6 else ("wide", ["torso", "heart"]) if x < 15.2 else ("medium", ["heart", "battery"]),
             "saat": ("medium", ["heart"]) if x < 20.0 else ("medium", ["heart", "sa"]),
             "yayilma": ("medium", ["section"]),
             # The gate: the node and the valve beside it.
             "kapi": ("close", ["av", "valve"]),
+            "kesit": ("medium", ["section"]),
             "emir": ("close", ["av", "valve"]) if x < 40.67 else ("medium", ["his", "section"]),
-            "kasilma": ("medium", ["heart"]),
+            "kasilma": ("medium", ["heart", "outflow"]),
             "ozet": ("medium", ["section"]),
             "final": ("close", ["heart"]) if x < 60.0 else ("close", ["torso"]) if x < 63.5 else ("medium", ["monitor"]),
         }[shot]
 
     def hidden(f):
         x = sec(f)
+        out = []
         if shot == "oda" or (shot == "gogus" and x < 7.3) or (shot == "final" and x > 59.8):
-            return ["heart"] if "heart" in objects else []
-        return []
+            out += ["heart"] if "heart" in objects else []
+        if shot == "gogus" and x < BATTERY_FROM:
+            out.append("battery")
+        return out
 
     return objects, subject, hidden
 
@@ -1338,7 +1439,7 @@ def shoot(shot):
         build_studio(scene, cfg, w)
     cam, focus = s.camera(scene, "cam")
     objects, subject, hidden = framing(shot, t, w, frames, cam, focus)
-    animate(shot, t, w, frames)
+    animate(shot, t, w, frames, cam)
     scene.camera = cam
     c.write_boxes(scene, cam, frames, objects, subject, cfg["out"], hidden=hidden)
     s.post(cfg)

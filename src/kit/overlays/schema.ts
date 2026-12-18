@@ -77,6 +77,17 @@ export const counterSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       holds: z.array(k.range).default([]),
       /** While the value stands still the counter dims and shows a pause mark, so it does not read as frozen. */
       pause: z.boolean().default(false),
+      /**
+       * Notes under the number, styled as notes: `start` for `sec` once the counter appears, `pause` while the value
+       * holds, in place of the pause mark (needs `pause`).
+       */
+      notes: z
+        .object({
+          start: z.object({ text: z.string().min(1), sec: z.number().positive() }).strict().optional(),
+          pause: z.string().min(1).optional(),
+        })
+        .strict()
+        .default({}),
       /** Fades the counter out here (it also hides itself for the concept card). */
       until: k.time.optional(),
       format: z

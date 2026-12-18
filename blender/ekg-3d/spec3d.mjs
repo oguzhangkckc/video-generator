@@ -30,17 +30,30 @@ const near = (cue, t) => {
 const END = src.durationSec;
 const FIRE = round(phraseStart("Her vuruşun") + 0.9);
 const SUMMARY = round(phraseStart("Yani küçük"));
+// "saniyenin onda biri kadar": the whole section cuts into the gate's close-up (wide → close → wide).
+const KESIT = [round(phraseStart("saniyenin onda")), round(phraseStart("saniyenin onda") + 1.5)];
 const SHOTS = [
   ["oda", 0, 6.9, ["monitor", "screen", "torso", "electrode", "cable"]],
   ["gogus", 6.9, 18.12, ["torso", "heart", "electrode", "cable", "battery"]],
   ["saat", 18.12, 24.26, ["heart", "sa"]],
   ["yayilma", 24.26, 28.6, ["heart", "section", "sa", "av"]],
   ["kapi", 28.6, 37.86, ["av", "valve"]],
+  ["kesit", ...KESIT, ["section", "av"]],
   ["emir", 37.86, 43.39, ["av", "his", "section"]],
-  ["kasilma", 43.39, 51.38, ["heart", "ventricles"]],
+  ["kasilma", 43.39, 51.38, ["heart", "ventricles", "outflow"]],
   ["ozet", 51.38, 58.6, ["section", "atria", "av", "ventricles"]],
   ["final", 58.6, END, ["monitor", "screen", "torso"]],
 ];
+/** A shot's windows on screen: from its start to its end, less the shots cut into it. */
+const CUT_INTO = { kapi: [KESIT] };
+const windows = (shot, a, b, first, last) => {
+  const edges = [a, ...(CUT_INTO[shot] ?? []).flat(), b];
+  const out = [];
+  for (let k = 0; k < edges.length; k += 2) {
+    out.push({ ...(first && k === 0 ? {} : { in: [edges[k], edges[k]] }), ...(last && k === edges.length - 2 ? {} : { out: [edges[k + 1], edges[k + 1]] }) });
+  }
+  return out;
+};
 
 // The clock: real speed in the room, a slowed beat on the heart's surface (8.93–12.46), the strip's first line at
 // 14.0 just after a T wave (room for the calibration pulse), then 2D's single slowed beat from @fire.
@@ -100,13 +113,30 @@ const footage = SHOTS.map(([shot, a, b, elements], i) => ({
   id: `${shot}3d`,
   src: `videos/${SLUG}/blender/${shot}.mp4`,
   start: a,
-  visible: [{ ...(i > 0 ? { in: [a, a] } : {}), ...(i < SHOTS.length - 1 ? { out: [b, b] } : {}) }],
+  visible: windows(shot, a, b, i === 0, i === SHOTS.length - 1),
   elements,
   ...(SAY[shot] ? { say: SAY[shot] } : {}),
 }));
 
 const { timeScale: _speed, ...counterBase } = src.counter;
 const STRIP_ZOOM = 2.2;
+const PEN_X = 0.7;
+const BASELINE_Y = 1030;
+const ANCHOR_Y = 985;
+/**
+ * A zoom about the pen: the pen keeps its unzoomed spot on screen. The camera lerps the focus linearly and the zoom
+ * logarithmically, so the move is cut into short linear steps timed by `easing`.
+ */
+const zoomAboutPen = (from, to, z0, z1, steps = 12) => {
+  const pen = [PEN_X * 1080, BASELINE_Y];
+  const off = [pen[0] - 540, pen[1] - ANCHOR_Y];
+  const ease = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const z = Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * ease(i / steps));
+    const focus = Math.abs(z - 1) < 1e-9 ? "frame" : [round(pen[0] - off[0] / z, 2), round(pen[1] - off[1] / z, 2)];
+    return { at: round(from + ((to - from) * i) / steps), focus, zoom: round(z, 4), ...(i > 0 ? { easing: "linear" } : {}) };
+  });
+};
 const strip2d = src.layers.find((l) => l.id === "strip");
 const PART_COLOR = { ÜST: "secondary", BEKLEME: "text", ALT: "you", HAZIRLIK: "you" };
 const strip = {
@@ -121,17 +151,18 @@ const strip = {
   waveform: strip2d.waveform,
   start: STRIP_CLOCK,
   calibration: { at: STRIP_CLOCK + 10 },
-  grid: strip2d.grid,
-  penX: 0.7,
-  baselineY: 1030,
-  anchorY: 985,
-  // Close on the pen while the small P and the flat wait are named: at zoom 1 a blind viewer saw neither.
+  // Zooming about the pen leaves more room above the baseline, so the fitted scale would grow by a third; this cap
+  // keeps the tur 0b line height (the scale the old zoom on the pen fitted).
+  grid: { ...strip2d.grid, pxPerY: 50.4 },
+  penX: PEN_X,
+  baselineY: BASELINE_Y,
+  anchorY: ANCHOR_Y,
+  // Close on the pen while the small P and the flat wait are named (at zoom 1 a blind viewer saw neither), through the
+  // gate's last shot.
   camera: [
     { at: 0, focus: "frame", zoom: 1 },
-    { at: 26.6, focus: "frame", zoom: 1 },
-    { at: 27.4, focus: "pen", zoom: STRIP_ZOOM, easing: "inOutCubic" },
-    { at: 35.0, focus: "pen", zoom: STRIP_ZOOM },
-    { at: 35.8, focus: "frame", zoom: 1, easing: "inOutCubic" },
+    ...zoomAboutPen(26.6, 27.4, 1, STRIP_ZOOM),
+    ...zoomAboutPen(37.86, 38.66, STRIP_ZOOM, 1),
   ],
   drift: { degPerSec: 0, px: 0 },
   color: "muted",
@@ -155,7 +186,7 @@ const labels = [
   label("KALEM PİL: 1,5 V", "gerilimi, kalem", 16.6, 18.1, 330, { pointTo: "gogus3d.battery" }),
   label("KALBİN SAATİ", "Kalbinin kendi", 18.85, 20.35, 330, { pointTo: "saat3d.sa" }),
   label("ÜST", "çizgide ilk", 27.1, 28.6, ABOVE_STRIP, { pointTo: "sinyal.part:ÜST" }),
-  label("KAPI", "Emir alt odaların", 31.48, 32.98, 330, { pointTo: "kapi3d.av", sound: "lock" }),
+  label("ODALAR ARASI KAPI", "Emir alt odaların", 31.48, 32.98, 330, { pointTo: "kapi3d.av", sound: "lock" }),
   label("≈ 0,1 SN BEKLEME", "saniyenin onda", 33.44, 34.94, ABOVE_STRIP, { pointTo: "sinyal.part:BEKLEME" }),
   label("ALT ODALAR DOLUYOR", "Üst odalar kanı", 36.84, 38.34, 330, { typeSpeed: 24, sound: "typing" }),
   label("EMİR YAYILIYOR", "Kapı açılıyor", 41.37, 42.87, 330, { pointTo: "emir3d.his" }),
@@ -192,7 +223,13 @@ const spec = {
   notes,
   concept: { ...src.concept, top: 300 },
   // No speed factor: the note "YAVAŞLATILDI" says the beat is slowed; a held beat shows as paused, not frozen.
-  counter: { ...counterBase, fadeIn: [FIRE, round(FIRE + 0.4)], top: COUNTER_TOP, pause: true },
+  counter: {
+    ...counterBase,
+    fadeIn: [FIRE, round(FIRE + 0.4)],
+    top: COUNTER_TOP,
+    pause: true,
+    notes: { start: { text: "YAVAŞLATILDI", sec: 1.5 }, pause: "DURAKLATILDI" },
+  },
   sound: {
     ...src.sound,
     hits: [
