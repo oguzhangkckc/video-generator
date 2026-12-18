@@ -12,9 +12,19 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     ≈ 69–78 sa idi.
   - Altyazı 56 px (STYLE, şablon). Taslak altyazı denetimi (`npm run text`) şablonun satırıyla ölçüyor; eski
     videolar kendi değerleriyle (temassiz-kart-3d 60 / 840) denetleniyor.
-- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18):** modelleme, sahne kurulumu, tur 0 (animatik + kör izleme A).
-  Durak: animatik, kör izleyicinin b)'si, karışıklık anları, sayacın iki yeri. Onay gelmeden tam render yok. Süreler
-  `out/ekg-3d/run-log.md`'de.
+- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18), commit yok:** modelleme, sahne kurulumu, tur 0 bitti; **durak
+  (c)'de, kullanıcının onayı bekleniyor.** Onay gelmeden tam render yok. Süreler `out/ekg-3d/run-log.md`'de (≈ 1,6 sa).
+  - Animatik `out/ekg-3d.draft.mp4` (9 plan `--preview`); kör izleme A `out/ekg-3d/izleme.md`; sayacın iki yeri ve
+    nesne önizlemeleri `out/ekg-3d/tur0/`.
+  - Bekleyen kararlar:
+    - sayacın yeri, 290 ya da 675 (`node blender/ekg-3d/spec3d.mjs --counter-top N`);
+    - 3. kurulumun kamerası oyuğun içinde değil, kesit yüzünün 1 cm önünde ve 35 mm. İçeriden çekilen kareler düz
+      parıltı olarak kalıyordu. Kullanıcı onaylamadı.
+  - Tur 1'e: qa'nın 12 hatası (`out/ekg-3d/qa.json`) ve kör izlemenin karışıklık anları.
+  - Kod değişiklikleri:
+    - `sameWord` artık p→b, ç→c, t→d, k→ğ/g yumuşamasını tanıyor;
+    - `npm run izle -- <slug> --draft` animatiği izletiyor;
+    - `--keys --preview` artık doğru kodluyor.
 - **`feat/duzenli-uretim` PR #15 birleşti (`20e2d6a`, merge commit; 2026-12-17, main `fc44009`'dan):**
   - kanal kararları (aşağıda);
   - Reels düzeni (STYLE "Yerleşim", şablon) ve qa `--platform reels` / `reels-reklam`, `platform:<id>` muafiyeti;
