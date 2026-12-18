@@ -4,15 +4,18 @@
 // A draft is also held to the checks a spec meets later, so nothing in the words can stop the video after Durak 1:
 // caption fit (measured in the browser, as npm run check does), and its planned data lines (`labels`) against what
 // is said around them and the quantity it names. Exit 1 when an error is not waived by `styleExceptions`.
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { captionsSchema, layoutSchema } from "../src/kit/overlays/schema.ts";
 import { auditScript, waivedRules } from "../src/spec/script-audit.ts";
 import { sayAliases } from "../src/spec/visual-words.ts";
 import { captionMisfits } from "./lib/caption-fit.mjs";
 import { readDraft, variantsOf } from "./lib/draft.mjs";
-import { allSlugs, loadSpec, requireSlug } from "./lib/video.mjs";
+import { allSlugs, loadSpec, requireSlug, videoDir } from "./lib/video.mjs";
 
-const CAPTION = { size: captionsSchema.parse({}).size, width: layoutSchema.parse({}).contentWidth };
+// Same caption line as the draft measure (src/spec/caption-fit.ts DRAFT_CAPTION): the template's.
+const { captions } = JSON.parse(readFileSync(path.join(videoDir("sablon"), "spec.json"), "utf8"));
+const CAPTION = { size: captionsSchema.parse(captions).size, width: captions.maxWidth ?? layoutSchema.parse({}).contentWidth };
 
 /** Findings of every variant, each once, with the variants it appears in; planned labels belong to the full text. */
 const auditDraft = (draft, misfits) => {

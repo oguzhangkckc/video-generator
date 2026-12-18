@@ -1,7 +1,8 @@
 # EKG 3D planı
 
 Durum: yalnız plan (2026-12-17). Render, model ve kod yok. Slug `ekg-3d`: 2D `ekg` olduğu gibi kalır, 3D sürüm
-temassiz-kart-3d gibi ayrı bir video olur.
+temassiz-kart-3d gibi ayrı bir video olur. **Uygulanan plan `PLAN-KISA.md`** (kısa sürüm + iki ekleme, ≈ 23 sa,
+9 plan; video sahibinin 2026-12-18 kararı). Bu dosya başvuru içindir: dersler, etiket zamanları, riskler.
 
 ## Sabitler
 
@@ -17,14 +18,14 @@ temassiz-kart-3d gibi ayrı bir video olur.
     `atriaDone` 90, `avLeave` 150, `hisDone` 175, `ventDone` 250, `tStart` 350, `tEnd` 500 ms.
   - Şerit (Remotion `trace`) aynı eğriyle çizilir. Böylece 3D'deki her olay şeritteki parçasıyla aynı karede olur.
 - **İlk platform Reels; düzen STYLE "Yerleşim"deki Reels düzeni (Karar 1).**
-  - Başlık y 280. Altyazı y ≈ 1150–1240 (`captions.y` 0,6224), satır x < 880 (`maxWidth` 680).
+  - Başlık y 280. Altyazı y ≈ 1150–1240 (`captions.y` 0,6224), boy 56, satır x < 880 (`maxWidth` 680).
   - Özne, kılavuz uçları ve şeridin canlı ucu x ≤ 860, 280 ≤ y ≤ 1130'da durur. Şerit ekrandayken özne y 280–820.
   - 2D'den gelen yazıların yerleri Reels'e taşınır (2D `qa-samples`'tan ölçüldü):
     - etiketler top 150 ve 220'de, kavram kartı y 180–325'te: üst banda giriyor; hepsi top ≥ 280'e iner;
     - notlar sağa hizalı, x 948'e kadar uzanıyor (y 1345–1436): düğme sütununa giriyor; sola ya da ortaya hizalanır
       (`notes[].align`, kod gerekmez);
     - ZAMAN sayacı kodda top 150'de sabit (`Counter.tsx`): üst banda giriyor. `counter.top` seçeneği eklenir
-      (≈ 0,25 sa).
+      (≈ 0,25 sa); animatikte iki yer denenir, seçimi video sahibi yapar (2026-12-18).
   - Her turda `npm run qa -- ekg-3d --layout --platform reels` çalışır (`scripts/platforms.json`). Hedef uyarısız;
     kalan uyarı ancak `styleExceptions` `platform:reels` gerekçesiyle kalır.
 
@@ -173,7 +174,7 @@ Hepsi prosedürel (bpy). İndirme yok (Karar 2).
 | Kalem pil | `lathe`, iki ton; yazısız, markasız | 0,5 sa |
 | Alan halkaları ve kablo darbesi | `line_material` + `face_camera` | 1,5 sa |
 | Çekim betikleri | `scene.py` ve 16 kısa çekim betiği: `KEYS`, `framing()`, `boxes.json` nesneleri (`pointTo` hedefleri: SA, AV, His, elektrot, pil) | ≈ 16 sa |
-| **Toplam** (yukarıdaki kit, Remotion ve spec işleriyle) | | **≈ 53–60 sa** |
+| **Toplam** (yukarıdaki kit, Remotion ve spec işleriyle) | | **≈ 53–60 sa**. Turların düzeltme işçiliği, render, qa ve kör izleme dahil değil; hepsiyle ≈ 69–78 sa (`PLAN-KISA.md` §1) |
 
 ## Riskler ve tur 1'den önce kapatılacaklar
 
@@ -197,7 +198,7 @@ kurgu ve kadraj incelemesi yok.
 | R11 | Süreç kaymaları: `stills` klasörü sildi; kilit kare turunda qa unutuldu | `blender/kit/README.md` kilit kare kuralı aynen; her turda qa ve `--platform reels` | — |
 | R12 | Anlama: grafik–söz çelişkisi, durağan geniş plan, kancanın sorusu yok | **Animatik:** bütün video yarım çözünürlük, 16 örnek (`--preview`), Remotion yazılarıyla; üstünde otomatik kör izleme A. Kanca için 2. dersteki tek başına test | A'nın b)'si hedef mesajla örtüşür; c)'de 6. dersteki türden çelişki yok |
 | R13 | Etiket sözcüğü takılıyor ("KISACAK", "HAFİF") | `metin-editoru` etiket geçişi | Bulgu yok ya da gerekçeli |
-| R14 | Altyazı satırı x < 880 için en çok 680 px; EKG'nin onaylı metni 60 px'te buna sığmıyor (2D render'ındaki sayfa genişlikleri: 38 sayfanın 14'ü 680'den geniş). "Artık okumaya başladın." 722 px ve 3 kelime: iki sayfaya bölünemez, `npm run check` hatası. "Alt odalar ancak bundan sonra kasılıyor:" sınırda (697 px'lik sayfa; öbür bölme ≈ 690 px, tahmin) | Video sahibinin kararı, tur 0'dan önce: (a) kanalın altyazı boyu 56 px (sayfalar %7 dar, tahminle hepsi sığar; kod yok); (b) altyazı, düğme sütununun solundaki serbest alana ortalanır: x 60–820, satır 760 px, boy 60 (hepsi sığar; Remotion ve qa bandı ≈ 1 sa; altyazı ekseni başlıktan 100 px sola kayar); (c) iki cümle kısaltılır (metin onaylıydı, ses yeniden üretilir) | `npm run check` temiz |
+| R14 | Altyazı satırı x < 880 için en çok 680 px; EKG'nin onaylı metni 60 px'te buna sığmıyor (2D render'ındaki sayfa genişlikleri: 38 sayfanın 14'ü 680'den geniş). "Artık okumaya başladın." 722 px ve 3 kelime: iki sayfaya bölünemez, `npm run check` hatası. "Alt odalar ancak bundan sonra kasılıyor:" sınırda (697 px'lik sayfa; öbür bölme ≈ 690 px, tahmin) | **Karar (2026-12-18): (a) altyazı boyu 56 px** (STYLE, `videos/sablon`). EKG'nin 32 cümlesi 56 / 680'de tarayıcı ölçüsüyle sığıyor (`npm run text`, şablonun satırı). Elenen: (b) serbest alana ortalama, (c) cümle kısaltma | `npm run check` temiz |
 
 ## Turlar ve render süresi
 
