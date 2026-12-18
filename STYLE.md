@@ -211,11 +211,14 @@ Sıra her zaman aynıdır:
 - **Altyazı** tek satır karaoke: söylenen kelime beyaz, sıradakiler gri. **Yazı boyutu video boyunca sabittir**
   (`captions.size`, varsayılan 60); sığdırmak için asla küçültülmez. qa: boyut değişirse ya da bir sayfa satıra
   sığmazsa hata.
-  - **Yeri (Reels düzeni, EKG'den itibaren):** Reels reklam rehberinin %35'lik alt bandının hemen üstü. Satır
-    y ≈ 1150–1240 arasında: merkezi y 1195 (`captions.y` 0,6224). Satır sağdaki düğme sütununa girmez: x < 880,
-    ortalanmış satırda en çok 680 px (`captions.maxWidth` 680).
-  - Kodun varsayılanı (yüksekliğin %77'si, satır 840 px) eski videolar içindir. temassiz-kart-3d o düzende kaldı;
-    kadrajları ona göre kuruldu (`styleExceptions` `platform:reels`).
+  - **Yeri ve boyu (Reels düzeni, EKG'den itibaren):** Reels reklam rehberinin %35'lik alt bandının hemen üstü.
+    Satır y ≈ 1150–1240 arasında: merkezi y 1195 (`captions.y` 0,6224). Satır sağdaki düğme sütununa girmez: x < 880,
+    ortalanmış satırda en çok 680 px (`captions.maxWidth` 680). Boy **56** (`captions.size`): 60'ta EKG'nin onaylı
+    metni 680 px'e sığmıyordu ("Artık okumaya başladın." 722 px, bölünemez).
+  - Değerler `videos/sablon`'da; yeni video onlarla doğar. Taslak metnin altyazı denetimi (`npm run text`, skill c)
+    şablonun satırıyla ölçer.
+  - Kodun varsayılanı (yüksekliğin %77'si, boy 60, satır 840 px) eski videolar içindir; onlar o değerlerle denetlenir.
+    temassiz-kart-3d o düzende kaldı; kadrajları ona göre kuruldu (`styleExceptions` `platform:reels`).
 - **Sahne her zaman tüm kareyi kullanır;** sabit bir bant ya da pencere yoktur. Koyu zeminli etiket panelleri
   (`layout.labelBackdrop`), veri şeritleri (`trace` + `panel`) ve altyazı sahnenin üstüne bindirilir.
 - Veri satırları üst yarıda (`top` ≈ 380–850). Ekranda kanca başlığı yokken ve sahnenin önemli öğeleri bu bandı

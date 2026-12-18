@@ -1,14 +1,20 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-17 (PR #15 birleşti; `docs/ekg-3d-kisa`: EKG 3D kısa planı. Önce: kanal kararları, Reels düzeni, EKG 3D
-planı).
+Son güncelleme: 2026-12-18 (`docs/ekg-3d-kisa`: EKG 3D kısa planı iki eklemeyle seçildi, altyazı 56 px; sonra
+`feat/ekg-3d`: modelleme, sahne kurulumu, tur 0).
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
 
-- **Açık dal `docs/ekg-3d-kisa` (2026-12-17, main `20e2d6a`'dan; push edildi, PR yok):** EKG 3D planının kısa
-  sürümü `blender/ekg-3d/PLAN-KISA.md` (≈ 19,6 sa, 6 plan; render ve model yok). Uzun planın gerçek toplamı
-  ≈ 69–78 sa (53–60 yalnız modelleme, altyapı ve betiklerdi). Hangisi uygulanacak: video sahibinin kararı.
+- **`docs/ekg-3d-kisa` (2026-12-17/18, main `20e2d6a`'dan; main'e PR ile, merge commit):**
+  - EKG 3D'nin uygulanacak planı `blender/ekg-3d/PLAN-KISA.md`: kısa sürüm + iki ekleme (18–58 sn üç kurulum;
+    tanınır kalp silüeti, kesit içinden açılır). 9 plan, bütçe ≤ 24 sa, tahmin ≈ 23 sa. Uzun planın gerçek toplamı
+    ≈ 69–78 sa idi.
+  - Altyazı 56 px (STYLE, şablon). Taslak altyazı denetimi (`npm run text`) şablonun satırıyla ölçüyor; eski
+    videolar kendi değerleriyle (temassiz-kart-3d 60 / 840) denetleniyor.
+- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18):** modelleme, sahne kurulumu, tur 0 (animatik + kör izleme A).
+  Durak: animatik, kör izleyicinin b)'si, karışıklık anları, sayacın iki yeri. Onay gelmeden tam render yok. Süreler
+  `out/ekg-3d/run-log.md`'de.
 - **`feat/duzenli-uretim` PR #15 birleşti (`20e2d6a`, merge commit; 2026-12-17, main `fc44009`'dan):**
   - kanal kararları (aşağıda);
   - Reels düzeni (STYLE "Yerleşim", şablon) ve qa `--platform reels` / `reels-reklam`, `platform:<id>` muafiyeti;
@@ -184,15 +190,11 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
       - altyazı ve şeridin kalemi organik alt banda (y 1600) girmiyor; reklam profilinde (20 uyarı) giriyordu.
     - `out/temassiz-kart-3d/qa.json` bu değişiklikten önceki tam koşu (Reels uyarıları reklam bandına göre). Muafiyet
       0–7 sn'lik aralıklı koşuyla doğrulandı ("muaf (3)").
-    - **Açık karar: altyazı genişliği (EKG 3D PLAN R14).** x < 880 ve ortalanmış satır en çok 680 px demek. EKG'nin
-      onaylı metni 60 px'te buna sığmıyor: 2D render'ında 38 sayfanın 14'ü 680'den geniş; "Artık okumaya başladın."
-      722 px ve 3 kelime, iki sayfaya bölünemez (`npm run check` hatası). Seçenekler:
-      - (a) kanalın altyazı boyu 56 px: kod yok, tahminle bütün sayfalar sığar (öneri);
-      - (b) altyazıyı düğme sütununun solundaki alana ortalamak (x 60–820, 760 px, boy 60): ≈ 1 sa kod, eksen başlıktan
-        100 px sola kayar;
-      - (c) iki cümleyi kısaltmak: metin onaylıydı, ses yeniden üretilir.
-    - **Açık karar: sayaç.** ZAMAN sayacı kodda top 150'de sabit, Reels'in üst bandında. EKG 3D planında
-      `counter.top` seçeneği var (≈ 0,25 sa); yeni sayaç yeri onayla.
+    - **Altyazı genişliği (EKG 3D PLAN R14), karar 2026-12-18: (a) 56 px.** x < 880 ve ortalanmış satır en çok
+      680 px; 60 px'te EKG'nin onaylı metni sığmıyordu ("Artık okumaya başladın." 722 px, bölünemez). 56 / 680'de
+      32 cümlenin hepsi tarayıcı ölçüsüyle sığıyor.
+    - **Sayaç, karar 2026-12-18:** `counter.top` eklenir; EKG 3D animatiğinde iki yer denenir, seçimi video sahibi
+      yapar.
   - **Kör izleme otomatik modda.**
     - Durak 2'den önce A koşusu çalışıyor (SKILL f/7). Bulgular kapı değil, düzeltme turu başlatmıyor.
     - Durak 2'deki bölüm: b) aynen, hedef mesajla örtüşme (tam / eksik / yanlış), zaman damgalı karışıklık anları.
@@ -202,9 +204,9 @@ gösterilen; patlatmadaki yer değişimi dahil) `adjustFor`'a verir; sonuç glob
     - B (`--kosu b`) ve B′ (`--yazisiz`) isteğe bağlı.
     - Henüz gerçek bir otomatik koşuda denenmedi.
   - **EKG 3D planının kararları verildi** (`blender/ekg-3d/PLAN.md`, "Kararlar"): Reels düzeni; gövde kodla kurulan
-    yüzsüz eğitim mankeni, model indirilmez; "YAVAŞLATILDI" notu onaylandı. Açık kalan: R14 (yukarıda) ve hangi
-    plan: uzun (`PLAN.md`, ≈ 69–78 sa, 16 plan) ya da kısa (`PLAN-KISA.md`, ≈ 19,6 sa, 6 plan; kayıpları §7'de).
-    Karar gelene kadar render ve modelleme yok.
+    yüzsüz eğitim mankeni, model indirilmez; "YAVAŞLATILDI" notu onaylandı. 2026-12-18: kısa plan iki eklemeyle
+    seçildi (`PLAN-KISA.md`, bütçe ≤ 24 sa); tur 3 yok, Blender hatasında yalnız etkilenen planlar yeniden render,
+    bütçe aşılacaksa önce sorulur. Tur 0 durağından önce tam render yok.
 
 - **Kör izleme (`npm run izle`, dal `feat/kor-izleme`, eski adı `feat/gemini-izle`; 2026-12-16; PR #13 birleşti,
   `22ed514`).** Konuyu bilmeyen bir izleyici bitmiş
