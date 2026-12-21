@@ -328,8 +328,8 @@
             15.3
           ],
           "out": [
-            19.47,
-            19.47
+            19.46,
+            19.46
           ]
         }
       ],
@@ -348,16 +348,16 @@
       "type": "footage",
       "id": "kiyas3d",
       "src": "videos/gps-3d/blender/kiyas.mp4",
-      "start": 19.47,
+      "start": 19.46,
       "visible": [
         {
           "in": [
-            19.47,
-            19.47
+            19.46,
+            19.46
           ],
           "out": [
-            23.17,
-            23.17
+            23.16,
+            23.16
           ]
         }
       ],
@@ -384,12 +384,12 @@
       "type": "footage",
       "id": "simsek3d",
       "src": "videos/gps-3d/blender/simsek.mp4",
-      "start": 23.17,
+      "start": 23.16,
       "visible": [
         {
           "in": [
-            23.17,
-            23.17
+            23.16,
+            23.16
           ],
           "out": [
             28.2,
@@ -492,8 +492,8 @@
             37.5
           ],
           "out": [
-            44.07,
-            44.07
+            44.06,
+            44.06
           ]
         }
       ],
@@ -521,12 +521,12 @@
       "type": "footage",
       "id": "dorduncu3d",
       "src": "videos/gps-3d/blender/dorduncu.mp4",
-      "start": 44.07,
+      "start": 44.06,
       "visible": [
         {
           "in": [
-            44.07,
-            44.07
+            44.06,
+            44.06
           ],
           "out": [
             47.43,
@@ -560,8 +560,8 @@
             47.43
           ],
           "out": [
-            51.27,
-            51.27
+            51.26,
+            51.26
           ]
         }
       ],
@@ -585,12 +585,12 @@
       "type": "footage",
       "id": "final3d",
       "src": "videos/gps-3d/blender/final.mp4",
-      "start": 51.27,
+      "start": 51.26,
       "visible": [
         {
           "in": [
-            51.27,
-            51.27
+            51.26,
+            51.26
           ]
         }
       ],
@@ -1059,11 +1059,11 @@
       },
       {
         "id": "city",
-        "at": 18.27,
+        "at": 18.26,
         "loop": true,
         "fadeIn": [
-          18.27,
-          18.67
+          18.26,
+          18.66
         ],
         "fadeOut": [
           24.6,
@@ -1079,17 +1079,17 @@
           37.9
         ],
         "fadeOut": [
-          43.47,
-          44.97
+          43.46,
+          44.96
         ]
       },
       {
         "id": "city",
-        "at": 50.27,
+        "at": 50.26,
         "loop": true,
         "fadeIn": [
-          50.27,
-          50.67
+          50.26,
+          50.66
         ],
         "fadeOut": [
           54.23,
@@ -1117,7 +1117,7 @@
       "accessed": "2026-11-28",
       "status": "verified",
       "quantity": "uzaklık",
-      "note": "Seslendirme 'yirmi bin kilometre' diye yuvarlıyor; sayaç kaynaktaki 20.200 km'yi gösteriyor."
+      "note": "Seslendirme 'yirmi bin kilometre' diye yuvarlıyor; ekranda sayı yok, uydu ile Dünya ölçeksiz (\"ÖLÇEKLİ DEĞİL\")."
     },
     {
       "id": "uydu-sayisi",
@@ -1164,7 +1164,7 @@
       "url": "https://usq.pressbooks.pub/gpsandgnss/chapter/4-2-point-positioning/",
       "accessed": "2026-11-27",
       "status": "simplified",
-      "note": "SEOS (seos-project.uni-oldenburg.de/GPS/GPS-c01-p02.html) de aynı kurguyu düzlemde çemberlerle gösteriyor; ekrandaki şema 2B, ölçeksiz."
+      "note": "SEOS (seos-project.uni-oldenburg.de/GPS/GPS-c01-p02.html) aynı kurguyu düzlemde çemberlerle gösteriyor; ekranda 3D küreler, ölçeksiz, uydular Dünya'ya yakın."
     },
     {
       "id": "saat-hatasi",
@@ -1264,6 +1264,27 @@
       "author": "Blender Foundation",
       "license": "GPL-2.0-or-later (render çıktısı lisansa tabi değil)",
       "url": "https://www.blender.org/about/license/"
+    },
+    {
+      "item": "DejaVu Sans Mono (yazı tipi, 3D saat kartlarının rakamları; Blender'la geliyor)",
+      "kind": "font",
+      "author": "DejaVu fonts",
+      "license": "Bitstream Vera Fonts License (DejaVu değişiklikleri kamu malı)",
+      "url": "https://dejavu-fonts.github.io/License.html"
+    },
+    {
+      "item": "whisper.cpp (seslendirmenin kelime zamanları)",
+      "kind": "code",
+      "author": "ggml-org",
+      "license": "MIT",
+      "url": "https://github.com/ggml-org/whisper.cpp"
+    },
+    {
+      "item": "Whisper large-v3-turbo modeli (kelime zamanları)",
+      "kind": "other",
+      "author": "OpenAI",
+      "license": "MIT",
+      "url": "https://github.com/openai/whisper"
     }
   ],
   "styleExceptions": [
@@ -1272,12 +1293,21 @@
       "rule": "etiket-sozu",
       "why": "55,2 sn'deki \"GPS: KÜRESEL KONUM SİSTEMİ\" etiketi video sahibinin tur 1 kararı (2026-12-21): ses \"Adındaki konum\" diyor, etiket adın açılımını gösteriyor; \"küresel\" ve \"sistemi\" seslendirmede yok, yeni okuma da yok (karar 3). Öbür etiketlerin hepsi kuralı geçiyor (tur 1'de bu istisnasız denetlendi)."
     },
-    "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21)."
+    "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21).",
+    {
+      "rule": "not-suresi",
+      "why": "İki not iki etiketin arasına sıkışıyor (aynı anda tek yazı, aralarında en az 0,2 sn): \"ÖLÇEKLİ DEĞİL\" 30+ UYDU (8,8'e kadar) ile ATOM SAATİ (10,2'den) arasında 1,0 sn; dördüncü küredeki \"SADELEŞTİRİLDİ, ÖLÇEKLİ DEĞİL\" küre doğarken başlıyor, SAAT DÜZELİYOR'a (45,86) kadar 1,4 sn. Etiketler sözlerine bağlı, metin ve ses sabit (karar 3)."
+    },
+    {
+      "rule": "erken-oge",
+      "why": "Üç öğe kendini adlandıran sözden önce, plan başında ya da kesmede geliyor: simsek'te uyduların kabukları \"fark ne kadar büyükse\"de yola çıkıyor ve yakın olanı \"uzakta\"da varıyor (video sahibinin tur 1 kararı: iki kabuk telefona farklı zamanlarda varır); kayma'da harita görünümü kesmeyle 40,0'da geliyor, kayma \"üç yüz metre\"de; finalde uyduların saatleri uzaya kesmeyle birlikte atmaya başlıyor ki \"dev bir saat\" atan bir saatin üstüne düşsün (tur 1 kararı: keşif görüntüsü)."
+    },
+    "Kamera 46,07–47,43 sn'de (dorduncu, büzülme ve sonrası) duruyor: video sahibinin tur 2 kararı (2026-12-21), büzülme sürerken yalnız küreler hareket etsin. Kürelerin küçülmesi ve kartın değişmesi kareyi değiştirdiği için donma sayılmıyor (qa temiz)."
   ],
   "blindWatch": {
     "dense": [
       {
-        "from": 44.07,
+        "from": 44.06,
         "to": 50.69,
         "fps": 10
       }

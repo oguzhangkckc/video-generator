@@ -15,6 +15,9 @@ const src = JSON.parse(readFileSync(path.join(videoDir("gps"), "spec.json"), "ut
 const OWN_TIMING = path.join(videoDir(SLUG), "timing.json");
 const ownVoice = existsSync(OWN_TIMING) && JSON.parse(readFileSync(OWN_TIMING, "utf8")).audio === `videos/${SLUG}/vo.wav`;
 const timing = JSON.parse(readFileSync(ownVoice ? OWN_TIMING : path.join(videoDir("gps"), "timing.json"), "utf8"));
+// With its own voice, its own voice settings too: a pick or a widened window made for gps-3d is not the 2D video's.
+const OWN_SPEC = path.join(videoDir(SLUG), "spec.json");
+const OWN_VOICEOVER = ownVoice && existsSync(OWN_SPEC) ? JSON.parse(readFileSync(OWN_SPEC, "utf8")).voiceover : undefined;
 
 const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 const phrase = (cue) => {
@@ -63,8 +66,10 @@ const STARTS = [
   ["bulusma", at("Dört küre", -0.14), ["spheres", "point", "phoneClock", "map", "dot"]],
   ["final", at("Yani telefonun", -0.09), ["phone", "clocks", "earth", "constellation"]],
 ];
-// On a whole frame: a start half a frame off is rounded down by Blender's Python and up by the footage check's JS.
-const onFrame = (t) => round(Math.round(t * FPS) / FPS);
+// On a whole frame: a start half a frame off is rounded down by Blender's Python and up by the footage check's JS. Two
+// decimals taken down, not to the nearest: the layer's visible window compares seconds, and 23.1667 rounded up to
+// 23.17 kept the shot hidden on its own first frame (and the last one's clip asked for a frame past its end).
+const onFrame = (t) => Math.floor((Math.round(t * FPS) / FPS) * 100 + 1e-6) / 100;
 const SHOTS = STARTS.map(([shot, a, elements], i) => [shot, onFrame(a), i + 1 < STARTS.length ? onFrame(STARTS[i + 1][1]) : END, elements]);
 // A camera change inside a shot (PLAN.md "Kesme"): a cut, never a zoom across a sentence.
 const CUTS = {
@@ -196,6 +201,11 @@ const notes = [
 // MOSS needs ≈ 22 GB to make thunder.wav; until the machine has room (2026-12-21) the strike is the flash alone, and the
 // next run after `node scripts/sfx.mjs thunder` puts the rumble back.
 const HAS_THUNDER = existsSync(path.join(ROOT, "public/kit/sfx/thunder.wav"));
+// The 2D notes describe the 2D pictures (a counter, a flat diagram); these say what the 3D shots simplify.
+const SOURCE_NOTES = {
+  yukseklik: "Seslendirme 'yirmi bin kilometre' diye yuvarlıyor; ekranda sayı yok, uydu ile Dünya ölçeksiz (\"ÖLÇEKLİ DEĞİL\").",
+  "kure-cember": "SEOS (seos-project.uni-oldenburg.de/GPS/GPS-c01-p02.html) aynı kurguyu düzlemde çemberlerle gösteriyor; ekranda 3D küreler, ölçeksiz, uydular Dünya'ya yakın.",
+};
 // The critical moments the next blind watch sees at 10 frames a second (blindWatch below).
 const WATCH = ["K6"];
 const ROOM_TONE = { id: "room", at: 0, loop: true, duck: 0, fadeIn: [0, 0.3], fadeOut: ["@end-0.5", "@end"] };
@@ -254,13 +264,34 @@ const credits = [
     license: "GPL-2.0-or-later (render çıktısı lisansa tabi değil)",
     url: "https://www.blender.org/about/license/",
   },
+  {
+    item: "DejaVu Sans Mono (yazı tipi, 3D saat kartlarının rakamları; Blender'la geliyor)",
+    kind: "font",
+    author: "DejaVu fonts",
+    license: "Bitstream Vera Fonts License (DejaVu değişiklikleri kamu malı)",
+    url: "https://dejavu-fonts.github.io/License.html",
+  },
+  {
+    item: "whisper.cpp (seslendirmenin kelime zamanları)",
+    kind: "code",
+    author: "ggml-org",
+    license: "MIT",
+    url: "https://github.com/ggml-org/whisper.cpp",
+  },
+  {
+    item: "Whisper large-v3-turbo modeli (kelime zamanları)",
+    kind: "other",
+    author: "OpenAI",
+    license: "MIT",
+    url: "https://github.com/openai/whisper",
+  },
 ];
 
 const spec = {
   title: src.title,
   lang: src.lang,
   durationSec: END,
-  voiceover: src.voiceover,
+  voiceover: OWN_VOICEOVER ?? src.voiceover,
   marks: src.marks,
   timeline: src.timeline,
   layout: { noteBackdrop: true },
@@ -274,7 +305,7 @@ const spec = {
   concept: { ...Object.fromEntries(Object.entries(src.concept).filter(([k]) => k !== "sound")), top: 300 },
   // STYLE "Ses" and decision 3: no music, no label ticks; only what the scene itself makes, over a faint room tone.
   sound,
-  sources: src.sources,
+  sources: src.sources.map((s) => (SOURCE_NOTES[s.id] ? { ...s, note: SOURCE_NOTES[s.id] } : s)),
   credits,
   styleExceptions: [
     "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): eşleşmeler ve iki dalış Blender'da kurulur, onaylı plan blender/gps-3d/PLAN.md \"Geçişler\".",
@@ -283,6 +314,15 @@ const spec = {
       why: "55,2 sn'deki \"GPS: KÜRESEL KONUM SİSTEMİ\" etiketi video sahibinin tur 1 kararı (2026-12-21): ses \"Adındaki konum\" diyor, etiket adın açılımını gösteriyor; \"küresel\" ve \"sistemi\" seslendirmede yok, yeni okuma da yok (karar 3). Öbür etiketlerin hepsi kuralı geçiyor (tur 1'de bu istisnasız denetlendi).",
     },
     "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21).",
+    {
+      rule: "not-suresi",
+      why: "İki not iki etiketin arasına sıkışıyor (aynı anda tek yazı, aralarında en az 0,2 sn): \"ÖLÇEKLİ DEĞİL\" 30+ UYDU (8,8'e kadar) ile ATOM SAATİ (10,2'den) arasında 1,0 sn; dördüncü küredeki \"SADELEŞTİRİLDİ, ÖLÇEKLİ DEĞİL\" küre doğarken başlıyor, SAAT DÜZELİYOR'a (45,86) kadar 1,4 sn. Etiketler sözlerine bağlı, metin ve ses sabit (karar 3).",
+    },
+    {
+      rule: "erken-oge",
+      why: "Üç öğe kendini adlandıran sözden önce, plan başında ya da kesmede geliyor: simsek'te uyduların kabukları \"fark ne kadar büyükse\"de yola çıkıyor ve yakın olanı \"uzakta\"da varıyor (video sahibinin tur 1 kararı: iki kabuk telefona farklı zamanlarda varır); kayma'da harita görünümü kesmeyle 40,0'da geliyor, kayma \"üç yüz metre\"de; finalde uyduların saatleri uzaya kesmeyle birlikte atmaya başlıyor ki \"dev bir saat\" atan bir saatin üstüne düşsün (tur 1 kararı: keşif görüntüsü).",
+    },
+    "Kamera 46,07–47,43 sn'de (dorduncu, büzülme ve sonrası) duruyor: video sahibinin tur 2 kararı (2026-12-21), büzülme sürerken yalnız küreler hareket etsin. Kürelerin küçülmesi ve kartın değişmesi kareyi değiştirdiği için donma sayılmıyor (qa temiz).",
   ],
   // PLAN.md "Kritik anlar": K2 the front comes down, K3 flash then sound and the near front first, K4 sphere → circle →
   // two points, K5 the 300 m slide, K6 four spheres shrinking to one point. Tur 1 watched all five; a round watches

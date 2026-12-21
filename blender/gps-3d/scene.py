@@ -1019,19 +1019,36 @@ def arc_between(w, a, b, lift=0.02):
 
 
 def set_phase(w, f, space):
-    """Which set the camera is in from frame f: its light and its sky."""
+    """Which set the camera is in from frame f: its light and its sky. The keys hold until the next (CONSTANT): eased,
+    the space sun (a SUN lights both sets) would rise over the city through the whole shot before the cut."""
     w.bg.inputs["Color"].default_value = c.linear(COL["space"] if space else COL["sky"])
     w.bg.inputs["Color"].keyframe_insert("default_value", frame=f)
+    lights = []
     if hasattr(w, "sun"):
         c.key(w.sun, "energy", f, 3.2 if space else 0.0)
+        lights.append(w.sun)
     if hasattr(w, "moon"):
         c.key(w.moon, "energy", f, 0.0 if space else 0.35)
+        lights.append(w.moon)
     for L in w.phone_lights:
         c.key(L, "energy", f, 0.0 if space else L["on"])
+        lights.append(L)
+    for idd in [w.bg.id_data, *lights]:
+        for fc in c.fcurves(idd):
+            for kp in fc.keyframe_points:
+                if round(kp.co.x) == f:
+                    kp.interpolation = "CONSTANT"
 
 
 def pts(obj, local=None):
     return lambda dg: [obj.matrix_world @ Vector(p) for p in local] if local is not None else c.object_points(obj, dg)
+
+
+def cell_points(inst):
+    """The atomic clock cell inside satellite instance `inst`, as drawn: a leader to it ends on the cell, not on a box
+    round it."""
+    cell = bpy.data.objects["satCell"]
+    return lambda dg: [inst.matrix_world @ cell.matrix_world @ v.co for v in cell.data.vertices]
 
 
 def cube_pts(centre, half):
@@ -1211,7 +1228,7 @@ def shot_saat(t, w, frames, cam, focus):
         show_between(halo, frames, t.f(split), frames[1])
     objects = {
         "satellite": lambda dg: cube_pts(s1, 0.1),
-        "clock": lambda dg: cube_pts(s1, 0.012),
+        "clock": cell_points(w.meas[0]),
         "shells": lambda dg: [p for sh in w.shells if not sh.hide_render for p in c.object_points(sh, dg)[::40]] or cube_pts(s1, 0.2),
     }
     subject = lambda f: ("close", ["satellite"]) if f < t.f(split) else ("medium", ["shells"])
