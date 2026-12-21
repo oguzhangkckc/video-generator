@@ -286,7 +286,9 @@ kaynaklar çelişiyorsa Durak 1'de "Karar gerekiyor".
    - seslendirmedeki her büyüklük, o an ekrandaki etiketle aynı nicelik (b'deki tablo)
    - qa konuşulan sürede 2,6–3,0 kelime/sn bekler; cümle aralarının ortalaması 0,35 sn'nin altındaysa hata verir
    - final sırası: doruk → tek cümlelik özet (kancadaki sorunun cevabı); video asıl keşifle biter, ad ya da açılım
-     keşiften önce gelir ya da hiç gelmez; geri sayım yalnızca gerçek bir süre/eşik için
+     keşiften önce gelir ya da hiç gelmez; geri sayım yalnızca gerçek bir süre/eşik için. Şablonun finali bu sırada:
+     ad cümlesi (`marks.reveal`, kavram kartı) cevaptan önce. Ad yoksa o cümleyi, `marks.reveal`'ı ve `concept`'i sil;
+     `climax`'ın sonunu ve eğrilerdeki `@reveal`'ı cevabın cümlesine bağla
    - sağ/sol söylenen her yerde ekranda yön ipucu planla
 3. **Taslak dosyası ve denetim.** Metni `out/<slug>/metin/metin.json`'a yaz:
    ```json

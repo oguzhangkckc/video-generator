@@ -1,7 +1,7 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-18 (`docs/ekg-3d-kisa`: EKG 3D kısa planı iki eklemeyle seçildi, altyazı 56 px; sonra
-`feat/ekg-3d`: modelleme, sahne kurulumu, tur 0, tur 0b, tur 1, tam render, tur 2 durağı).
+Son güncelleme: 2026-12-21. **EKG tamam (süre ≈ 9,5 sa / 24), sıradaki: GPS 3D planı.** Tur 3 kararları
+uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
@@ -12,15 +12,49 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     ≈ 69–78 sa idi.
   - Altyazı 56 px (STYLE, şablon). Taslak altyazı denetimi (`npm run text`) şablonun satırıyla ölçüyor; eski
     videolar kendi değerleriyle (temassiz-kart-3d 60 / 840) denetleniyor.
-- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18, origin'de, PR yok):** modelleme, sahne kurulumu, tur 0, tur 0b,
-  tur 1 ve tam render bitti. **Tur 2 durağında, kullanıcının kararı bekleniyor.** Süreler `out/ekg-3d/run-log.md`'de
-  (≈ 6 sa / 24 sa).
+- **EKG 3D tamam, dal `feat/ekg-3d` (2026-12-18 → 2026-12-21; main'e PR ile, merge commit):** modelleme, sahne
+  kurulumu, tur 0, tur 0b, tur 1, tam render, tur 2, tur 3 ve tur 3 kararları. Süre ≈ 9,5 sa / 24 sa
+  (`out/ekg-3d/run-log.md`). Yayın paketi `videos/ekg-3d/yayin/paket.md` (metin-editoru'ndan geçti); masaüstünde
+  `ekg-3d-yayin/` ve `ekg-3d-son.mp4`.
+  - Tur 3 kararları (2026-12-21):
+    - "Önce" alınışı s9-0 (ana okuma, seed 0): iç boşluk ve kırpık başlangıç yok. Video sahibi review.html'den seçim
+      yapmadı; kısa olan s9-0 (3,51 sn, s9-3 3,69). İkisi de "sonu kesik" işaretli (50 ms sönüm).
+    - Kaynak bölümünün penceresi uzamayı yuttu: yalnız yayılma cümlesi kaydı (24,48 → 24,70), 28,7 sn sonrası
+      değişmedi; yalnız `yayilma` planı yeniden render edildi (178 sn). Tur 3 raporundaki "24,5 sn sonrası kayar"
+      yanlıştı.
+    - Şeridin R tepesi bipi kalktı; bip yalnız monitörde (oda, final).
+    - G27: şablonun finali yeni kurala göre (ad cümlesi cevaptan önce); SKILL.md'ye not. G28: 3D öğeler `say` ile
+      bağlı; qa bağlam uyarıları 7 → 0.
+    - qa 0 hata, 8 uyarı (5 kenar, 3 erken).
+    - GPT odaklı izleme (22–28 sn, "Önce") kota açılınca: `npm run izle -- ekg-3d --izleyici gpt --odak 22-28
+      --kelime Önce` (`feat/gpt-denetci`).
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
     - tur 0b: `out/ekg-3d/durak-0b-claude/`;
     - tur 2: `out/ekg-3d/durak-2-claude/` (`00-OKU-BENI.md`, kontak sayfaları, açılış/kapı/kasılma şeritleri, kör
-      izleme tur 0b ile karşılaştırmalı, qa, süre).
-  - Tam video `out/ekg-3d.mp4` (masaüstünde `ekg-3d-tur2.mp4`), animatik `out/ekg-3d.draft.mp4`.
+      izleme tur 0b ile karşılaştırmalı, qa, süre);
+    - tur 3: `out/ekg-3d/durak-3-claude/` (`00-OKU-BENI.md`, kasılma şeridi ve en dar kare, manken, iki izleyici
+      tabloları tur 2 / tur 3, qa, ses ölçümleri).
+  - Tam video `out/ekg-3d.mp4` (masaüstünde `ekg-3d-tur3.mp4`), animatik `out/ekg-3d.draft.mp4`.
+  - Tur 3 (commit `ac9159c`, `e47f408`, `ca347fb`):
+    - kasılma söze hizalı: en dar an "kasılıyor" karesinde (1360), sıkışma ≈ 0,4 sn önce, kan jeti en dar andan sonra
+      ve sönük;
+    - manken burunsuz, köprücük kabartmaları ve sternum çentiği;
+    - ZAMAN sayacı kalktı (`counter.top` kodu kitte duruyor); STYLE'a sayaç dersi;
+    - şerit küçülmesi 43,39'daki kesmede;
+    - fon müziği ve etiket tıkları yok, efektlerden yalnız monitör bipi; oda tonu (`room`);
+    - "Önce üst odalara yayılıyor" cümlesi yeniden üretildi (seed 2);
+    - 19–23 sn kalbin dinlenme atımı; GERİLİM etiketi ile pil sırayla;
+    - STYLE: "Video asıl keşifle biter…" (EKG metnine dokunulmadı);
+    - final kamerası `start`'a döngü karesinde varıyor (qa'daki 66,6 sn donması kalktı).
+    - qa 0 hata, 15 uyarı. İki izleyici (Claude A, GPT) kasılmayı yoğun karelerde gördü.
+    - GPT yeni bir ses kusuru duydu: seed 2 alınışında "Önce" kırpık başlıyor ("üçönce"); ölçümle doğrulandı. s9-0 /
+      s9-3 temiz. Kararla s9-0 seçildi (yukarıda, "Tur 3 kararları").
+  - GPT kod incelemesi (`out/inceleme/feat/ekg-3d.md`, 36 bulgu): 21'i düzeltildi (`e47f408`), 4 ret. Ertelenenler:
+    G9, G12, G20, G21, G34, G35 (yalnız kayıt); kısmi: G29, G36. G27 ve G28 tur 3 kararlarıyla düzeltildi.
+  - Bilinen açık: `npm run blender -- <slug> <shot> --frames a-b` `boxes.json`'ı yalnız o aralıkla yazıyor; ardından
+    `--encode` bu eksik dosyayı `public/`'e kopyalar. Kamera ya da kutu değişen bir düzeltmede bütün plan render
+    edilmeli (tur 3'te final böyle yapıldı).
   - Tur 1 (kararların hepsi uygulandı, commit `a7d2cc1`):
     - açılışta tek kesit;
     - şerit 37,86'ya kadar büyük, kalem sabit;
@@ -87,6 +121,12 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
   - Otomatik modda kör izleme A koşusu Durak 2'den önce kendiliğinden çalışıyor; bulgular yalnız listeleniyor,
     neyin düzeltileceğine video sahibi Durak 2'de karar veriyor. B ve B′ (`--yazisiz`) isteğe bağlı.
   - `npm run yayin` hazır; yayınlama sırası gelmedi.
+- **Fon müziği yok (2026-12-21):** şablonda ve STYLE'da varsayılan kapalı. Ses yalnız seslendirme + sahnenin kendi
+  anlamlı sesleri (monitör bipi, ödeme onayı gibi); etiket "tık"ları da yok. Sessiz aralıklar için çok hafif oda tonu
+  (`room`, müzik değil). Hedef yine −14 LUFS, tepe ≤ −1 dBTP. qa'nın yatak/müzik kontrolleri müzik yokken atlanıyor.
+  - ekg-3d tur 3 müziksiz; temassiz-kart-3d'nin yalnız sesi yenilendi (`npm run render -- <slug> --ses`, görüntü
+    akışı birebir aynı).
+  - ekg ve gps (2D): dokunulmadı; 3D'ye geçerken müziksiz yapılır.
 
 ## Roller: Claude yazar, GPT denetler (video sahibi, 2026-12-21, `feat/gpt-denetci`)
 

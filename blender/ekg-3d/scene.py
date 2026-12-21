@@ -1163,7 +1163,8 @@ def room_keys(w):
     return {
         "oda": [(0.0, start), (2.2, view(0.42, -11, 9, screen, (50, 2.8), sy=760)), (3.3, view(0.42, -8, 10, path[int(0.8 * n)], (50, 3.5), sy=760)), (4.5, view(0.50, -6, 10, path[int(0.4 * n)], (50, 4.0), sy=760)), (5.9, view(1.00, 18, 7, two_shot, (40, 4.5), sy=880)), (6.9, bust)],
         "gogus": [(6.9, bust), (8.0, heart), (12.46, view(0.58, 2, 8, HEART_AT, (55, 5.6), sy=560)), (14.0, view(1.25, 4, 10, (0.02, -0.06, TORSO_BASE + 0.22), (50, 8.0), sy=550)), (15.4, view(1.30, 10, 10, (0.12, -0.06, TORSO_BASE + 0.10), (50, 8.0), sy=520)), (18.12, end)],
-        "final": [(58.6, heart), (60.8, view(0.32, -4, 12, la, (55, 4.0), sy=700)), (63.6, view(0.40, -6, 11, path[int(0.5 * n)], (50, 4.0), sy=740)), (66.4, start), (67.2, start)],
+        # Back at `start` only on the loop frame: held there from 66.4 s, the last 0.8 s froze (qa).
+        "final": [(58.6, heart), (60.8, view(0.32, -4, 12, la, (55, 4.0), sy=700)), (63.6, view(0.40, -6, 11, path[int(0.5 * n)], (50, 4.0), sy=740)), (67.2, start)],
         "_end": end,
     }
 
@@ -1451,7 +1452,7 @@ def framing(shot, t, w, frames, cam, focus):
         "oda": lambda: {"monitor": pts(w.monitor), "screen": pts(w.screen), "torso": lambda dg: w.torso_points, "electrode": pts(w.pads["la"].obj), "cable": lambda dg: c.Lines([list(w.leads["la"].path)])},
         "gogus": lambda: {"torso": lambda dg: w.torso_points, "heart": heart, "electrode": lambda dg: [p for k in w.pads.values() for p in c.object_points(k.obj, dg)], "cable": lambda dg: c.Lines([list(l.path) for l in w.leads.values()]), "battery": pts(w.battery)},
         "saat": lambda: {"heart": heart, "sa": pts(w.sa_surface.obj)},
-        "yayilma": lambda: {"heart": heart, "section": section(OUTLINE), "sa": pts(w.sa_section.obj), "av": pts(w.av.obj)},
+        "yayilma": lambda: {"heart": heart, "section": section(OUTLINE), "atria": section(atria), "sa": pts(w.sa_section.obj), "av": pts(w.av.obj)},
         "kapi": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D]},
         "kesit": lambda: {"section": section(OUTLINE), "av": pts(w.av.obj)},
         "emir": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D], "his": lambda dg: [w.root.matrix_world @ p for p in w.paths["his"].points], "section": section(OUTLINE)},
