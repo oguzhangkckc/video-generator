@@ -88,6 +88,18 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     neyin düzeltileceğine video sahibi Durak 2'de karar veriyor. B ve B′ (`--yazisiz`) isteğe bağlı.
   - `npm run yayin` hazır; yayınlama sırası gelmedi.
 
+## Roller: Claude yazar, GPT denetler (video sahibi, 2026-12-21, `feat/gpt-denetci`)
+
+**GPT yalnız okur ve rapor yazar; repoya yazmaz; kararı video sahibi verir.**
+
+- Claude Code yazar. GPT (Codex CLI 0.179, `gpt-6.3-astra`, ChatGPT aboneliği; API anahtarı yok) denetler.
+- İkinci kör izleyici: `npm run izle -- <slug> --izleyici gpt`, otomatik modda A'dan sonra, Durak 2'den önce.
+  Kotayı korumak için yalnız duraklarda, her render'da değil. Bulgular düzeltme turu başlatmaz.
+- Kod incelemesi: `npm run gozden-gecir -- <dal>`, PR açmadan önce → `out/inceleme/<dal>.md`. Claude her bulguyu
+  koda karşı doğrular, kabul ya da ret yazar.
+- Codex'in girdisi: görüntü ve ses var, video yok. Ses yalnız `codex app-server` üzerinden gidiyor (`codex exec`'te
+  ses bayrağı yok); ayrıntı ve kaynaklar README'de.
+
 ## Yapılanlar (commit sırasıyla)
 
 | Commit | İş |

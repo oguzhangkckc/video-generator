@@ -21,6 +21,7 @@ import {
   transcriptMarkdown,
   withoutImages,
 } from "../lib/izle.mjs";
+import { ATTACHED } from "../lib/izle-gpt.mjs";
 import { ROOT, allSlugs, denseStretches, loadSpec, videoDir } from "../lib/video.mjs";
 
 const SHA = "0".repeat(64);
@@ -30,6 +31,7 @@ const sent = [
   WATCH,
   ...Object.keys(RUNS).flatMap((run) => [questionsMarkdown(30, run, [{ from: 43, to: 47, fps: 10, sheets: 5 }]), runDir(SHA, run)]),
   transcriptMarkdown([]),
+  ATTACHED,
   JSON.stringify(PACKAGE),
   path.relative(ROOT, packageDir(ROOT, SHA)),
 ].join("\n");
@@ -152,7 +154,7 @@ test("no video's slug, title, on-screen words or script reaches the viewer", () 
 });
 
 test("the package is built from the rendered video alone", () => {
-  for (const file of ["scripts/izle.mjs", "scripts/lib/izle.mjs", "scripts/izle-sayfalar.py"]) {
+  for (const file of ["scripts/izle.mjs", "scripts/lib/izle.mjs", "scripts/izle-sayfalar.py", "scripts/izle-gpt.mjs", "scripts/lib/izle-gpt.mjs", "scripts/lib/codex.mjs"]) {
     const source = readFileSync(path.join(ROOT, file), "utf8");
     for (const reader of ["loadSpec", "spec.json", "metin.json", "timing", "voiceFiles", "videoDir"]) {
       assert.ok(!source.includes(reader), `${file} mentions ${reader}`);

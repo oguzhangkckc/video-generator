@@ -8,6 +8,7 @@
 //   npm run izle -- <slug> --rapor [--yeniden]  → the report again from the saved logs, no new run
 //   npm run izle -- <slug> --ozet   → Durak 2's blind-watch part from run A's saved log
 //   npm run izle -- <slug> --yazisiz [its flags]  → B′, the frames without on-screen text (scripts/izle-yazisiz.mjs)
+//   npm run izle -- <slug> --izleyici gpt [its flags] → GPT, a second viewer that also hears it (scripts/izle-gpt.mjs)
 // Auto mode runs A alone before Durak 2 and lists what it found; nothing in it starts a fix round. Not part of qa.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -44,6 +45,16 @@ if (process.argv.includes("--yazisiz")) {
   const args = process.argv.slice(2).filter((a) => a !== "--yazisiz");
   process.exit(spawnSync(process.execPath, [path.join(ROOT, "scripts/izle-yazisiz.mjs"), ...args], { stdio: "inherit" }).status ?? 1);
 }
+const viewerAt = process.argv.indexOf("--izleyici");
+if (viewerAt >= 0) {
+  if (process.argv[viewerAt + 1] !== "gpt") {
+    console.error(`--izleyici: ${process.argv[viewerAt + 1] ?? "?"} yok (gpt; Claude için bayraksız)`);
+    process.exit(1);
+  }
+  const args = process.argv.filter((_, i) => i >= 2 && i !== viewerAt && i !== viewerAt + 1);
+  process.exit(spawnSync(process.execPath, [path.join(ROOT, "scripts/izle-gpt.mjs"), ...args], { stdio: "inherit" }).status ?? 1);
+}
+const CLAUDE_RUNS = Object.keys(RUNS).filter((run) => !RUNS[run].gpt);
 
 const { positional, flags } = parseArgs(process.argv.slice(2), {
   izlet: "boolean",
@@ -214,7 +225,7 @@ const ready = () => {
 
 /** The runs with a complete log; a run never started is left out, a broken log is said. */
 const report = (info) => {
-  const logged = Object.keys(RUNS).filter((run) => existsSync(logFile(run)));
+  const logged = CLAUDE_RUNS.filter((run) => existsSync(logFile(run)));
   const runs = logged.map(loadRun).filter((r) => r.answer);
   const broken = logged.filter((run) => !runs.some((r) => r.run === run)).map((run) => RUNS[run].name);
   if (broken.length) console.log(`${broken.join(", ")} koşusunun kaydı yarım: rapora girmedi (${rel(dir)}/oturum-<koşu>.jsonl)`);
@@ -241,8 +252,8 @@ const izlet = async () => {
   const changed = denseChanged(slug, info);
   if (changed) throw new Error(`${changed}: önce npm run izle -- ${slug} --yeniden`);
   const runs = (flags.kosu ?? "a,b").split(",").map((r) => r.trim().toLowerCase());
-  const unknown = runs.filter((r) => !RUNS[r]);
-  if (unknown.length) throw new Error(`--kosu: ${unknown.join(", ")} yok (a, b)`);
+  const unknown = runs.filter((r) => !CLAUDE_RUNS.includes(r));
+  if (unknown.length) throw new Error(`--kosu: ${unknown.join(", ")} yok (${CLAUDE_RUNS.join(", ")}; GPT: --izleyici gpt)`);
   for (const run of runs) await watch(run, info, flags.model ?? "opus");
   rmSync(path.dirname(runDir(sha256, "a")), { recursive: true, force: true });
   report(info);
