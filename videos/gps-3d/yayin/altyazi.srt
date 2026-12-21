@@ -1,0 +1,127 @@
+1
+00:00:00,200 --> 00:00:01,640
+Cebinde uydu alıcısı var,
+
+2
+00:00:02,020 --> 00:00:03,470
+ama uydular seni görmüyor.
+
+3
+00:00:04,000 --> 00:00:04,990
+Yerini nasıl biliyor?
+
+4
+00:00:05,730 --> 00:00:07,160
+Yirmi bin kilometre yukarıda
+
+5
+00:00:07,160 --> 00:00:08,660
+otuzdan fazla uydu dönüyor.
+
+6
+00:00:09,330 --> 00:00:10,920
+Her birinde bir atom saati var.
+
+7
+00:00:11,440 --> 00:00:12,870
+Hepsi durmadan fısıldıyor:
+
+8
+00:00:13,220 --> 00:00:14,830
+“Saat şu an bu, ben buradayım.”
+
+9
+00:00:15,560 --> 00:00:17,070
+Fısıltı ışık hızıyla geliyor;
+
+10
+00:00:17,270 --> 00:00:19,160
+sana yetmiş milisaniyede ulaşıyor.
+
+11
+00:00:19,670 --> 00:00:21,350
+Telefonun, fısıltıdaki saati
+
+12
+00:00:21,410 --> 00:00:22,830
+kendi saatiyle kıyaslıyor.
+
+13
+00:00:23,290 --> 00:00:24,850
+Şimşekle gök gürültüsü gibi:
+
+14
+00:00:25,330 --> 00:00:26,430
+fark ne kadar büyükse
+
+15
+00:00:26,430 --> 00:00:27,560
+uydu o kadar uzakta.
+
+16
+00:00:28,410 --> 00:00:30,080
+Tek bir uzaklık yetmez:
+
+17
+00:00:30,270 --> 00:00:31,430
+seni dev bir kürenin
+
+18
+00:00:31,430 --> 00:00:32,780
+yüzeyinde bir yere koyar.
+
+19
+00:00:33,340 --> 00:00:34,850
+İkinci uydu küreyi çembere,
+
+20
+00:00:35,140 --> 00:00:36,780
+üçüncüsü iki noktaya indirir.
+
+21
+00:00:37,270 --> 00:00:38,560
+Ama telefonundaki saat
+
+22
+00:00:38,630 --> 00:00:39,510
+atom saati değil.
+
+23
+00:00:40,080 --> 00:00:41,800
+Saniyenin milyonda biri şaşsa,
+
+24
+00:00:42,060 --> 00:00:43,670
+haritada üç yüz metre kayarsın.
+
+25
+00:00:44,170 --> 00:00:45,540
+Dördüncü uydu telefonunun
+
+26
+00:00:45,660 --> 00:00:46,880
+saatini de düzeltiyor.
+
+27
+00:00:47,580 --> 00:00:49,250
+Dört küre tek noktada buluşuyor:
+
+28
+00:00:49,580 --> 00:00:50,690
+sen tam oradasın.
+
+29
+00:00:51,360 --> 00:00:52,570
+Yani telefonun yerini,
+
+30
+00:00:52,770 --> 00:00:54,360
+saatleri kıyaslayarak biliyor.
+
+31
+00:00:54,970 --> 00:00:56,700
+Adındaki konum seni yanıltmasın:
+
+32
+00:00:57,130 --> 00:00:59,060
+GPS aslında dev bir saat.
