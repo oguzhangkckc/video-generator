@@ -1,7 +1,7 @@
 // STYLE "Kamera ve geçişler" on the spec itself: every scene change is a declared transition (through > match >
 // flash, a flash only with a reason), and a scene shows the wide context before its first close-up.
-import { pointTargets, splitPointer } from "../kit/overlays/pointer";
-import { viewAt } from "../kit/scenes/camera2d/camera";
+import { pointTargets, splitPointer } from "../kit/overlays/pointer.ts";
+import { viewAt } from "../kit/scenes/camera2d/camera.ts";
 import type { Layer, Spec } from "./schema";
 
 type Shot2D = { at: number; zoom: number; kind?: "wide" | "medium" | "close" };

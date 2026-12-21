@@ -4,6 +4,7 @@ import { IDENTITY, circlePoints, moveBox, nearestDrawn, overlaps, smoothAdjust, 
 import { pointerLine, rowsInTheWay } from "../../src/kit/overlays/pointer.ts";
 import { footageElements } from "../../src/kit/scenes/footage/boxes.ts";
 import { filmTextFindings } from "../../src/spec/film-text.ts";
+import { sceneFindings } from "../../src/spec/scenes.ts";
 import { splitPage } from "../../src/spec/timing.ts";
 import { holdTitles } from "../../src/spec/titles.ts";
 import { composition, coverFindings, textFindings } from "../lib/composition.mjs";
@@ -413,4 +414,10 @@ test("hook titles: a title stays until the sentence begun under it ends, unless 
   assert.ok(Math.abs(carried[1].to - 4.7) < 1e-9, "a sentence begun under one title holds the next one it runs into");
   const tie = holdTitles(titles.slice(1), [page(4, 5.3)], 30);
   assert.ok(Math.abs(tie[1].to - 5.5) < 1e-9, "a sentence starting as a title begins is that title's");
+});
+
+test("a label's mark must be part of its text", () => {
+  const spec = (mark) => ({ layers: [], transitions: [], durationSec: 10, labels: [{ text: "KONUM BURADA", at: 1, until: 3, mark }] });
+  assert.deepEqual(sceneFindings(spec({ text: "KONUM", color: "you" })), []);
+  assert.deepEqual(sceneFindings(spec({ text: "SAAT", color: "you" })), ['labels[0].mark: "SAAT" is not in "KONUM BURADA"']);
 });

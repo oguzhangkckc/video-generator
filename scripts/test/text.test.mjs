@@ -13,6 +13,7 @@ import { variantsOf } from "../lib/draft.mjs";
 test("the voice reads the spoken form, the captions keep one word per written word", () => {
   assert.equal(spoken("İşte QRS: asıl vuruşun işareti."), "İşte kü re se: asıl vuruşun işareti.");
   assert.equal(spoken("QRS'nin süresi"), "kü re se'nin süresi");
+  assert.equal(spoken("GPS aslında dev bir saat."), "ge pe se aslında dev bir saat.");
   const groups = spokenWords("Bu düzlük, PR bölümü.");
   assert.equal(groups.length, 4);
   assert.deepEqual(groups[2], ["pe", "re"]);

@@ -1,7 +1,9 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21. **GPS 3D tur 1'de (`feat/gps-3d`); Durak 1 raporu `out/gps-3d/durak-1-claude/`. EKG "Önce"
-seed 6 + 0,1 sn sönüm, PR #20 açık. Gök gürültüsü: video sahibi yeniden başlatmadan sonra MOSS komutunu çalıştıracak.**
+Son güncelleme: 2026-12-21. **GPS 3D tur 2 bitti (`feat/gps-3d`), PR ve yayın paketi video sahibinin onayını
+bekliyor; G3/G10/G14 kararları açık. EKG "Önce" seed 6 + 0,1 sn sönüm, PR #20 açık: video sahibi "Önce"yi dinleyip
+onaylayınca birleşir, sonra `npm run yayin -- ekg-3d --yeniden` + masaüstündeki `ekg-3d-son.mp4`. Gök gürültüsü:
+video sahibi "hazır" deyince simsek'e katılır, K3 iki izleyiciyle yeniden ölçülür.**
 EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
@@ -68,6 +70,29 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - Süre: çalışma 3 sa 36 dk, bekleme 59 dk; bütçe ≈ 10,75 sa.
     - Plan başlangıçları kareye oturtuldu (spec3d `onFrame`): 23,15 = 694,5. kare; Blender'ın Python'u aşağı, footage
       denetiminin JS'i yukarı yuvarlıyordu.
+    - **Tur 2 (2026-12-21, `6230709`):** büzülme yarıçapın %25'i (bias ≈ 0,54), büzülmede kamera durur (46,07–47,43),
+      kiyas'ın telefon saati kartı "+1 µs" → "0" büzülmeyle eş zamanlı. qa 0 hata, 14 uyarı (aynı), donma yok, muafiyet
+      gerekmedi. K6 kör izleme: iki izleyici de düzeltmeyi görüntüden tarif etti (ölçüt tuttu). Çekinceler: A "hareket
+      küçük, yarım saniyede bitiyor"; GPT normal hızda karta baktı; ikisi de "dördüncü uydu neden düzeltebiliyor"u
+      metinde açık buldu (metin kesin). A: kart başlığı "TELEFON SAATİ" artık bir hata değeri gösteriyor.
+    - **K2 (kabuk telefona varınca zaman kartına dönüşsün) bırakıldı:** kart ve kabuk Blender nesneleri
+      (`w.card`, `card_b`, kabuk küreleri); yalnız Remotion işi değil, video sahibinin kararına göre not edildi.
+    - **GPT kod incelemesi (`out/inceleme/feat/gps-3d.md`, 18 bulgu):** G2, G4, G7, G8, G11, G13, G15–G18 düzeltildi;
+      G9, G12 istisna; G1, G5 ret; G6 elle ölçüldü; G17 kısmen (çizim testi yok). saat, isik, simsek, bulusma ve
+      final yeniden render edildi (22 dk). Son qa: 0 hata, 9 uyarı (8 kenar, 1 tonlama 2D'den), 5 muaf. Süre: çalışma
+      4 sa 44 dk, bekleme 59 dk; bütçe ≈ 10,75 sa. Video sahibine kalan kararlar:
+      - G3: kuvars saati telefonun opak ekranının arkasında; kiyas, kayma ve finalde hiç görünmüyor (ATOM SAATİ DEĞİL
+        kılavuzu ekranın ortasında bitiyor). Düzeltme görsel, 3 plan yeniden render.
+      - G10: film etiketlerinin arkasında koyu panel (`labelBackdrop` varsayılanı); STYLE "kutusuz" diyor. ekg-3d de
+        aynı.
+      - G14: saat kartı rakamları DejaVu Sans Mono, STYLE JetBrains Mono diyor; font dosyası indirmek onay ister.
+  - **Kit/qa işleri (GPS incelemesinden):**
+    - G1: kısmi render (`--frames`) bütün planın `boxes.json`'ını kısmi kutularla eziyor; `check` uyuşmazlığı reddediyor
+      ama kutular ancak tam render'la düzelir. ekg-3d ve temassiz-kart-3d de aynı (kit).
+    - G4 ekg-3d'de de var: kesit3d 33,24 ve ozet3d 51,38 kesmelerinde ilk kare görünmüyor (`windowAlpha` 0). GPS'teki
+      `onFrame` düzeltmesi ekg-3d'ye taşınmalı; `check-footage.test.mjs`'deki test şimdilik yalnız gps-3d'yi sınıyor.
+    - G6: qa etiketin `mark` rengindeki kelimenin karşıtlığını ölçmüyor (yalnız ana renk). GPS'te elle ölçüldü:
+      KONUM 9,5:1.
 
 - **`docs/ekg-3d-kisa` (2026-12-17/18, main `20e2d6a`'dan; main'e PR ile, merge commit):**
   - EKG 3D'nin uygulanacak planı `blender/ekg-3d/PLAN-KISA.md`: kısa sürüm + iki ekleme (18–58 sn üç kurulum;
