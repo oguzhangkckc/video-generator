@@ -1,6 +1,33 @@
-# GPS 3D planı (uygulanacak plan, onay bekliyor)
+# GPS 3D planı (uygulanacak plan, onaylandı)
 
-Durum (2026-12-21): yalnız plan; modelleme ve render yok. Onay gelmeden model kurulmaz. Dal `docs/gps-3d`.
+Durum (2026-12-21): video sahibi planı onayladı. İş `feat/gps-3d` dalında yürüyor.
+
+Kararlar (video sahibi, 2026-12-21):
+1. **Dünya:** Natural Earth 1:110m kara verisi (kamu malı). Kaynak ve lisans notu spec'in `credits`'inde. Renkler
+   kanalın paletinde (lacivert, camgöbeği), sade. Nesne testinde ölçüt: ajan ilk denemede "Dünya" der.
+2. **Gök gürültüsü:** MOSS-SoundEffect-v2.0 ile yerelde üretilir. Gecikme anlatımla tutarlı:
+   - Flaş 23,30'da ("Şimşekle", 23,29), gürültü 24,30'da ("gürültüsü", 24,06–24,58). Gecikme **1,0 sn**.
+   - Işık anında gelir (343 m'yi ≈ 1 µs'de alır); ses 343 m/sn. Şimşek telefondan **343 m** uzağa düşer.
+   - Ses halkası sahnenin ölçeğinde 343 m/sn ile yayılır ve telefona gürültüyle aynı karede varır.
+   - Uydular, aynı oranla: kabuklar 25,30'da birlikte çıkar.
+     - Yakın uydu 20.200 km'de (tepede, 67 ms); kabuğu 26,47'de varır ("uydu").
+     - Uzak uydu 25.800 km'de (ufka yakın, 86 ms); kabuğu 26,79'da varır ("o kadar").
+     - Yol süreleri 1,17 ve 1,49 sn; oran 1,28, uzaklıkların oranıyla aynı.
+     - Gerçek fark 19 ms, ekranda ≈ 17 kat yavaş (SADELEŞTİRİLDİ, ÖLÇEKLİ DEĞİL notları zaten var).
+3. **Ses:** müziksiz yeniden miks edilir; yeni seslendirme yok. Tur 0'daki sesli GPT izlemesi seslendirmeyi de
+   dinler (kırpık kelime, takılma). Kusur çıkarsa yalnız o cümle yeniden üretilir.
+4. **Final keşifle biter,** döngü yok.
+5. **Kanca başlıkları aynı.** Yazısız kanca testi aksini gösterirse durakta video sahibine söylenir.
+
+Tur 0 durağında gösterilecekler:
+- animatiğin kontak sayfaları;
+- iki izleyicinin (Claude A, sesli GPT) karşılaştırma tablosu;
+- kritik anların (K4 küre → çember → iki nokta, K5 300 m kayma, K6 dört kürenin buluşması) saniyede 10 karelik
+  şeritleri;
+- yazısız kanca testi;
+- nesne testleri (Dünya, uydu, telefon);
+- qa;
+- süre ve bütçe.
 
 Değişmeyenler:
 - metin, ses ve `videos/gps/timing.json` (60,8 sn, 1.824 kare);
@@ -104,13 +131,13 @@ Hedef soru: "Telefondaki mavi nokta neden tam benim yerimde?"
 | Telefon | `rounded_box` + `screen()`; ekran şehrin tepeden render'ı (bir kez, doku), mavi nokta ve nabız halkası; hayalet gövde, içte kuvars saat | 0,25 sa |
 | Minyatür şehir | `cityMap` "coastal-strait" su ve cadde yolları `extrude`; aralarda bloklar, pencerelerde gece emisyonu | 0,35 sa |
 | Gök ve şimşek | yıldız noktaları (`Lines`/instance); şimşek dallanan `tube` + kısa flaş ışığı; ses halkası | 0,2 sa |
-| Dünya | lacivert küre, enlem-boylam ızgarası, atmosfer kenar parıltısı, gece yüzünde şehir ışığı noktaları; kıta yok (2D `globe` gibi soyut; 1. karar) | 0,2 sa |
+| Dünya | lacivert küre, Natural Earth 1:110m kıtaları (camgöbeği, sade), atmosfer kenar parıltısı (1. karar) | 0,3 sa |
 | Uydu | gövde kutusu, iki güneş paneli, anten dizisi; hayalet gövde, içte atom saati hücresi | 0,25 sa |
 | Takımyıldız | 6 düzlem × 5 uydu instance (55° eğim, 2D `orbits` ile aynı), yörünge çizgileri | 0,1 sa |
 | Sinyal kabuğu | genişleyen saydam küre kabuğu + kenar halkası (`sweep`); üstünde küçük zaman kartı | 0,2 sa |
 | Küreler ve kesişimler | hayalet küreler (yalnız kenar ve düşük saydamlık); kesişim çemberi ve iki nokta Python'da analitik hesap; dört kürenin ortak büzülmesi | 0,35 sa |
 | Saatler | kuvars (titreyen atış) ve atom (düzenli atış): kadran değil, atan ışık hücresi | 0,1 sa |
-| **Toplam** | | **2,0 sa** |
+| **Toplam** | | **2,1 sa** |
 
 ## 4. Hareketle anlaşılan kritik anlar (baştan işaretli)
 
@@ -135,7 +162,7 @@ Hedef soru: "Telefondaki mavi nokta neden tam benim yerimde?"
 | Şehir uğultusu (`city`) | yalnız A setinde, çok kısık; uzayda yok | var (katalog) |
 | Telefon konum blibi (`ping`) | 0,2 sn, nokta ilk atışında | var |
 | Konum kilidi (`land`) | 50,4 sn, "sen tam oradasın" | var |
-| Gök gürültüsü (yeni) | 23,3'teki flaştan ≈ 0,8 sn sonra | yok: MOSS-SoundEffect-v2.0 ile yerelde (Apache-2.0); 2. karar |
+| Gök gürültüsü (yeni) | 24,30, 23,30'daki flaştan 1,0 sn sonra (2. karar) | MOSS-SoundEffect-v2.0 ile yerelde (Apache-2.0) |
 
 - Sinyal sessiz: radyo dalgası duyulmaz, "whoosh" ya da "pulse" konmaz (dürüstlük).
 - Uzayda yalnız oda tonu. Müzik yok, etiket tıkı yok.
@@ -157,7 +184,7 @@ Süreyi kod yazmak değil, turlar yiyor.
 | Kalem | Aktif (Claude) | Makine bekler |
 |---|---|---|
 | Altyapı: `spec3d.mjs` (2D gps'ten; sayaç ve müzik yok, oda tonu, Reels, `footage`, `say`, geçişler) 0,4; `scene.py` iskeleti ve eğri verisi (küre yarıçapları, saat atışları) 0,2 | 0,6 sa | — |
-| Modelleme (3. bölümdeki 9 nesne) | 2,0 sa | — |
+| Modelleme (3. bölümdeki 9 nesne) ve gök gürültüsü efekti (MOSS) | 2,2 sa | 0,1 sa |
 | Nesne kör testi: telefon, uydu, Dünya, şehir; sıfır bağlamlı ajana "bu ne?" | 0,15 sa | 0,05 sa |
 | Sahne kurulumu: 12 betik, anahtar kare turu | 0,75 sa | 0,1 sa |
 | Tur 0 render: 12 plan `--preview` + Remotion animatiği | 0,25 sa | 0,5 sa |
@@ -167,9 +194,9 @@ Süreyi kod yazmak değil, turlar yiyor.
 | Tam qa, Claude A + GPT (K2–K6 yoğun), durak 1 | 0,5 sa | 0,3 sa |
 | Pay: bir-iki planın yeniden render'ı, küçük düzeltmeler | 0,75 sa | 0,4 sa |
 | Yayın paketi (`paket.md`, metin-editoru, `npm run yayin`) | 0,3 sa | 0,05 sa |
-| **Toplam** | **≈ 7,4 sa** | **≈ 3,05 sa** |
+| **Toplam** | **≈ 7,6 sa** | **≈ 3,15 sa** |
 
-**Genel toplam ≈ 10,5 sa (9–12).** Video sahibinin durak incelemeleri sayılmadı.
+**Genel toplam ≈ 10,75 sa (9–12).** Video sahibinin durak incelemeleri sayılmadı.
 - Tur 0'da ölçülen kare süresi ya da bir tur 2 gerekirse bütçe aşılabilir; aşılacaksa önce video sahibine sorulur.
 - Her adımın süresi `npm run log -- gps-3d …` ile run-log'a yazılır.
 
@@ -213,10 +240,5 @@ Süreyi kod yazmak değil, turlar yiyor.
 - **R9, GPT kotası.** İki tam izleme (Durak 0, Durak 1) + PR incelemesi. EKG tur 3'teki tek izleme 5 saatlik kotanın
   %6'sını yedi; yoğun kare iki katı olunca bu daha fazla tutar.
 
-**Tur 0'dan önce kapanacaklar (video sahibi):**
-1. Dünya: soyut (kıtasız, önerilen) mı, Natural Earth kamu malı kara verisi mi? İkincisi indirme demek, onay ister.
-2. Gök gürültüsü: MOSS-SoundEffect-v2.0 ile yerelde üretilsin mi (temassızın efektleri gibi), yoksa şimşek yalnız
-   flaş mı? Ses olmazsa benzetmenin "gecikme" yarısı yalnız görüntüde kalır.
-3. Seslendirme: 2D gps'in `vo.wav`'ı müziksiz yeniden miks edilir; metin ve zamanlar aynı. Yeni ses üretilmez.
-4. Final döngüsü: son kare keşfin görüntüsü (dev saat), ilk kareye dönüş yok. Onay.
-5. Kanca başlıkları aynı ("CEBİNDE / UYDU ALICISI VAR" …), y 280.
+**Tur 0'dan önce kapanacaklar:** beşi de 2026-12-21'de kapandı (en üstte "Kararlar"). R1 için Dünya artık Natural
+Earth kara verisiyle kuruluyor.
