@@ -76,19 +76,19 @@
   ],
   "captions": { "y": 0.6224, "size": 56, "maxWidth": 680 },
   "labels": [
-    { "text": "[RAKAM 1]", "at": { "cue": "[Somut yolculuğun", "offset": 0.3 }, "until": 12.8, "top": 520, "size": 56, "bar": true, "sound": "tick" },
-    { "text": "[ETİKET]", "at": { "cue": "[ilk rakamla", "offset": 0.2 }, "until": 12.8, "top": 610, "size": 56, "bar": true, "sound": "tick" },
-    { "text": "[SENİN VERİN]", "at": { "cue": "[Yolculuğun ikinci", "offset": 0.2 }, "until": 20.8, "top": 560, "size": 64, "align": "center", "color": "you", "sound": "tick" },
-    { "text": "[TEHLİKE]", "at": { "cue": "[Gerilimi artıran", "offset": 0.2 }, "until": 20.8, "top": 660, "size": 48, "align": "center", "color": "danger", "sound": "error" }
+    { "text": "[RAKAM 1]", "at": { "cue": "[Somut yolculuğun", "offset": 0.3 }, "until": 12.8, "top": 520, "size": 56, "bar": true },
+    { "text": "[ETİKET]", "at": { "cue": "[ilk rakamla", "offset": 0.2 }, "until": 12.8, "top": 610, "size": 56, "bar": true },
+    { "text": "[SENİN VERİN]", "at": { "cue": "[Yolculuğun ikinci", "offset": 0.2 }, "until": 20.8, "top": 560, "size": 64, "align": "center", "color": "you" },
+    { "text": "[TEHLİKE]", "at": { "cue": "[Gerilimi artıran", "offset": 0.2 }, "until": 20.8, "top": 660, "size": 48, "align": "center", "color": "danger" }
   ],
   "notes": [{ "text": "[SADELEŞTİRİLDİ / YAKLAŞIK / ÖLÇEKLİ DEĞİL]", "at": 5.5, "until": 20.8, "top": 1330 }],
-  "countdown": { "from": "@climax.start", "to": "@climax.end", "values": ["3", "2", "1"], "label": "[GERÇEK SÜRE YA DA EŞİK]", "sound": "tick" },
-  "concept": { "at": "@reveal", "kicker": "BUNUN ADI", "name": "[KAVRAM]", "sound": "land" },
+  "countdown": { "from": "@climax.start", "to": "@climax.end", "values": ["3", "2", "1"], "label": "[GERÇEK SÜRE YA DA EŞİK]" },
+  "concept": { "at": "@reveal", "kicker": "BUNUN ADI", "name": "[KAVRAM]" },
   "darken": { "range": "@climax", "alpha": 0.6 },
   "counter": { "label": "[ÖLÇÜ]", "unit": "km", "curve": "height", "fadeIn": [0.2, 0.7] },
   "sound": {
-    "beds": [{ "id": "space", "at": 0, "loop": true, "fadeIn": [0, 1.5], "fadeOut": ["@end-1.5", "@end"] }],
-    "hits": [{ "id": "ping", "at": 0.05 }, { "id": "rise", "at": "@hazePass.start-0.4" }]
+    "beds": [{ "id": "room", "at": 0, "loop": true, "duck": 0, "fadeIn": [0, 0.3], "fadeOut": ["@end-0.5", "@end"] }],
+    "hits": []
   },
   "sources": [
     { "id": "kaynak-1", "claim": "[İddia: ekrandaki ya da zaman çizelgesindeki değer]", "value": "[değer]", "url": "https://example.org/kaynak", "accessed": "2026-11-18", "status": "verified" }

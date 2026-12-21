@@ -135,11 +135,10 @@ Sıra her zaman aynıdır:
    varsa kullanılır** (kalan saniye, kalan metre, aşılacak bir sınır). Yoksa doruk başka bir biçimde kurulur: kritik
    an, karşılaştırma ya da "aha" anı.
 2. **Tek cümlelik özet:** kancadaki sorunun cevabı.
-3. **Kavramın adı en son** (`concept`). İsim videonun içinde önceden söylenmez; izleyici önce ne olduğunu anlar,
-   sonra adını öğrenir. **Kavramın adı izleyicinin muhtemelen zaten bildiği bir şeyse** (EKG, GPS…) seslendirme adı
-   yalnızca söylemez ("Bunun adı: elektrokardiyogram." yetmez); ad üzerinden bir şaşırtma verir: kelimenin kökeni ya da
-   anlamı izleyicinin az önce gördüğü şeyi yeniden adlandırır ("elektro, kardiyo, gram: kalbin elektrikle yazdığı
-   yazı"). Bu mümkün değilse başka bir kavram seçilir.
+3. **Video asıl keşifle biter. Ad, açılım gibi ek bilgi keşiften önce gelir ya da hiç gelmez.** Kavram kartı
+   (`concept`) da bu sırada durur: keşiften sonra yeni bir ad ya da açılım getirmez. (2026-12-21'den sonraki videolar
+   için. Önceki videolar, EKG dahil, eski kuralla yazıldı: "kavramın adı en son", tanıdık adda köken ya da anlam
+   üzerinden şaşırtma. Onların metnine dokunulmaz.)
    **Kartın bütün yazıları koyu zemindedir:** kart ve onunla birlikte gösterilen ortalı veri satırları tek bir koyu
    panelin üstünde durur (etiket paneli kartı da içine alır). Panel kapalıysa (`layout.labelBackdrop: false`) sahne kart
    belirene kadar en az 0,6 karartılır (`darken`), değilse `npm run check` hatası. qa: kartla birlikte gösterilip
@@ -197,6 +196,9 @@ Sıra her zaman aynıdır:
 
 ## Sayaç ve zaman çizelgesi
 
+- **Ders: sayaç gibi sürekli değişen göstergeler her turda yeni açıklama ister; bilgi başka bir öğede varsa
+  kullanma.** (EKG 3D, tur 2: her turda sayaca yeni bir not gerekti, sonunda kaldırıldı. Aynı bilgiyi şerit ve
+  "≈ 0,1 SN BEKLEME" etiketi zaten veriyordu.)
 - Sayaç, animasyon (iletim, sinyal) ve `trace` **aynı zaman çizelgesinden** beslenir. Çizelgenin her anahtar değeri
   `timeline.keys` içinde bir `sources[].id`'ye bağlıdır (`"#ad"`); kaynaksız ara değer sayaca yazılmaz.
 - Zaman gerçek hızdan farklı akıyorsa `counter.timeScale` verilir; sayaç "×100 YAVAŞ" gibi etiketi kendisi gösterir.
@@ -362,13 +364,20 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
 - Seslendirme −14 LUFS'e tek bir kazançla normalize edilir (dinamik sıkıştırma duraklamaları kısaltır). Efekt
   dosyaları −16 LUFS'tedir (tek vuruşlu sesler katalogdaki `peak` tepe seviyesinde); görece seviyeleri
   `src/kit/audio/sfx-catalog.json` içindeki `level` belirler.
-- Ambiyans yatakları ve müzik konuşma sırasında **~6 dB kısılır** (`duck: 0.5`).
-- Yatak ya da müzik **videonun tamamı boyunca kesintisiz** çalar. Kısa bir yatak `loop: true` ile döner; müzik
-  kullanılmıyorsa varsayılan yatak `space`, `loop: true`, 0'dan sona.
+- **Fon müziği yok** (2026-12-21'den beri bütün videolarda varsayılan; `sound.music` kullanılmaz). Ses yalnız
+  seslendirme + **sahnenin kendi sesleri**: ekrandaki bir nesnenin gerçekten çıkardığı ses (EKG monitörünün bipi,
+  ödeme okuyucusunun onay sesi). Etiket ve not sesleri (`sound: "tick"` vb.), geçiş ve vurgu efektleri (whoosh,
+  riser, darbe) kullanılmaz.
+- Konuşma araları dijital sessizlik olmaz: altında çok hafif bir **oda tonu** yatağı çalar,
+  `{ "id": "room", "at": 0, "loop": true, "duck": 0 }` (son miksin ≈ −58 LUFS'ü; müzik değil, filtreli gürültü).
+  Konuşmada kısılmaz; kısılan bir oda tonu duyulur hâle gelir.
+- Ambiyans yatağı (bir sahnenin kendi ortam sesi: şehir, rüzgâr) konuşma sırasında ~6 dB kısılır (`duck: 0.5`) ve
+  **videonun tamamı boyunca kesintisiz** çalar; kısa yatak `loop: true` ile döner.
 - Konuşma hızı, duraklamalar ve tonlama seslendirme dosyasında ölçülür (`npm run qa`); ölçüler "Anlatım"da.
 - **Geçici ses (macOS `say`, Yelda) yalnız zamanlama ve altyazı denemesidir:** tonlama ve konuşma hızı ona
   uygulanmaz, final render onunla yapılmaz (`npm run render` durur; deneme için `--draft`).
-- Efekt görsel bir olaya bağlıdır: bir etiket, bir geçiş, bir çarpma. Olaysız efekt yoktur.
+- Efekt, sesi çıkaran nesnenin ekranda o sesi çıkardığı ana bağlıdır (bip, monitörün çizgisi tepe yaptığında).
+  Olaysız efekt yoktur.
 
 ## Dürüstlük
 
@@ -417,7 +426,7 @@ Still kareler incelenirken (skill adım e) her madde tek tek kontrol edilir:
 - [ ] İlk yakın plandan önce nesnenin yerini gösteren geniş plan var; sağ/sol söylenen yerde yön ipucu var.
 - [ ] Sayaç kaynaklı çizelgeden besleniyor, 3 sn'den uzun donmuyor, yavaş/hızlı akışta etiket var.
 - [ ] Ölçeksiz ya da sadeleştirilmiş her görselde not var; her rakamın kaynağı `sources`'ta.
-- [ ] Final sırası: doruk → tek cümle özet → kavram adı en son. Geri sayım yalnızca gerçek bir süre/eşik için;
-      tanıdık kavramda ad üzerinden şaşırtma var (kökeni ya da anlamı), ad yalnızca söylenmiyor.
+- [ ] Final sırası: doruk → tek cümle özet; video asıl keşifle bitiyor, ad ya da açılım keşiften sonra gelmiyor.
+      Geri sayım yalnızca gerçek bir süre/eşik için.
 - [ ] `npm run qa` temiz (e adımında yerleşim, f adımında ses); sonuç tablosu kullanıcıya gösterildi.
 - [ ] `credits` eksiksiz: ses, efekt, müzik, doku, yazı tipi, kod.

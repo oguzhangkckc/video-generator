@@ -1,6 +1,6 @@
 ---
 name: aciklayici-video
-description: Bu projede verilen bir konu için STYLE.md tarzında 9:16 açıklayıcı video üretir — açı seçimi, kaynak doğrulama, metin, sahne planı, spec.json, still kontrolü, seslendirme, müzik ve render. Varsayılan otomatik mod iki durakta durur (metin, bitmiş video); "adım adım" dört duraklı akış. Kullanıcı "/aciklayici-video <konu>" yazdığında ya da bu projede yeni bir açıklayıcı video istediğinde kullan.
+description: Bu projede verilen bir konu için STYLE.md tarzında 9:16 açıklayıcı video üretir — açı seçimi, kaynak doğrulama, metin, sahne planı, spec.json, still kontrolü, seslendirme, ses ve render. Varsayılan otomatik mod iki durakta durur (metin, bitmiş video); "adım adım" dört duraklı akış. Kullanıcı "/aciklayici-video <konu>" yazdığında ya da bu projede yeni bir açıklayıcı video istediğinde kullan.
 argument-hint: [adım adım | gerçek ses <slug>] <konu>
 ---
 
@@ -224,8 +224,7 @@ Konu için 2–3 farklı açı öner, tek tablo halinde:
 | Doruğun gerçek sayacı ya da eşiği | gerçek bir süre/mesafe/eşik varsa o; yoksa alternatif doruk (kritik an, karşılaştırma, "aha") | | |
 | Duygusal eğri | en güçlü an son üçte birde (`marks.peak`); ondan sonra 8 sn'den uzun yeni bölüm yok | | |
 | Kancadaki soru → finaldeki cevap | kancanın sorusu ve finalde tek cümlelik cevabı | | |
-| Kavram adı | en son verilecek terim | | |
-| İzleyici kavram adını biliyor mu? | biliyorsa adı söylemek yerine ad üzerinden şaşırtma (kökeni ya da anlamı) ya da başka bir kavram | | |
+| Asıl keşif | videonun bittiği an; ad ya da açılım ondan önce gelir ya da hiç gelmez | | |
 | Sahne türleri | kütüphaneden hangileri; yeni tür gerekir mi | | |
 
 Birini gerekçesiyle öner. **Dur.**
@@ -277,7 +276,6 @@ kaynaklar çelişiyorsa Durak 1'de "Karar gerekiyor".
      olmayan ama tekrar eden bir ifade bulursan listeye ekle (otomatik: Durak 1'de öner, ekleme)
    - geçişler: en fazla 2 bölüm "Peki…?" ile açılır (`peki-siniri` hatası); diğerleri doğrudan iddia, beklenmedik
      rakam ya da "ama" ile ters köşe; art arda iki "Peki…?" olmaz
-   - kavram adı biliniyorsa (EKG, GPS…) adı söylemek yerine ad üzerinden şaşırt (kökeni ya da anlamı)
    - izleyiciye "sen" diye hitap; tek somut yolculuk; kanca başlıkları seslendirmeyle aynı kelimeler
    - cümle tek harf, kısaltma ya da sembolle bitmez ("…dalgası: T." → "Sonra T dalgası geliyor: toparlanma.")
    - soru, soru kelimesiyle bitmez; vurgu oraya düşer ("Peki o sivri tepe ne?" → "Peki ya o sivri tepe?")
@@ -285,8 +283,8 @@ kaynaklar çelişiyorsa Durak 1'de "Karar gerekiyor".
      yaz. Seslendirmeye okunuş, altyazıya yazılış gider
    - seslendirmedeki her büyüklük, o an ekrandaki etiketle aynı nicelik (b'deki tablo)
    - qa konuşulan sürede 2,6–3,0 kelime/sn bekler; cümle aralarının ortalaması 0,35 sn'nin altındaysa hata verir
-   - final sırası: doruk → tek cümlelik özet (kancadaki sorunun cevabı) → kavramın adı en son (ad daha önce
-     söylenmez); geri sayım yalnızca gerçek bir süre/eşik için
+   - final sırası: doruk → tek cümlelik özet (kancadaki sorunun cevabı); video asıl keşifle biter, ad ya da açılım
+     keşiften önce gelir ya da hiç gelmez; geri sayım yalnızca gerçek bir süre/eşik için
    - sağ/sol söylenen her yerde ekranda yön ipucu planla
 3. **Taslak dosyası ve denetim.** Metni `out/<slug>/metin/metin.json`'a yaz:
    ```json
@@ -352,7 +350,7 @@ Otomatik: bu çıktı Durak 1 mesajına girer; dur, onaydan sonra metni aynı ye
     (genel türler önce: 3D nesne → `model3d`, şema/akış → `flow`, sinyal/grafik → `trace`; örnekler
     `videos/demo-*`)
   - üst yazılar: `titles`, `labels`, `notes`, `counter`, `countdown`, `concept`, `darken`, `captions`
-  - ses: `beds` (`loop`), `hits`, `music`
+  - ses: `beds` (oda tonu `room`, `loop`), `hits` (yalnız sahnenin kendi sesleri); müzik yok
 - Sahne her zaman tüm kareyi kullanır; bant yok. Bir veri çizgisi başka bir sahnenin altında duracaksa `trace` +
   `panel` (koyu zeminli veri şeridi) olur.
 - İlk yakın plandan önce nesnenin yerini gösteren en az 1 sn'lik geniş plan koy; ölçek değiştiren her geçişte önce
@@ -437,7 +435,7 @@ Her turda `npm run qa -- <slug> --layout` de çalışır (özne, kenar ve kılav
 bulgular turun notuna girer. Kareler tamam olunca tam render (`npm run blender -- <slug> <shot>`) bir kez alınır. Kilit
 kare klibi varken `npm run render` durur.
 
-## f) Ses, müzik, render
+## f) Ses, render
 
 **Otomatik: ses.** Kullanıcı bir kayıt dosyası verdiyse aşağıdaki align yolunu izle. Vermediyse:
 
@@ -476,14 +474,9 @@ Seslendirme dosyası verildiğinde:
    yeni bölüm başlangıçlarına göre güncelle. Konuşma süreyi aşıyorsa `durationSec`'i artır.
 3. Senkronu kontrol et: e'deki kilit anları `--sheet` ile yeniden üret, etiketlerin söylendikleri kelimeyle
    çıktığına bak.
-4. Müzik: `npm run music -- list`.
-   - **Kütüphanede uygun parça varsa:** ruh haline (`moods`) göre seç ve `sound.music`'e yaz: `file`, listedeki
-     önerilen `gain`, `duck: 0.5`, gerekirse `loop`, `fadeIn` / `fadeOut`. Parçanın JSON'undaki başlık, sahip, lisans
-     ve url'yi `credits`'e kopyala.
-   - **Uygun parça yoksa:** bunu söyle ve `space` drone yatağını `loop: true` ile 0'dan sona kullan
-     (`sound.beds`); yatak hiçbir yerde kesilmemeli.
-   - İnternetten kendiliğinden müzik indirme.
-   - Otomatik: parçayı sen seç, sorma; seçimi `note` ile yaz.
+4. Ses (STYLE "Ses"): **fon müziği yok**, `sound.music` yazma. `sound.beds`'e oda tonunu koy:
+   `{ "id": "room", "at": 0, "loop": true, "duck": 0 }`. `hits` yalnız sahnenin kendi sesleri (ekrandaki nesnenin
+   çıkardığı ses: monitör bipi, okuyucunun onay sesi); etiketlere `sound` yazma, geçiş/vurgu efekti koyma.
 5. `npm run render -- <slug>` → `out/<slug>.mp4` (taslak seste `--draft` → `out/<slug>.draft.mp4`). Son satır "OK"
    olmalı (−14 ± 0,5 LUFS, ≤ −1 dBTP); değilse nedenini bul.
 6. **`npm run qa -- <slug>` zorunlu:** yerleşim, konuşulan sürede 2,6–3,0 kelime/sn, cümle sonu araları (ortalama

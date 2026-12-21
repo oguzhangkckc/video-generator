@@ -83,6 +83,9 @@ const inline = (v) =>
  * A spec as the repo writes it: an array or object goes on one line when it fits in 120 columns (objects with more
  * than six keys always open up), so a script that edits one value leaves the rest of the file as it was.
  */
+/** The blind watch's dense stretches (spec blindWatch.dense): numbers only, the one thing the package takes from the spec. */
+export const denseStretches = (slug) => (loadSpec(slug).spec.blindWatch?.dense ?? []).map(({ from, to, fps }) => ({ from: Number(from), to: Number(to), fps: Number(fps) }));
+
 export const formatSpec = (value, indent = 0, prefix = 0) => {
   const line = inline(value);
   if (!value || typeof value !== "object") return line;

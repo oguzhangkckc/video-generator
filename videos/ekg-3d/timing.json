@@ -1,6 +1,6 @@
 {
   "source": "voxcpm:anlatici-b4 ×1.08",
-  "audio": "videos/ekg/vo.wav",
+  "audio": "videos/ekg-3d/vo.wav",
   "phrases": [
     {
       "text": "Bu çizgiyi dizilerde mutlaka görmüşsündür.",
@@ -59,17 +59,17 @@
     },
     {
       "text": "Önce üst odalara yayılıyor;",
-      "start": 24.5,
-      "end": 26.49
+      "start": 24.48,
+      "end": 25.95
     },
     {
       "text": "çizgide ilk küçük tepe.",
-      "start": 26.94,
-      "end": 28.21
+      "start": 26.29,
+      "end": 27.54
     },
     {
       "text": "Ama sonra çizgi düzleşiyor.",
-      "start": 28.99,
+      "start": 28.98,
       "end": 30.5
     },
     {
@@ -85,27 +85,27 @@
     {
       "text": "saniyenin onda biri kadar.",
       "start": 33.24,
-      "end": 34.73
+      "end": 34.72
     },
     {
       "text": "Üst odalar kanı alt odalara itsin diye.",
-      "start": 35.27,
+      "start": 35.26,
       "end": 37.45
     },
     {
       "text": "Peki ya o büyük sivri tepe?",
-      "start": 38.28,
-      "end": 39.96
+      "start": 38.27,
+      "end": 39.95
     },
     {
       "text": "Kapı açılıyor,",
-      "start": 40.67,
+      "start": 40.66,
       "end": 41.45
     },
     {
       "text": "emir alt odalara yayılıyor.",
       "start": 41.71,
-      "end": 43.17
+      "end": 43.16
     },
     {
       "text": "Alt odalar ancak bundan sonra kasılıyor:",
@@ -115,37 +115,37 @@
     {
       "text": "önce emir, sonra vuruş.",
       "start": 46.32,
-      "end": 47.87
+      "end": 47.86
     },
     {
       "text": "Son tepe:",
       "start": 48.38,
-      "end": 49.2
+      "end": 49.19
     },
     {
       "text": "alt odalar yeni emre hazırlanıyor.",
-      "start": 49.4,
+      "start": 49.39,
       "end": 51.14
     },
     {
       "text": "Yani küçük tepe üst odalar,",
       "start": 51.61,
-      "end": 53.42
+      "end": 53.41
     },
     {
       "text": "ilk düzlük kapıdaki bekleme,",
-      "start": 53.75,
-      "end": 55.26
+      "start": 53.74,
+      "end": 55.25
     },
     {
       "text": "sivri tepe alt odalar,",
-      "start": 55.46,
+      "start": 55.45,
       "end": 56.77
     },
     {
       "text": "son tepe hazırlık.",
       "start": 56.97,
-      "end": 57.9
+      "end": 57.89
     },
     {
       "text": "Artık okumaya başladın.",
@@ -523,513 +523,513 @@
     },
     {
       "text": "Önce",
-      "startMs": 24526,
-      "endMs": 25118,
-      "timestampMs": 24822,
+      "startMs": 24480,
+      "endMs": 24767,
+      "timestampMs": 24623,
       "confidence": null
     },
     {
       "text": "üst",
-      "startMs": 25229,
-      "endMs": 25489,
-      "timestampMs": 25359,
+      "startMs": 24785,
+      "endMs": 25026,
+      "timestampMs": 24905,
       "confidence": null
     },
     {
       "text": "odalara",
-      "startMs": 25563,
-      "endMs": 25915,
-      "timestampMs": 25739,
+      "startMs": 25063,
+      "endMs": 25396,
+      "timestampMs": 25229,
       "confidence": null
     },
     {
       "text": "yayılıyor;",
-      "startMs": 25989,
-      "endMs": 26711,
-      "timestampMs": 26350,
+      "startMs": 25433,
+      "endMs": 26081,
+      "timestampMs": 25757,
       "confidence": null
     },
     {
       "text": "çizgide",
-      "startMs": 26935,
-      "endMs": 27322,
-      "timestampMs": 27129,
+      "startMs": 26285,
+      "endMs": 26655,
+      "timestampMs": 26470,
       "confidence": null
     },
     {
       "text": "ilk",
-      "startMs": 27433,
-      "endMs": 27563,
-      "timestampMs": 27498,
+      "startMs": 26785,
+      "endMs": 26915,
+      "timestampMs": 26850,
       "confidence": null
     },
     {
       "text": "küçük",
-      "startMs": 27674,
-      "endMs": 27804,
-      "timestampMs": 27739,
+      "startMs": 27007,
+      "endMs": 27137,
+      "timestampMs": 27072,
       "confidence": null
     },
     {
       "text": "tepe.",
-      "startMs": 27878,
-      "endMs": 28211,
-      "timestampMs": 28044,
+      "startMs": 27229,
+      "endMs": 27563,
+      "timestampMs": 27396,
       "confidence": null
     },
     {
       "text": "Ama",
-      "startMs": 28987,
-      "endMs": 29116,
-      "timestampMs": 29052,
+      "startMs": 28982,
+      "endMs": 29111,
+      "timestampMs": 29047,
       "confidence": null
     },
     {
       "text": "sonra",
-      "startMs": 29339,
-      "endMs": 29468,
-      "timestampMs": 29404,
+      "startMs": 29334,
+      "endMs": 29463,
+      "timestampMs": 29399,
       "confidence": null
     },
     {
       "text": "çizgi",
-      "startMs": 29542,
-      "endMs": 29857,
-      "timestampMs": 29700,
+      "startMs": 29537,
+      "endMs": 29852,
+      "timestampMs": 29695,
       "confidence": null
     },
     {
       "text": "düzleşiyor.",
-      "startMs": 29839,
-      "endMs": 30505,
-      "timestampMs": 30172,
+      "startMs": 29834,
+      "endMs": 30500,
+      "timestampMs": 30167,
       "confidence": null
     },
     {
       "text": "Emir",
-      "startMs": 31153,
-      "endMs": 31283,
-      "timestampMs": 31218,
+      "startMs": 31148,
+      "endMs": 31278,
+      "timestampMs": 31213,
       "confidence": null
     },
     {
       "text": "alt",
-      "startMs": 31376,
-      "endMs": 31505,
-      "timestampMs": 31440,
+      "startMs": 31371,
+      "endMs": 31500,
+      "timestampMs": 31435,
       "confidence": null
     },
     {
       "text": "odaların",
-      "startMs": 31524,
-      "endMs": 31894,
-      "timestampMs": 31709,
+      "startMs": 31519,
+      "endMs": 31889,
+      "timestampMs": 31704,
       "confidence": null
     },
     {
       "text": "kapısında",
-      "startMs": 31950,
-      "endMs": 32338,
-      "timestampMs": 32144,
+      "startMs": 31945,
+      "endMs": 32333,
+      "timestampMs": 32139,
       "confidence": null
     },
     {
       "text": "bekliyor:",
-      "startMs": 32431,
-      "endMs": 33338,
-      "timestampMs": 32885,
+      "startMs": 32426,
+      "endMs": 33333,
+      "timestampMs": 32880,
       "confidence": null
     },
     {
       "text": "saniyenin",
-      "startMs": 33264,
-      "endMs": 33857,
-      "timestampMs": 33561,
+      "startMs": 33259,
+      "endMs": 33852,
+      "timestampMs": 33556,
       "confidence": null
     },
     {
       "text": "onda",
-      "startMs": 33894,
-      "endMs": 34024,
-      "timestampMs": 33959,
+      "startMs": 33889,
+      "endMs": 34019,
+      "timestampMs": 33954,
       "confidence": null
     },
     {
       "text": "biri",
-      "startMs": 34172,
-      "endMs": 34301,
-      "timestampMs": 34237,
+      "startMs": 34167,
+      "endMs": 34296,
+      "timestampMs": 34232,
       "confidence": null
     },
     {
       "text": "kadar.",
-      "startMs": 34431,
-      "endMs": 34727,
-      "timestampMs": 34579,
+      "startMs": 34426,
+      "endMs": 34722,
+      "timestampMs": 34574,
       "confidence": null
     },
     {
       "text": "Üst",
-      "startMs": 35265,
-      "endMs": 35473,
-      "timestampMs": 35369,
+      "startMs": 35260,
+      "endMs": 35468,
+      "timestampMs": 35364,
       "confidence": null
     },
     {
       "text": "odalar",
-      "startMs": 35510,
-      "endMs": 35862,
-      "timestampMs": 35686,
+      "startMs": 35505,
+      "endMs": 35857,
+      "timestampMs": 35681,
       "confidence": null
     },
     {
       "text": "kanı",
-      "startMs": 35936,
-      "endMs": 36140,
-      "timestampMs": 36038,
+      "startMs": 35931,
+      "endMs": 36135,
+      "timestampMs": 36033,
       "confidence": null
     },
     {
       "text": "alt",
-      "startMs": 36325,
-      "endMs": 36455,
-      "timestampMs": 36390,
+      "startMs": 36320,
+      "endMs": 36450,
+      "timestampMs": 36385,
       "confidence": null
     },
     {
       "text": "odalara",
-      "startMs": 36510,
-      "endMs": 36862,
-      "timestampMs": 36686,
+      "startMs": 36505,
+      "endMs": 36857,
+      "timestampMs": 36681,
       "confidence": null
     },
     {
       "text": "itsin",
-      "startMs": 36936,
-      "endMs": 37214,
-      "timestampMs": 37075,
+      "startMs": 36931,
+      "endMs": 37209,
+      "timestampMs": 37070,
       "confidence": null
     },
     {
       "text": "diye.",
-      "startMs": 37251,
-      "endMs": 37455,
-      "timestampMs": 37353,
+      "startMs": 37246,
+      "endMs": 37450,
+      "timestampMs": 37348,
       "confidence": null
     },
     {
       "text": "Peki",
-      "startMs": 38421,
-      "endMs": 38550,
-      "timestampMs": 38485,
+      "startMs": 38416,
+      "endMs": 38545,
+      "timestampMs": 38480,
       "confidence": null
     },
     {
       "text": "ya",
-      "startMs": 38680,
-      "endMs": 38809,
-      "timestampMs": 38745,
+      "startMs": 38675,
+      "endMs": 38804,
+      "timestampMs": 38740,
       "confidence": null
     },
     {
       "text": "o",
-      "startMs": 38865,
-      "endMs": 38995,
-      "timestampMs": 38930,
+      "startMs": 38860,
+      "endMs": 38990,
+      "timestampMs": 38925,
       "confidence": null
     },
     {
       "text": "büyük",
-      "startMs": 39106,
-      "endMs": 39235,
-      "timestampMs": 39171,
+      "startMs": 39101,
+      "endMs": 39230,
+      "timestampMs": 39166,
       "confidence": null
     },
     {
       "text": "sivri",
-      "startMs": 39291,
-      "endMs": 39587,
-      "timestampMs": 39439,
+      "startMs": 39286,
+      "endMs": 39582,
+      "timestampMs": 39434,
       "confidence": null
     },
     {
       "text": "tepe?",
-      "startMs": 39606,
-      "endMs": 39976,
-      "timestampMs": 39791,
+      "startMs": 39601,
+      "endMs": 39971,
+      "timestampMs": 39786,
       "confidence": null
     },
     {
       "text": "Kapı",
-      "startMs": 40707,
-      "endMs": 40911,
-      "timestampMs": 40809,
+      "startMs": 40702,
+      "endMs": 40906,
+      "timestampMs": 40804,
       "confidence": null
     },
     {
       "text": "açılıyor,",
-      "startMs": 41040,
-      "endMs": 41763,
-      "timestampMs": 41402,
+      "startMs": 41035,
+      "endMs": 41758,
+      "timestampMs": 41397,
       "confidence": null
     },
     {
       "text": "emir",
-      "startMs": 41744,
-      "endMs": 41966,
-      "timestampMs": 41855,
+      "startMs": 41739,
+      "endMs": 41961,
+      "timestampMs": 41850,
       "confidence": null
     },
     {
       "text": "alt",
-      "startMs": 42096,
-      "endMs": 42226,
-      "timestampMs": 42161,
+      "startMs": 42091,
+      "endMs": 42221,
+      "timestampMs": 42156,
       "confidence": null
     },
     {
       "text": "odalara",
-      "startMs": 42281,
-      "endMs": 42633,
-      "timestampMs": 42457,
+      "startMs": 42276,
+      "endMs": 42628,
+      "timestampMs": 42452,
       "confidence": null
     },
     {
       "text": "yayılıyor.",
-      "startMs": 42670,
-      "endMs": 43133,
-      "timestampMs": 42902,
+      "startMs": 42665,
+      "endMs": 43128,
+      "timestampMs": 42897,
       "confidence": null
     },
     {
       "text": "Alt",
-      "startMs": 43708,
-      "endMs": 43838,
-      "timestampMs": 43773,
+      "startMs": 43703,
+      "endMs": 43833,
+      "timestampMs": 43768,
       "confidence": null
     },
     {
       "text": "odalar",
-      "startMs": 43912,
-      "endMs": 44227,
-      "timestampMs": 44069,
+      "startMs": 43907,
+      "endMs": 44222,
+      "timestampMs": 44064,
       "confidence": null
     },
     {
       "text": "ancak",
-      "startMs": 44319,
-      "endMs": 44597,
-      "timestampMs": 44458,
+      "startMs": 44314,
+      "endMs": 44592,
+      "timestampMs": 44453,
       "confidence": null
     },
     {
       "text": "bundan",
-      "startMs": 44708,
-      "endMs": 44949,
-      "timestampMs": 44829,
+      "startMs": 44703,
+      "endMs": 44944,
+      "timestampMs": 44824,
       "confidence": null
     },
     {
       "text": "sonra",
-      "startMs": 45079,
-      "endMs": 45208,
-      "timestampMs": 45143,
+      "startMs": 45074,
+      "endMs": 45203,
+      "timestampMs": 45138,
       "confidence": null
     },
     {
       "text": "kasılıyor:",
-      "startMs": 45319,
-      "endMs": 46264,
-      "timestampMs": 45792,
+      "startMs": 45314,
+      "endMs": 46259,
+      "timestampMs": 45787,
       "confidence": null
     },
     {
       "text": "önce",
-      "startMs": 46428,
-      "endMs": 46557,
-      "timestampMs": 46493,
+      "startMs": 46423,
+      "endMs": 46552,
+      "timestampMs": 46488,
       "confidence": null
     },
     {
       "text": "emir,",
-      "startMs": 46669,
-      "endMs": 47206,
-      "timestampMs": 46937,
+      "startMs": 46664,
+      "endMs": 47201,
+      "timestampMs": 46932,
       "confidence": null
     },
     {
       "text": "sonra",
-      "startMs": 47280,
-      "endMs": 47409,
-      "timestampMs": 47345,
+      "startMs": 47275,
+      "endMs": 47404,
+      "timestampMs": 47340,
       "confidence": null
     },
     {
       "text": "vuruş.",
-      "startMs": 47502,
-      "endMs": 47872,
-      "timestampMs": 47687,
+      "startMs": 47497,
+      "endMs": 47867,
+      "timestampMs": 47682,
       "confidence": null
     },
     {
       "text": "Son",
-      "startMs": 48472,
-      "endMs": 48602,
-      "timestampMs": 48537,
+      "startMs": 48467,
+      "endMs": 48597,
+      "timestampMs": 48532,
       "confidence": null
     },
     {
       "text": "tepe:",
-      "startMs": 48620,
-      "endMs": 49361,
-      "timestampMs": 48991,
+      "startMs": 48615,
+      "endMs": 49356,
+      "timestampMs": 48986,
       "confidence": null
     },
     {
       "text": "alt",
-      "startMs": 49448,
-      "endMs": 49577,
-      "timestampMs": 49512,
+      "startMs": 49443,
+      "endMs": 49572,
+      "timestampMs": 49507,
       "confidence": null
     },
     {
       "text": "odalar",
-      "startMs": 49596,
-      "endMs": 49948,
-      "timestampMs": 49772,
+      "startMs": 49591,
+      "endMs": 49943,
+      "timestampMs": 49767,
       "confidence": null
     },
     {
       "text": "yeni",
-      "startMs": 50040,
-      "endMs": 50170,
-      "timestampMs": 50105,
+      "startMs": 50035,
+      "endMs": 50165,
+      "timestampMs": 50100,
       "confidence": null
     },
     {
       "text": "emre",
-      "startMs": 50262,
-      "endMs": 50466,
-      "timestampMs": 50364,
+      "startMs": 50257,
+      "endMs": 50461,
+      "timestampMs": 50359,
       "confidence": null
     },
     {
       "text": "hazırlanıyor.",
-      "startMs": 50522,
-      "endMs": 51114,
-      "timestampMs": 50818,
+      "startMs": 50517,
+      "endMs": 51109,
+      "timestampMs": 50813,
       "confidence": null
     },
     {
       "text": "Yani",
-      "startMs": 51753,
-      "endMs": 51882,
-      "timestampMs": 51818,
+      "startMs": 51748,
+      "endMs": 51877,
+      "timestampMs": 51813,
       "confidence": null
     },
     {
       "text": "küçük",
-      "startMs": 52142,
-      "endMs": 52271,
-      "timestampMs": 52207,
+      "startMs": 52137,
+      "endMs": 52266,
+      "timestampMs": 52202,
       "confidence": null
     },
     {
       "text": "tepe",
-      "startMs": 52382,
-      "endMs": 52642,
-      "timestampMs": 52512,
+      "startMs": 52377,
+      "endMs": 52637,
+      "timestampMs": 52507,
       "confidence": null
     },
     {
       "text": "üst",
-      "startMs": 52808,
-      "endMs": 52938,
-      "timestampMs": 52873,
+      "startMs": 52803,
+      "endMs": 52933,
+      "timestampMs": 52868,
       "confidence": null
     },
     {
       "text": "odalar,",
-      "startMs": 53012,
-      "endMs": 53605,
-      "timestampMs": 53308,
+      "startMs": 53007,
+      "endMs": 53600,
+      "timestampMs": 53303,
       "confidence": null
     },
     {
       "text": "ilk",
-      "startMs": 53771,
-      "endMs": 53901,
-      "timestampMs": 53836,
+      "startMs": 53766,
+      "endMs": 53896,
+      "timestampMs": 53831,
       "confidence": null
     },
     {
       "text": "düzlük",
-      "startMs": 53938,
-      "endMs": 54290,
-      "timestampMs": 54114,
+      "startMs": 53933,
+      "endMs": 54285,
+      "timestampMs": 54109,
       "confidence": null
     },
     {
       "text": "kapıdaki",
-      "startMs": 54345,
-      "endMs": 54734,
-      "timestampMs": 54540,
+      "startMs": 54340,
+      "endMs": 54729,
+      "timestampMs": 54535,
       "confidence": null
     },
     {
       "text": "bekleme,",
-      "startMs": 54808,
-      "endMs": 55419,
-      "timestampMs": 55114,
+      "startMs": 54803,
+      "endMs": 55414,
+      "timestampMs": 55109,
       "confidence": null
     },
     {
       "text": "sivri",
-      "startMs": 55494,
-      "endMs": 55808,
-      "timestampMs": 55651,
+      "startMs": 55489,
+      "endMs": 55803,
+      "timestampMs": 55646,
       "confidence": null
     },
     {
       "text": "tepe",
-      "startMs": 55808,
-      "endMs": 56086,
-      "timestampMs": 55947,
+      "startMs": 55803,
+      "endMs": 56081,
+      "timestampMs": 55942,
       "confidence": null
     },
     {
       "text": "alt",
-      "startMs": 56216,
-      "endMs": 56345,
-      "timestampMs": 56281,
+      "startMs": 56211,
+      "endMs": 56340,
+      "timestampMs": 56276,
       "confidence": null
     },
     {
       "text": "odalar,",
-      "startMs": 56382,
-      "endMs": 56994,
-      "timestampMs": 56688,
+      "startMs": 56377,
+      "endMs": 56989,
+      "timestampMs": 56683,
       "confidence": null
     },
     {
       "text": "son",
-      "startMs": 57076,
-      "endMs": 57205,
-      "timestampMs": 57140,
+      "startMs": 57071,
+      "endMs": 57200,
+      "timestampMs": 57135,
       "confidence": null
     },
     {
       "text": "tepe",
-      "startMs": 57224,
-      "endMs": 57446,
-      "timestampMs": 57335,
+      "startMs": 57219,
+      "endMs": 57441,
+      "timestampMs": 57330,
       "confidence": null
     },
     {
       "text": "hazırlık.",
-      "startMs": 57557,
-      "endMs": 57927,
-      "timestampMs": 57742,
+      "startMs": 57552,
+      "endMs": 57922,
+      "timestampMs": 57737,
       "confidence": null
     },
     {

@@ -22,7 +22,16 @@ const stale = (id) => {
   const meta = path.join(RAW_DIR, `${id}.json`);
   if (!existsSync(meta) || !existsSync(path.join(RAW_DIR, `${id}.wav`))) return true;
   const made = JSON.parse(readFileSync(meta, "utf8"));
-  return ["prompt", "seconds", "seed", "steps"].some((k) => made[k] !== SOUNDS[id][k]);
+  const inputs = SOUNDS[id].noise ? ["noise", "seconds"] : ["prompt", "seconds", "seed", "steps"];
+  return inputs.some((k) => made[k] !== SOUNDS[id][k]);
+};
+
+// A sound with `noise` (an ffmpeg lavfi graph) is made here, not by the model: a room tone has nothing to prompt.
+const makeNoise = (id) => {
+  const { noise, seconds } = SOUNDS[id];
+  execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", noise, "-t", String(seconds), "-ar", "48000", path.join(RAW_DIR, `${id}.wav`)]);
+  writeFileSync(path.join(RAW_DIR, `${id}.json`), JSON.stringify({ noise, seconds }));
+  console.log(`  ${id}: gürültüden üretildi (${seconds} sn)`);
 };
 
 const generate = (ids) => {
@@ -96,7 +105,9 @@ if (unknown.length) {
 mkdirSync(RAW_DIR, { recursive: true });
 mkdirSync(OUT_DIR, { recursive: true });
 const todo = named.length ? named : Object.keys(SOUNDS).filter(stale);
-if (todo.length) generate(todo);
+for (const id of todo.filter((id) => SOUNDS[id].noise)) makeNoise(id);
+const prompted = todo.filter((id) => !SOUNDS[id].noise);
+if (prompted.length) generate(prompted);
 console.log(`processing → ${path.relative(ROOT, OUT_DIR)}`);
 for (const id of Object.keys(SOUNDS)) processSound(id);
 writeIndex();

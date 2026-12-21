@@ -85,6 +85,7 @@ de kareler incelenebilir.
 | `npm run voiceover -- listen <metin.json> [--provider say] [--sections id,id]` | skill c) taslağını ücretsiz geçici sesle okur → `out/<slug>/metin/ses/` (`tam`, `kanca-1..3`, `final-1..2`, bölüm başına süre; `--sections` yalnız o bölümler → `tam-<id>-<id>`). Yalnız `say`; spec, `timing.json`, `vo.wav` değişmez |
 | `npm test` | ses ölçümü, kesim kuralları, telaffuz sözlüğü, cümle türleri, metin denetimi ve nicelik birim testleri |
 | `npm run render -- <slug>` | render + mastering (−14 LUFS, ≈ −1,5 dBTP) → `out/<slug>.mp4` |
+| `npm run render -- <slug> --ses` | yalnız ses yeniden (Remotion WAV) ve aynı mastering; görüntü var olan `out/<slug>.mp4`'ten olduğu gibi kopyalanır (görüntüsü bitmiş videoda miks değişikliği) |
 | `npm run sfx [id…]` | efektleri katalogdan MOSS-SoundEffect-v2.0 ile bu Mac'te üretir (kredisiz; ≈ 6 dk/efekt, tepe bellek ≈ 22 GB) → `public/kit/sfx/`. Adsız: yalnız eksik ya da katalogda değişen efektler üretilir, hepsi yeniden işlenir (aşağıda "Efektler") |
 | `npm run music -- list` | lisanslı müzik kütüphanesini listeler ve doğrular |
 | `npm run compare -- <dirA> <dirB>` | kare kare SSIM (ya da iki ses dosyasında null test); regresyon kontrolü |
@@ -120,7 +121,7 @@ de kareler incelenebilir.
 | `labels[]`, `notes[]`, `titles[]` | monospace veri satırları (sesiyle; `pointTo: "katman.öğe"` ile panelden sahne öğesine kılavuz çizgisi, öğe adları geçişlerdeki `via` ile aynı), dürüstlük notları, kanca başlıkları |
 | `counter`, `countdown`, `concept`, `darken` | sağ üst sayaç, doruk geri sayımı, kavram kartı, final kararması |
 | `captions` | karaoke altyazı ayarları. `size` sabit yazı boyutu: sayfa küçülmez, uzun cümle 2–6 kelimelik iki sayfaya bölünür. Kodun varsayılanları (`y` 0,77, `size` 60, satır 840 px) eski düzen; EKG'den itibaren Reels düzeni `y` 0,6224, `size` 56, `maxWidth` 680 (STYLE "Yerleşim", `videos/sablon`; taslak denetimi de şablonun satırıyla ölçer) |
-| `sound` | `beds[]` (konuşmada kısılan ambiyans), `hits[]` (efektler), `music` (lisanslı parça) |
+| `sound` | `beds[]` (oda tonu `room`; konuşmada kısılan ambiyans), `hits[]` (sahnenin kendi sesleri), `music` (eski videolar; yenilerde yok) |
 | `sources[]` | her iddia: değer, url, erişim tarihi, `verified` / `simplified` / `disputed` |
 | `credits[]` | her model, ses, doku, yazı tipi, müzik ve kod: sahibi + lisansı |
 | `styleExceptions[]` | STYLE.md'den bilinçli sapmalar ve gerekçeleri |
@@ -251,8 +252,9 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   ```
 
   `npm run music -- list` kütüphaneyi doğrular ve parça başına başlangıç `gain`'i önerir. Kütüphanede dört CC0
-  ambiyans parçası var (OpenGameArt). Müzik kullanılmayan videoda `space` drone yatağı `loop: true` ile baştan
-  sona kesintisiz çalar (eşit güçlü çapraz geçişli döngü). ElevenLabs Music API ücretsiz planda kapalıdır.
+  ambiyans parçası var (OpenGameArt). **2026-12-21'den beri fon müziği kullanılmıyor** (STYLE "Ses"): videoların
+  altında çok hafif bir oda tonu yatağı (`room`, filtreli pembe gürültü, `npm run sfx -- room` ffmpeg'le üretir,
+  modelle değil) `loop: true`, `duck: 0` ile baştan sona çalar; kütüphane eski videolar için duruyor.
 - **3D modeller:** `public/kit/models/<id>.glb` + `<id>.json` (`title`, `author`, `license`, `url`,
   `downloaded`). CC0 tercih edilir; modeli kullanan spec'in `credits`'inde `kind: "model"` ve aynı `url` zorunludur.
 
@@ -302,7 +304,7 @@ değişirse eskir: Studio uyarı verip tahmini zamanlamaya düşer, render ise h
   ekrandayken seslendirme başka bir niceliği adlandırıyorsa uyarı. Geçici seste (`say`) hız ve duraklamalar
   ölçülür, tonlama ölçülmez ("taslak ses, ölçülmedi").
 - **Ses** (render sonrası): son 0,7 sn dışında 0,3 sn'den uzun dijital sessizlik hata; bir yatak ya da müzik hâlâ
-  duyulması gerekirken dosya biterse hata.
+  duyulması gerekirken dosya biterse hata. Hiç yatak ya da müzik yoksa yatak kontrolü atlanır ("yatak yok").
 
 ## GPS pilotu ve regresyon
 

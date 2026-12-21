@@ -13,6 +13,8 @@ export const UNSURE = 0.5;
 const LINE_GAP = 0.5;
 
 export const PACKAGE = { questions: "sorular.md", transcript: "dokum.md", sheets: "sayfalar", info: "bilgi.json" };
+/** The sheets of the k-th dense stretch (spec blindWatch.dense), from 1. */
+export const denseDir = (k) => `yogun-${k}`;
 /** A neutral folder name: the slug would tell the viewer the topic. */
 export const packageDir = (root, sha256) => path.join(root, "out", "kor-izleme", sha256.slice(0, 12));
 export const sheetName = (n) => `sayfa-${String(n).padStart(2, "0")}.png`;
@@ -61,9 +63,12 @@ const KEEP = new Set(["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"]);
  */
 export const blindEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => KEEP.has(k) || !/^(CLAUDE|ANTHROPIC_API_KEY$)/.test(k)));
 
-const materials = (run) =>
+const span = (d) => `${stamp(d.from).slice(0, 5)}–${stamp(d.to).slice(0, 5)}`;
+
+const materials = (run, dense) =>
   [
     `- \`${PACKAGE.sheets}/\`: videonun her saniyesinden ${FPS} kare, sırayla. Her karenin üstünde zamanı yazıyor (DD:SS.s). Her sayfada kareler soldan sağa, yukarıdan aşağı gider.`,
+    ...dense.map((d, i) => `- \`${denseDir(i + 1)}/\`: ${span(d)} bir kez daha, bu kez ${d.fps} kare/sn; aynı düzende.`),
     RUNS[run].transcript
       ? `- \`${PACKAGE.transcript}\`: videonun sesinden otomatik konuşma tanımayla çıkarılmış döküm; her satırın başladığı an yazıyor. (?) işaretli kelimeleri tanıyıcı zor duydu. Müzik ve efektler dökümde yok.`
       : "- Sesi ve dökümü yok: yalnız görüntüyü izliyorsun. Karelerde görünen yazıları okuyabilirsin.",
@@ -74,12 +79,24 @@ const SOUND = {
   b: `Tonlama, vurgu, anlaşılmayan kelime, ses ile görüntü arasında kayma. Ses de döküm de yok: "Değerlendiremedim." yaz.`,
 };
 
-/** sorular.md for a run: how to watch, the fixed questions a–g, then the sheets to open (Read cannot list a folder). */
-export const questionsMarkdown = (sheets, run) => `# Sorular
+/** h) for the dense stretches: what changes there and in what order, nothing said of what should. */
+const denseQuestion = (dense) =>
+  dense.length
+    ? `
+## h) Yoğun bakış
+${dense.map((d, i) => `\`${denseDir(i + 1)}/\` (${span(d)})`).join(", ")}: bu aralıkta ekranda ne oluyor? Hareket eden ya da değişen bir şey varsa ne yaptığını ve sırasını kare zamanlarıyla yaz. Seyrek karelerde gözünden kaçan bir şey burada göründüyse onu da söyle.
+`
+    : "";
+
+/**
+ * sorular.md for a run: how to watch, the fixed questions a–g (h with dense stretches: [{ from, to, fps, sheets }]),
+ * then the sheets to open (Read cannot list a folder).
+ */
+export const questionsMarkdown = (sheets, run, dense = []) => `# Sorular
 
 Bu klasörde bir videonun izlenebilir hali var:
 
-${materials(run)}
+${materials(run, dense)}
 
 Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Onu sosyal medya akışında karşına çıkmış gibi baştan sona izle: sayfaları sırayla aç${RUNS[run].transcript ? ", dökümü zamanlarıyla yan yana oku" : ""}.
 
@@ -109,12 +126,13 @@ Akışta bu videoyu kaydırır mıydın? Neden?
 
 ## g) Bir arkadaşına gönderir miydin?
 Neden?
-
+${denseQuestion(dense)}
 En sona tek satır ekle: "Paket dışından bilgi: yok." Bu klasördeki dosyalar dışında videoyla ilgili bir ipucu gördüysen "yok" yerine onu yaz.
 
 ## Sayfalar
 
 ${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i + 1)}\``).join("\n")}
+${dense.flatMap((d, k) => Array.from({ length: d.sheets }, (_, i) => `- \`${denseDir(k + 1)}/${sheetName(i + 1)}\``)).join("\n")}
 `;
 
 const stamp = (seconds) => {
@@ -175,7 +193,7 @@ const OUTSIDE = /^Paket dışından bilgi:.*$/m;
 /** An answer split at its "## a) …" headings; `outside` is its closing "Paket dışından bilgi" line. */
 export const answerSections = (answer) => {
   const outside = OUTSIDE.exec(answer)?.[0] ?? null;
-  const parts = answer.replace(OUTSIDE, "").split(/^## ([a-g])\) .*$/m);
+  const parts = answer.replace(OUTSIDE, "").split(/^## ([a-h])\) .*$/m);
   const sections = {};
   for (let i = 1; i < parts.length; i += 2) sections[parts[i]] = parts[i + 1].trim();
   // A bare "# Cevaplar" over the headings is not something said outside them.
@@ -191,6 +209,7 @@ const HEADINGS = {
   e: "Ses",
   f: "İlk 3 saniye",
   g: "Bir arkadaşına gönderir miydin?",
+  h: "Yoğun bakış",
 };
 
 const demote = (text) => text.replace(/^(#{1,3}) /gm, "#### ");
@@ -245,7 +264,9 @@ export const reportMarkdown = ({ slug, video = `out/${slug}.mp4`, date, sha256, 
   const prior = parsed
     .map((r) => `**${r.name}**${r.priorReads ? ` (bu cevaptan önce ${r.priorReads} dosya okudu)` : ""}:\n\n${quote(r.prior)}`)
     .join("\n\n");
+  const dense = info.dense ?? [];
   const questions = Object.entries(HEADINGS)
+    .filter(([key]) => key !== "h" || dense.length)
     .map(([key, title]) => {
       const answers = parsed.map((r) => `**${r.name} (${r.sees})**\n\n${r.sections[key] ? demote(r.sections[key]) : "_Bu başlık cevapta yok._"}`);
       return `### ${key}) ${title}\n\n${answers.join("\n\n")}`;
@@ -256,7 +277,7 @@ export const reportMarkdown = ({ slug, video = `out/${slug}.mp4`, date, sha256, 
 
 - Tarih: ${date}
 - Video: \`${video}\`, sha256 \`${sha256}\`
-- Paket: \`out/kor-izleme/${sha256.slice(0, 12)}/\`: saniyede ${info.fps} kare (${info.frames} kare, ${info.sheets} sayfa), Whisper \`${info.whisperModel}\` dökümü (${info.words} kelime, ${info.unsure} belirsiz)
+- Paket: \`out/kor-izleme/${sha256.slice(0, 12)}/\`: saniyede ${info.fps} kare (${info.frames} kare, ${info.sheets} sayfa)${dense.map((d) => `, ${span(d)} saniyede ${d.fps} kare (${d.frames} kare, ${d.sheets} sayfa)`).join("")}, Whisper \`${info.whisperModel}\` dökümü (${info.words} kelime, ${info.unsure} belirsiz)
 - İzleyici: her koşu için ayrı, başsız bir Claude Code oturumu (\`claude -p\`), paketin repo dışındaki kopyasında (\`/tmp/kor-izleme-${sha256.slice(0, 12)}/<a|b>/\`) başladı. Yalnız Read aracı; \`--safe-mode\` (CLAUDE.md, bellek, skill, eklenti, hook, MCP yok), \`--restricted\` (ayar dosyaları yok sayılır, okuma o klasörle sınırlı); oturum kaydedilmedi. Pakete spec, metin ve konu girmez (\`scripts/lib/izle.mjs\`, test denetler).
 - İzleyici sesi duymadı; ${parsed.map((r) => `${r.name} ${r.did}`).join(", ")}.
 

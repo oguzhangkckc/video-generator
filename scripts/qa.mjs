@@ -351,7 +351,7 @@ const audio = async (sound) => {
   }
   const end = duration(mp4);
 
-  // Speech is measured on the voice-over alone (the render has music under it), as the listener hears it.
+  // Speech is measured on the voice-over alone (the render has effects and a room tone under it).
   const timing = loadTiming(slug);
   const rates = {};
   let intonation = null;
@@ -404,7 +404,7 @@ const audio = async (sound) => {
       ? [{ name: `müzik "${sound.music.file}"`, at: sound.music.at ?? 0, length: duration(path.join(ROOT, "public", sound.music.file)), loop: sound.music.loop, fadeOut: sound.music.fadeOut }]
       : []),
   ];
-  if (beds.length === 0) warnings.push("yatak: ambiyans ya da müzik yok");
+  // No music is the default (STYLE "Ses"); the pauses' dead silence is "Dijital sessizlik"'s to find, not this one's.
   for (const b of beds) {
     const audibleUntil = Math.min(end, b.fadeOut ? b.fadeOut[1] : end);
     const runsOut = b.at + b.length;
@@ -412,7 +412,7 @@ const audio = async (sound) => {
       errors.push(`yatak: ${b.name} ${fmt(runsOut)}'de bitiyor ama ${fmt(audibleUntil)}'e kadar duyulmalı — loop: true ya da daha erken fadeOut`);
     }
   }
-  return { rates, intonation, silences: starts.length };
+  return { rates, intonation, silences: starts.length, beds: beds.length };
 };
 
 const laid = runLayout ? await layout() : null;
@@ -513,7 +513,18 @@ const rows = [
       ]
     : []),
   ["Dijital sessizlik", runAudio ? (errors.some((e) => e.startsWith("sessizlik")) ? "HATA" : "temiz") : "—"],
-  ["Yatak sürekliliği", runAudio ? (errors.some((e) => e.startsWith("yatak")) ? "HATA" : warnings.some((w) => w.startsWith("yatak")) ? "uyarı" : "temiz") : "—"],
+  [
+    "Yatak sürekliliği",
+    !runAudio
+      ? "—"
+      : errors.some((e) => e.startsWith("yatak"))
+        ? "HATA"
+        : audioResult?.beds === 0
+          ? "yatak yok (atlandı)"
+          : warnings.some((w) => w.startsWith("yatak"))
+            ? "uyarı"
+            : "temiz",
+  ],
 ];
 console.log(`\nQA ${slug}${ranged ? ` (yalnız ${flags.from ?? 0}–${flags.to ?? "son"} sn)` : ""}`);
 if (report.render) console.log(`  ${"Render".padEnd(36)} ${report.render}${draftVoice ? " (taslak ses, yayına uygun değil)" : ""}`);

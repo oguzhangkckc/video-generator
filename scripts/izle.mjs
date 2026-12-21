@@ -23,6 +23,7 @@ import {
   UNSURE,
   WATCH,
   blindArgs,
+  denseDir,
   blindEnv,
   durakSummary,
   packageDir,
@@ -33,7 +34,7 @@ import {
   transcriptMarkdown,
   withoutImages,
 } from "./lib/izle.mjs";
-import { ROOT, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
+import { ROOT, denseStretches, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
 import { DEFAULT_WHISPER_MODEL, transcribeWords } from "./lib/whisper.mjs";
 
 const TIMEOUT_MIN = 30;
@@ -78,13 +79,26 @@ const build = async () => {
   const step = Math.max(1, Math.round(rate / FPS));
   ffmpeg("-i", video, "-vf", `select='not(mod(n\\,${step}))',scale=${SHEET.width}:-2`, "-fps_mode", "passthrough", path.join(frames, "k%04d.png"));
   // --no-sync: Pillow comes from the project's environment (pyproject.toml, `uv sync` once), never fetched on the fly.
-  const sheets = spawnSync(
-    "uv",
-    ["run", "--no-sync", "--quiet", "python", path.join(ROOT, "scripts/izle-sayfalar.py"), frames, path.join(dir, PACKAGE.sheets), String(step / rate), String(SHEET.cols), String(SHEET.rows)],
-    { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
-  );
-  if (sheets.status !== 0) throw new Error("kontak sayfaları yapılamadı: Pillow kurulu mu? (bir kez: uv sync)");
-  const [frameCount, sheetCount] = sheets.stdout.trim().split(/\s+/).map(Number);
+  const sheetsOf = (from, out, interval, start = 0) => {
+    const made = spawnSync(
+      "uv",
+      ["run", "--no-sync", "--quiet", "python", path.join(ROOT, "scripts/izle-sayfalar.py"), from, out, String(interval), String(SHEET.cols), String(SHEET.rows), String(start)],
+      { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+    );
+    if (made.status !== 0) throw new Error("kontak sayfaları yapılamadı: Pillow kurulu mu? (bir kez: uv sync)");
+    return made.stdout.trim().split(/\s+/).map(Number);
+  };
+  const [frameCount, sheetCount] = sheetsOf(frames, path.join(dir, PACKAGE.sheets), step / rate);
+  // The spec's dense stretches, again at their own rate: a move under a second fell between the 3-a-second frames.
+  const dense = denseStretches(slug).map((d, k) => {
+    const at = path.join(work, denseDir(k + 1));
+    mkdirSync(at, { recursive: true });
+    const [first, last] = [Math.round(d.from * rate), Math.round(d.to * rate)];
+    const every = Math.max(1, Math.round(rate / d.fps));
+    ffmpeg("-i", video, "-vf", `select='between(n\\,${first}\\,${last})*not(mod(n-${first}\\,${every}))',scale=${SHEET.width}:-2`, "-fps_mode", "passthrough", path.join(at, "k%04d.png"));
+    const [count, pages] = sheetsOf(at, path.join(dir, denseDir(k + 1)), every / rate, first / rate);
+    return { from: d.from, to: d.to, fps: d.fps, frames: count, sheets: pages };
+  });
 
   // No script prompt and no language from the spec: the transcript is what a listener would make of the audio.
   const { heard } = await transcribeWords(video, { workDir: work, lang: "auto" });
@@ -96,6 +110,7 @@ const build = async () => {
     fps: FPS,
     frames: frameCount,
     sheets: sheetCount,
+    dense,
     whisperModel: DEFAULT_WHISPER_MODEL,
     words: heard.length,
     unsure: heard.filter((w) => w.p < UNSURE).length,
@@ -156,9 +171,10 @@ const watch = async (run, info, model) => {
   const where = runDir(sha256, run);
   rmSync(where, { recursive: true, force: true });
   mkdirSync(where, { recursive: true });
-  cpSync(path.join(dir, PACKAGE.sheets), path.join(where, PACKAGE.sheets), { recursive: true });
+  const dense = info.dense ?? [];
+  for (const sub of [PACKAGE.sheets, ...dense.map((_, k) => denseDir(k + 1))]) cpSync(path.join(dir, sub), path.join(where, sub), { recursive: true });
   if (RUNS[run].transcript) copyFileSync(path.join(dir, PACKAGE.transcript), path.join(where, PACKAGE.transcript));
-  writeFileSync(path.join(where, PACKAGE.questions), questionsMarkdown(info.sheets, run));
+  writeFileSync(path.join(where, PACKAGE.questions), questionsMarkdown(info.sheets, run, dense));
   console.log(`${RUNS[run].name} (${RUNS[run].sees}) izliyor: ${where}`);
   try {
     const events = await session(where, model);

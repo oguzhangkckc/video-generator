@@ -95,7 +95,13 @@
       "provider": "voxcpm",
       "voice": "anlatici-b4",
       "tempo": 1.08
-    }
+    },
+    "picks": [
+      {
+        "sentence": "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.",
+        "seed": 2
+      }
+    ]
   },
   "marks": {
     "toBody": [
@@ -218,30 +224,30 @@
         },
         {
           "from": 23.13,
-          "to": 28.99,
+          "to": 28.98,
           "values": [
             "#saFire",
             "#atriaDone"
           ]
         },
         {
-          "from": 28.99,
-          "to": 38.28,
+          "from": 28.98,
+          "to": 38.27,
           "values": [
             "#atriaDone",
             "#avLeave"
           ]
         },
         {
-          "from": 38.28,
-          "to": 40.67,
+          "from": 38.27,
+          "to": 40.66,
           "values": [
             "#avLeave",
             "#avLeave"
           ]
         },
         {
-          "from": 40.67,
+          "from": 40.66,
           "to": 51.61,
           "values": [
             "#avLeave",
@@ -595,12 +601,12 @@
           "zoom": 1
         },
         {
-          "at": 26.6,
+          "at": 25.95,
           "focus": "frame",
           "zoom": 1
         },
         {
-          "at": 26.667,
+          "at": 26.017,
           "focus": [
             540.39,
             985.08
@@ -609,7 +615,7 @@
           "easing": "linear"
         },
         {
-          "at": 26.733,
+          "at": 26.083,
           "focus": [
             543.13,
             985.65
@@ -618,7 +624,7 @@
           "easing": "linear"
         },
         {
-          "at": 26.8,
+          "at": 26.15,
           "focus": [
             550.39,
             987.16
@@ -627,7 +633,7 @@
           "easing": "linear"
         },
         {
-          "at": 26.867,
+          "at": 26.217,
           "focus": [
             563.81,
             989.96
@@ -636,7 +642,7 @@
           "easing": "linear"
         },
         {
-          "at": 26.933,
+          "at": 26.283,
           "focus": [
             584.06,
             994.18
@@ -645,7 +651,7 @@
           "easing": "linear"
         },
         {
-          "at": 27,
+          "at": 26.35,
           "focus": [
             610.37,
             999.66
@@ -654,7 +660,7 @@
           "easing": "linear"
         },
         {
-          "at": 27.067,
+          "at": 26.417,
           "focus": [
             632.66,
             1004.3
@@ -663,7 +669,7 @@
           "easing": "linear"
         },
         {
-          "at": 27.133,
+          "at": 26.483,
           "focus": [
             645.65,
             1007.01
@@ -672,7 +678,7 @@
           "easing": "linear"
         },
         {
-          "at": 27.2,
+          "at": 26.55,
           "focus": [
             652.86,
             1008.51
@@ -681,7 +687,7 @@
           "easing": "linear"
         },
         {
-          "at": 27.267,
+          "at": 26.617,
           "focus": [
             656.37,
             1009.24
@@ -690,7 +696,7 @@
           "easing": "linear"
         },
         {
-          "at": 27.333,
+          "at": 26.683,
           "focus": [
             657.64,
             1009.51
@@ -699,7 +705,7 @@
           "easing": "linear"
         },
         {
-          "at": 27.4,
+          "at": 26.75,
           "focus": [
             657.82,
             1009.55
@@ -708,7 +714,7 @@
           "easing": "linear"
         },
         {
-          "at": 37.86,
+          "at": 43.37,
           "focus": [
             657.82,
             1009.55
@@ -716,106 +722,7 @@
           "zoom": 2.2
         },
         {
-          "at": 37.927,
-          "focus": [
-            657.64,
-            1009.51
-          ],
-          "zoom": 2.196,
-          "easing": "linear"
-        },
-        {
-          "at": 37.993,
-          "focus": [
-            656.37,
-            1009.24
-          ],
-          "zoom": 2.1681,
-          "easing": "linear"
-        },
-        {
-          "at": 38.06,
-          "focus": [
-            652.86,
-            1008.51
-          ],
-          "zoom": 2.0942,
-          "easing": "linear"
-        },
-        {
-          "at": 38.127,
-          "focus": [
-            645.65,
-            1007.01
-          ],
-          "zoom": 1.9575,
-          "easing": "linear"
-        },
-        {
-          "at": 38.193,
-          "focus": [
-            632.66,
-            1004.3
-          ],
-          "zoom": 1.7512,
-          "easing": "linear"
-        },
-        {
-          "at": 38.26,
-          "focus": [
-            610.37,
-            999.66
-          ],
-          "zoom": 1.4832,
-          "easing": "linear"
-        },
-        {
-          "at": 38.327,
-          "focus": [
-            584.06,
-            994.18
-          ],
-          "zoom": 1.2563,
-          "easing": "linear"
-        },
-        {
-          "at": 38.393,
-          "focus": [
-            563.81,
-            989.96
-          ],
-          "zoom": 1.1239,
-          "easing": "linear"
-        },
-        {
-          "at": 38.46,
-          "focus": [
-            550.39,
-            987.16
-          ],
-          "zoom": 1.0505,
-          "easing": "linear"
-        },
-        {
-          "at": 38.527,
-          "focus": [
-            543.13,
-            985.65
-          ],
-          "zoom": 1.0147,
-          "easing": "linear"
-        },
-        {
-          "at": 38.593,
-          "focus": [
-            540.39,
-            985.08
-          ],
-          "zoom": 1.0018,
-          "easing": "linear"
-        },
-        {
-          "at": 38.66,
+          "at": 43.39,
           "focus": "frame",
           "zoom": 1,
           "easing": "linear"
@@ -1003,7 +910,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "gogus3d.heart"
     },
     {
@@ -1020,7 +926,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.line"
     },
     {
@@ -1037,7 +942,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "gogus3d.battery"
     },
     {
@@ -1054,7 +958,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "saat3d.sa"
     },
     {
@@ -1071,7 +974,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:ÜST"
     },
     {
@@ -1088,7 +990,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "lock",
       "pointTo": "kapi3d.av"
     },
     {
@@ -1105,58 +1006,54 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:BEKLEME"
     },
     {
       "text": "ALT ODALAR DOLUYOR",
       "at": {
         "cue": "Üst odalar kanı",
-        "offset": 1.57
+        "offset": 1.58
       },
       "until": {
         "cue": "Üst odalar kanı",
-        "offset": 3.07
+        "offset": 3.08
       },
       "top": 330,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "typing",
       "typeSpeed": 24
     },
     {
       "text": "EMİR YAYILIYOR",
       "at": {
         "cue": "Kapı açılıyor",
-        "offset": 0.7
+        "offset": 0.71
       },
       "until": {
         "cue": "Kapı açılıyor",
-        "offset": 2.2
+        "offset": 2.21
       },
       "top": 330,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "emir3d.his"
     },
     {
       "text": "ALT ODALAR",
       "at": {
-        "cue": "emir alt odalara",
-        "offset": 1.36
+        "cue": "Alt odalar ancak",
+        "offset": -0.01
       },
       "until": {
-        "cue": "emir alt odalara",
-        "offset": 2.86
+        "cue": "Alt odalar ancak",
+        "offset": 1.49
       },
       "top": 740,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:ALT"
     },
     {
@@ -1172,24 +1069,22 @@
       "top": 330,
       "font": "sans",
       "size": 56,
-      "letterSpacing": "0.01em",
-      "sound": "tick"
+      "letterSpacing": "0.01em"
     },
     {
       "text": "HAZIRLIK",
       "at": {
         "cue": "alt odalar yeni",
-        "offset": 0.2
+        "offset": 0.21
       },
       "until": {
         "cue": "alt odalar yeni",
-        "offset": 1.7
+        "offset": 1.71
       },
       "top": 740,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:HAZIRLIK"
     },
     {
@@ -1206,41 +1101,38 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:ÜST"
     },
     {
       "text": "BEKLEME",
       "at": {
         "cue": "ilk düzlük",
-        "offset": -0.05
+        "offset": -0.04
       },
       "until": {
         "cue": "ilk düzlük",
-        "offset": 1.45
+        "offset": 1.46
       },
       "top": 740,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:BEKLEME"
     },
     {
       "text": "ALT",
       "at": {
         "cue": "sivri tepe alt",
-        "offset": -0.06
+        "offset": -0.05
       },
       "until": {
         "cue": "sivri tepe alt",
-        "offset": 1.44
+        "offset": 1.45
       },
       "top": 740,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:ALT"
     },
     {
@@ -1257,7 +1149,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:HAZIRLIK"
     },
     {
@@ -1288,7 +1179,6 @@
       "font": "sans",
       "size": 40,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "align": "center",
       "color": "secondary"
     }
@@ -1333,84 +1223,24 @@
     "top": 300,
     "sound": "land"
   },
-  "counter": {
-    "label": "ZAMAN",
-    "unit": "ms",
-    "curve": "beat",
-    "fadeIn": [
-      23.13,
-      23.53
-    ],
-    "until": "@summary",
-    "format": {
-      "zeroBelow": 0.5,
-      "oneDecimalBelow": 0
-    },
-    "top": 675,
-    "pause": true,
-    "notes": {
-      "start": {
-        "text": "YAVAŞLATILDI",
-        "sec": 1.5
-      },
-      "pause": "DURAKLATILDI"
-    }
-  },
   "sound": {
-    "music": {
-      "file": "kit/music/contemplation.mp3",
-      "gain": 1.38,
-      "duck": 0.5,
-      "fadeIn": [
-        0,
-        2
-      ],
-      "fadeOut": [
-        "@end-2",
-        "@end"
-      ]
-    },
+    "beds": [
+      {
+        "id": "room",
+        "at": 0,
+        "loop": true,
+        "duck": 0,
+        "fadeIn": [
+          0,
+          0.3
+        ],
+        "fadeOut": [
+          "@end-0.5",
+          "@end"
+        ]
+      }
+    ],
     "hits": [
-      {
-        "id": "rise",
-        "at": "@toBody.start-0.2"
-      },
-      {
-        "id": "pulse",
-        "at": {
-          "cue": "elektrikle bir",
-          "offset": 0.2
-        },
-        "gain": 0.5
-      },
-      {
-        "id": "pulse",
-        "at": {
-          "cue": "elektrikle bir",
-          "offset": 1
-        },
-        "gain": 0.35
-      },
-      {
-        "id": "dive",
-        "at": 18.12
-      },
-      {
-        "id": "pulse",
-        "at": "@fire"
-      },
-      {
-        "id": "dive",
-        "at": {
-          "cue": "Kapı açılıyor",
-          "offset": -0.1
-        },
-        "gain": 0.7
-      },
-      {
-        "id": "pulse",
-        "at": "@peak"
-      },
       {
         "id": "monitor-beep",
         "at": 0.07,
@@ -1627,14 +1457,7 @@
       "license": "Apache-2.0"
     },
     {
-      "item": "Contemplation (müzik)",
-      "kind": "music",
-      "author": "Joth",
-      "license": "CC0 1.0 Universal",
-      "url": "https://opengameart.org/content/contemplation-0"
-    },
-    {
-      "item": "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep, tick, lock, typing, pulse, dive, rise, land",
+      "item": "Ses efekti (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep",
       "kind": "sfx",
       "author": "OpenMOSS",
       "license": "Apache-2.0",
@@ -1688,5 +1511,14 @@
       "url": "https://polyhaven.com/a/warm_bar"
     }
   ],
-  "styleExceptions": []
+  "styleExceptions": [],
+  "blindWatch": {
+    "dense": [
+      {
+        "from": 43,
+        "to": 47,
+        "fps": 10
+      }
+    ]
+  }
 }

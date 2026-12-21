@@ -13,5 +13,6 @@
   "error": 1,
   "glitch": 1.3,
   "boom": 3,
-  "monitor-beep": 0.6
+  "monitor-beep": 0.6,
+  "room": 12
 }

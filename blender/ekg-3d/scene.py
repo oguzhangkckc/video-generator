@@ -110,7 +110,7 @@ KEYS = {
     "kapi": [29.5, 32.3, 33.1, 35.6],
     "kesit": [33.4, 34.0, 34.6],
     "emir": [38.5, 41.2, 42.6],
-    "kasilma": [43.8, 44.1, 44.4, 44.7, 47.5, 50.0],
+    "kasilma": [43.8, 44.9, 45.1, 45.33, 45.6, 47.5, 50.0],
     "ozet": [52.6, 54.4, 56.2, 57.9],
     "final": [59.5, 62.5, 66.0, 67.17],
 }
@@ -331,6 +331,9 @@ AV_AT = h3((-32, -62), 0.003)
 AV_RADIUS = 0.0045
 PUMP_UP = 0.25
 PUMP_IN = 0.20
+# kasilma: the squeeze takes this long, narrowest on the frame "kasılıyor" is said.
+PUMP_SEC = 0.4
+REST_BEAT = 0.3
 
 
 # ------------------------------------------------------------------------------------------------------------- heart
@@ -653,15 +656,26 @@ def beat_state(ms, keys):
         "atria": bump(ph, 125, 148, 260),
         # A quick squeeze, a slow release: rising over the whole slowed systole it read as no movement.
         "vent": ramp(ph, k["ventDone"], k["ventDone"] + 20) * (1 - ramp(ph, 380, 520)),
-        # kasilma's pump over a 0.3 s-apart reading: in across three such frames, a small spring back, out with T.
-        "pump": (ramp(ph, k["ventDone"], k["ventDone"] + 24) - 0.14 * ramp(ph, k["ventDone"] + 24, k["ventDone"] + 40)) * (1 - ramp(ph, 380, 520)),
         "ph": ph,
     }
 
 
-def key_heart(w, f, st, waves=True, paths=True, squeeze=True, vent_glow=1.0, throb=0.0, pump=False, av_size=1.0):
-    """`vent_glow` scales the ventricles' light; `throb` -1 … 1, the lit AV node's pulse round its steady look (0);
-    `pump`: the ventricles squeeze by the exaggerated "pump" key instead of "vent"; `av_size` scales the AV node."""
+def squeeze_peak(t):
+    """kasilma: the frame "kasılıyor" is said, in seconds. The order is seen: the orange has reached the ventricles
+    (ventDone, 43.8 s) a second before they squeeze."""
+    return t.f(t.voice.word("Alt odalar", "kasılıyor")) / t.fps
+
+
+def pump_at(sec, ph, peak):
+    """The "pump" key: in over PUMP_SEC to `peak`, a small spring back, out with the T wave."""
+    return (ramp(sec, peak - PUMP_SEC, peak) - 0.14 * ramp(sec, peak, peak + 0.5)) * (1 - ramp(ph, 380, 520))
+
+
+def key_heart(w, f, st, waves=True, paths=True, squeeze=1.0, vent_glow=1.0, throb=0.0, pump=None, av_size=1.0):
+    """`squeeze` scales the shape keys (0 holds the heart still); `vent_glow` scales the ventricles' light; `throb`
+    -1 … 1, the lit AV node's pulse round its steady look (0);
+    `pump`: the exaggerated "pump" key's value (pump_at), which then stands in for "vent"; `av_size` scales the AV
+    node."""
     for mat in w.heart_mats:
         for n in ("reachA", "fadeA", "reachB", "fadeB", "wipeB"):
             v = (st[n] * (vent_glow if n == "fadeB" else 1.0)) if waves else 0.0
@@ -681,11 +695,11 @@ def key_heart(w, f, st, waves=True, paths=True, squeeze=True, vent_glow=1.0, thr
             fade = 1 - ramp(st["ph"], 420, 560)
         c.key_socket(p.mat, "grow", f, grow + (0.002 if grow > 0 else -0.01))
         c.key_socket(p.mat, "fade", f, fade)
-    shape = {"atria": st["atria"], "vent": 0.0 if pump else st["vent"], "pump": st["pump"] if pump else 0.0}
+    shape = {"atria": st["atria"], "vent": st["vent"] if pump is None else 0.0, "pump": 0.0 if pump is None else pump}
     for o in w.squeezers:
         keys = o.data.shape_keys.key_blocks
         for n, v in shape.items():
-            keys[n].value = v if squeeze else 0.0
+            keys[n].value = v * squeeze
             keys[n].keyframe_insert("value", frame=f)
 
 
@@ -807,8 +821,12 @@ LEAD_AT = {"ra": (-0.105, 0.335), "la": (0.110, 0.335), "ll": (0.100, 0.105)}
 MONITOR_AT = Vector((0.36, -0.17, 0.0))
 MONITOR_YAW = math.radians(24)
 BATTERY_AT = Vector((0.215, -0.085, 0.0))
-BATTERY_FROM = 15.0
 SWEEP_BEATS = 3
+
+
+def battery_from(t):
+    """As "kalem pilin" is said: a second after the label "GERİLİM", before its own label (one new thing at a time)."""
+    return t.voice.word("gerilimi", "kalem")
 
 
 def loft(name, rings, mat, dome=0.0):
@@ -849,6 +867,41 @@ def superellipse(a, b, z, n=2.6, count=56, chest=0.0):
     return pts
 
 
+def body_relief(torso):
+    """The front told by the body: thin collarbone ridges from the neck to the shoulders and the notch between their
+    inner ends. Cut into the smoothed surface (applied first), as the loft's rings are too far apart for them."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    mesh = bpy.data.meshes.new_from_object(torso.evaluated_get(dg))
+    old = torso.data
+    torso.modifiers.clear()
+    torso.data = mesh
+    bpy.data.meshes.remove(old)
+    moved = []
+    for v in mesh.vertices:
+        x, z = v.co.x, v.co.z - TORSO_BASE
+        front = smooth01((-v.normal.y - 0.2) / 0.4)
+        u = (abs(x) - 0.020) / 0.150
+        bone = 0.0
+        if 0.0 <= u <= 1.0:
+            height = 0.010 * (1 - 0.4 * u) * smooth01(u / 0.08) * (1 - smooth01((u - 0.85) / 0.15))
+            zc = 0.388 + 0.010 * u
+            # Hollows under the bone and, toward the neck, above it: their shadows draw the bone, and a back has neither.
+            above = 0.5 * (1 - smooth01((u - 0.3) / 0.4))
+            bone = height * (math.exp(-(((z - zc) / 0.0055) ** 2)) - 0.45 * math.exp(-(((z - zc + 0.015) / 0.009) ** 2)) - above * math.exp(-(((z - zc - 0.014) / 0.007) ** 2)))
+        notch = 0.020 * math.exp(-((x / 0.020) ** 2)) * math.exp(-(((z - 0.400) / 0.016) ** 2))
+        # With these alone a blind viewer still took the broad flat front for a back: the chest muscles, their lower
+        # edge a fold the light from above shades.
+        # Broad and flat (rounder, they read as breasts).
+        chest = 0.008 * math.exp(-(((abs(x) - 0.088) / 0.058) ** 2)) * smooth01((z - 0.240) / 0.022) * (1 - smooth01((z - 0.30) / 0.08))
+        moved.append(v.co + v.normal * (bone - notch + chest) * front)
+    for v, co in zip(mesh.vertices, moved):
+        v.co = co
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    sub = torso.modifiers.new("smooth", "SUBSURF")
+    sub.levels = sub.render_levels = 1
+
+
 def ecg_mv(ph):
     """The 2D strip's waveform (src/kit/scenes/trace/waveform.ts) at `ph` ms into a beat, in mV."""
     def hump(x, a, b, amp):
@@ -886,12 +939,12 @@ def build_room(scene, cfg, w):
     torso = loft("torso", rings, skin, dome=0.01)
     sub = torso.modifiers.new("smooth", "SUBSURF")
     sub.levels = sub.render_levels = 2
-    # A training manikin, not a vase: the shoulders end in short rounded arm stumps. The head stays faceless but for a
-    # nose: a blind viewer of the plain egg took the electrodes for being on the manikin's back.
+    # A training manikin, not a vase: the shoulders end in short rounded arm stumps. The head is faceless: a plain egg
+    # had the electrodes taken for being on the back, a nose read as an ear; the chest says which side is the front.
+    body_relief(torso)
     for side in (-1, 1):
         blob(f"shoulder{side}", (side * 0.190, 0.004, TORSO_BASE + 0.335), (0.050, 0.064, 0.068), skin, (0, math.radians(side * 12), 0))
     blob("head", (0.0, 0.006, TORSO_BASE + 0.585), (0.074, 0.088, 0.106), skin)
-    blob("nose", (0.0, -0.078, TORSO_BASE + 0.572), (0.013, 0.020, 0.024), skin, (math.radians(-12), 0, 0))
     w.torso, w.skin = torso, skin
     w.torso_points = [Vector(p) for ring in rings[::2] for p in ring[::4]]
 
@@ -1134,7 +1187,7 @@ def summary_state(sec, k):
     top, gate, low = env(51.8, 53.5), env(53.7, 55.2), env(55.4, 56.9)
     return {
         "sa": 0.3, "reachA": 1.0, "fadeA": top, "av": gate, "reachB": 1.0, "fadeB": max(low, ramp(sec, 57.1, 57.3)), "wipeB": ramp(sec, 57.4, 58.5),
-        "internodal": top, "bachmann": top, "avNode": gate, "bundle": low, "purkinje": low, "atria": 0.0, "vent": 0.0, "pump": 0.0, "ph": 200.0,
+        "internodal": top, "bachmann": top, "avNode": gate, "bundle": low, "purkinje": low, "atria": 0.0, "vent": 0.0, "ph": 200.0,
     }
 
 
@@ -1145,11 +1198,12 @@ def animate(shot, t, w, frames, cam):
         st = beat_state(ms, t.keys)
         sec = f / t.fps
         if shot in SET_A:
-            key_heart(w, f, st, waves=8.93 <= sec <= 12.9, paths=False, squeeze=True)
+            key_heart(w, f, st, waves=8.93 <= sec <= 12.9, paths=False)
             c.key_socket(w.trace_mat, "sweep", f, (ms % (SWEEP_BEATS * PERIOD)) / (SWEEP_BEATS * PERIOD))
         elif shot == "saat":
+            # Until the SA node fires, a small resting beat: held still, the heart read as stopped.
             on = f >= t.fire
-            key_heart(w, f, st, waves=on, paths=on, squeeze=on)
+            key_heart(w, f, st, waves=on, paths=on, squeeze=1.0 if on else REST_BEAT)
         elif shot == "ozet":
             key_heart(w, f, summary_state(sec, t.keys))
         elif shot in ("kapi", "kesit"):
@@ -1159,7 +1213,7 @@ def animate(shot, t, w, frames, cam):
             key_heart(w, f, st, throb=throb, av_size=2.2 if shot == "kesit" else 1.0)
         elif shot == "kasilma":
             # The squeeze is the news here; the orange stays a tint on the wall.
-            key_heart(w, f, st, vent_glow=0.07, pump=True)
+            key_heart(w, f, st, vent_glow=0.07, pump=pump_at(sec, st["ph"], squeeze_peak(t)))
         else:
             key_heart(w, f, st)
     if shot in SET_A:
@@ -1247,14 +1301,14 @@ def fading(mat):
 
 
 def battery_shown(shot, t, w, frames):
-    """The battery stays out of the hook (oda, and final that loops into it) and grows up from the table at 15.0, as
-    the strip compares the heart's voltage with it."""
+    """The battery stays out of the hook (oda, and final that loops into it) and grows up from the table (battery_from)."""
     if shot == "gogus":
+        at = battery_from(t)
         for o in w.battery_parts:
             c.key(o, "hide_render", frames[0], True)
-            c.key(o, "hide_render", t.f(BATTERY_FROM), False)
+            c.key(o, "hide_render", t.f(at), False)
         # The band and the tip ride on the cell, so it grows from its foot.
-        for sec, k in ((BATTERY_FROM, 0.05), (BATTERY_FROM + 0.35, 1.0)):
+        for sec, k in ((at, 0.05), (at + 0.35, 1.0)):
             w.battery.scale = (k, k, k)
             w.battery.keyframe_insert("scale", frame=t.f(sec))
     else:
@@ -1306,14 +1360,16 @@ def filling(t, w, frames):
 
 def ejection(t, w, frames):
     """kasilma: the squeezed ventricles send the blood out: red jets (the colour of the blood in kapi) from the aorta's
-    branches and the pulmonary trunk's two, thick while the ventricles squeeze, thinning out as the push ends."""
-    blood = s.emission("ejected", c.linear(COLORS["blood"]), 3.0)
+    branches and the pulmonary trunk's two, thick at first, thinning out over 1.4 s."""
+    # Dim, and out only once the ventricles are at their narrowest: the eye goes to the squeeze first.
+    blood = s.emission("ejected", c.linear(COLORS["blood"]), 1.5)
     rng = random.Random(5)
     runs = []
     n = 36
+    begin = squeeze_peak(t) + 1 / t.fps
     for end, d in w.outlets:
         for j in range(n):
-            start = 43.85 + 1.4 * (j / n) ** 1.6 + rng.uniform(0, 0.03)
+            start = begin + 1.4 * (j / n) ** 1.6 + rng.uniform(0, 0.03)
             side = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * 0.10
             out = (d + side).normalized()
             reach = rng.uniform(0.032, 0.046) * (1 - 0.5 * (j / n))
@@ -1409,7 +1465,7 @@ def framing(shot, t, w, frames, cam, focus):
         out = []
         if shot == "oda" or (shot == "gogus" and x < 7.3) or (shot == "final" and x > 59.8):
             out += ["heart"] if "heart" in objects else []
-        if shot == "gogus" and x < BATTERY_FROM:
+        if shot == "gogus" and x < battery_from(t):
             out.append("battery")
         return out
 
@@ -1481,7 +1537,7 @@ def objects_preview():
     build_studio(scene, cfg, w)
     grey(scene)
     st = beat_state(0.0, {"saFire": 0, "avArrive": 50, "atriaDone": 90, "avLeave": 150, "hisDone": 175, "ventDone": 250, "tStart": 350, "tEnd": 500})
-    key_heart(w, 1, st, waves=False, paths=False, squeeze=False)
+    key_heart(w, 1, st, waves=False, paths=False, squeeze=0.0)
     scene.frame_set(1)
     cam, focus = s.camera(scene, "cam")
     k = view(0.42, -25, 10, h3((20, -60)), (50, 8.0))

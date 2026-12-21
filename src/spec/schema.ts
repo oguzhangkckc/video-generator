@@ -176,6 +176,18 @@ const buildSpec = <T extends z.ZodType, R extends z.ZodType, N extends z.ZodType
         )
         .default([]),
       /**
+       * The blind watch (npm run izle): stretches given again at `fps` beside the package's 3 frames a second, with a
+       * question of their own (h). Only the times reach the viewer.
+       */
+      blindWatch: z
+        .object({
+          dense: z
+            .array(z.object({ from: z.number().min(0), to: z.number().positive(), fps: z.number().int().min(4).max(30).default(10) }).strict())
+            .default([]),
+        })
+        .strict()
+        .optional(),
+      /**
        * Where this video knowingly departs from STYLE.md, and why; `{ rule, why }` also lifts that check.
        * `platform:<id>` waives qa --platform <id> (a profile in scripts/platforms.json).
        */
