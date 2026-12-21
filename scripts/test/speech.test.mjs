@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
-import { FADE, TAIL, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, stretchClip } from "../lib/speech.mjs";
+import { FADE, TAIL, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, slowRelease, soundSpan, stretchClip } from "../lib/speech.mjs";
 import { SAMPLE_RATE, writeWav } from "../lib/video.mjs";
 
 const amp = (db) => 10 ** (db / 20) * Math.SQRT2;
@@ -102,6 +102,19 @@ test("prosody: a falling, fading ending passes; a rising, cut ending is flagged"
   assert.deepEqual(ok.flags, [], JSON.stringify(ok));
   assert.ok(ok.rise <= 0 && ok.decay >= 0.06, JSON.stringify(ok));
   assert.deepEqual(flagged.flags, ["rise", "decay"], JSON.stringify(flagged));
+});
+
+test("a release lengthens only the final fall, by the seconds asked, and leaves the speech before it as it was", () => {
+  // Two syllables, the second stopping almost dead; then silence.
+  const pcm = join(silence(0.1), tone(0.4), silence(0.08), tone(0.3, { db: -14, fadeOut: 0.03 }), silence(0.3));
+  const out = slowRelease(pcm, analyse(pcm), 0.1);
+  assert.equal(out.length - pcm.length, Math.round(0.1 * SAMPLE_RATE));
+  const head = Math.round(0.55 * SAMPLE_RATE);
+  assert.deepEqual(out.subarray(0, head), pcm.subarray(0, head), "the first syllable and the gap are untouched");
+  // Less than the 0.1 s added: the slowed fall closes over 20 ms, and its quietest part is under the silence level.
+  assert.ok(soundSpan(analyse(out)).offset - soundSpan(analyse(pcm)).offset > 0.04, "the sound ends later");
+  assert.ok(out.subarray(-Math.round(0.25 * SAMPLE_RATE)).every((v) => v === 0), "the silence after it is kept");
+  assert.equal(slowRelease(pcm, analyse(pcm), 0), pcm);
 });
 
 test("tempo speeds the speech up without raising its pitch; word times scale with it", () => {

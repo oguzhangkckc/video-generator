@@ -237,10 +237,13 @@ const spec = {
   title: src.title,
   lang: src.lang,
   durationSec: END,
-  // Take 1 (the 2D video's, chosen for its clean end) has a 0.34 s gap inside "Önce", heard as two words; take 2 starts
-  // clipped (a 30 ms "Ö", heard as "üçönce"); the main reading (take 0) has neither. Longer by 0.35 s, it still fits
-  // its section's window, so nothing after 28.7 s moves.
-  voiceover: { ...src.voiceover, picks: [...(src.voiceover.picks ?? []), { sentence: "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.", seed: 0 }] },
+  // "Önce" (2026-12-21): take 1 has a gap inside it, take 2 starts clipped, takes 0 and 3 were heard "Anca" / with a
+  // breath before. Takes 4–6, made for it, start clean; 6 is used (the owner's default), its stopped end let go over
+  // 0.1 s more (0.09 made Whisper hear "tepeye"). It still fits its section's window, so nothing after 28.7 s moves.
+  voiceover: {
+    ...src.voiceover,
+    picks: [...(src.voiceover.picks ?? []), { sentence: "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.", seed: 6, release: 0.1 }],
+  },
   marks: src.marks,
   timeline: src.timeline,
   curves: { beat },

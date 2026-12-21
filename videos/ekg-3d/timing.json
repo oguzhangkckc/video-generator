@@ -59,13 +59,13 @@
     },
     {
       "text": "Önce üst odalara yayılıyor;",
-      "start": 24.7,
-      "end": 26.18
+      "start": 24.5,
+      "end": 26.1
     },
     {
       "text": "çizgide ilk küçük tepe.",
-      "start": 26.65,
-      "end": 27.87
+      "start": 26.56,
+      "end": 27.92
     },
     {
       "text": "Ama sonra çizgi düzleşiyor.",
@@ -523,58 +523,58 @@
     },
     {
       "text": "Önce",
-      "startMs": 24725,
-      "endMs": 25021,
-      "timestampMs": 24873,
+      "startMs": 24495,
+      "endMs": 24827,
+      "timestampMs": 24661,
       "confidence": null
     },
     {
       "text": "üst",
-      "startMs": 25077,
-      "endMs": 25280,
-      "timestampMs": 25179,
+      "startMs": 25030,
+      "endMs": 25160,
+      "timestampMs": 25095,
       "confidence": null
     },
     {
       "text": "odalara",
-      "startMs": 25317,
-      "endMs": 25651,
-      "timestampMs": 25484,
+      "startMs": 25216,
+      "endMs": 25567,
+      "timestampMs": 25392,
       "confidence": null
     },
     {
       "text": "yayılıyor;",
-      "startMs": 25688,
-      "endMs": 26299,
-      "timestampMs": 25993,
+      "startMs": 25604,
+      "endMs": 26234,
+      "timestampMs": 25919,
       "confidence": null
     },
     {
       "text": "çizgide",
-      "startMs": 26645,
-      "endMs": 26910,
-      "timestampMs": 26778,
+      "startMs": 26560,
+      "endMs": 26938,
+      "timestampMs": 26749,
       "confidence": null
     },
     {
       "text": "ilk",
-      "startMs": 27114,
-      "endMs": 27243,
-      "timestampMs": 27179,
+      "startMs": 27067,
+      "endMs": 27197,
+      "timestampMs": 27132,
       "confidence": null
     },
     {
       "text": "küçük",
-      "startMs": 27354,
-      "endMs": 27484,
-      "timestampMs": 27419,
+      "startMs": 27308,
+      "endMs": 27438,
+      "timestampMs": 27373,
       "confidence": null
     },
     {
       "text": "tepe.",
-      "startMs": 27558,
-      "endMs": 27910,
-      "timestampMs": 27734,
+      "startMs": 27512,
+      "endMs": 27864,
+      "timestampMs": 27688,
       "confidence": null
     },
     {

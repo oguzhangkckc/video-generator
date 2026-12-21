@@ -26,7 +26,7 @@ import { sentencesOf } from "../src/spec/sentences.ts";
 import { parseArgs } from "./lib/args.mjs";
 import { readDraft, variantsOf } from "./lib/draft.mjs";
 import { flagText, writeReview, writeVoiceSamples } from "./lib/review.mjs";
-import { PROSODY, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, stretchClip, trimToSound } from "./lib/speech.mjs";
+import { PROSODY, analyse, measureProsody, openPauses, phraseBounds, phraseRanges, slowRelease, stretchClip, trimToSound } from "./lib/speech.mjs";
 import { api } from "./lib/tts/elevenlabs.mjs";
 import { PROVIDERS, providerOf } from "./lib/tts/index.mjs";
 import { REPO_VOICES, listVoices, voicesDir } from "./lib/tts/voxcpm.mjs";
@@ -115,8 +115,8 @@ const fetchTake = async (ctx, request) => {
   return { key, dir, ...res };
 };
 
-/** A take of `phrases` (written form), trimmed to its sound: mono pcm with written-word times. */
-const take = async (ctx, request, phrases) => {
+/** A take of `phrases` (written form), trimmed to its sound: mono pcm with written-word times; `release` as in picks. */
+const take = async (ctx, request, phrases, release = 0) => {
   const res = await fetchTake(ctx, request);
   const heard = res.words;
   const groups = phrases.flatMap(spokenWords);
@@ -129,10 +129,12 @@ const take = async (ctx, request, phrases) => {
     k += g.length;
     return { text: written[i], start: first.start, end: heard[k - 1].end };
   });
-  const raw = readPcm(res.audio);
-  const trimmed = trimToSound(raw, analyse(raw), words[words.length - 1].end);
+  const read = readPcm(res.audio);
+  const raw = release ? slowRelease(read, analyse(read), release) : read;
+  const trimmed = trimToSound(raw, analyse(raw), words[words.length - 1].end + (raw.length - read.length) / SAMPLE_RATE);
   if (!trimmed) throw new Error(`"${request.text}": the take is silent (${path.relative(ROOT, res.dir)}/${res.key})`);
-  const wav = path.join(res.dir, `${res.key}.trim.wav`);
+  const name = release ? `${res.key}.trim.r${Math.round(release * 1000)}` : `${res.key}.trim`;
+  const wav = path.join(res.dir, `${name}.wav`);
   if (!existsSync(wav)) writeWav(wav, trimmed.pcm);
   const shift = (t) => Math.max(0, t - trimmed.from);
   const clip = { wav, pcm: trimmed.pcm, words: words.map((w) => ({ ...w, start: shift(w.start), end: shift(w.end) })) };
@@ -140,7 +142,7 @@ const take = async (ctx, request, phrases) => {
   if (tempo === 1) return clip;
   // Only the speech is sped up: the STYLE pauses laid in afterwards keep their length. The cache keeps the raw take.
   const fast = stretchClip(clip, tempo);
-  const fastWav = path.join(res.dir, `${res.key}.trim.x${tempo}.wav`);
+  const fastWav = path.join(res.dir, `${name}.x${tempo}.wav`);
   if (!existsSync(fastWav)) writeWav(fastWav, fast.pcm);
   return { ...fast, wav: fastWav };
 };
@@ -270,6 +272,8 @@ const build = async (slug, voiceArg, flags) => {
   const known = new Set(all);
   for (const p of spec.voiceover.picks) if (!known.has(p.sentence)) console.warn(`pick ignored, no such sentence any more: "${p.sentence}"`);
   const pickedSeed = (part) => (placeholder ? undefined : picks.get(part.sentence.text) || undefined);
+  const releases = new Map(spec.voiceover.picks.filter((p) => p.release).map((p) => [p.sentence, p.release]));
+  const releaseOf = (part, seed) => (!placeholder && (picks.get(part.sentence.text) ?? 0) === seed ? (releases.get(part.sentence.text) ?? 0) : 0);
 
   const main = parts.map((p, i) => request(p, i, 0));
   const pickedFirst = parts.flatMap((p, i) => (pickedSeed(p) ? [request(p, i, pickedSeed(p))] : []));
@@ -284,16 +288,20 @@ const build = async (slug, voiceArg, flags) => {
     return;
   }
   for (const [i, part] of parts.entries()) {
-    part.original = candidate(await take(ctx, main[i], part.phrases), part.phrases, { seed: 0, label: "Ana okuma", kind: part.sentence.kind });
+    part.original = candidate(await take(ctx, main[i], part.phrases, releaseOf(part, 0)), part.phrases, { seed: 0, label: "Ana okuma", kind: part.sentence.kind });
   }
   measure(parts.map((p) => p.original), placeholder);
 
-  const seedsOf = (part) => (part.original.flags.length ? Array.from({ length: takes }, (_, k) => k + 1) : pickedSeed(part) ? [pickedSeed(part)] : []);
+  // A pick past `takes` (made by hand, e.g. more seeds for one sentence) stays among the candidates.
+  const seedsOf = (part) => {
+    const flagged = part.original.flags.length ? Array.from({ length: takes }, (_, k) => k + 1) : [];
+    return [...new Set([...flagged, ...(pickedSeed(part) ? [pickedSeed(part)] : [])])];
+  };
   const alternatives = parts.flatMap((part, i) => seedsOf(part).map((seed) => ({ part, seed, request: request(part, i, seed) })));
   await spend(ctx, alternatives.map((a) => a.request), "Alternatifler");
   for (const part of parts) part.candidates = [part.original];
   for (const { part, seed, request: r } of alternatives) {
-    part.candidates.push(candidate(await take(ctx, r, part.phrases), part.phrases, { seed, label: `Alternatif ${seed}`, kind: part.sentence.kind }));
+    part.candidates.push(candidate(await take(ctx, r, part.phrases, releaseOf(part, seed)), part.phrases, { seed, label: `Alternatif ${seed}`, kind: part.sentence.kind }));
   }
   measure(parts.flatMap((p) => p.candidates), placeholder);
   for (const part of parts) {
@@ -564,14 +572,22 @@ if (cmd === "voices") {
   const all = sentencesOf(spec.voiceover.sections);
   const sentence = all[n - 1];
   const takes = spec.voiceover.tts?.takes ?? DEFAULT_TAKES;
-  if (!sentence || !(Number.isInteger(seed) && seed >= 0 && seed <= takes)) {
-    console.error(`Usage: pick <slug> <sentence 1–${all.length}> <take 0–${takes}>`);
+  if (!sentence || !(Number.isInteger(seed) && seed >= 0)) {
+    console.error(`Usage: pick <slug> <sentence 1–${all.length}> <take 0–${takes}, or a higher seed already made>`);
     process.exit(1);
   }
-  json.voiceover.picks = [...(json.voiceover.picks ?? []).filter((p) => p.sentence !== sentence.text), { sentence: sentence.text, seed }];
+  const before = readFileSync(file, "utf8");
+  // A release set for the sentence stays with whichever take is chosen.
+  const release = (json.voiceover.picks ?? []).find((p) => p.sentence === sentence.text)?.release;
+  json.voiceover.picks = [...(json.voiceover.picks ?? []).filter((p) => p.sentence !== sentence.text), { sentence: sentence.text, seed, ...(release ? { release } : {}) }];
   writeFileSync(file, `${formatSpec(json)}\n`);
   console.log(`${path.relative(ROOT, file)}: sentence ${n} → take ${seed}`);
   const res = spawnSync(process.execPath, [path.join(ROOT, "scripts/voiceover.mjs"), "build", slug, "--offline"], { stdio: "inherit" });
+  if (res.status !== 0) {
+    // A seed past `takes` that was never made is not in the cache; the build writes nothing, so neither does the pick.
+    writeFileSync(file, before);
+    console.error(`${path.relative(ROOT, file)}: the pick is undone (take ${seed} not in the cache, or the build stopped)`);
+  }
   process.exit(res.status ?? 1);
 } else {
   console.error(

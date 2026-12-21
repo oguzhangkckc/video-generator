@@ -67,9 +67,12 @@ const voiceoverSchema = z
       .optional(),
     /**
      * Takes chosen on out/<slug>/review.html for sentences whose intonation was flagged: seed 0 is the main reading,
-     * 1… the alternatives. A pick whose sentence text changed is reported and ignored.
+     * 1… the alternatives, or any other seed already made. A pick whose sentence text changed is reported and ignored.
+     * `release`: seconds added to the chosen take's final fall, slowed with its pitch kept (an ending that stops dead).
      */
-    picks: z.array(z.object({ sentence: z.string(), seed: z.number().int().min(0) }).strict()).default([]),
+    picks: z
+      .array(z.object({ sentence: z.string(), seed: z.number().int().min(0), release: z.number().positive().max(0.2).optional() }).strict())
+      .default([]),
     sections: z
       .array(
         z
