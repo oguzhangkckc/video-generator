@@ -40,6 +40,9 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - En güçlü ortak bulgu: "saat düzeliyor"da ekranda bir şey değişmiyor (`CLOCK_BIAS = 0.14` görünmüyor). Tur 1
         önerisi raporda, kapsam kararı video sahibinde.
       - Süre: onaydan bu yana ≈ 2 sa 20 dk.
+      - Claude'a iletmek için paket `~/Desktop/gps-3d-durak-0/`: 19 düz dosya (claude.ai'de mesaj başına en çok 20 ek).
+        Görseller ≤ 1568 px'e göre dizildi; şeritler 10 kare/sn, satır = 1 sn, K6 iki dosya. Sıfır bağlamlı okuyucu
+        için `00-OKU-BENI.md`. Video `video/animatik.mp4`'te.
     - **GPS sözlük hatası (karar bekliyor):** `src/spec/lexicon.ts` `GPS: "ce pe se"`, G'nin adı "ge" (EKG "e ka ge").
       GPT ve Whisper finaldeki "GPS aslında dev bir saat." cümlesini "ce-pe-se" duydu.
       - Karar 3'e göre yalnız o cümle yeniden üretilir. GPS 3D'nin sesi 2D'nin `videos/gps/vo.wav`'ı; tek cümle değişince
