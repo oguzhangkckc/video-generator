@@ -11,7 +11,7 @@ import { parseArgs } from "./lib/args.mjs";
 import { GPT_EFFORT, GPT_MODEL, audio, codexSession, image, text } from "./lib/codex.mjs";
 import { FIRST_QUESTION, PACKAGE, SOUND_FILE, denseDir, packageDir, questionsMarkdown, runDir, summarize, withoutImages } from "./lib/izle.mjs";
 import { ATTACHED, gptReportMarkdown, gptSummary } from "./lib/izle-gpt.mjs";
-import { ROOT, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
+import { ROOT, denseChanged, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
 
 const rel = (file) => path.relative(ROOT, file);
 const { positional, flags } = parseArgs(process.argv.slice(2), { yeniden: "boolean", rapor: "boolean", model: "string", efor: "string", draft: "boolean" });
@@ -29,6 +29,11 @@ if (!existsSync(infoFile)) {
   process.exit(1);
 }
 const info = JSON.parse(readFileSync(infoFile, "utf8"));
+const changed = flags.rapor ? null : denseChanged(slug, info);
+if (changed) {
+  console.error(`${changed}: önce npm run izle -- ${slug} --yeniden`);
+  process.exit(1);
+}
 const target = path.join(outDir(slug), "izleme-gpt.md");
 if (existsSync(target) && !flags.yeniden) {
   console.error(`${rel(target)} zaten var (altında bir değerlendirme olabilir). Üzerine yazmak için --yeniden`);
