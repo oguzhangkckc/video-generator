@@ -131,7 +131,9 @@ const take = async (ctx, request, phrases, release = 0) => {
   });
   const read = readPcm(res.audio);
   const raw = release ? slowRelease(read, analyse(read), release) : read;
-  const trimmed = trimToSound(raw, analyse(raw), words[words.length - 1].end + (raw.length - read.length) / SAMPLE_RATE);
+  // The slowed fall starts inside the last syllable, so only the last word ends later.
+  words[words.length - 1].end += (raw.length - read.length) / SAMPLE_RATE;
+  const trimmed = trimToSound(raw, analyse(raw), words[words.length - 1].end);
   if (!trimmed) throw new Error(`"${request.text}": the take is silent (${path.relative(ROOT, res.dir)}/${res.key})`);
   const name = release ? `${res.key}.trim.r${Math.round(release * 1000)}` : `${res.key}.trim`;
   const wav = path.join(res.dir, `${name}.wav`);
@@ -273,7 +275,8 @@ const build = async (slug, voiceArg, flags) => {
   for (const p of spec.voiceover.picks) if (!known.has(p.sentence)) console.warn(`pick ignored, no such sentence any more: "${p.sentence}"`);
   const pickedSeed = (part) => (placeholder ? undefined : picks.get(part.sentence.text) || undefined);
   const releases = new Map(spec.voiceover.picks.filter((p) => p.release).map((p) => [p.sentence, p.release]));
-  const releaseOf = (part, seed) => (!placeholder && (picks.get(part.sentence.text) ?? 0) === seed ? (releases.get(part.sentence.text) ?? 0) : 0);
+  // Every take of the sentence gets it, so review.html plays each one as it would be used if picked.
+  const releaseOf = (part) => (placeholder ? 0 : (releases.get(part.sentence.text) ?? 0));
 
   const main = parts.map((p, i) => request(p, i, 0));
   const pickedFirst = parts.flatMap((p, i) => (pickedSeed(p) ? [request(p, i, pickedSeed(p))] : []));
@@ -288,7 +291,7 @@ const build = async (slug, voiceArg, flags) => {
     return;
   }
   for (const [i, part] of parts.entries()) {
-    part.original = candidate(await take(ctx, main[i], part.phrases, releaseOf(part, 0)), part.phrases, { seed: 0, label: "Ana okuma", kind: part.sentence.kind });
+    part.original = candidate(await take(ctx, main[i], part.phrases, releaseOf(part)), part.phrases, { seed: 0, label: "Ana okuma", kind: part.sentence.kind });
   }
   measure(parts.map((p) => p.original), placeholder);
 
@@ -301,7 +304,7 @@ const build = async (slug, voiceArg, flags) => {
   await spend(ctx, alternatives.map((a) => a.request), "Alternatifler");
   for (const part of parts) part.candidates = [part.original];
   for (const { part, seed, request: r } of alternatives) {
-    part.candidates.push(candidate(await take(ctx, r, part.phrases, releaseOf(part, seed)), part.phrases, { seed, label: `Alternatif ${seed}`, kind: part.sentence.kind }));
+    part.candidates.push(candidate(await take(ctx, r, part.phrases, releaseOf(part)), part.phrases, { seed, label: `Alternatif ${seed}`, kind: part.sentence.kind }));
   }
   measure(parts.flatMap((p) => p.candidates), placeholder);
   for (const part of parts) {
@@ -576,7 +579,9 @@ if (cmd === "voices") {
     console.error(`Usage: pick <slug> <sentence 1–${all.length}> <take 0–${takes}, or a higher seed already made>`);
     process.exit(1);
   }
-  const before = readFileSync(file, "utf8");
+  const out = voiceFiles(slug);
+  const audio = path.join(ROOT, "public", out.audio);
+  const kept = [file, out.timing, audio].map((f) => [f, existsSync(f) ? readFileSync(f) : null]);
   // A release set for the sentence stays with whichever take is chosen.
   const release = (json.voiceover.picks ?? []).find((p) => p.sentence === sentence.text)?.release;
   json.voiceover.picks = [...(json.voiceover.picks ?? []).filter((p) => p.sentence !== sentence.text), { sentence: sentence.text, seed, ...(release ? { release } : {}) }];
@@ -584,8 +589,8 @@ if (cmd === "voices") {
   console.log(`${path.relative(ROOT, file)}: sentence ${n} → take ${seed}`);
   const res = spawnSync(process.execPath, [path.join(ROOT, "scripts/voiceover.mjs"), "build", slug, "--offline"], { stdio: "inherit" });
   if (res.status !== 0) {
-    // A seed past `takes` that was never made is not in the cache; the build writes nothing, so neither does the pick.
-    writeFileSync(file, before);
+    // A seed past `takes` that was never made is not in the cache; whatever the build wrote before it stopped goes too.
+    for (const [f, bytes] of kept) if (bytes) writeFileSync(f, bytes);
     console.error(`${path.relative(ROOT, file)}: the pick is undone (take ${seed} not in the cache, or the build stopped)`);
   }
   process.exit(res.status ?? 1);
