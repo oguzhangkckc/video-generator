@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SERVER_ARGS, codexEnv, threadParams } from "../lib/codex.mjs";
-import { gptReportMarkdown, gptSummary, momentSpan, pairMoments } from "../lib/izle-gpt.mjs";
-import { questionsMarkdown } from "../lib/izle.mjs";
+import { gptFocusMarkdown, gptReportMarkdown, gptSummary, momentSpan, pairMoments } from "../lib/izle-gpt.mjs";
+import { focusQuestionsMarkdown, parseFocus, questionsMarkdown } from "../lib/izle.mjs";
 
 test("GPT only reads: read-only sandbox, never asks, not saved, no web search, none of this machine's extras", () => {
   const p = threadParams({ cwd: "/tmp/x" });
@@ -82,6 +82,31 @@ test("the report says what GPT was given and not given, and lines the viewers up
   const a = { run: "a", model: "claude-opus", prior: "Hayır.", answer: ANSWER.replace("00:24 — bir kelime ikiye bölünmüş", "Değerlendiremedim."), seconds: 200, tokens: { input: 1e5, output: 4e3 }, costUsd: 1.2, reads: 30 };
   const md = gptReportMarkdown({ slug: "x", video: "out/x.mp4", date: "2026-12-21", sha256: "a".repeat(64), info, g: gptSummary(LOG), a });
   for (const part of ["**Videonun kendisi verilmedi:**", "`ses.m4a`", "salt-okunur, ağ kapalı", "5 saatlik: %8 → %10", "| 00:07 | c) 00:07 — çizgi neyi gösteriyor | c) 00:07 — çizgi neyi gösteriyor | ortak? |", "| 00:24 | – | e) 00:24 — bir kelime ikiye bölünmüş | yalnız GPT |", "### h) Yoğun bakış", "**Claude A (kareler + döküm)**"]) {
+    assert.ok(md.includes(part), part);
+  }
+});
+
+test("--odak: a stretch in seconds, start before end", () => {
+  assert.deepEqual(parseFocus("22-28"), { from: 22, to: 28 });
+  assert.deepEqual(parseFocus("22,5-28"), { from: 22.5, to: 28 });
+  for (const bad of ["28-22", "22", "a-b", undefined]) assert.equal(parseFocus(bad), null, String(bad));
+});
+
+test("a focused run asks only about the stretch's sound (its word, when given) and the flow, without dense sheets", () => {
+  const md = focusQuestionsMarkdown(25, { from: 22, to: 28, word: "Önce" });
+  assert.deepEqual(md.match(/^## [a-h]\) .*$/gm), ["## a) 00:22–00:28 arasındaki ses", "## b) Genel akış"]);
+  assert.match(md, /"Önce" kelimesine ayrıca dikkat et/);
+  assert.match(md, /`ses\.m4a`/);
+  assert.match(md, /`sayfalar\/sayfa-25\.png`/);
+  assert.ok(!md.includes("yogun-"));
+  assert.ok(!focusQuestionsMarkdown(25, { from: 22, to: 28 }).includes("kelimesine"));
+});
+
+test("a focused report gives the stretch, the quota and the two answers as they are", () => {
+  const answer = ["## a) 00:22–00:28 arasındaki ses", "- 00:24 — \"önce\" tek kelime", "## b) Genel akış", "- 00:30 — geçiş hızlı", "Paket dışından bilgi: yok."].join("\n");
+  const log = LOG.map((e) => (e.params?.item?.text === ANSWER ? { ...e, params: { ...e.params, item: { ...e.params.item, text: answer } } } : e));
+  const md = gptFocusMarkdown({ slug: "x", video: "out/x.mp4", date: "2026-12-21", sha256: "a".repeat(64), info: { fps: 3, sheets: 25 }, g: gptSummary(log), focus: { from: 22, to: 28, word: "Önce" } });
+  for (const part of ["yalnız 00:22–00:28 arasındaki ses (\"Önce\" kelimesi", "5 saatlik: %8 → %10", "- 00:24 — \"önce\" tek kelime", "- 00:30 — geçiş hızlı", "## Paket dışından bilgi\n\nyok."]) {
     assert.ok(md.includes(part), part);
   }
 });

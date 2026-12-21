@@ -143,6 +143,48 @@ ${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i 
 ${dense.flatMap((d, k) => Array.from({ length: d.sheets }, (_, i) => `- \`${denseDir(k + 1)}/${sheetName(i + 1)}\``)).join("\n")}
 `;
 
+/**
+ * sorular.md for a focused GPT run (--odak): only the sound of one stretch, one word in it if given (a word Whisper
+ * heard there, so nothing new reaches the viewer), and the flow of the whole video. Sparse sheets only.
+ */
+export const focusQuestionsMarkdown = (sheets, { from, to, word }) => {
+  const at = span({ from, to });
+  return `# Sorular
+
+Bu klasörde bir videonun izlenebilir hali var:
+
+${materials("g", [])}
+
+Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Sayfaları sırayla aç, dökümü zamanlarıyla yan yana oku, sesi dinle. Yalnız iki şey soruluyor.
+
+Dürüst bir izleyici gibi yaz. Duyduğunu ya da gördüğünü yaz, tahmin etme; emin olmadığın yerde bunu söyle.
+
+Bütün cevaplar Türkçe olsun. Zaman damgalarını MM:SS biçiminde yaz (ör. 00:07); bir aralıksa 00:07–00:10. Bir soruda yazacak bir şey yoksa "Yok." yaz.
+
+Şu başlıkları aynen kullan:
+
+## a) ${at} arasındaki ses
+Bu aralığı dinle ve söyleneni duyduğun gibi yaz.${word ? ` "${word}" kelimesine ayrıca dikkat et: tek ve temiz bir kelime olarak mı duyuluyor? Duyduğunu olduğu gibi yaz; başında, ortasında ya da sonunda fazladan bir ses, kesik ya da boşluk duyduysan söyle.` : ""} Doğallık, tonlama, vurgu, sözle görüntünün zamanı: her biri ayrı madde, zaman damgasıyla.
+
+## b) Genel akış
+Videoyu baştan sona izle. Akışın takıldığı, hızlandığı ya da yavaşladığı, bir sahneden ötekine geçişin kafanı karıştırdığı anlar. Her biri ayrı madde: "- MM:SS — ne oldu, neden".
+
+En sona tek satır ekle: "Paket dışından bilgi: yok." Bu klasördeki dosyalar dışında videoyla ilgili bir ipucu gördüysen "yok" yerine onu yaz.
+
+## Sayfalar
+
+${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i + 1)}\``).join("\n")}
+`;
+};
+
+/** --odak's "a-b": the stretch in seconds; null unless 0 ≤ a < b. */
+export const parseFocus = (value) => {
+  const m = /^(\d+(?:[.,]\d+)?)-(\d+(?:[.,]\d+)?)$/.exec(value ?? "");
+  if (!m) return null;
+  const [from, to] = [m[1], m[2]].map((s) => Number(s.replace(",", ".")));
+  return from < to ? { from, to } : null;
+};
+
 const stamp = (seconds) => {
   const tenths = Math.round(seconds * 10);
   return `${String(Math.floor(tenths / 600)).padStart(2, "0")}:${((tenths % 600) / 10).toFixed(1).padStart(4, "0")}`;

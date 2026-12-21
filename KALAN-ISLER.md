@@ -96,7 +96,9 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 - İkinci kör izleyici: `npm run izle -- <slug> --izleyici gpt`, otomatik modda A'dan sonra, Durak 2'den önce.
   Kotayı korumak için yalnız duraklarda, her render'da değil. Bulgular düzeltme turu başlatmaz.
 - Kod incelemesi: `npm run gozden-gecir -- <dal>`, PR açmadan önce → `out/inceleme/<dal>.md`. Claude her bulguyu
-  koda karşı doğrular, kabul ya da ret yazar.
+  koda karşı doğrular, kabul ya da ret yazar. Akıl yürütme varsayılan `low`, büyük PR'larda `--derin` (`high`).
+- **GPT koşuları yalnız duraklarda ve PR öncesinde** (video sahibi, 2026-12-21: tur 3'teki tek izleme 5 saatlik
+  kotayı %94'ten %100'e çıkardı).
 - Codex'in girdisi: görüntü ve ses var, video yok. Ses yalnız `codex app-server` üzerinden gidiyor (`codex exec`'te
   ses bayrağı yok); ayrıntı ve kaynaklar README'de.
 

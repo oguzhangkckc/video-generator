@@ -96,6 +96,39 @@ const quotaLine = ({ before, after }) =>
     : "okunamadı";
 const sandboxLine = (s) => (s?.type === "readOnly" ? `salt-okunur, ağ ${s.networkAccess ? "açık" : "kapalı"}` : JSON.stringify(s));
 
+/** out/<slug>/izleme-gpt-odak.md: a focused run (--odak), its two answers as they are. focus: { from, to, word }. */
+export const gptFocusMarkdown = ({ slug, video, date, sha256, info, g, focus }) => {
+  const G = answerSections(g.answer);
+  const section = (key) => (G.sections[key] ? demote(G.sections[key]) : "_Bu başlık cevapta yok._");
+  return `# Kör izleme (GPT, odaklı): ${slug}
+
+- Tarih: ${date}
+- Video: \`${video}\`, sha256 \`${sha256}\`
+- Soru: yalnız ${span(focus)} arasındaki ses${focus.word ? ` ("${focus.word}" kelimesi; dökümde geçiyor)` : ""} ve genel akış. Öteki sorular ve yoğun kareler gönderilmedi (kota).
+- **GPT'ye verilen:** kareler (\`${PACKAGE.sheets}/\`, saniyede ${info.fps} kare, ${info.sheets} sayfa), ses (\`${SOUND_FILE}\`) ve Whisper dökümü (\`${PACKAGE.transcript}\`); video verilmedi (Codex'in girdi türlerinde yok).
+- İzleyici: \`codex app-server\`, ChatGPT aboneliği (API anahtarı yok), ${g.model}, akıl yürütme ${g.effort}. Sandbox ${sandboxLine(g.sandbox)}, onay \`${typeof g.approval === "string" ? g.approval : JSON.stringify(g.approval)}\`, kaydedilmedi, web araması kapalı. ${Math.round(g.seconds)} sn, token ${thousands(g.tokens.input)} / ${thousands(g.tokens.cached)} / ${thousands(g.tokens.output)}, kota ${quotaLine(g.quota)}.
+- Araç çağrıları: ${g.tools.length ? g.tools.join("; ") : "yok"}.${g.writes ? ` **Dosya değişikliği denemesi: ${g.writes}.**` : ""}
+
+Bulgular düzeltme turu başlatmaz; kararı video sahibi verir.
+
+## Körlük: "${FIRST_QUESTION.split("?")[0]}?"
+
+${quote(g.prior)}
+
+## a) ${span(focus)} arasındaki ses
+
+${section("a")}
+
+## b) Genel akış
+
+${section("b")}
+
+## Paket dışından bilgi
+
+${G.outside ? G.outside.replace(/^Paket dışından bilgi:\s*/, "") : "_satır yok_"}
+`;
+};
+
 /**
  * out/<slug>/izleme-gpt.md: what GPT was given and how it was kept blind and read-only, the "İki izleyici" table, then
  * every question with Claude's run A (when its log is there) beside GPT. g: gptSummary; a: summarize() of run A or null.

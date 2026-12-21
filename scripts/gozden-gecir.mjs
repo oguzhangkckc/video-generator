@@ -1,7 +1,7 @@
-// npm run gozden-gecir -- <dal> [--taban main] [--yeniden] [--model m] [--efor e]  → out/inceleme/<dal>.md
+// npm run gozden-gecir -- <dal> [--taban main] [--yeniden] [--derin] [--model m] [--efor e]  → out/inceleme/<dal>.md
 // GPT (Codex CLI on the ChatGPT subscription) reviews the branch's committed change against main: read-only, in a
 // throwaway worktree outside the repo. Run before a PR is opened; Claude then marks every finding kabul or ret, with
-// the reason, in the file. GPT never writes to the repo.
+// the reason, in the file. GPT never writes to the repo. Effort is low unless --derin (large PRs): the 5-hour quota.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -13,15 +13,15 @@ import { ROOT } from "./lib/video.mjs";
 const TIMEOUT_MIN = 40;
 const OFF = ["hooks", "apps", "memories", "image_generation"];
 
-const { positional, flags } = parseArgs(process.argv.slice(2), { taban: "string", yeniden: "boolean", model: "string", efor: "string" });
+const { positional, flags } = parseArgs(process.argv.slice(2), { taban: "string", yeniden: "boolean", derin: "boolean", model: "string", efor: "string" });
 const branch = positional[0];
 if (!branch) {
-  console.error("Kullanım: npm run gozden-gecir -- <dal> [--taban main] [--yeniden]");
+  console.error("Kullanım: npm run gozden-gecir -- <dal> [--taban main] [--yeniden] [--derin]");
   process.exit(1);
 }
 const base = flags.taban ?? "main";
 const model = flags.model ?? GPT_MODEL;
-const effort = flags.efor ?? GPT_EFFORT;
+const effort = flags.efor ?? (flags.derin ? GPT_EFFORT : "low");
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).trim();
 let head;
 try {
