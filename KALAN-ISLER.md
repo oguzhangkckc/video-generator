@@ -4,7 +4,21 @@ Son güncelleme: 2026-12-21. **EKG tamam (süre ≈ 9,5 sa / 24), sıradaki: GPS
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
-`feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
+`feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit. EKG 3D PR #17 (`9c412a9`) ve GPT
+denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
+
+- **GPS 3D planı, dal `docs/gps-3d` (2026-12-21, main `68cde4a`'dan; PR yok). Onay bekliyor; onaysız modelleme
+  yok.**
+  - `blender/gps-3d/PLAN.md`: 12 plan, iki set (gece minyatür şehir, uzay). Bir sette kesintisiz en uzun süre ≈ 6 sn.
+    Sayaç ve müzik yok; metin ve `timing.json` aynı.
+  - Bütçe ≈ 10,5 sa (9–12): aktif ≈ 7,4 sa, makine ≈ 3,05 sa. Ölçü EKG'nin gerçek süreleri.
+  - Turlar: tur 0 (animatik, yazısız kanca testi, Claude A + GPT sesli) → Durak 0 → tur 1 + tam render → Durak 1.
+  - Tur 0'dan önce kapanacak 5 karar (planın 8. bölümü):
+    1. Dünya soyut mu, Natural Earth mü (indirme);
+    2. gök gürültüsü efekti MOSS ile üretilsin mi;
+    3. ses müziksiz yeniden miks;
+    4. final döngüsüz biter;
+    5. kanca başlıkları aynı.
 
 - **`docs/ekg-3d-kisa` (2026-12-17/18, main `20e2d6a`'dan; main'e PR ile, merge commit):**
   - EKG 3D'nin uygulanacak planı `blender/ekg-3d/PLAN-KISA.md`: kısa sürüm + iki ekleme (18–58 sn üç kurulum;
@@ -97,7 +111,7 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 - `feat/kor-izleme` dalı yerelde ve origin'de silinmedi.
 
 - `feat/blender-pilot` dalı silinmedi. Worktree'si `../video-generator-gorsel`'de duruyor. EKG 3D planı onun yerine
-  ana klasörde yazıldı (`blender/ekg-3d/PLAN.md`); GPS'in planı bekliyor.
+  ana klasörde yazıldı (`blender/ekg-3d/PLAN.md`); GPS'in planı `blender/gps-3d/PLAN.md` (dal `docs/gps-3d`).
 - Daha önce birleşenler:
   - `feat/kanal-sesi` PR #11 (`ffd1225`): kanalın sesi repoda, okuma hızı ×1,08, ses tutarlılığı ölçümü, efektler
     MOSS-SoundEffect-v2.0'a geçti. Yerel dal silindi.
