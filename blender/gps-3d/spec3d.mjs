@@ -95,9 +95,9 @@ const events = {
   ping: 0.2,
   // isik: the front reaches the phone on "ulaşıyor".
   reach: word("sana yetmiş", "ulaşıyor"),
-  // kiyas (tur 1): the whisper's reading on "fısıltıdaki", the phone's own on "kendi", the 70 ms between them on
-  // "kıyaslıyor".
-  clocks: [word("Telefonun,", "fısıltıdaki"), at("kendi saatiyle"), word("kendi saatiyle", "kıyaslıyor")],
+  // kiyas (tur 1): the whisper's reading with the sentence (before its label, 19.95), the phone's own on "kendi", the
+  // 70 ms between them on "kıyaslıyor".
+  clocks: [at("Telefonun,"), at("kendi saatiyle"), word("kendi saatiyle", "kıyaslıyor")],
   flash: FLASH,
   thunder: THUNDER,
   strikeMeters: STRIKE_M,

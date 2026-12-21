@@ -1296,8 +1296,10 @@ def shot_kiyas(t, w, frames, cam, focus):
     beat(w.quartz_mat, frames, 1.5, 5.0, ticks(a + 0.3, b + 1, 0.86, jitter=0.07, seed=4))
     # Above the phone, still, two readings: the time in the whisper and the phone's own as it arrives, ≈ 70 ms apart.
     # They hold their digits (a counter running on would read as a stopwatch).
+    # A slow push of 4 %: held dead still the frame reads as frozen (qa: 0.3 s at -60 dB); the cards are placed for the
+    # first key and keep their place in the scene.
     k = view(0.9, -18, 30, target, (50, 5.6), sy=940)
-    dolly(cam, focus, t, a, b, k, k, steps=1)
+    dolly(cam, focus, t, a, b, k, view(0.864, -18, 30, target, (50, 5.6), sy=940), steps=4)
     rot, at, px = screen_frame(k, (k.focus - k.loc).length)
     sat_in, phone_in, gap_in = t.ev["clocks"]
     sat_card, sat_mats = time_card("satClock", "UYDU SAATİ", "12:00:00,000", COL["cyan"], rot, at(290, 530), px)
@@ -1321,7 +1323,7 @@ def shot_kiyas(t, w, frames, cam, focus):
         "phoneClock": pts(phone_card),
     }
     hidden = lambda f: (["satClock"] if f < t.f(sat_in) else []) + (["phoneClock"] if f < t.f(phone_in) else [])
-    return objects, lambda f: ("close", ["phone", "card"]), hidden
+    return objects, lambda f: ("close", ["phone", "card", "satClock", "phoneClock"]), hidden
 
 
 # simsek -------------------------------------------------------------------------------------------------------------
@@ -1499,7 +1501,8 @@ def map_view(push=0.0):
     """kayma and bulusma over the map (tur 1): from the south at 45°, so the phone, held above the true corner, leaves
     the corner's ring in view below it, with the 300 m the dot slides toward the camera."""
     mid = world_xy((CORNER[0] + SLIDE * 0.065, CORNER[1] + SLIDE * (0.5 - 0.3 * push)))
-    return aimed(mid + Vector((0.0, -0.44, 0.44)) * (1 - 0.25 * push), mid, (35, 8.0), sy=960)
+    # 0.53 m back: nearer, the phone reached the labels' row and the label over it lost contrast (2.7:1).
+    return aimed(mid + Vector((0.0, -0.53, 0.53)) * (1 - 0.25 * push), mid, (35, 8.0), sy=960)
 
 
 def shot_kayma(t, w, frames, cam, focus):
@@ -1519,13 +1522,15 @@ def shot_kayma(t, w, frames, cam, focus):
     every((frames[0], t.f(split)), lambda f, sec: (setattr(w.quartz, "rotation_euler", (0, 0, 0.18 * math.sin(sec * 41) * math.sin(sec * 7))), w.quartz.keyframe_insert("rotation_euler", frame=f)))
     for sec, v in ((split, 0.0), (split + 0.4, 0.8)):
         c.key_socket(w.corner_mat, "fade", t.f(sec), v)
-    # Tur 1: both cameras hold still, so only the dot is seen to move (the phone, the street and the true corner stay).
-    # The phone smaller than in tur 0: its lit screen filled the row of the labels (qa: 2.8:1 behind them).
-    k1 = view(0.8, -16, 26, target + Vector((-0.015, 0, 0)), (50, 5.6), sy=960)
-    dolly(cam, focus, t, a, split - 0.04, k1, k1, steps=1)
-    top = map_view()
-    cut(cam, focus, t, split, k1, top)
-    dolly(cam, focus, t, split, b, top, top, steps=1)
+    # Tur 1: neither camera follows the dot, so only the dot is seen to move (the phone, the street and the true corner
+    # stay); each only creeps in by a few percent (held dead still, qa reads a freeze). The phone smaller than in tur 0:
+    # its lit screen filled the row of the labels (qa: 2.8:1 behind them).
+    k0 = view(0.7, -16, 26, target + Vector((-0.015, 0, 0)), (50, 5.6), sy=960)
+    k1 = view(0.67, -16, 26, target + Vector((-0.015, 0, 0)), (50, 5.6), sy=960)
+    dolly(cam, focus, t, a, split - 0.04, k0, k1, steps=4)
+    top0, top1 = map_view(), map_view(0.15)
+    cut(cam, focus, t, split, k1, top0)
+    dolly(cam, focus, t, split, b, top0, top1, steps=4)
     objects = {
         "phone": pts(w.body),
         "quartz": pts(w.quartz),

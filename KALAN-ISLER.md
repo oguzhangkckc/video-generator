@@ -1,7 +1,7 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21. **GPS 3D Durak 0'da (`feat/gps-3d`, `out/gps-3d/durak-0-claude/00-OKU-BENI.md`); üç karar
-bekliyor: EKG "Önce" (elemeyi geçen alınış yok), GPS sözlük hatası ("ce pe se"), tur 1 kapsamı. MOSS makine boşken.**
+Son güncelleme: 2026-12-21. **GPS 3D tur 1'de (`feat/gps-3d`); Durak 1 raporu `out/gps-3d/durak-1-claude/`. EKG "Önce"
+seed 6 + 0,1 sn sönüm, PR #20 açık. Gök gürültüsü: video sahibi yeniden başlatmadan sonra MOSS komutunu çalıştıracak.**
 EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
@@ -43,7 +43,14 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - Claude'a iletmek için paket `~/Desktop/gps-3d-durak-0/`: 19 düz dosya (claude.ai'de mesaj başına en çok 20 ek).
         Görseller ≤ 1568 px'e göre dizildi; şeritler 10 kare/sn, satır = 1 sn, K6 iki dosya. Sıfır bağlamlı okuyucu
         için `00-OKU-BENI.md`. Video `video/animatik.mp4`'te.
-    - **GPS sözlük hatası (karar bekliyor):** `src/spec/lexicon.ts` `GPS: "ce pe se"`, G'nin adı "ge" (EKG "e ka ge").
+    - **Sözlük düzeltildi (2026-12-21, `790b507`, `d67285f`):** `GPS: "ge pe se"`; STYLE.md'de kanal kuralı
+      "kısaltmalar Türkçe harf adlarıyla okunur". Sözlükteki öbür kısaltmalar (P, Q, R, S, T, PR, QRS, SA, AV, EKG)
+      kurala uyuyor. gps-3d'nin kendi sesi var (`public/videos/gps-3d/vo.wav`), yalnız son cümle yeniden üretildi;
+      Whisper "GPS aslında dev bir saat." duydu. 2D gps'e dokunulmadı.
+    - Gök gürültüsü komutu (yeniden başlatmadan sonra, VS Code'dan önce Terminal'de; ≈ 6–10 dk):
+      `cd /Volumes/KINGSTON/Projects/video-generator && export NVM_DIR=/Volumes/KINGSTON/DevTools/NodeJS/nvm && . "$NVM_DIR/nvm.sh" && nvm use >/dev/null && caffeinate -i node scripts/sfx.mjs thunder && ls -la public/kit/sfx/thunder.wav && echo tamam || echo "HATA: gök gürültüsü üretilmedi"`
+      Sonra `node blender/gps-3d/spec3d.mjs` + `npm run render -- gps-3d` (görüntü değişmez, yalnız miks).
+    - Eski kayıt — **GPS sözlük hatası:** `src/spec/lexicon.ts` `GPS: "ce pe se"`, G'nin adı "ge" (EKG "e ka ge").
       GPT ve Whisper finaldeki "GPS aslında dev bir saat." cümlesini "ce-pe-se" duydu.
       - Karar 3'e göre yalnız o cümle yeniden üretilir. GPS 3D'nin sesi 2D'nin `videos/gps/vo.wav`'ı; tek cümle değişince
         gps-3d'nin kendi `vo.wav`'ı olur.
@@ -86,6 +93,14 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - 4–6'dan biri seçilirse: `voiceover pick` yalnız 0–`takes` (3) kabul ediyor. Build de işaretli bir cümlede
         `takes`'ten büyük seçimi aday listesine almıyor (`seedsOf`). Küçük bir kod değişikliği gerekir, ayrı dalda.
         Sonra yalnız `yayilma` planı render, ardından `yayin --yeniden`.
+    - **Karar uygulandı (2026-12-21), dal `fix/ekg-once`, PR #20 açık (merge edilmedi):** seed 4/5/6'dan seçimi video
+      sahibi yapacak; seçim gelmediği için seed 6. Alınışın son düşüşü `picks[].release` ile 0,1 sn uzatıldı
+      (`slowRelease`, atempo; perde aynı). Çalınan seste sönüm: seed 4 0,105, seed 5 0,075 (100 ms'ye çıkmıyor),
+      seed 6 0,115 sn. 90 ms'de Whisper "tepeye" duydu, 80 ve 100 ms'de "tepe". voice-check temiz (tını 0,918, seed 0
+      0,916). `pick` 3'ten büyük seed'i kabul ediyor, başarısız build'de seçimi geri alıyor. `out/ekg-3d/review.html`
+      4/5/6 düğmeleriyle (seçilirse `npm run review -- ekg-3d`). yayilma tam kalite render, qa 0 hata 11 uyarı (3'ü
+      dokunulmamış cümlelerde ilk kez ölçülen tonlama), `yayin --yeniden` yapıldı. **`~/Desktop/ekg-3d-son.mp4` eski;**
+      yeni video `~/Desktop/ekg-3d-yayin/`'da.
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
     - tur 0b: `out/ekg-3d/durak-0b-claude/`;
