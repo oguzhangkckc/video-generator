@@ -2,7 +2,7 @@
 // and sources; twelve Blender shots, no counter, no music. Also writes the moments the shots are built on
 // (out/gps-3d/blender/events.json), so the thunder heard in the mix and the flash drawn in Blender share one clock.
 //   node blender/gps-3d/spec3d.mjs
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ROOT, videoDir } from "../../scripts/lib/video.mjs";
 
@@ -179,6 +179,9 @@ const notes = [
   { text: "SADELEŞTİRİLDİ, ÖLÇEKLİ DEĞİL", at: near("Dördüncü", 44.25), until: near("Dördüncü", 45.65), ...NOTE },
 ];
 
+// MOSS needs ≈ 22 GB to make thunder.wav; until the machine has room (2026-12-21) the strike is the flash alone, and the
+// next run after `node scripts/sfx.mjs thunder` puts the rumble back.
+const HAS_THUNDER = existsSync(path.join(ROOT, "public/kit/sfx/thunder.wav"));
 const ROOM_TONE = { id: "room", at: 0, loop: true, duck: 0, fadeIn: [0, 0.3], fadeOut: ["@end-0.5", "@end"] };
 // The city is heard only while set A is on screen; in space only the room tone.
 const cityBed = (from, to) => ({ id: "city", at: from, loop: true, fadeIn: [from, round(from + 0.4)], fadeOut: [round(to - 0.3), to] });
@@ -192,13 +195,13 @@ const sound = {
   ],
   hits: [
     { id: "ping", at: events.ping },
-    { id: "thunder", at: THUNDER },
+    ...(HAS_THUNDER ? [{ id: "thunder", at: THUNDER }] : []),
     { id: "land", at: LAND },
   ],
 };
 
 const CREDIT_SFX = {
-  item: "Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, ping, land, thunder",
+  item: `Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, ping, land${HAS_THUNDER ? ", thunder" : ""}`,
   kind: "sfx",
   author: "OpenMOSS",
   license: "Apache-2.0",

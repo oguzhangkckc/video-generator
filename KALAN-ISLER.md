@@ -1,7 +1,8 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21. **GPS 3D tur 0 sürüyor (`feat/gps-3d`). EKG'de "Önce" GPT odaklı izlemede temiz
-çıkmadı; yayın kararı video sahibinde.** EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
+Son güncelleme: 2026-12-21. **GPS 3D Durak 0'da (`feat/gps-3d`, `out/gps-3d/durak-0-claude/00-OKU-BENI.md`); üç karar
+bekliyor: EKG "Önce" (elemeyi geçen alınış yok), GPS sözlük hatası ("ce pe se"), tur 1 kapsamı. MOSS makine boşken.**
+EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
@@ -21,17 +22,29 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     - Nesne kör testi `out/gps-3d/nesne-testi.md`: Dünya, uydu, telefon, şehir; dördü de ilk denemede bilindi.
     - Kısa test, 12 plandan birer kare: `--frames` ile render'da set değişimi bozuktu (`swap` tek anahtar → bütün
       plan gizli). Düzeltildi.
-    - **Gök gürültüsü (MOSS) üretilmedi:** bellek dolu (swap ≈ 27,4/28,7 GB, VS Code yardımcıları ≈ 15 GB), MOSS
-      tepe ≈ 22 GB. Animatik (`render --draft`) `public/kit/sfx/thunder.wav` olmadan çalışmaz; karar video sahibinde.
-    - **Altyazı sığmıyor:** reels satırında (56 px, 680 px) 5 cümle tek satıra da 2+2 sayfaya da sığmıyor; beşi de 3
-      kelimelik ("Hepsi durmadan fısıldıyor:", "Telefonun, fısıltıdaki saati", "kendi saatiyle kıyaslıyor.",
-      "Dördüncü uydu telefonunun", "saatleri kıyaslayarak biliyor."). Metin ve ses sabit (karar 3). Ölçüldü: 52 px'te
-      3, 50'de 2 cümle sığmıyor; 48'de hepsi sığıyor. Eski düzen (60 px, 840 px, y 0,77) 2D GPS'te sığıyordu. `resolve`
-      bu hatayla durduğu için qa ve animatik çalışmıyor; karar video sahibinde.
+    - **Gök gürültüsü (MOSS): makine boşken.** MOSS'un tepe kullanımı ≈ 22 GB; 24 GB'lik makinede 23 GB dolu, swap
+      30,5 GB (2026-12-21). Video sahibinin kararı 2'deki yedek yol uygulandı: `spec3d.mjs` `thunder.wav` yoksa vuruşu
+      ve kredi satırını koymuyor, geçici olarak yalnız flaş var. Sırası: `node scripts/sfx.mjs thunder` (≈ 6 dk), sonra
+      `node blender/gps-3d/spec3d.mjs`; gök gürültüsü 24,3 sn'ye, flaştan 1,0 sn sonraya geri gelir, görüntü değişmez.
+    - **Altyazı 48 px (bu videoya özel, `c078b2e`):** reels satırında (56 px, 680 px) 5 cümle tek satıra da 2+2
+      sayfaya da sığmıyordu; beşi de 3 kelimelik ("Hepsi durmadan fısıldıyor:", "Telefonun, fısıltıdaki saati",
+      "kendi saatiyle kıyaslıyor.", "Dördüncü uydu telefonunun", "saatleri kıyaslayarak biliyor."). 52 px'te 3, 50'de
+      2 cümle sığmıyor; 48'de hepsi sığıyor. Video sahibi 56 px'i iki satırla korumayı istedi (2026-12-21); şablonun
+      altyazısı (`Karaoke`) tek satır çizdiği için kararındaki ikinci yol uygulandı: 48 px, gerekçesi
+      `styleExceptions`'ta. İki satırlı altyazı şablona ileride eklenecekse ayrı iş.
     - Yazısız kanca testi `out/gps-3d/kanca-testi/sonuc.md`: test 1 kısmen, düzeltme, test 2 geçti; başlıklar aynı.
-    - **Durak 0 (eksik) `out/gps-3d/durak-0-claude/00-OKU-BENI.md`:** sessiz geçici taslak (48 px) kontakları, K4/K5/K6
-      şeritleri, kanca ve nesne testleri, qa (4 hata, 12 uyarı), sapmalar, bütçe. Bekleyen: altyazı kararı ve gök
-      gürültüsü → sesli animatik, Claude A + GPT sesli kör izleme, karşılaştırma tablosu.
+    - **Durak 0 `out/gps-3d/durak-0-claude/00-OKU-BENI.md` (2026-12-21):**
+      - İçerik: sesli animatik `out/gps-3d.draft.mp4`, Claude A + GPT sesli kör izleme ve karşılaştırma tablosu,
+        kontaklar, K4/K5/K6 şeritleri, kanca ve nesne testleri, qa, sapmalar, bütçe.
+      - qa: yerleşim 4 hata, 12 uyarı; ses OK, 2 uyarı (2D'den gelen iki kesik cümle sonu).
+      - En güçlü ortak bulgu: "saat düzeliyor"da ekranda bir şey değişmiyor (`CLOCK_BIAS = 0.14` görünmüyor). Tur 1
+        önerisi raporda, kapsam kararı video sahibinde.
+      - Süre: onaydan bu yana ≈ 2 sa 20 dk.
+    - **GPS sözlük hatası (karar bekliyor):** `src/spec/lexicon.ts` `GPS: "ce pe se"`, G'nin adı "ge" (EKG "e ka ge").
+      GPT ve Whisper finaldeki "GPS aslında dev bir saat." cümlesini "ce-pe-se" duydu.
+      - Karar 3'e göre yalnız o cümle yeniden üretilir. GPS 3D'nin sesi 2D'nin `videos/gps/vo.wav`'ı; tek cümle değişince
+        gps-3d'nin kendi `vo.wav`'ı olur.
+      - Sorular: okunuş "ge pe se" mi, "ci pi es" mi; 2D GPS de düzeltilsin mi?
     - Plan başlangıçları kareye oturtuldu (spec3d `onFrame`): 23,15 = 694,5. kare; Blender'ın Python'u aşağı, footage
       denetiminin JS'i yukarı yuvarlıyordu.
 
@@ -58,7 +71,18 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     - GPT odaklı izleme (22–28 sn, "Önce") yapıldı (2026-12-21, `out/ekg-3d/izleme-gpt-odak.md`): **temiz değil.**
       GPT kelimeyi "Ance" diye yazdı. Hemen önünde kısa bir nefes var, "Ö" ona "a" ile "ı" arası geldi; iç boşluk ya
       da fazladan hece yok. Whisper dökümünde "Önce" geçiyor ama dil modeli düzelttiği için bulguyu çürütmüyor. **EKG
-      yayına hazır sayılmadı; karar video sahibinde** (s9-0 alınışı yeniden mi üretilsin, s9-3 mü, olduğu gibi mi).
+      yayına hazır sayılmadı.**
+    - 6 yeni seed istendi (2026-12-21). Ölçüt: Whisper'da ilk kelime "Önce", başta nefes yok, sönüm ≥ 100 ms.
+      - Seed 4, 5 ve 6 üretildi. 7–9 üretilirken VoxCPM bellek yüzünden takıldı ve durduruldu.
+      - **Elemeyi geçen yok.** 4, 5 ve 6'nın "Önce"si temiz, ama sönümleri 45, 35 ve 55 ms. Seed 0–3 ilk kelimede ya da
+        nefeste de kalıyor.
+      - Bu sesin cümle sonlarında ortanca sönüm 110 ms; 19 cümlenin 10'u ≥ 100 ms.
+      - GPT'ye dinletilmedi. `out/ekg-3d/review.html`: 0, 4, 5, 6.
+      - Karar video sahibinde: makine boşken 7–9 mu üretilsin, eşik bu cümle için gevşetilip 4/5/6'dan biri mi seçilsin,
+        yoksa olduğu gibi mi kalsın.
+      - 4–6'dan biri seçilirse: `voiceover pick` yalnız 0–`takes` (3) kabul ediyor. Build de işaretli bir cümlede
+        `takes`'ten büyük seçimi aday listesine almıyor (`seedsOf`). Küçük bir kod değişikliği gerekir, ayrı dalda.
+        Sonra yalnız `yayilma` planı render, ardından `yayin --yeniden`.
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
     - tur 0b: `out/ekg-3d/durak-0b-claude/`;

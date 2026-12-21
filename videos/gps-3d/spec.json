@@ -1086,10 +1086,6 @@
         "at": 0.2
       },
       {
-        "id": "thunder",
-        "at": 24.3
-      },
-      {
         "id": "land",
         "at": 50.4
       }
@@ -1199,7 +1195,7 @@
       "license": "Apache-2.0"
     },
     {
-      "item": "Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, ping, land, thunder",
+      "item": "Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, ping, land",
       "kind": "sfx",
       "author": "OpenMOSS",
       "license": "Apache-2.0",
