@@ -45,18 +45,19 @@ const near = (cue, t) => {
   return offset ? { cue, offset } : { cue };
 };
 
-const END = src.durationSec;
+// Tur 1: the film ends about a second after the last word, on the clocks beating together (no loop, decision 4).
+const END = round(Math.round((timing.phrases.at(-1).end + 1.0) * FPS) / FPS);
 // PLAN.md "Plan listesi": each shot starts just before its first sentence, so a new reading moves the cuts with it.
-// cember runs to 37.50 (plan 37.10) so "İKİ NOKTA" stays over the two points for its 1.5 s.
+// cember runs to 37.50 (plan 37.10) so "İKİ NOKTA" stays over the points for its 1.5 s.
 const STARTS = [
   ["kanca", 0, ["phone", "screen", "dot", "city", "light"]],
   ["uydu", at("Yirmi bin", -0.33), ["satellite", "earth", "constellation"]],
   ["saat", at("Her birinde", -0.13), ["satellite", "clock", "shells"]],
   ["isik", at("Fısıltı", -0.26), ["shell", "city", "phone"]],
-  ["kiyas", at("Telefonun,", -0.22), ["phone", "card", "quartz"]],
+  ["kiyas", at("Telefonun,", -0.22), ["phone", "card", "quartz", "satClock", "phoneClock"]],
   ["simsek", at("Şimşekle", -0.14), ["lightning", "ring", "phone", "near", "far"]],
   ["kure", at("Tek bir", -0.21), ["sphere1", "earth", "you"]],
-  ["cember", at("İkinci uydu", -0.14), ["sphere1", "sphere2", "sphere3", "circle", "points"]],
+  ["cember", at("İkinci uydu", -0.14), ["sphere1", "sphere2", "sphere3", "circle", "points", "point0", "point1"]],
   ["kayma", at("Ama telefonundaki", 0.23), ["phone", "quartz", "atomic", "map", "dot", "corner"]],
   ["dorduncu", at("Dördüncü", -0.12), ["spheres", "sphere4"]],
   ["bulusma", at("Dört küre", -0.14), ["spheres", "point", "map", "dot"]],
@@ -75,7 +76,8 @@ const CUTS = {
 };
 
 // Decision 2: the flash on "Şimşekle", the rumble 1.0 s later from a strike 343 m away; the satellites' fronts leave
-// together and arrive in the ratio of their distances (1.28), the near one on "uydu".
+// together and arrive in the ratio of their distances (1.28). Tur 1: the near one on "uzakta", so the far one is half a
+// second later (on "uydu" the gap was 0.32 s, too short to see).
 const SOUND_SPEED = 343;
 const STRIKE_M = 343;
 const FLASH = at("Şimşekle", 0.01);
@@ -83,7 +85,7 @@ const THUNDER = round(FLASH + STRIKE_M / SOUND_SPEED);
 const NEAR_KM = 20200;
 const FAR_KM = 25800;
 const FRONTS = at("fark ne", -0.03);
-const NEAR_AT = word("uydu o kadar", "uydu");
+const NEAR_AT = word("uydu o kadar", "uzakta");
 const FAR_AT = round(FRONTS + ((NEAR_AT - FRONTS) * FAR_KM) / NEAR_KM);
 const LAND = word("sen tam", "oradasın", 0.22);
 const events = {
@@ -93,17 +95,23 @@ const events = {
   ping: 0.2,
   // isik: the front reaches the phone on "ulaşıyor".
   reach: word("sana yetmiş", "ulaşıyor"),
+  // kiyas (tur 1): the whisper's reading on "fısıltıdaki", the phone's own on "kendi", the 70 ms between them on
+  // "kıyaslıyor".
+  clocks: [word("Telefonun,", "fısıltıdaki"), at("kendi saatiyle"), word("kendi saatiyle", "kıyaslıyor")],
   flash: FLASH,
   thunder: THUNDER,
   strikeMeters: STRIKE_M,
   soundSpeed: SOUND_SPEED,
   fronts: { start: FRONTS, near: { km: NEAR_KM, arrive: NEAR_AT }, far: { km: FAR_KM, arrive: FAR_AT } },
   sphere1: [word("Tek bir", "Tek"), word("yüzeyinde", "yüzeyinde")],
-  sphere2: [word("İkinci uydu", "İkinci"), word("İkinci uydu", "çembere")],
-  sphere3: [word("üçüncüsü", "üçüncüsü"), word("üçüncüsü", "noktaya")],
+  // Grown by "küreyi", so the circle is drawn through "çembere" (tur 0's qa: on screen for 40 % of the sentence).
+  sphere2: [word("İkinci uydu", "İkinci"), word("İkinci uydu", "küreyi")],
+  // Tur 1: the two points come on "iki", and the one out in space fades on "indirir" (it cannot be you).
+  sphere3: [word("üçüncüsü", "üçüncüsü"), word("üçüncüsü", "iki")],
+  twinOut: [word("üçüncüsü", "indirir", 0.5), word("üçüncüsü", "indirir", 0.95)],
   sphere4: [word("Dördüncü", "Dördüncü"), word("Dördüncü", "telefonunun")],
-  // The phone's clock error, shared by all four spheres: most of it goes on "düzeltiyor", the rest as they meet.
-  shrink: [word("saatini", "saatini"), endOf("saatini")],
+  // The phone's clock error, shared by all four spheres: all of it goes on "düzeltiyor", where they meet (tur 1).
+  shrink: [word("saatini", "düzeltiyor", -0.15), endOf("saatini")],
   meet: [at("Dört küre"), word("Dört küre", "buluşuyor")],
   slide: [word("haritada", "haritada", 0.2), word("haritada", "haritada", 0.9)],
   land: LAND,
@@ -116,7 +124,7 @@ const SAY = {
   uydu: { satellite: ["kilometre yukarıda"], constellation: ["otuzdan fazla uydu"] },
   saat: { clock: ["atom saati var"], shells: ["durmadan fısıldıyor"] },
   isik: { shell: ["Fısıltı ışık"] },
-  kiyas: { phone: ["Telefonun fısıltıdaki"], card: ["fısıltıdaki saati"], quartz: ["kendi saatiyle"] },
+  kiyas: { phone: ["Telefonun fısıltıdaki"], satClock: ["fısıltıdaki saati"], phoneClock: ["kendi saatiyle"] },
   simsek: { lightning: ["Şimşekle"], near: ["uydu o kadar"] },
   kure: { sphere1: ["dev bir kürenin", "yüzeyinde"] },
   cember: { sphere2: ["İkinci uydu"], circle: ["küreyi çembere"], points: ["iki noktaya"] },
@@ -160,13 +168,14 @@ const labels = [
   label("SAAT ŞU AN BU", "“Saat", 13.27, 14.77),
   label("BEN BURADAYIM", "“Saat", 14.97, 16.47),
   label("≈ 70 MİLİSANİYE", "sana yetmiş", 17.62, 19.25),
-  label("FISILTIDAKİ SAAT", "Telefonun,", 19.95, 21.45, { pointTo: "kiyas3d.card" }),
-  label("KENDİ SAATİN", "kendi saatiyle", 21.65, 23.15, { pointTo: "kiyas3d.quartz" }),
+  label("FISILTIDAKİ SAAT", "Telefonun,", 19.95, 21.45, { pointTo: "kiyas3d.satClock" }),
+  label("KENDİ SAATİN", "kendi saatiyle", 21.65, 23.15, { pointTo: "kiyas3d.phoneClock" }),
   label("FARK", "fark ne", 25.45, 26.95),
   label("UZAKLIK", "uydu o kadar", 27.15, 28.65),
   label("KÜRE", "seni dev", 30.87, 33.14, { pointTo: "kure3d.sphere1" }),
-  label("ÇEMBER", "İkinci uydu", 34.3, 35.8, { pointTo: "cember3d.circle" }),
-  label("İKİ NOKTA", "üçüncüsü", 36.0, 37.5, { pointTo: "cember3d.points" }),
+  label("ÇEMBER", "İkinci uydu", 34.1, 35.6, { pointTo: "cember3d.circle" }),
+  // Over both points while both are there: the one in space is gone at 37.33 (twinOut).
+  label("İKİ NOKTA", "üçüncüsü", 35.8, 37.3, { pointTo: ["cember3d.point0", "cember3d.point1"] }),
   label("ATOM SAATİ DEĞİL", "atom saati değil", 38.7, 40.2, { pointTo: "kayma3d.quartz" }),
   label("SANİYENİN MİLYONDA BİRİ", "Saniyenin", 40.4, 41.9),
   label("300 METRE", "haritada", 42.55, 44.05, { text: "≈ 300 METRE", pointTo: "kayma3d.dot" }),
@@ -174,7 +183,8 @@ const labels = [
   label("TEK NOKTA", "Dört küre", 48.09, 49.59, { pointTo: "bulusma3d.point" }),
   label("SEN TAM ORADASIN", "sen tam", 50.4, 51.9),
   label("SAATLERİ KIYASLAYARAK", "saatleri kıyaslayarak", 52.96, 54.46),
-  label("ADINDA KONUM VAR", "Adındaki", 55.24, 56.85),
+  // Tur 1: the name itself, its "konum" marked in the colour of "you" (the place it names).
+  label("ADINDA KONUM VAR", "Adındaki", 55.24, 56.85, { text: "GPS: KÜRESEL KONUM SİSTEMİ", mark: { text: "KONUM", color: "you" }, size: 48 }),
 ];
 const NOTE = { top: 1290, size: 40, align: "left", font: "sans" };
 const notes = [
@@ -187,8 +197,9 @@ const notes = [
 // next run after `node scripts/sfx.mjs thunder` puts the rumble back.
 const HAS_THUNDER = existsSync(path.join(ROOT, "public/kit/sfx/thunder.wav"));
 const ROOM_TONE = { id: "room", at: 0, loop: true, duck: 0, fadeIn: [0, 0.3], fadeOut: ["@end-0.5", "@end"] };
-// The city is heard only while set A is on screen; in space only the room tone.
-const cityBed = (from, to) => ({ id: "city", at: from, loop: true, fadeIn: [from, round(from + 0.4)], fadeOut: [round(to - 0.3), to] });
+// The city is heard only while set A is on screen; in space only the room tone. Tur 1: it leaves over 1.5 s across the
+// cut into space (0.3 s before it read as switched off).
+const cityBed = (from, to) => ({ id: "city", at: from, loop: true, fadeIn: [from, round(from + 0.4)], fadeOut: [round(to - 0.6), round(to + 0.9)] });
 const sound = {
   beds: [
     ROOM_TONE,
@@ -253,7 +264,8 @@ const spec = {
   layout: { noteBackdrop: true },
   captions: { y: 0.6224, size: 48, maxWidth: 680 },
   layers: footage,
-  titles: src.titles.map((t) => ({ ...t, y: 280 })),
+  // The first title over the lit street (tur 0's qa: 1.2:1 behind it) gets the dark band.
+  titles: src.titles.map((t, i) => ({ ...t, y: 280, ...(i === 0 ? { shade: 0.85 } : {}) })),
   labels,
   notes,
   // Without the 2D card's "land" hit: the lock sound is the scene's own, on "oradasın" (STYLE "Ses").
@@ -264,12 +276,20 @@ const spec = {
   credits,
   styleExceptions: [
     "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): eşleşmeler ve iki dalış Blender'da kurulur, onaylı plan blender/gps-3d/PLAN.md \"Geçişler\".",
+    {
+      rule: "etiket-sozu",
+      why: "55,2 sn'deki \"GPS: KÜRESEL KONUM SİSTEMİ\" etiketi video sahibinin tur 1 kararı (2026-12-21): ses \"Adındaki konum\" diyor, etiket adın açılımını gösteriyor; \"küresel\" ve \"sistemi\" seslendirmede yok, yeni okuma da yok (karar 3). Öbür etiketlerin hepsi kuralı geçiyor (tur 1'de bu istisnasız denetlendi).",
+    },
     "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21).",
   ],
-  // Tur 0 (PLAN.md "Kritik anlar"): K4 sphere → circle → two points, K6 four spheres shrinking to one point.
+  // PLAN.md "Kritik anlar", tur 1: K2 the front comes down, K3 flash then sound and the near front first, K4 sphere →
+  // circle → two points, K5 the 300 m slide, K6 four spheres shrinking to one point.
   blindWatch: {
     dense: [
+      { from: events.shots.isik[0], to: events.shots.isik[1], fps: 10 },
+      { from: events.shots.simsek[0], to: events.shots.simsek[1], fps: 10 },
       { from: events.shots.cember[0], to: events.shots.cember[1], fps: 10 },
+      { from: CUTS.kayma, to: events.shots.kayma[1], fps: 10 },
       { from: events.shots.dorduncu[0], to: round(LAND + 0.3), fps: 10 },
     ],
   },

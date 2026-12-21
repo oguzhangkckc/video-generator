@@ -10,7 +10,7 @@ import { HookTitle, TitleShade } from "./kit/overlays/HookTitle";
 import { CX, CY } from "./kit/format";
 import { FramingContext, adjustFor, logReport, markPointed, type Framing, type SceneReport } from "./kit/framing";
 import { LabelPointers } from "./kit/overlays/LabelPointers";
-import { splitPointer } from "./kit/overlays/pointer";
+import { pointTargets, splitPointer } from "./kit/overlays/pointer";
 import { GroundContext, groundOf } from "./kit/ground";
 import { globeElements } from "./kit/scenes/globe/Globe";
 import { layerName } from "./spec/scenes";
@@ -42,7 +42,7 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
       return cache.get(key)!;
     };
     const spokenAt = (t: number) => video.phrases.find((p) => t >= p.start && t <= p.end)?.text ?? "";
-    const pointers = video.spec.labels.flatMap((l) => (l.pointTo ? [{ at: l.at, until: l.until, target: splitPointer(l.pointTo) }] : []));
+    const pointers = video.spec.labels.flatMap((l) => pointTargets(l.pointTo).map((p) => ({ at: l.at, until: l.until, target: splitPointer(p) })));
     const pointed = (layer: string, t: number) =>
       new Set(pointers.filter((p) => p.target[0] === layer && t >= p.at && t <= p.until).map((p) => p.target[1]));
     const board = new Map<string, SceneReport>();

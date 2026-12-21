@@ -18,7 +18,21 @@ const Check: React.FC<{ size: number; color: string }> = ({ size, color }) => (
   </svg>
 );
 
-const DataText: React.FC<TextProps> = ({ text, at, until, top, color, size, font, align, typeSpeed, bar, check, letterSpacing, plate }) => {
+/** `shown` (the typed part of `text`) with `mark`'s first occurrence in its own colour. */
+const Marked: React.FC<{ text: string; shown: string; mark?: Label["mark"] }> = ({ text, shown, mark }) => {
+  const i = mark ? text.indexOf(mark.text) : -1;
+  if (!mark || i < 0 || shown.length <= i) return <>{shown}</>;
+  const end = i + mark.text.length;
+  return (
+    <>
+      {shown.slice(0, i)}
+      <span style={{ color: tokenColor(mark.color) }}>{shown.slice(i, end)}</span>
+      {shown.slice(end)}
+    </>
+  );
+};
+
+const DataText: React.FC<TextProps> = ({ text, at, until, top, color, size, font, align, typeSpeed, bar, check, letterSpacing, plate, mark }) => {
   const t = useTime();
   const { rightInset } = useLayout();
   if (t < at || t > until) return null;
@@ -72,7 +86,7 @@ const DataText: React.FC<TextProps> = ({ text, at, until, top, color, size, font
           {shown}
         </span>
       ) : (
-        shown
+        <Marked text={text} shown={shown} mark={mark} />
       )}
       {check && typed ? <Check size={size * 0.9} color={color} /> : null}
     </div>

@@ -1,7 +1,7 @@
 import { staticFile } from "remotion";
 import { layerName } from "../../../spec/scenes";
 import type { Spec } from "../../../spec/schema";
-import { splitPointer } from "../../overlays/pointer";
+import { pointTargets, splitPointer } from "../../overlays/pointer";
 
 const GLB_MAGIC = 0x46546c67;
 
@@ -31,7 +31,7 @@ export const validateModels = async (spec: Spec) => {
       ...layer.highlight.map((h) => h.part),
       ...(layer.explode?.parts ?? []),
       ...layer.camera.flatMap((c) => (typeof c.target === "string" ? [c.target] : [])),
-      ...spec.labels.flatMap((l) => (l.pointTo && splitPointer(l.pointTo)[0] === name ? [splitPointer(l.pointTo)[1]] : [])),
+      ...spec.labels.flatMap((l) => pointTargets(l.pointTo).map(splitPointer).flatMap(([layer, part]) => (layer === name ? [part] : []))),
     ];
     for (const part of used) {
       if (!names.has(part)) throw new Error(`${where}: no part "${part}" — the file has: ${[...names].join(", ")}`);

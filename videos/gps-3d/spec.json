@@ -1,7 +1,7 @@
 {
   "title": "Telefonun yerini nasıl biliyor?",
   "lang": "tr",
-  "durationSec": 60.8,
+  "durationSec": 60.07,
   "voiceover": {
     "sections": [
       {
@@ -364,16 +364,18 @@
       "elements": [
         "phone",
         "card",
-        "quartz"
+        "quartz",
+        "satClock",
+        "phoneClock"
       ],
       "say": {
         "phone": [
           "Telefonun fısıltıdaki"
         ],
-        "card": [
+        "satClock": [
           "fısıltıdaki saati"
         ],
-        "quartz": [
+        "phoneClock": [
           "kendi saatiyle"
         ]
       }
@@ -462,7 +464,9 @@
         "sphere2",
         "sphere3",
         "circle",
-        "points"
+        "points",
+        "point0",
+        "point1"
       ],
       "say": {
         "sphere2": [
@@ -609,7 +613,8 @@
       "to": {
         "cue": "ama uydular"
       },
-      "y": 280
+      "y": 280,
+      "shade": 0.85
     },
     {
       "top": "AMA UYDULAR",
@@ -729,7 +734,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "color": "secondary",
-      "pointTo": "kiyas3d.card"
+      "pointTo": "kiyas3d.satClock"
     },
     {
       "text": "KENDİ SAATİN",
@@ -746,7 +751,7 @@
       "size": 56,
       "letterSpacing": "0.01em",
       "color": "you",
-      "pointTo": "kiyas3d.quartz"
+      "pointTo": "kiyas3d.phoneClock"
     },
     {
       "text": "FARK",
@@ -800,11 +805,11 @@
       "text": "ÇEMBER",
       "at": {
         "cue": "İkinci uydu",
-        "offset": 0.96
+        "offset": 0.76
       },
       "until": {
         "cue": "İkinci uydu",
-        "offset": 2.46
+        "offset": 2.26
       },
       "top": 330,
       "font": "sans",
@@ -817,18 +822,21 @@
       "text": "İKİ NOKTA",
       "at": {
         "cue": "üçüncüsü",
-        "offset": 0.86
+        "offset": 0.66
       },
       "until": {
         "cue": "üçüncüsü",
-        "offset": 2.36
+        "offset": 2.16
       },
       "top": 330,
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
       "color": "secondary",
-      "pointTo": "cember3d.points"
+      "pointTo": [
+        "cember3d.point0",
+        "cember3d.point1"
+      ]
     },
     {
       "text": "ATOM SAATİ DEĞİL",
@@ -942,7 +950,7 @@
       "color": "you"
     },
     {
-      "text": "ADINDA KONUM VAR",
+      "text": "GPS: KÜRESEL KONUM SİSTEMİ",
       "at": {
         "cue": "Adındaki",
         "offset": 0.27
@@ -953,8 +961,12 @@
       },
       "top": 330,
       "font": "sans",
-      "size": 56,
-      "letterSpacing": "0.01em"
+      "size": 48,
+      "letterSpacing": "0.01em",
+      "mark": {
+        "text": "KONUM",
+        "color": "you"
+      }
     }
   ],
   "notes": [
@@ -1036,8 +1048,8 @@
           0.4
         ],
         "fadeOut": [
-          5.1,
-          5.4
+          4.8,
+          6.3
         ]
       },
       {
@@ -1049,8 +1061,8 @@
           18.67
         ],
         "fadeOut": [
-          24.9,
-          25.2
+          24.6,
+          26.1
         ]
       },
       {
@@ -1062,8 +1074,8 @@
           37.9
         ],
         "fadeOut": [
-          43.77,
-          44.07
+          43.47,
+          44.97
         ]
       },
       {
@@ -1075,8 +1087,8 @@
           50.67
         ],
         "fadeOut": [
-          54.53,
-          54.83
+          54.23,
+          55.73
         ]
       }
     ],
@@ -1251,13 +1263,32 @@
   ],
   "styleExceptions": [
     "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): eşleşmeler ve iki dalış Blender'da kurulur, onaylı plan blender/gps-3d/PLAN.md \"Geçişler\".",
+    {
+      "rule": "etiket-sozu",
+      "why": "55,2 sn'deki \"GPS: KÜRESEL KONUM SİSTEMİ\" etiketi video sahibinin tur 1 kararı (2026-12-21): ses \"Adındaki konum\" diyor, etiket adın açılımını gösteriyor; \"küresel\" ve \"sistemi\" seslendirmede yok, yeni okuma da yok (karar 3). Öbür etiketlerin hepsi kuralı geçiyor (tur 1'de bu istisnasız denetlendi)."
+    },
     "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21)."
   ],
   "blindWatch": {
     "dense": [
       {
+        "from": 15.3,
+        "to": 19.47,
+        "fps": 10
+      },
+      {
+        "from": 23.17,
+        "to": 28.2,
+        "fps": 10
+      },
+      {
         "from": 33.2,
         "to": 37.5,
+        "fps": 10
+      },
+      {
+        "from": 39.9,
+        "to": 44.07,
         "fps": 10
       },
       {

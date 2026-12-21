@@ -64,6 +64,8 @@ AVENUE_W = 26
 # The true corner, where two avenues cross; the phone floats above and behind its dot (so a top view shows the dot).
 CORNER = (-52.0, -24.0)
 PHONE_LIFT = Vector((0.0, 0.035, 0.09))
+# Where the signal card settles on the phone (isik) and stays (kiyas), within the screen's width (tur 1).
+CARD_ON_PHONE = Vector((-0.018, 0.0, 0.012))
 SLIDE = 300.0
 
 # Set B.
@@ -72,7 +74,10 @@ ORBIT = 2.3
 YOU_LATLON = (39.0, 32.0)
 YOU_DIR = Vector((-0.25, -0.6, 0.76)).normalized()
 OMEGA = math.radians(2.5)
-CLOCK_BIAS = 0.14
+# Tur 1: large enough that the spheres' edges are seen to miss the true point, then to close on it.
+CLOCK_BIAS = 0.25
+# The four measuring satellites' colours: their spheres, their fronts, their whispers in saat.
+SAT_COLS = ("#3FD8E6", "#8FB8FF", "#7FF0C8", "#FFD08A")
 
 
 # ------------------------------------------------------------------------------------------------------------ timing
@@ -753,13 +758,15 @@ def build_space(scene, cfg, w):
     w.S = [BO + ORBIT * d for d in (d1, d2, d3, d4)]
     w.r = [(p - w.you).length for p in w.S]
     w.meas = [instance(w.sat_coll, f"S{i + 1}", p) for i, p in enumerate(w.S)]
-    w.sphere_mats = [shell_material(f"sphere{i + 1}", col, 1.6, fill=0.035) for i, col in enumerate(("#3FD8E6", "#8FB8FF", "#7FF0C8", "#FFD08A"))]
+    w.sphere_mats = [shell_material(f"sphere{i + 1}", col, 1.6, fill=0.035) for i, col in enumerate(SAT_COLS)]
     w.spheres = [uv_sphere(f"sphere{i + 1}", 1.0, m, 64, 32) for i, m in enumerate(w.sphere_mats)]
     for sph, p in zip(w.spheres, w.S):
         sph.location = p
         sph.scale = (0.001,) * 3
-    w.circle_mat = s.line_material("circle", c.linear(COL["white"]), 4.0, base=1.0, visible=1.0)
+    # Tur 1: the circle in the colour of "you" (where you can be), thicker than any sphere's edge.
+    w.circle_mat = s.line_material("circle", c.linear(COL["you"]), 5.0, base=1.0, visible=1.0)
     w.points_mat = s.emission("points", c.linear(COL["white"]), 6.0, visible=0.0)
+    w.twin_mat = s.emission("twin", c.linear(COL["white"]), 6.0, visible=0.0)
     w.shell_mat = shell_material("shell", COL["cyan"], 2.2, fill=0.03)
     w.card_b_mat = s.emission("cardB", c.linear(COL["cyan"]), 3.0, visible=0.0)
     w.card_b = c.rounded_box("cardB", (0.05, 0.032, 0.004), 0.006, mat=w.card_b_mat)
@@ -847,9 +854,23 @@ def dolly(cam, focus, t, a, b, ka, kb, steps=8, log=False):
         key_cam(cam, focus, t.f(a + (b - a) * i / steps), k)
 
 
+CUT_FRAMES = set()
+
+
 def cut(cam, focus, t, sec, before, after):
     key_cam(cam, focus, t.f(sec) - 1, before)
     key_cam(cam, focus, t.f(sec), after)
+    CUT_FRAMES.add(t.f(sec) - 1)
+
+
+def hard_cuts(ids):
+    """The key before each cut holds until the cut (CONSTANT): eased, the motion blur of the cut's first frame (the
+    shutter opens at the frame, shoot) would pass through every view between the two."""
+    for idd in ids:
+        for fc in c.fcurves(idd):
+            for kp in fc.keyframe_points:
+                if round(kp.co.x) in CUT_FRAMES:
+                    kp.interpolation = "CONSTANT"
 
 
 # --------------------------------------------------------------------------------------------------------- animation
@@ -884,6 +905,86 @@ def dot_ring(w, frames):
 def follow_dot(w, t, frames):
     every(frames, lambda f, sec: place_phone(w, f, dot_at(sec, t.ev)))
     dot_ring(w, frames)
+
+
+def screen_spot(w, at, home):
+    """Phone-local point of the screen that shows layout point `at` while the screen's map is centred on `home`."""
+    mat = w.screen_mat
+    zoom, turn = mat["zoom"], mat.get("turn", 0.0)
+    ku, kv = w.phone_size[0] * zoom / CITY, w.phone_size[1] * zoom / CITY
+    uv = Matrix.Rotation(-turn, 2) @ Vector(((at[0] - home[0]) / (2 * HALF), -(at[1] - home[1]) / (2 * HALF)))
+    return Vector((uv.x / ku * w.phone_size[0], uv.y / kv * w.phone_size[1], w.sdot.location.z))
+
+
+def slide_dot(w, t, frames, home=CORNER):
+    """Tur 1 (kayma, bulusma): the phone stays on `home`; the dot it believes in moves (dot_at), on the ground with its
+    ring and on the screen's still map. Twice its size: from the map view it is lost on the lit avenue."""
+    w.dot.scale = (2.0, 2.0, 1.0)
+
+    def key(f, sec):
+        at = dot_at(sec, t.ev)
+        place_phone(w, f, home)
+        w.dot.location = world_xy(at, 0.0006)
+        w.dot.keyframe_insert("location", frame=f)
+        w.sdot.location = screen_spot(w, at, home)
+        w.sdot.keyframe_insert("location", frame=f)
+    every(frames, key)
+    dot_ring(w, frames)
+
+
+def screen_frame(k, depth):
+    """Camera key k's rotation, and a function (px, py) → the world point at that pixel of the 1080 × 1920 frame,
+    `depth` metres in front of it; with the scale of one pixel there."""
+    rot = (k.aim - k.loc).to_track_quat("-Z", "Y")
+    m = rot.to_matrix()
+    half = depth * (s.SENSOR / 2) / k.lens[0]
+    px_size = half / 960
+
+    def at(px, py):
+        return k.loc - m.col[2] * depth + m.col[0] * ((px - 540) * px_size) + m.col[1] * ((960 - py) * px_size)
+    return rot, at, px_size
+
+
+def flat_text(name, body, size, mat, typeface, parent, y):
+    txt = c.text(name, body, size, typeface, mat)
+    txt.parent = parent
+    txt.location = (0, y, 1.5)
+    return txt
+
+
+def time_card(name, title, time, col, rot, centre, px):
+    """A still clock reading facing the camera, built in pixels (an empty scaled to one pixel at its depth); returns
+    its panel and its materials (each keyed by "fade")."""
+    root = c.link(bpy.data.objects.new(name, None))
+    root.location = centre
+    root.rotation_mode = "QUATERNION"
+    root.rotation_quaternion = rot
+    root.scale = (px,) * 3
+    mats = [s.emission(f"{name}{part}", c.linear(hexa), k) for part, hexa, k in (("Panel", "#0B1830", 1.0), ("Edge", col, 2.2), ("Ink", col, 1.8), ("Digits", COL["white"], 1.6))]
+    outline = [(x, y) for x, y, _ in c.rounded_rect(200, 75, 22)]
+    panel = c.extrude(f"{name}Panel", outline, 0.0, 1.0, mats[0])
+    panel.parent = root
+    edge = c.tube(f"{name}Edge", c.rounded_rect(200, 75, 22, z=1.2), 2.6, mats[1], sides=6)
+    edge.parent = root
+    flat_text(f"{name}Title", title, 34, mats[2], c.font(), root, 36)
+    flat_text(f"{name}Time", time, 60, mats[3], c.font("DejaVuSansMono.woff2"), root, -24)
+    return panel, mats
+
+
+def arrival_ring(name, col, at, normal, sec, frames, f, grow=(0.04, 0.22), life=0.6):
+    """A ring opening round `at` at second `sec` and fading: something has arrived there (f: second → frame)."""
+    mat = s.line_material(name, c.linear(col), 5.0, base=1.0, visible=0.0)
+    ring = c.tube(name, circle_points((0, 0, 0), normal, 1.0, 128), 0.05, mat, sides=6)
+    ring.location = at
+
+    def key(f, t):
+        x = ramp(t, sec, sec + life)
+        ring.scale = (grow[0] + (grow[1] - grow[0]) * (1 - (1 - x) ** 2),) * 3
+        ring.keyframe_insert("scale", frame=f)
+    every(frames, key)
+    for t, v in ((sec - 0.04, 0.0), (sec, 1.0), (sec + life, 0.0)):
+        c.key_socket(mat, "fade", f(t), v)
+    return ring
 
 
 def phone_key_lights(w, target):
@@ -1066,6 +1167,17 @@ def shot_uydu(t, w, frames, cam, focus):
 # saat ---------------------------------------------------------------------------------------------------------------
 
 
+def spread(w, first, sec, n, gap):
+    """The n satellites nearest to point `first` at second `sec` that keep `gap` from it and from each other."""
+    taken, out = [first], []
+    for p, k, e in sorted(w.sats, key=lambda x: (sat_pos(x[0], x[1], sec) - first).length):
+        q = sat_pos(p, k, sec)
+        if len(out) < n and all((q - x).length >= gap for x in taken):
+            taken.append(q)
+            out.append((p, k, e))
+    return out
+
+
 def shot_saat(t, w, frames, cam, focus):
     a, b = t.shots["saat"]
     split = t.ev["cuts"]["saat"]
@@ -1083,11 +1195,20 @@ def shot_saat(t, w, frames, cam, focus):
     wide1 = view(5.0, 6, 34, BO + out * 1.6, (35, 8.0), sy=880)
     cut(cam, focus, t, split, k1, wide0)
     dolly(cam, focus, t, split, b, wide0, wide1, steps=6)
-    near = sorted(w.sats, key=lambda x: (sat_pos(x[0], x[1], split) - s1).length)[:5]
-    centres = [s1] + [sat_pos(p, k, split) for p, k, _ in near]
-    for i, ctr in enumerate(centres):
-        for j, born in enumerate(np.arange(split + 0.1 + 0.17 * i, b, 1.25)):
-            shell(w, f"shell{i}_{j}", ctr, float(born), 1.05, min(b, float(born) + 1.15), frames)
+    # Tur 1: four satellites, each whispering in its own colour (a halo on it, its fronts); the fronts stay small and
+    # fade as they open, so they never reach the Earth.
+    senders = [(s1, w.meas[0])] + [(None, e, p, k) for p, k, e in spread(w, s1, split, 3, gap=1.25)]
+    for i, (sender, col) in enumerate(zip(senders, SAT_COLS)):
+        mat = shell_material(f"whisper{i}", col, 2.6, fill=0.02)
+        halo = uv_sphere(f"halo{i}", 0.13, shell_material(f"halo{i}", col, 2.4, fill=0.08), 32, 16)
+        halo.parent = sender[1]
+        for j, born in enumerate(np.arange(split + 0.1 + 0.3 * i, b, 1.25)):
+            born = float(born)
+            centre = sender[0] if sender[0] is not None else sat_pos(sender[2], sender[3], born)
+            shell(w, f"shell{i}_{j}", centre, born, 0.5, min(b, born + 1.1), frames, mat)
+            for sec, v in ((born, 1.0), (born + 0.55, 1.0), (born + 1.1, 0.0)):
+                c.key_socket(mat, "fade", t.f(sec), v)
+        show_between(halo, frames, t.f(split), frames[1])
     objects = {
         "satellite": lambda dg: cube_pts(s1, 0.1),
         "clock": lambda dg: cube_pts(s1, 0.012),
@@ -1136,7 +1257,7 @@ def shot_isik(t, w, frames, cam, focus):
     show_between(dome, frames, t.f(switch), t.f(arrive + 0.25))
     c.key_socket(w.dome_mat, "fade", t.f(arrive), 1.0)
     c.key_socket(w.dome_mat, "fade", t.f(arrive + 0.25), 0.0)
-    every((t.f(switch), frames[1]), lambda f, sec: (setattr(w.card, "location", target + Vector((-0.03 * ramp(sec, arrive, arrive + 0.6), 0, 0.75 * (1 - ramp(sec, switch, arrive)) + 0.012))), w.card.keyframe_insert("location", frame=f)))
+    every((t.f(switch), frames[1]), lambda f, sec: (setattr(w.card, "location", target + Vector((CARD_ON_PHONE.x * ramp(sec, arrive, arrive + 0.6), 0, 0.75 * (1 - ramp(sec, switch, arrive)) + CARD_ON_PHONE.z))), w.card.keyframe_insert("location", frame=f)))
     c.key_socket(w.screen_mat, "boost", t.f(arrive) - 1, 1.0)
     c.key_socket(w.screen_mat, "boost", t.f(arrive), 3.0)
     c.key_socket(w.screen_mat, "boost", t.f(arrive + 0.5), 1.0)
@@ -1166,21 +1287,41 @@ def shot_kiyas(t, w, frames, cam, focus):
     phone_key_lights(w, target)
     set_phase(w, frames[0], False)
     hidden_at(w.corner, frames[0], True)
-    card = dock_card(w, frames[0])
+    # Tur 1: the signal card stays on the phone, where isik set it down.
+    hidden_at(w.card, frames[0], False)
+    w.card.location = target + CARD_ON_PHONE
+    w.card.keyframe_insert("location", frame=frames[0])
     ghost_phone(w, t.f(a + 0.15), t.f(a + 0.6))
     beat(w.card_mat, frames, 2.0, 6.0, atomic_ticks(a, b + 1))
     beat(w.quartz_mat, frames, 1.5, 5.0, ticks(a + 0.3, b + 1, 0.86, jitter=0.07, seed=4))
-    quartz = phone_world(w, w.quartz.location)
-    arc = arc_between(w, card, quartz)
-    grow = (round(a + 2.25, 2), round(a + 3.1, 2))
-    c.key_socket(w.arc_mat, "grow", t.f(grow[0]), 0.0)
-    c.key_socket(w.arc_mat, "grow", t.f(grow[1]), 1.0)
-    show_between(arc, frames, t.f(grow[0]), frames[1])
-    k0 = view(0.40, -34, 26, target + Vector((-0.02, 0, 0)), (85, 4.0), sy=900)
-    k1 = view(0.38, -14, 24, target + Vector((-0.02, 0, 0)), (85, 4.0), sy=900)
-    dolly(cam, focus, t, a, b, k0, k1, steps=6)
-    objects = {"phone": pts(w.body), "card": pts(w.card), "quartz": pts(w.quartz)}
-    return objects, lambda f: ("close", ["phone", "card"]), None
+    # Above the phone, still, two readings: the time in the whisper and the phone's own as it arrives, ≈ 70 ms apart.
+    # They hold their digits (a counter running on would read as a stopwatch).
+    k = view(0.9, -18, 30, target, (50, 5.6), sy=940)
+    dolly(cam, focus, t, a, b, k, k, steps=1)
+    rot, at, px = screen_frame(k, (k.focus - k.loc).length)
+    sat_in, phone_in, gap_in = t.ev["clocks"]
+    sat_card, sat_mats = time_card("satClock", "UYDU SAATİ", "12:00:00,000", COL["cyan"], rot, at(290, 530), px)
+    phone_card, phone_mats = time_card("phoneClock", "TELEFON SAATİ", "12:00:00,070", COL["you"], rot, at(790, 530), px)
+    gap_mat = s.line_material("gap", c.linear(COL["white"]), 2.0, base=1.0, visible=1.0)
+    gap_ink = s.emission("gapInk", c.linear(COL["white"]), 1.8)
+    c.tube("gapL", [at(290, 612), at(290, 655), at(455, 655)], 2.2 * px, gap_mat, sides=6, closed=False)
+    c.tube("gapR", [at(625, 655), at(790, 655), at(790, 612)], 2.2 * px, gap_mat, sides=6, closed=False)
+    label = c.link(bpy.data.objects.new("gapText", None))
+    label.location, label.rotation_mode, label.rotation_quaternion, label.scale = at(540, 655), "QUATERNION", rot, (px,) * 3
+    flat_text("gapValue", "≈ 70 ms", 44, gap_ink, c.font(), label, 0)
+    for mats, sec in ((sat_mats, sat_in), (phone_mats, phone_in), ([gap_mat, gap_ink], gap_in)):
+        for m in mats:
+            for at_s, v in ((a, 0.0), (sec, 0.0), (sec + 0.25, 1.0)):
+                c.key_socket(m, "fade", t.f(at_s), v)
+    objects = {
+        "phone": pts(w.body),
+        "card": pts(w.card),
+        "quartz": pts(w.quartz),
+        "satClock": pts(sat_card),
+        "phoneClock": pts(phone_card),
+    }
+    hidden = lambda f: (["satClock"] if f < t.f(sat_in) else []) + (["phoneClock"] if f < t.f(phone_in) else [])
+    return objects, lambda f: ("close", ["phone", "card"]), hidden
 
 
 # simsek -------------------------------------------------------------------------------------------------------------
@@ -1233,18 +1374,23 @@ def shot_simsek(t, w, frames, cam, focus):
     kb = view(0.58, -30, 19, look, (35, 5.6), sy=1000)
     dolly(cam, focus, t, a, split - 0.04, ka, kb, steps=4)
 
-    # The schematic: S1 overhead and S2 further off; both fronts leave together, the nearer one arrives first.
+    # The schematic: S1 overhead and S2 further off; both fronts leave together, the nearer one arrives first. Tur 1:
+    # each front in its satellite's colour, only its edge lit, and a ring of that colour opens at you as it arrives.
     fr = ev["fronts"]
     speed = w.r[0] / (fr["near"]["arrive"] - fr["start"])
-    for i, key in ((0, "near"), (1, "far")):
-        shell(w, f"front{key}", w.S[i], fr["start"], speed, fr[key]["arrive"] + 0.25, frames)
-    beat(w.you_mat, frames, 4.0, 10.0, [fr["near"]["arrive"], fr["far"]["arrive"]], decay=0.22)
-    set_phase(w, t.f(split), True)
-    keep = (w.earth, w.atmo, w.space_stars, w.you_obj, w.meas[0], w.meas[1])
-    swap(city_objs(w) + [bolt, ring], list(keep), frames, t.f(split))
-    hide_all([o for o in space_objs(w) if o not in keep] + [w.corner], frames[0])
     mid = (w.S[0] + w.S[1] + w.you) / 3
     kc = view(4.6, -4, 8, mid, (35, 8.0), sy=900)
+    facing = (kc.loc - w.you).normalized()
+    arrivals = []
+    for i, key in ((0, "near"), (1, "far")):
+        mat = shell_material(f"front{key}", SAT_COLS[i], 2.8, fill=0.0, edge=(0.6, 1.0))
+        shell(w, f"front{key}", w.S[i], fr["start"], speed, fr[key]["arrive"] + 0.25, frames, mat)
+        arrivals.append(arrival_ring(f"arrive{key}", SAT_COLS[i], w.you, facing, fr[key]["arrive"], frames, t.f))
+    beat(w.you_mat, frames, 4.0, 10.0, [fr["near"]["arrive"], fr["far"]["arrive"]], decay=0.22)
+    set_phase(w, t.f(split), True)
+    keep = (w.earth, w.atmo, w.space_stars, w.you_obj, w.meas[0], w.meas[1], *arrivals)
+    swap(city_objs(w) + [bolt, ring], list(keep), frames, t.f(split))
+    hide_all([o for o in space_objs(w) if o not in keep] + [w.corner], frames[0])
     kd = view(4.4, 2, 9, mid, (35, 8.0), sy=900)
     cut(cam, focus, t, split, kb, kc)
     dolly(cam, focus, t, split, b, kc, kd, steps=6)
@@ -1305,16 +1451,23 @@ def shot_cember(t, w, frames, cam, focus):
     grow_sphere(w, frames, 1, ev["sphere2"])
     grow_sphere(w, frames, 2, ev["sphere3"])
     centre, n, radius = two_circle(w, 0, 1)
-    circle = c.tube("circle", circle_points(centre, n, radius, 128), 0.006, w.circle_mat, sides=6)
+    circle = c.tube("circle", circle_points(centre, n, radius, 192), 0.013, w.circle_mat, sides=8)
     c.key_socket(w.circle_mat, "grow", t.f(ev["sphere2"][1]), 0.0)
     c.key_socket(w.circle_mat, "grow", t.f(ev["sphere2"][1] + 0.5), 1.0)
     show_between(circle, frames, t.f(ev["sphere2"][1]), frames[1])
+    # Tur 1: points large enough to read; the one out in space fades soon after (only the one on the Earth can be you).
     twin = mirror_point(w)
-    for i, at in enumerate((w.you, twin)):
-        uv_sphere(f"point{i}", 0.03, w.points_mat, 16, 8).location = at
-    for sec, v in ((ev["sphere3"][1] - 0.04, 0.0), (ev["sphere3"][1], 1.0)):
-        c.key_socket(w.points_mat, "fade", t.f(sec), v)
-    beat(w.points_mat, frames, 6.0, 14.0, [ev["sphere3"][1]], decay=0.3)
+    points = []
+    for i, (at, mat) in enumerate(((w.you, w.points_mat), (twin, w.twin_mat))):
+        p = uv_sphere(f"point{i}", 0.055, mat, 32, 16)
+        p.location = at
+        points.append(p)
+        for sec, v in ((ev["sphere3"][1] - 0.04, 0.0), (ev["sphere3"][1], 1.0)):
+            c.key_socket(mat, "fade", t.f(sec), v)
+        beat(mat, frames, 6.0, 14.0, [ev["sphere3"][1]], decay=0.3)
+    for sec, v in ((ev["twinOut"][0], 1.0), (ev["twinOut"][1], 0.0)):
+        c.key_socket(w.twin_mat, "fade", t.f(sec), v)
+    gone = t.f(ev["twinOut"][1]) + 1
     for i in (0, 1):
         c.key_socket(w.sphere_mats[i], "fade", t.f(ev["sphere3"][0]), 1.0)
         c.key_socket(w.sphere_mats[i], "fade", t.f(ev["sphere3"][1]), 0.45)
@@ -1329,21 +1482,31 @@ def shot_cember(t, w, frames, cam, focus):
         "sphere2": pts(w.spheres[1]),
         "sphere3": pts(w.spheres[2]),
         "circle": lambda dg: c.Lines([circle_points(centre, n, radius, 96)]),
-        "points": lambda dg: cube_pts(w.you, 0.03) + cube_pts(twin, 0.03),
+        "points": lambda dg: cube_pts(w.you, 0.055) + cube_pts(twin, 0.055),
+        "point0": pts(points[0]),
+        "point1": pts(points[1]),
     }
     subject = lambda f: ("wide", ["sphere1", "sphere2"]) if f < t.f(ev["sphere2"][1]) else ("wide", ["circle", "points"])
-    hidden = lambda f: (["circle"] if f < t.f(ev["sphere2"][1]) else []) + (["points"] if f < t.f(ev["sphere3"][1]) else [])
+    born = t.f(ev["sphere3"][1])
+    hidden = lambda f: (["circle"] if f < t.f(ev["sphere2"][1]) else []) + (["points", "point0", "point1"] if f < born else ["point1"] if f >= gone else [])
     return objects, subject, hidden
 
 
 # kayma --------------------------------------------------------------------------------------------------------------
 
 
+def map_view(push=0.0):
+    """kayma and bulusma over the map (tur 1): from the south at 45°, so the phone, held above the true corner, leaves
+    the corner's ring in view below it, with the 300 m the dot slides toward the camera."""
+    mid = world_xy((CORNER[0] + SLIDE * 0.065, CORNER[1] + SLIDE * (0.5 - 0.3 * push)))
+    return aimed(mid + Vector((0.0, -0.44, 0.44)) * (1 - 0.25 * push), mid, (35, 8.0), sy=960)
+
+
 def shot_kayma(t, w, frames, cam, focus):
     ev = t.ev
     a, b = t.shots["kayma"]
     split = ev["cuts"]["kayma"]
-    follow_dot(w, t, frames)
+    slide_dot(w, t, frames)
     target = world_xy(CORNER) + PHONE_LIFT
     phone_key_lights(w, target)
     set_phase(w, frames[0], False)
@@ -1356,14 +1519,13 @@ def shot_kayma(t, w, frames, cam, focus):
     every((frames[0], t.f(split)), lambda f, sec: (setattr(w.quartz, "rotation_euler", (0, 0, 0.18 * math.sin(sec * 41) * math.sin(sec * 7))), w.quartz.keyframe_insert("rotation_euler", frame=f)))
     for sec, v in ((split, 0.0), (split + 0.4, 0.8)):
         c.key_socket(w.corner_mat, "fade", t.f(sec), v)
-    k0 = view(0.34, -24, 22, target + Vector((-0.015, 0, 0)), (85, 4.0), sy=900)
-    k1 = view(0.33, -16, 22, target + Vector((-0.015, 0, 0)), (85, 4.0), sy=900)
-    dolly(cam, focus, t, a, split - 0.04, k0, k1, steps=4)
-    mid = world_xy((CORNER[0] + SLIDE * 0.065, CORNER[1] + SLIDE / 2))
-    top0 = aimed(mid + Vector((0.0, -0.06, 0.62)), mid, (24, 8.0), sy=900)
-    top1 = aimed(mid + Vector((0.0, -0.05, 0.58)), mid, (24, 8.0), sy=900)
-    cut(cam, focus, t, split, k1, top0)
-    dolly(cam, focus, t, split, b, top0, top1, steps=4)
+    # Tur 1: both cameras hold still, so only the dot is seen to move (the phone, the street and the true corner stay).
+    # The phone smaller than in tur 0: its lit screen filled the row of the labels (qa: 2.8:1 behind them).
+    k1 = view(0.8, -16, 26, target + Vector((-0.015, 0, 0)), (50, 5.6), sy=960)
+    dolly(cam, focus, t, a, split - 0.04, k1, k1, steps=1)
+    top = map_view()
+    cut(cam, focus, t, split, k1, top)
+    dolly(cam, focus, t, split, b, top, top, steps=1)
     objects = {
         "phone": pts(w.body),
         "quartz": pts(w.quartz),
@@ -1380,39 +1542,66 @@ def shot_kayma(t, w, frames, cam, focus):
 
 
 def bias_at(sec, ev):
-    """The phone's clock error as a distance added to every sphere: most of it goes on "düzeltiyor", the rest as they
-    meet."""
-    if sec < ev["shrink"][0]:
-        return CLOCK_BIAS
-    if sec < ev["meet"][0]:
-        return CLOCK_BIAS * (1 - 0.65 * smooth(ramp(sec, *ev["shrink"])))
-    return CLOCK_BIAS * 0.35 * (1 - smooth(ramp(sec, *ev["meet"])))
+    """The phone's clock error as a distance added to every sphere; all of it goes on "düzeltiyor" (tur 1)."""
+    return CLOCK_BIAS * (1 - smooth(ramp(sec, *ev["shrink"])))
+
+
+def radius_at(w, i, sec, ev):
+    r = w.r[i] + bias_at(sec, ev)
+    if i == 3 and sec < ev["sphere4"][1]:
+        r *= 1 - (1 - ramp(sec, *ev["sphere4"])) ** 2
+    return r
 
 
 def four_spheres(t, w, frames):
-    ev = t.ev
-
-    def key(f, sec):
-        for i in range(4):
-            r = w.r[i] + bias_at(sec, ev)
-            if i == 3 and sec < ev["sphere4"][1]:
-                r *= 1 - (1 - ramp(sec, *ev["sphere4"])) ** 2
-            key_sphere(w, i, f, r)
-    every(frames, key)
+    every(frames, lambda f, sec: [key_sphere(w, i, f, radius_at(w, i, sec, t.ev)) for i in range(4)])
 
 
 def four_view(w):
     return ((w.S[0] + w.S[1] + w.S[2] + w.S[3]) / 4).lerp(w.you, 0.35)
 
 
+# The direction dorduncu ends and bulusma starts looking from (view az -4°, el 13°).
+FOUR_AZ_EL = (-4, 13)
+
+
+def edge_rings(t, w, frames):
+    """Tur 1: where each sphere cuts the plane through you that faces the camera, drawn in its colour: the edges the
+    viewer reads. While the phone's clock is off they pass round you and miss each other; corrected, all meet on you."""
+    n = s.orbit(1.0, *FOUR_AZ_EL, Vector((0, 0, 0))).normalized()
+    rings = []
+    for i, centre in enumerate(w.S):
+        h = (centre - w.you).dot(n)
+        true = math.sqrt(max(w.r[i] ** 2 - h * h, 1e-6))
+        mat = s.emission(f"edge{i + 1}", c.linear(SAT_COLS[i]), 4.0)
+        ring = c.tube(f"edge{i + 1}", circle_points((0, 0, 0), n, 1.0, 256), 0.01 / true, mat, sides=6)
+        ring.location = centre - n * h
+        rings.append((ring, mat, h))
+
+    def key(f, sec):
+        for i, (ring, _, h) in enumerate(rings):
+            rho = math.sqrt(max(radius_at(w, i, sec, t.ev) ** 2 - h * h, 0.0))
+            ring.scale = (max(rho, 0.001),) * 3
+            ring.keyframe_insert("scale", frame=f)
+    every(frames, key)
+    return [(ring, mat) for ring, mat, _ in rings]
+
+
 def shot_dorduncu(t, w, frames, cam, focus):
+    ev = t.ev
     a, b = t.shots["dorduncu"]
     set_phase(w, frames[0], True)
     space_only(w, frames, show=tuple(w.meas))
     four_spheres(t, w, frames)
+    edge_rings(t, w, frames)
+    # Tur 1: no "you" until the spheres meet on it; then it is born there.
+    meet = ev["shrink"][1]
+    hidden_at(w.you_obj, frames[0], True)
+    hidden_at(w.you_obj, t.f(meet), False)
+    beat(w.you_mat, frames, 4.0, 18.0, [meet], decay=0.35)
     centre = four_view(w)
     k0 = view(9.0, -10, 12, centre, (35, 8.0), sy=880)
-    k1 = view(8.6, -4, 13, centre, (35, 8.0), sy=880)
+    k1 = view(8.6, *FOUR_AZ_EL, centre, (35, 8.0), sy=880)
     dolly(cam, focus, t, a, b, k0, k1, steps=6)
     objects = {"spheres": lambda dg: [p for sph in w.spheres for p in c.object_points(sph, dg)[::8]], "sphere4": pts(w.spheres[3])}
     return objects, lambda f: ("wide", ["spheres"]), None
@@ -1429,30 +1618,38 @@ def shot_bulusma(t, w, frames, cam, focus):
     set_phase(w, frames[0], True)
     space_only(w, frames, show=tuple(w.meas))
     four_spheres(t, w, frames)
-    point = uv_sphere("point", 0.028, w.you_mat, 16, 8)
+    rings = edge_rings(t, w, frames)
+    # Tur 1: a smooth point (no facets in the dive) that keeps about the same size on screen as the camera closes in,
+    # and one ring opening round it on "buluşuyor".
+    point = uv_sphere("point", 1.0, w.you_mat, 64, 32)
     point.location = w.you
     hidden_at(w.you_obj, frames[0], True)
     beat(w.you_mat, frames, 3.0, 18.0, [meet], decay=0.35)
-    for m in w.sphere_mats:
+    for m in [*w.sphere_mats, *(mat for _, mat in rings)]:
         c.key_socket(m, "fade", t.f(meet + 0.1), 1.0)
         c.key_socket(m, "fade", t.f(dive[1]), 0.0)
     centre = four_view(w)
-    k0 = view(8.6, -4, 13, centre, (35, 8.0), sy=880)
+    k0 = view(8.6, *FOUR_AZ_EL, centre, (35, 8.0), sy=880)
     k1 = view(8.2, 2, 14, centre, (35, 8.0), sy=880)
     dolly(cam, focus, t, a, dive[0], k0, k1, steps=6)
     kd = aimed(w.you + YOU_DIR * 0.12 + Vector((0, -0.02, 0)), w.you, (35, 8.0), sy=960)
     dolly(cam, focus, t, dive[0], switch - 0.04, k1, kd, steps=6, log=True)
+    flash = arrival_ring("meetRing", COL["you"], w.you, (k1.loc - w.you).normalized(), meet, frames, t.f, grow=(0.03, 0.3), life=0.7)
+    scene = bpy.context.scene
+    for f in range(frames[0], t.f(switch) + 1):
+        scene.frame_set(f)
+        # At most ≈ 28 px in radius: 0.015 × the camera's distance at 35 mm (vertical fit, 1920 px).
+        point.scale = (min(0.028, 0.015 * (cam.matrix_world.translation - w.you).length),) * 3
+        point.keyframe_insert("scale", frame=f)
 
-    # Set A: from above, the dot glides off its 300 m back onto the true corner (land).
-    follow_dot(w, t, frames)
+    # Set A: from above, the dot glides off its 300 m back onto the true corner (land); the phone stays there (tur 1).
+    slide_dot(w, t, frames)
     set_phase(w, t.f(switch), False)
     for sec, v in ((switch, 0.8), (ev["land"] - 0.02, 0.8), (ev["land"], 1.0)):
         c.key_socket(w.corner_mat, "fade", t.f(sec), v)
     beat(w.corner_mat, frames, 1.2, 8.0, [ev["land"]], decay=0.35)
-    swap([*space_objs(w), point], city_objs(w), frames, t.f(switch))
-    mid = world_xy((CORNER[0] + SLIDE * 0.065, CORNER[1] + SLIDE / 2))
-    ka = aimed(mid + Vector((0, -0.08, 0.95)), mid, (24, 8.0), sy=920)
-    kb = aimed(world_xy(CORNER) + Vector((0, -0.05, 0.55)), world_xy(CORNER), (24, 8.0), sy=880)
+    swap([*space_objs(w), point, flash, *(ring for ring, _ in rings)], city_objs(w), frames, t.f(switch))
+    ka, kb = map_view(), map_view(1.0)
     cut(cam, focus, t, switch, kd, ka)
     dolly(cam, focus, t, switch, b, ka, kb, steps=6, log=True)
     phases = [(frames[0], ["spheres", "point"]), (t.f(switch), ["map", "dot"])]
@@ -1487,12 +1684,20 @@ def shot_final(t, w, frames, cam, focus):
     k1 = view(0.40, -10, 24, target + Vector((-0.015, 0, 0)), (85, 4.0), sy=880)
     dolly(cam, focus, t, a, split - 0.04, k0, k1, steps=4)
 
-    # Every satellite's clock at once, round the Earth: one giant clock.
+    # Every satellite's clock at once, round the Earth: one giant clock. Tur 1: each clock a light of its own that
+    # flares on the same tick as all the others (the discovery has to be seen, not only said).
     set_phase(w, t.f(split), True)
     move_constellation(w, frames)
     sat_ghost(w, t.f(split), t.f(split) + 1, alpha=0.3)
     beat(w.sat_mats.cell, frames, 2.5, 9.0, same)
-    keep = (w.earth, w.atmo, w.space_stars, *w.orbits, *(e for _, _, e in w.sats))
+    pulse = s.emission("clockPulse", c.linear(COL["cyan"]), 1.0)
+    beat(pulse, frames, 0.8, 22.0, same, decay=0.22)
+    glows = []
+    for p, k, e in w.sats:
+        g = uv_sphere(f"clock{p}{k}", 0.07, pulse, 24, 12)
+        g.parent = e
+        glows.append(g)
+    keep = (w.earth, w.atmo, w.space_stars, *w.orbits, *(e for _, _, e in w.sats), *glows)
     swap(city_objs(w) + [w.card], list(keep), frames, t.f(split))
     hide_all([o for o in space_objs(w) if o not in keep], frames[0])
     kc = view(9.6, -6, 20, BO, (35, 8.0), sy=900)
@@ -1533,13 +1738,15 @@ def key_seconds(t, shot):
     extra = {
         "kanca": [ev["ping"], 1.2],
         "isik": [a + 1.0, a + 2.0, front_arrival(ev)],
-        "kiyas": [a + 1.0, a + 3.2],
-        "simsek": [ev["flash"], ev["thunder"], ev["fronts"]["near"]["arrive"], ev["fronts"]["far"]["arrive"]],
+        "saat": [ev["cuts"]["saat"] + 1.0],
+        "kiyas": [ev["clocks"][1] + 0.4, ev["clocks"][2] + 0.4],
+        "simsek": [ev["flash"], ev["thunder"], ev["fronts"]["near"]["arrive"] + 0.1, ev["fronts"]["far"]["arrive"] + 0.1],
         "kure": [ev["sphere1"][1]],
-        "cember": [ev["sphere2"][1] + 0.6, ev["sphere3"][1] + 0.3],
+        "cember": [ev["sphere2"][1] + 0.6, ev["sphere3"][1] + 0.3, ev["twinOut"][1] + 0.1],
         "kayma": [ev["slide"][0], ev["slide"][1] + 0.3],
-        "dorduncu": [ev["sphere4"][1], ev["shrink"][1]],
-        "bulusma": [ev["meet"][1], ev["land"]],
+        "dorduncu": [a + 0.13, ev["sphere4"][1], ev["shrink"][1] + 0.1],
+        "bulusma": [ev["meet"][1] + 0.2, ev["meet"][1] + 0.7, ev["land"]],
+        "final": [ev["cuts"]["final"] + 1.2],
     }.get(shot, [])
     cuts = [ev["cuts"][shot]] if shot in ev["cuts"] else []
     return sorted({round(x, 2) for x in [a + 0.2, *cuts, *extra, b - 0.2] if a <= x < b})
@@ -1571,6 +1778,9 @@ def shoot(shot):
     cam.data.clip_start = 0.002
     cam.data.clip_end = 150.0
     objects, subject, hidden = SHOTS[shot](t, w, span, cam, focus)
+    hard_cuts([cam, cam.data, focus])
+    if hasattr(scene.render, "motion_blur_position"):
+        scene.render.motion_blur_position = "START"
     scene.camera = cam
     c.write_boxes(scene, cam, frames, objects, subject, cfg["out"], hidden=hidden)
     s.post(cfg)

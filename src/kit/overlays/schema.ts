@@ -18,6 +18,8 @@ export const titleSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, 
     })
     .strict();
 
+const POINTER = z.string().regex(/^[^.]+\..+$/, `"layer.element", e.g. "heart.sa"`);
+
 /** Monospace data line, optionally typed out, with an accent bar or a check mark. */
 export const labelSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R>) =>
   z
@@ -39,9 +41,12 @@ export const labelSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, 
       sound: SfxId.optional(),
       /**
        * "layer.element" (the layer's id, else type#index; element ids as in transitions' `via`): a thin leader runs
-       * from the label panel to that element while the line shows, and the element counts as important.
+       * from the label panel to that element while the line shows, and the element counts as important. A list: one
+       * leader to each (a label that names a pair).
        */
-      pointTo: z.string().regex(/^[^.]+\..+$/, `"layer.element", e.g. "heart.sa"`).optional(),
+      pointTo: z.union([POINTER, z.array(POINTER).min(2)]).optional(),
+      /** A word of `text` drawn in its own colour (the rest keeps `color`), e.g. the one the sentence is about. */
+      mark: z.object({ text: z.string().min(1), color: ColorToken }).strict().optional(),
     })
     .strict();
 
