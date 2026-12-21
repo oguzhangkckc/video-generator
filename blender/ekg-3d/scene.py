@@ -1452,7 +1452,7 @@ def framing(shot, t, w, frames, cam, focus):
         "oda": lambda: {"monitor": pts(w.monitor), "screen": pts(w.screen), "torso": lambda dg: w.torso_points, "electrode": pts(w.pads["la"].obj), "cable": lambda dg: c.Lines([list(w.leads["la"].path)])},
         "gogus": lambda: {"torso": lambda dg: w.torso_points, "heart": heart, "electrode": lambda dg: [p for k in w.pads.values() for p in c.object_points(k.obj, dg)], "cable": lambda dg: c.Lines([list(l.path) for l in w.leads.values()]), "battery": pts(w.battery)},
         "saat": lambda: {"heart": heart, "sa": pts(w.sa_surface.obj)},
-        "yayilma": lambda: {"heart": heart, "section": section(OUTLINE), "sa": pts(w.sa_section.obj), "av": pts(w.av.obj)},
+        "yayilma": lambda: {"heart": heart, "section": section(OUTLINE), "atria": section(atria), "sa": pts(w.sa_section.obj), "av": pts(w.av.obj)},
         "kapi": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D]},
         "kesit": lambda: {"section": section(OUTLINE), "av": pts(w.av.obj)},
         "emir": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D], "his": lambda dg: [w.root.matrix_world @ p for p in w.paths["his"].points], "section": section(OUTLINE)},

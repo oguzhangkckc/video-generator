@@ -1,7 +1,7 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21 (`feat/ekg-3d`: tur 3 durağı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin
-sesi yenilendi; GPT kod incelemesinin kabul edilen bulguları düzeltildi).
+Son güncelleme: 2026-12-21. **EKG tamam (süre ≈ 9,5 sa / 24), sıradaki: GPS 3D planı.** Tur 3 kararları
+uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
 `feat/kor-izleme` PR #13 (`22ed514`) ve PR #14 (`3ad5926`), ikisi de merge commit.
@@ -12,10 +12,22 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     ≈ 69–78 sa idi.
   - Altyazı 56 px (STYLE, şablon). Taslak altyazı denetimi (`npm run text`) şablonun satırıyla ölçüyor; eski
     videolar kendi değerleriyle (temassiz-kart-3d 60 / 840) denetleniyor.
-- **EKG 3D uygulaması, dal `feat/ekg-3d` (2026-12-18, origin'de, PR yok):** modelleme, sahne kurulumu, tur 0, tur 0b,
-  tur 1, tam render, tur 2 ve tur 3 bitti. **Tur 3 durağında, kullanıcının kararı bekleniyor** (PR ve
-  `npm run yayin -- ekg-3d` onayı, "Önce" alınışı, aşağıdaki bekleyen kararlar). Süreler `out/ekg-3d/run-log.md`'de
-  (≈ 9 sa / 24 sa).
+- **EKG 3D tamam, dal `feat/ekg-3d` (2026-12-18 → 2026-12-21; main'e PR ile, merge commit):** modelleme, sahne
+  kurulumu, tur 0, tur 0b, tur 1, tam render, tur 2, tur 3 ve tur 3 kararları. Süre ≈ 9,5 sa / 24 sa
+  (`out/ekg-3d/run-log.md`). Yayın paketi `videos/ekg-3d/yayin/paket.md` (metin-editoru'ndan geçti); masaüstünde
+  `ekg-3d-yayin/` ve `ekg-3d-son.mp4`.
+  - Tur 3 kararları (2026-12-21):
+    - "Önce" alınışı s9-0 (ana okuma, seed 0): iç boşluk ve kırpık başlangıç yok. Video sahibi review.html'den seçim
+      yapmadı; kısa olan s9-0 (3,51 sn, s9-3 3,69). İkisi de "sonu kesik" işaretli (50 ms sönüm).
+    - Kaynak bölümünün penceresi uzamayı yuttu: yalnız yayılma cümlesi kaydı (24,48 → 24,70), 28,7 sn sonrası
+      değişmedi; yalnız `yayilma` planı yeniden render edildi (178 sn). Tur 3 raporundaki "24,5 sn sonrası kayar"
+      yanlıştı.
+    - Şeridin R tepesi bipi kalktı; bip yalnız monitörde (oda, final).
+    - G27: şablonun finali yeni kurala göre (ad cümlesi cevaptan önce); SKILL.md'ye not. G28: 3D öğeler `say` ile
+      bağlı; qa bağlam uyarıları 7 → 0.
+    - qa 0 hata, 8 uyarı (5 kenar, 3 erken).
+    - GPT odaklı izleme (22–28 sn, "Önce") kota açılınca: `npm run izle -- ekg-3d --izleyici gpt --odak 22-28
+      --kelime Önce` (`feat/gpt-denetci`).
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
     - tur 0b: `out/ekg-3d/durak-0b-claude/`;
@@ -37,10 +49,9 @@ Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
     - final kamerası `start`'a döngü karesinde varıyor (qa'daki 66,6 sn donması kalktı).
     - qa 0 hata, 15 uyarı. İki izleyici (Claude A, GPT) kasılmayı yoğun karelerde gördü.
     - GPT yeni bir ses kusuru duydu: seed 2 alınışında "Önce" kırpık başlıyor ("üçönce"); ölçümle doğrulandı. s9-0 /
-      s9-3 temiz ama 0,35 / 0,53 sn uzun, seçilirse 24,5 sn sonrası kayar. Karar bekliyor.
+      s9-3 temiz. Kararla s9-0 seçildi (yukarıda, "Tur 3 kararları").
   - GPT kod incelemesi (`out/inceleme/feat/ekg-3d.md`, 36 bulgu): 21'i düzeltildi (`e47f408`), 4 ret. Ertelenenler:
-    G9, G12, G20, G21, G34, G35 (yalnız kayıt); kısmi: G29, G36. Kullanıcıya soruldu: G27 (şablonun final sırası),
-    G28 (3D'de `say` bağları).
+    G9, G12, G20, G21, G34, G35 (yalnız kayıt); kısmi: G29, G36. G27 ve G28 tur 3 kararlarıyla düzeltildi.
   - Bilinen açık: `npm run blender -- <slug> <shot> --frames a-b` `boxes.json`'ı yalnız o aralıkla yazıyor; ardından
     `--encode` bu eksik dosyayı `public/`'e kopyalar. Kamera ya da kutu değişen bir düzeltmede bütün plan render
     edilmeli (tur 3'te final böyle yapıldı).

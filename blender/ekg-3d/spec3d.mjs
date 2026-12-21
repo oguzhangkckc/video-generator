@@ -40,7 +40,7 @@ const SHOTS = [
   ["oda", 0, 6.9, ["monitor", "screen", "torso", "electrode", "cable"]],
   ["gogus", 6.9, 18.12, ["torso", "heart", "electrode", "cable", "battery"]],
   ["saat", 18.12, 24.26, ["heart", "sa"]],
-  ["yayilma", 24.26, 28.6, ["heart", "section", "sa", "av"]],
+  ["yayilma", 24.26, 28.6, ["heart", "section", "atria", "sa", "av"]],
   ["kapi", 28.6, 37.86, ["av", "valve"]],
   ["kesit", ...KESIT, ["section", "av"]],
   ["emir", 37.86, 43.39, ["av", "his", "section"]],
@@ -110,8 +110,20 @@ const beepsIn = (a, b) => {
 };
 const monitorBeeps = [...beepsIn(0, 6.6), ...beepsIn(58.6, END)].map((at) => ({ id: "monitor-beep", at, gain: 0.8 }));
 
-// The monitor's trace is the line the hook and the ending name, while the strip is not on screen.
-const SAY = { oda: { screen: ["çizgi"] }, final: { screen: ["çizgi", "yazı"] } };
+// What each sentence names, tied to the shot's element so qa checks it is on screen then. The monitor's trace is the
+// line the hook and the ending name, while the strip is not on screen. A word said in several shots ("alt odalar")
+// is bound by its phrase, so a binding never asks for an element in a shot where it is not drawn.
+const SAY = {
+  oda: { screen: ["çizgi"] },
+  gogus: { heart: ["kalbin kendisi"], electrode: ["elektrot"], battery: ["kalem pil"] },
+  saat: { sa: ["hücre kümesi", "emri orada"] },
+  yayilma: { atria: ["üst odalara"] },
+  kapi: { av: ["emir alt oda", "kapı"], valve: ["kanı alt odalara"] },
+  emir: { av: ["kapı"], his: ["emir alt oda"] },
+  kasilma: { ventricles: ["alt odalar ancak", "alt odalar yeni"] },
+  ozet: { atria: ["küçük tepe üst odalar"], av: ["kapı"], ventricles: ["sivri tepe alt odalar"] },
+  final: { screen: ["çizgi", "yazı"] },
+};
 const footage = SHOTS.map(([shot, a, b, elements], i) => ({
   type: "footage",
   id: `${shot}3d`,
@@ -172,7 +184,7 @@ const strip = {
   drift: { degPerSec: 0, px: 0 },
   color: "muted",
   parts: strip2d.parts.map((p) => ({ ...p, color: PART_COLOR[p.text], label: false })),
-  beep: strip2d.beep,
+  // No beep on the strip's R peaks: the monitor's (oda, final) is the only one (tur 3).
   panel: { top: 840, height: 290 },
 };
 if (mod(STRIP_CLOCK) < keys.tEnd || mod(STRIP_CLOCK + 10 + 200) > PERIOD) throw new Error("the calibration pulse must sit between T and the next P");
@@ -225,9 +237,10 @@ const spec = {
   title: src.title,
   lang: src.lang,
   durationSec: END,
-  // Take 1 (the 2D video's, chosen for its clean end) has a 0.34 s gap inside "Önce", heard as two words; take 2 has
-  // none and a clean end too.
-  voiceover: { ...src.voiceover, picks: [...(src.voiceover.picks ?? []), { sentence: "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.", seed: 2 }] },
+  // Take 1 (the 2D video's, chosen for its clean end) has a 0.34 s gap inside "Önce", heard as two words; take 2 starts
+  // clipped (a 30 ms "Ö", heard as "üçönce"); the main reading (take 0) has neither. Longer by 0.35 s, it still fits
+  // its section's window, so nothing after 28.7 s moves.
+  voiceover: { ...src.voiceover, picks: [...(src.voiceover.picks ?? []), { sentence: "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.", seed: 0 }] },
   marks: src.marks,
   timeline: src.timeline,
   curves: { beat },

@@ -33,13 +33,13 @@
       {
         "id": "final",
         "window": [25, 30],
-        "phrases": ["[Kancadaki sorunun tek cümlelik cevabı.]", "[Kavramın adını veren cümle.]"]
+        "phrases": ["[Kavramın adını veren cümle.]", "[Kancadaki sorunun tek cümlelik cevabı.]"]
       }
     ]
   },
   "marks": {
     "hazePass": [4.6, 5.6],
-    "climax": [{ "cue": "[Doruk" }, { "cue": "[Kancadaki" }],
+    "climax": [{ "cue": "[Doruk" }, { "cue": "[Kavramın adını" }],
     "reveal": { "cue": "[Kavramın adını" }
   },
   "timeline": {
