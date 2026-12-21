@@ -58,7 +58,9 @@ const STARTS = [
   ["bulusma", at("Dört küre", -0.14), ["spheres", "point", "map", "dot"]],
   ["final", at("Yani telefonun", -0.09), ["phone", "clocks", "earth", "constellation"]],
 ];
-const SHOTS = STARTS.map(([shot, a, elements], i) => [shot, a, i + 1 < STARTS.length ? STARTS[i + 1][1] : END, elements]);
+// On a whole frame: a start half a frame off is rounded down by Blender's Python and up by the footage check's JS.
+const onFrame = (t) => round(Math.round(t * FPS) / FPS);
+const SHOTS = STARTS.map(([shot, a, elements], i) => [shot, onFrame(a), i + 1 < STARTS.length ? onFrame(STARTS[i + 1][1]) : END, elements]);
 // A camera change inside a shot (PLAN.md "Kesme"): a cut, never a zoom across a sentence.
 const CUTS = {
   kanca: at("ama uydular", -0.02),
