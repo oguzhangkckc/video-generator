@@ -437,12 +437,15 @@ def screen_material(image, zoom=2.6):
 
 def screen_window(mat, size, at):
     """Mapping for the screen's window centred on layout point `at` (UV 0…1 across the screen)."""
-    zoom = mat["zoom"]
+    zoom, turn = mat["zoom"], mat.get("turn", 0.0)
     ku, kv = size[0] * zoom / CITY, size[1] * zoom / CITY
     cu, cv = (at[0] + HALF) / (2 * HALF), (HALF - at[1]) / (2 * HALF)
     node = mat.node_tree.nodes["window"]
     node.inputs["Scale"].default_value = (ku, kv, 1)
-    node.inputs["Location"].default_value = (cu - ku / 2, cv - kv / 2, 0)
+    # Turned with the phone's heading, so the streets on the screen run parallel to the same streets below it.
+    node.inputs["Rotation"].default_value = (0, 0, turn)
+    half = Matrix.Rotation(turn, 2) @ Vector((ku / 2, kv / 2))
+    node.inputs["Location"].default_value = (cu - half.x, cv - half.y, 0)
     return node
 
 
@@ -484,6 +487,7 @@ def build_city(scene, cfg, w):
     w.body.location.z = -0.004
     w.body.parent = w.phone
     w.screen_mat = screen_material(image)
+    w.screen_mat["turn"] = w.phone.rotation_euler.z
     w.screen = c.plane("screen", *w.phone_size, w.screen_mat)
     uv = w.screen.data.uv_layers.active.data
     for loop, co in zip(w.screen.data.polygons[0].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
@@ -523,11 +527,17 @@ def build_city(scene, cfg, w):
     w.phone_lights = []
 
 
+def along_avenue(y):
+    """The point at layout y on the avenue through CORNER, kept as far off its centre line as CORNER is: the hook's
+    step stays on the street, on the screen as on the ground."""
+    p = np.array(svg_path(AVENUES[1]))
+    return CORNER[0] + float(np.interp(y, p[:, 1], p[:, 0]) - np.interp(CORNER[1], p[:, 1], p[:, 0])), y
+
+
 def dot_at(t, ev):
     """Where the phone believes it is (layout units): the hook's step, the 300 m slide, the correction home."""
-    walk = 120.0 * smooth(ramp(t, 0.4, 2.0))
     if t < ev["shots"]["kayma"][0]:
-        return (CORNER[0] + walk * 0.12, CORNER[1] + walk) if t <= 2.0 else (CORNER[0] + 120 * 0.12, CORNER[1] + 120)
+        return along_avenue(CORNER[1] + 120.0 * smooth(ramp(min(t, 2.0), 0.4, 2.0)))
     if t < ev["shots"]["bulusma"][0]:
         slid = SLIDE * smooth(ramp(t, *ev["slide"]))
         return (CORNER[0] + slid * 0.13, CORNER[1] + slid)
@@ -996,7 +1006,7 @@ def space_objs(w):
 def light_path(sec):
     """The satellite seen from the street: a steady point crossing the stars slowly (it does not turn to us)."""
     x = ramp(sec, 1.5, 5.6)
-    az, el = math.radians(196 - 26 * x), math.radians(44 + 10 * x)
+    az, el = math.radians(192 - 14 * x), math.radians(46 + 6 * x)
     return Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * 5.6
 
 
@@ -1011,11 +1021,15 @@ def shot_kanca(t, w, frames, cam, focus):
     w.light = uv_sphere("satLight", 0.018, w.light_mat, 12, 6)
     every(frames, lambda f, sec: (setattr(w.light, "location", light_path(sec)), w.light.keyframe_insert("location", frame=f)))
     beat(w.sdot_mat, frames, 4.0, 6.0, [t.ev["ping"]], decay=0.25)
-    k0 = view(0.34, -18, 30, home + Vector((0, 0.015, 0.04)), (50, 2.8), sy=880)
-    k1 = view(0.31, -12, 31, world_xy(dot_at(1.2, t.ev)) + Vector((0, 0.015, 0.04)), (50, 2.8), sy=880)
+    # The camera holds still over the step, so the phone and both dots are seen to move together; it does not follow
+    # the light either, which crosses the stars (a light kept still on screen read as a star or a planet).
+    still = world_xy(dot_at(1.2, t.ev)) + Vector((0, 0.015, 0.04))
+    k0 = view(0.34, -18, 30, still, (50, 2.8), sy=880)
+    k1 = view(0.33, -14, 30, still, (50, 2.8), sy=880)
     dolly(cam, focus, t, a, rise - 0.04, k0, k1, steps=4)
     street = world_xy(dot_at(3.0, t.ev)) + Vector((0.02, -0.12, 0.018))
-    s0 = aimed(street, light_path(rise), (35, 5.6), sy=820)
+    # Aimed where the light ends: uydu opens with the satellite on that spot (the 5,40 match).
+    s0 = aimed(street, light_path(b), (35, 5.6), sy=700)
     s1 = aimed(street + Vector((0, 0, 0.01)), light_path(b), (35, 5.6), sy=700)
     cut(cam, focus, t, rise, k1, s0)
     dolly(cam, focus, t, rise, b, s0, s1, steps=6)
