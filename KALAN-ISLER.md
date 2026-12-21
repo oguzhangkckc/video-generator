@@ -1,6 +1,7 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21. **EKG tamam (süre ≈ 9,5 sa / 24), sıradaki: GPS 3D planı.** Tur 3 kararları
+Son güncelleme: 2026-12-21. **GPS 3D tur 0 sürüyor (`feat/gps-3d`). EKG'de "Önce" GPT odaklı izlemede temiz
+çıkmadı; yayın kararı video sahibinde.** EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
@@ -15,6 +16,24 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     Sayaç ve müzik yok; metin ve `timing.json` aynı.
   - Bütçe ≈ 10,75 sa (9–12): aktif ≈ 7,6 sa, makine ≈ 3,15 sa. Ölçü EKG'nin gerçek süreleri.
   - Turlar: tur 0 (animatik, yazısız kanca testi, Claude A + GPT sesli) → Durak 0 → tur 1 + tam render → Durak 1.
+  - Plan PR #19 ile main'de (`4260cd0`). `feat/gps-3d` (2026-12-21): altyapı + modelleme commit `d058deb`.
+    - Natural Earth 1:110m (v5.1.2, kamu malı) `blender/assets.json`'da ve spec kredilerinde.
+    - Nesne kör testi `out/gps-3d/nesne-testi.md`: Dünya, uydu, telefon, şehir; dördü de ilk denemede bilindi.
+    - Kısa test, 12 plandan birer kare: `--frames` ile render'da set değişimi bozuktu (`swap` tek anahtar → bütün
+      plan gizli). Düzeltildi.
+    - **Gök gürültüsü (MOSS) üretilmedi:** bellek dolu (swap ≈ 27,4/28,7 GB, VS Code yardımcıları ≈ 15 GB), MOSS
+      tepe ≈ 22 GB. Animatik (`render --draft`) `public/kit/sfx/thunder.wav` olmadan çalışmaz; karar video sahibinde.
+    - **Altyazı sığmıyor:** reels satırında (56 px, 680 px) 5 cümle tek satıra da 2+2 sayfaya da sığmıyor; beşi de 3
+      kelimelik ("Hepsi durmadan fısıldıyor:", "Telefonun, fısıltıdaki saati", "kendi saatiyle kıyaslıyor.",
+      "Dördüncü uydu telefonunun", "saatleri kıyaslayarak biliyor."). Metin ve ses sabit (karar 3). Ölçüldü: 52 px'te
+      3, 50'de 2 cümle sığmıyor; 48'de hepsi sığıyor. Eski düzen (60 px, 840 px, y 0,77) 2D GPS'te sığıyordu. `resolve`
+      bu hatayla durduğu için qa ve animatik çalışmıyor; karar video sahibinde.
+    - Yazısız kanca testi `out/gps-3d/kanca-testi/sonuc.md`: test 1 kısmen, düzeltme, test 2 geçti; başlıklar aynı.
+    - **Durak 0 (eksik) `out/gps-3d/durak-0-claude/00-OKU-BENI.md`:** sessiz geçici taslak (48 px) kontakları, K4/K5/K6
+      şeritleri, kanca ve nesne testleri, qa (4 hata, 12 uyarı), sapmalar, bütçe. Bekleyen: altyazı kararı ve gök
+      gürültüsü → sesli animatik, Claude A + GPT sesli kör izleme, karşılaştırma tablosu.
+    - Plan başlangıçları kareye oturtuldu (spec3d `onFrame`): 23,15 = 694,5. kare; Blender'ın Python'u aşağı, footage
+      denetiminin JS'i yukarı yuvarlıyordu.
 
 - **`docs/ekg-3d-kisa` (2026-12-17/18, main `20e2d6a`'dan; main'e PR ile, merge commit):**
   - EKG 3D'nin uygulanacak planı `blender/ekg-3d/PLAN-KISA.md`: kısa sürüm + iki ekleme (18–58 sn üç kurulum;
@@ -36,8 +55,10 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     - G27: şablonun finali yeni kurala göre (ad cümlesi cevaptan önce); SKILL.md'ye not. G28: 3D öğeler `say` ile
       bağlı; qa bağlam uyarıları 7 → 0.
     - qa 0 hata, 8 uyarı (5 kenar, 3 erken).
-    - GPT odaklı izleme (22–28 sn, "Önce") kota açılınca: `npm run izle -- ekg-3d --izleyici gpt --odak 22-28
-      --kelime Önce` (`feat/gpt-denetci`).
+    - GPT odaklı izleme (22–28 sn, "Önce") yapıldı (2026-12-21, `out/ekg-3d/izleme-gpt-odak.md`): **temiz değil.**
+      GPT kelimeyi "Ance" diye yazdı. Hemen önünde kısa bir nefes var, "Ö" ona "a" ile "ı" arası geldi; iç boşluk ya
+      da fazladan hece yok. Whisper dökümünde "Önce" geçiyor ama dil modeli düzelttiği için bulguyu çürütmüyor. **EKG
+      yayına hazır sayılmadı; karar video sahibinde** (s9-0 alınışı yeniden mi üretilsin, s9-3 mü, olduğu gibi mi).
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
     - tur 0b: `out/ekg-3d/durak-0b-claude/`;
