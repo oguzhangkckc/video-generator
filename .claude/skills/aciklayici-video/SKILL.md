@@ -189,6 +189,8 @@ f bitince tek mesajda:
     çelişen biçimde anlatıyor;
   - zaman damgalı karışıklık anları (c);
   - tek satır maliyet (model, süre, token, API liste fiyatı).
+- **İki izleyici** (`out/<slug>/izleme-gpt.md`): Claude A ile GPT'nin anları yan yana; ortak, yalnız birinin
+  bulduğu, çelişen. GPT sesi de duyar: e) cevabı (doğallık, tonlama, vurgu, söz–görüntü kayması) ayrıca verilir.
 
   Bulgulara göre kendiliğinden düzeltme yapma ve öneri listesi uzatma: kullanıcı hangisinin düzeltileceğini seçer,
   seçtiği `user durak-2 …` ile kaydedilir.
@@ -496,6 +498,11 @@ Seslendirme dosyası verildiğinde:
    - **Bulgular kapı değildir:** düzeltme turu başlatmaz, `fix` ya da `round` yazılmaz; yalnız listelenir. Neyin
      düzeltileceğine kullanıcı Durak 2'de karar verir.
    - B (yalnız kareler, `--kosu b`) ve B′ (yazısız, `--yazisiz`) otomatik çalışmaz; yalnız kullanıcı isterse.
+   - A bitince ikinci izleyici GPT: `npm run izle -- <slug> --izleyici gpt` (aynı paket, ayrıca videonun sesi;
+     Codex CLI, ChatGPT aboneliği). Çıktı `out/<slug>/izleme-gpt.md`; içindeki "İki izleyici" tablosunun "ortak?"
+     satırlarını oku, **ortak** ya da **çelişen** yap. Durak 2'ye tablo girer: ortak, yalnız birinin bulduğu,
+     çelişen. GPT bulguları da kapı değildir, yalnız listelenir. Kotayı korumak için yalnız Durak 2'den önce
+     çalışır, her render'da değil.
    - Koşu başarısız olursa (zaman aşımı, oturum hatası) bir kez yeniden dene; yine olmazsa Durak 2'de söyle, video
      yine gösterilir.
 

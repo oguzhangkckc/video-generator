@@ -19,11 +19,17 @@ export const denseDir = (k) => `yogun-${k}`;
 export const packageDir = (root, sha256) => path.join(root, "out", "kor-izleme", sha256.slice(0, 12));
 export const sheetName = (n) => `sayfa-${String(n).padStart(2, "0")}.png`;
 
-/** A: the normal viewer; B: the picture alone, how much of the story it carries without the voice. */
+/**
+ * A: the normal viewer; B: the picture alone, how much of the story it carries without the voice; GPT: a second
+ * viewer of another model that also hears the sound (scripts/izle-gpt.mjs; its files come attached to the message).
+ */
 export const RUNS = {
   a: { name: "A", sees: "kareler + döküm", did: "dökümü okudu", transcript: true },
   b: { name: "B", sees: "yalnız kareler", did: "yalnız kareleri gördü", transcript: false },
+  g: { name: "GPT", sees: "kareler + ses + döküm", did: "sesi dinledi, dökümü okudu", transcript: true, audio: true, gpt: true },
 };
+/** The sound given to the GPT viewer: the video's own audio track, as it is. */
+export const SOUND_FILE = "ses.m4a";
 /** Where a run watches: outside the repo, so nothing in the session's working folder or its parents names the video. */
 export const runDir = (sha256, run) => path.join("/tmp", `kor-izleme-${sha256.slice(0, 12)}`, run);
 
@@ -63,7 +69,7 @@ const KEEP = new Set(["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN"]);
  */
 export const blindEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => KEEP.has(k) || !/^(CLAUDE|ANTHROPIC_API_KEY$)/.test(k)));
 
-const span = (d) => `${stamp(d.from).slice(0, 5)}–${stamp(d.to).slice(0, 5)}`;
+export const span = (d) => `${stamp(d.from).slice(0, 5)}–${stamp(d.to).slice(0, 5)}`;
 
 const materials = (run, dense) =>
   [
@@ -72,11 +78,13 @@ const materials = (run, dense) =>
     RUNS[run].transcript
       ? `- \`${PACKAGE.transcript}\`: videonun sesinden otomatik konuşma tanımayla çıkarılmış döküm; her satırın başladığı an yazıyor. (?) işaretli kelimeleri tanıyıcı zor duydu. Müzik ve efektler dökümde yok.`
       : "- Sesi ve dökümü yok: yalnız görüntüyü izliyorsun. Karelerde görünen yazıları okuyabilirsin.",
+    ...(RUNS[run].audio ? [`- \`${SOUND_FILE}\`: videonun sesi, baştan sona.`] : []),
   ].join("\n");
 
 const SOUND = {
   a: `Tonlama, vurgu, anlaşılmayan kelime, ses ile görüntü arasında kayma. Sesi duymuyorsun, yalnız dökümü görüyorsun: tonlama, vurgu ve duraklamalar için "değerlendiremedim" yaz. Dökümde (?) işaretli kelimeleri, ekrandaki yazıyla dökümün uyuşmadığı yerleri ve sözle görüntünün zamanının kaydığı yerleri yaz; her biri ayrı madde, zaman damgasıyla.`,
   b: `Tonlama, vurgu, anlaşılmayan kelime, ses ile görüntü arasında kayma. Ses de döküm de yok: "Değerlendiremedim." yaz.`,
+  g: `Sesi dinle. Doğallık (insan gibi mi, yapay mı duyuluyor), tonlama, vurgu (yanlış heceye ya da kelimeye düşen), anlaşılmayan ya da bölünmüş duyulan kelimeler, efektler, sözle görüntünün zamanı (söz ekrandaki olaydan erken mi, geç mi geliyor): her biri ayrı madde, zaman damgasıyla. Dökümde (?) işaretli kelimeleri sesten dinleyip doğrula.`,
 };
 
 /** h) for the dense stretches: what changes there and in what order, nothing said of what should. */
@@ -98,7 +106,7 @@ Bu klasörde bir videonun izlenebilir hali var:
 
 ${materials(run, dense)}
 
-Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Onu sosyal medya akışında karşına çıkmış gibi baştan sona izle: sayfaları sırayla aç${RUNS[run].transcript ? ", dökümü zamanlarıyla yan yana oku" : ""}.
+Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Onu sosyal medya akışında karşına çıkmış gibi baştan sona izle: sayfaları sırayla aç${RUNS[run].transcript ? ", dökümü zamanlarıyla yan yana oku" : ""}${RUNS[run].audio ? ", sesi dinle" : ""}.
 
 Dürüst bir izleyici gibi yaz. Videoyu yapana nazik davranmaya çalışma: anlamadığın yere anlamadım, sıkıldığın yere sıkıldım de. Videoda olmayan bir şeyi tahmin edip yazma; emin olmadığın yerde bunu söyle.
 
@@ -134,6 +142,48 @@ En sona tek satır ekle: "Paket dışından bilgi: yok." Bu klasördeki dosyalar
 ${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i + 1)}\``).join("\n")}
 ${dense.flatMap((d, k) => Array.from({ length: d.sheets }, (_, i) => `- \`${denseDir(k + 1)}/${sheetName(i + 1)}\``)).join("\n")}
 `;
+
+/**
+ * sorular.md for a focused GPT run (--odak): only the sound of one stretch, one word in it if given (a word Whisper
+ * heard there, so nothing new reaches the viewer), and the flow of the whole video. Sparse sheets only.
+ */
+export const focusQuestionsMarkdown = (sheets, { from, to, word }) => {
+  const at = span({ from, to });
+  return `# Sorular
+
+Bu klasörde bir videonun izlenebilir hali var:
+
+${materials("g", [])}
+
+Video hakkında başka hiçbir bilgin yok: kimin yaptığını, neyi anlatmak istediğini bilmiyorsun. Sayfaları sırayla aç, dökümü zamanlarıyla yan yana oku, sesi dinle. Yalnız iki şey soruluyor.
+
+Dürüst bir izleyici gibi yaz. Duyduğunu ya da gördüğünü yaz, tahmin etme; emin olmadığın yerde bunu söyle.
+
+Bütün cevaplar Türkçe olsun. Zaman damgalarını MM:SS biçiminde yaz (ör. 00:07); bir aralıksa 00:07–00:10. Bir soruda yazacak bir şey yoksa "Yok." yaz.
+
+Şu başlıkları aynen kullan:
+
+## a) ${at} arasındaki ses
+Bu aralığı dinle ve söyleneni duyduğun gibi yaz.${word ? ` "${word}" kelimesine ayrıca dikkat et: tek ve temiz bir kelime olarak mı duyuluyor? Duyduğunu olduğu gibi yaz; başında, ortasında ya da sonunda fazladan bir ses, kesik ya da boşluk duyduysan söyle.` : ""} Doğallık, tonlama, vurgu, sözle görüntünün zamanı: her biri ayrı madde, zaman damgasıyla.
+
+## b) Genel akış
+Videoyu baştan sona izle. Akışın takıldığı, hızlandığı ya da yavaşladığı, bir sahneden ötekine geçişin kafanı karıştırdığı anlar. Her biri ayrı madde: "- MM:SS — ne oldu, neden".
+
+En sona tek satır ekle: "Paket dışından bilgi: yok." Bu klasördeki dosyalar dışında videoyla ilgili bir ipucu gördüysen "yok" yerine onu yaz.
+
+## Sayfalar
+
+${Array.from({ length: sheets }, (_, i) => `- \`${PACKAGE.sheets}/${sheetName(i + 1)}\``).join("\n")}
+`;
+};
+
+/** --odak's "a-b": the stretch in seconds; null unless 0 ≤ a < b. */
+export const parseFocus = (value) => {
+  const m = /^(\d+(?:[.,]\d+)?)-(\d+(?:[.,]\d+)?)$/.exec(value ?? "");
+  if (!m) return null;
+  const [from, to] = [m[1], m[2]].map((s) => Number(s.replace(",", ".")));
+  return from < to ? { from, to } : null;
+};
 
 const stamp = (seconds) => {
   const tenths = Math.round(seconds * 10);
@@ -201,7 +251,7 @@ export const answerSections = (answer) => {
   return { before, sections, outside };
 };
 
-const HEADINGS = {
+export const HEADINGS = {
   a: "Bu video ne anlatıyor?",
   b: "Ana mekanizma nasıl işliyor?",
   c: "Kafa karışıklığı, görüntü ile söz uyuşmazlığı",
@@ -212,9 +262,9 @@ const HEADINGS = {
   h: "Yoğun bakış",
 };
 
-const demote = (text) => text.replace(/^(#{1,3}) /gm, "#### ");
-const quote = (text) => text.trim().split("\n").map((l) => `> ${l}`.trimEnd()).join("\n");
-const thousands = (n) => `${(n / 1000).toFixed(1).replace(".", ",")} bin`;
+export const demote = (text) => text.replace(/^(#{1,3}) /gm, "#### ");
+export const quote = (text) => text.trim().split("\n").map((l) => `> ${l}`.trimEnd()).join("\n");
+export const thousands = (n) => `${(n / 1000).toFixed(1).replace(".", ",")} bin`;
 
 /** c)'s items, one per "- " line (a wrapped line joins its item); "Yok." gives none. */
 export const confusions = (section) =>
