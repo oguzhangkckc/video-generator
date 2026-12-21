@@ -55,6 +55,16 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - Karar 3'e göre yalnız o cümle yeniden üretilir. GPS 3D'nin sesi 2D'nin `videos/gps/vo.wav`'ı; tek cümle değişince
         gps-3d'nin kendi `vo.wav`'ı olur.
       - Sorular: okunuş "ge pe se" mi, "ci pi es" mi; 2D GPS de düzeltilsin mi?
+    - **Durak 1 `out/gps-3d/durak-1-claude/00-OKU-BENI.md` (2026-12-21, tur 1 `0ad9265` + `3ceb89c`):**
+      - Bitmiş video `out/gps-3d.mp4`: 60,07 sn, son sözden 1,01 sn sonra biter; −14,2 LUFS, −2,0 dBTP. Gök gürültüsü
+        yok, MOSS bekleniyor.
+      - qa: 0 hata, 14 uyarı (8 kenar, 3 erken, 2 not süresi, 1 tonlama 2D'den).
+      - Kör izleme K2–K6 yoğun: Claude A 195 sn, GPT 130 sn (kota %22 → %23). Tur 0 raporları
+        `izleme-tur0.md` ve `izleme-gpt-tur0.md` olarak saklandı.
+      - **Dorduncu ölçütü tutmadı:** iki izleyici de "saat düzeliyor"u görüntüde tarif edemedi (A: değişen bir şey
+        yok; GPT: küçük değişim, anlamı yok). `CLOCK_BIAS = 0.25` yarıçapın ≈ %7'si. Öneri ≈ 0,9 + büzülmede kamera
+        durur (+ istenirse uzayda telefon saati kartı). ≈ 0,6 sa. **Karar video sahibinde.**
+      - Süre: çalışma 3 sa 36 dk, bekleme 59 dk; bütçe ≈ 10,75 sa.
     - Plan başlangıçları kareye oturtuldu (spec3d `onFrame`): 23,15 = 694,5. kare; Blender'ın Python'u aşağı, footage
       denetiminin JS'i yukarı yuvarlıyordu.
 
