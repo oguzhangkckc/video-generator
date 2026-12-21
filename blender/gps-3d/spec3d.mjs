@@ -59,8 +59,8 @@ const STARTS = [
   ["kure", at("Tek bir", -0.21), ["sphere1", "earth", "you"]],
   ["cember", at("İkinci uydu", -0.14), ["sphere1", "sphere2", "sphere3", "circle", "points", "point0", "point1"]],
   ["kayma", at("Ama telefonundaki", 0.23), ["phone", "quartz", "atomic", "map", "dot", "corner"]],
-  ["dorduncu", at("Dördüncü", -0.12), ["spheres", "sphere4"]],
-  ["bulusma", at("Dört küre", -0.14), ["spheres", "point", "map", "dot"]],
+  ["dorduncu", at("Dördüncü", -0.12), ["spheres", "sphere4", "phoneClock"]],
+  ["bulusma", at("Dört küre", -0.14), ["spheres", "point", "phoneClock", "map", "dot"]],
   ["final", at("Yani telefonun", -0.09), ["phone", "clocks", "earth", "constellation"]],
 ];
 // On a whole frame: a start half a frame off is rounded down by Blender's Python and up by the footage check's JS.
@@ -129,7 +129,7 @@ const SAY = {
   kure: { sphere1: ["dev bir kürenin", "yüzeyinde"] },
   cember: { sphere2: ["İkinci uydu"], circle: ["küreyi çembere"], points: ["iki noktaya"] },
   kayma: { phone: ["Ama telefonundaki"], atomic: ["atom saati değil"], map: ["haritada"] },
-  dorduncu: { sphere4: ["Dördüncü uydu"] },
+  dorduncu: { sphere4: ["Dördüncü uydu"], phoneClock: ["saatini de"] },
   bulusma: { spheres: ["Dört küre"], point: ["tek noktada"] },
   final: { phone: ["Yani telefonun"], clocks: ["dev bir saat"] },
 };
@@ -196,6 +196,8 @@ const notes = [
 // MOSS needs ≈ 22 GB to make thunder.wav; until the machine has room (2026-12-21) the strike is the flash alone, and the
 // next run after `node scripts/sfx.mjs thunder` puts the rumble back.
 const HAS_THUNDER = existsSync(path.join(ROOT, "public/kit/sfx/thunder.wav"));
+// The critical moments the next blind watch sees at 10 frames a second (blindWatch below).
+const WATCH = ["K6"];
 const ROOM_TONE = { id: "room", at: 0, loop: true, duck: 0, fadeIn: [0, 0.3], fadeOut: ["@end-0.5", "@end"] };
 // The city is heard only while set A is on screen; in space only the room tone. Tur 1: it leaves over 1.5 s across the
 // cut into space (0.3 s before it read as switched off).
@@ -282,16 +284,19 @@ const spec = {
     },
     "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21).",
   ],
-  // PLAN.md "Kritik anlar", tur 1: K2 the front comes down, K3 flash then sound and the near front first, K4 sphere →
-  // circle → two points, K5 the 300 m slide, K6 four spheres shrinking to one point.
+  // PLAN.md "Kritik anlar": K2 the front comes down, K3 flash then sound and the near front first, K4 sphere → circle →
+  // two points, K5 the 300 m slide, K6 four spheres shrinking to one point. Tur 1 watched all five; a round watches
+  // only what it changed (tur 2: K6, the video owner's decision of 2026-12-21).
   blindWatch: {
     dense: [
-      { from: events.shots.isik[0], to: events.shots.isik[1], fps: 10 },
-      { from: events.shots.simsek[0], to: events.shots.simsek[1], fps: 10 },
-      { from: events.shots.cember[0], to: events.shots.cember[1], fps: 10 },
-      { from: CUTS.kayma, to: events.shots.kayma[1], fps: 10 },
-      { from: events.shots.dorduncu[0], to: round(LAND + 0.3), fps: 10 },
-    ],
+      ["K2", { from: events.shots.isik[0], to: events.shots.isik[1], fps: 10 }],
+      ["K3", { from: events.shots.simsek[0], to: events.shots.simsek[1], fps: 10 }],
+      ["K4", { from: events.shots.cember[0], to: events.shots.cember[1], fps: 10 }],
+      ["K5", { from: CUTS.kayma, to: events.shots.kayma[1], fps: 10 }],
+      ["K6", { from: events.shots.dorduncu[0], to: round(LAND + 0.3), fps: 10 }],
+    ]
+      .filter(([k]) => WATCH.includes(k))
+      .map(([, d]) => d),
   },
 };
 

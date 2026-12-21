@@ -536,11 +536,15 @@
       ],
       "elements": [
         "spheres",
-        "sphere4"
+        "sphere4",
+        "phoneClock"
       ],
       "say": {
         "sphere4": [
           "Dördüncü uydu"
+        ],
+        "phoneClock": [
+          "saatini de"
         ]
       }
     },
@@ -564,6 +568,7 @@
       "elements": [
         "spheres",
         "point",
+        "phoneClock",
         "map",
         "dot"
       ],
@@ -1271,26 +1276,6 @@
   ],
   "blindWatch": {
     "dense": [
-      {
-        "from": 15.3,
-        "to": 19.47,
-        "fps": 10
-      },
-      {
-        "from": 23.17,
-        "to": 28.2,
-        "fps": 10
-      },
-      {
-        "from": 33.2,
-        "to": 37.5,
-        "fps": 10
-      },
-      {
-        "from": 39.9,
-        "to": 44.07,
-        "fps": 10
-      },
       {
         "from": 44.07,
         "to": 50.69,

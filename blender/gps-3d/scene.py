@@ -74,8 +74,8 @@ ORBIT = 2.3
 YOU_LATLON = (39.0, 32.0)
 YOU_DIR = Vector((-0.25, -0.6, 0.76)).normalized()
 OMEGA = math.radians(2.5)
-# Tur 1: large enough that the spheres' edges are seen to miss the true point, then to close on it.
-CLOCK_BIAS = 0.25
+# Tur 2: the spheres lose about a quarter of their radius on "düzeltiyor" (tur 1's 0.25, 12–16 %, was not seen).
+CLOCK_SHRINK = 0.25
 # The four measuring satellites' colours: their spheres, their fronts, their whispers in saat.
 SAT_COLS = ("#3FD8E6", "#8FB8FF", "#7FF0C8", "#FFD08A")
 
@@ -1546,13 +1546,15 @@ def shot_kayma(t, w, frames, cam, focus):
 # dorduncu / bulusma -------------------------------------------------------------------------------------------------
 
 
-def bias_at(sec, ev):
-    """The phone's clock error as a distance added to every sphere; all of it goes on "düzeltiyor" (tur 1)."""
-    return CLOCK_BIAS * (1 - smooth(ramp(sec, *ev["shrink"])))
+def bias_at(w, sec, ev):
+    """The phone's clock error as one distance added to every sphere (as a clock error does); all of it goes on
+    "düzeltiyor"."""
+    bias = CLOCK_SHRINK / (1 - CLOCK_SHRINK) * sum(w.r) / len(w.r)
+    return bias * (1 - smooth(ramp(sec, *ev["shrink"])))
 
 
 def radius_at(w, i, sec, ev):
-    r = w.r[i] + bias_at(sec, ev)
+    r = w.r[i] + bias_at(w, sec, ev)
     if i == 3 and sec < ev["sphere4"][1]:
         r *= 1 - (1 - ramp(sec, *ev["sphere4"])) ** 2
     return r
@@ -1592,6 +1594,35 @@ def edge_rings(t, w, frames):
     return [(ring, mat) for ring, mat, _ in rings]
 
 
+FIX_CARD_AT = (790, 520)
+# Nearer than the spheres, inside the sharp range of f/8 at 35 mm focused ≈ 8.6 m away.
+FIX_CARD_DEPTH = 3.5
+
+
+def fix_card(t, cam, lens):
+    """Tur 2: kiyas's phone clock card, carried by the camera at one place on screen through dorduncu and bulusma:
+    "+1 µs" (a millionth of a second off, as said in kayma), turning to "0" as the spheres shrink on "düzeltiyor".
+    Returns its panel, the second it appears and the second it has gone."""
+    ev = t.ev
+    px = FIX_CARD_DEPTH * (s.SENSOR / 2) / lens / 960
+    centre = Vector(((FIX_CARD_AT[0] - 540) * px, (960 - FIX_CARD_AT[1]) * px, -FIX_CARD_DEPTH))
+    panel, mats = time_card("phoneClock", "TELEFON SAATİ", "+1 µs", COL["you"], Quaternion(), centre, px)
+    panel.parent.parent = cam
+    zero = s.emission("phoneClockZero", c.linear(COL["white"]), 1.6)
+    flat_text("phoneClockZero", "0", 60, zero, c.font("DejaVuSansMono.woff2"), panel.parent, -24)
+    shown = ev["sphere4"][1]
+    a, b = ev["shrink"]
+    mid = (a + b) / 2
+    gone = (ev["meet"][0] + 0.4, ev["meet"][0] + 0.7)
+    fades = [(m, [(shown, 0.0), (shown + 0.25, 1.0), (gone[0], 1.0), (gone[1], 0.0)]) for m in mats[:3]]
+    fades.append((mats[3], [(shown, 0.0), (shown + 0.25, 1.0), (a, 1.0), (mid, 0.0)]))
+    fades.append((zero, [(mid - 0.05, 0.0), (mid + 0.2, 1.0), (gone[0], 1.0), (gone[1], 0.0)]))
+    for m, keys in fades:
+        for sec, v in keys:
+            c.key_socket(m, "fade", t.f(sec), v)
+    return panel, shown, gone[1]
+
+
 def shot_dorduncu(t, w, frames, cam, focus):
     ev = t.ev
     a, b = t.shots["dorduncu"]
@@ -1607,9 +1638,15 @@ def shot_dorduncu(t, w, frames, cam, focus):
     centre = four_view(w)
     k0 = view(9.0, -10, 12, centre, (35, 8.0), sy=880)
     k1 = view(8.6, *FOUR_AZ_EL, centre, (35, 8.0), sy=880)
-    dolly(cam, focus, t, a, b, k0, k1, steps=6)
-    objects = {"spheres": lambda dg: [p for sph in w.spheres for p in c.object_points(sph, dg)[::8]], "sphere4": pts(w.spheres[3])}
-    return objects, lambda f: ("wide", ["spheres"]), None
+    # Tur 2: the camera has arrived before "düzeltiyor" and holds: only the spheres move while they shrink.
+    dolly(cam, focus, t, a, ev["shrink"][0], k0, k1, steps=6)
+    card, shown, _ = fix_card(t, cam, k1.lens[0])
+    objects = {
+        "spheres": lambda dg: [p for sph in w.spheres for p in c.object_points(sph, dg)[::8]],
+        "sphere4": pts(w.spheres[3]),
+        "phoneClock": pts(card),
+    }
+    return objects, lambda f: ("wide", ["spheres"]), lambda f: ["phoneClock"] if f < t.f(shown) else []
 
 
 def shot_bulusma(t, w, frames, cam, focus):
@@ -1657,10 +1694,12 @@ def shot_bulusma(t, w, frames, cam, focus):
     ka, kb = map_view(), map_view(1.0)
     cut(cam, focus, t, switch, kd, ka)
     dolly(cam, focus, t, switch, b, ka, kb, steps=6, log=True)
-    phases = [(frames[0], ["spheres", "point"]), (t.f(switch), ["map", "dot"])]
+    card, _, gone = fix_card(t, cam, k0.lens[0])
+    phases = [(frames[0], ["spheres", "point", "phoneClock"]), (t.f(gone), ["spheres", "point"]), (t.f(switch), ["map", "dot"])]
     objects = {
         "spheres": lambda dg: [p for sph in w.spheres for p in c.object_points(sph, dg)[::8]],
         "point": pts(point),
+        "phoneClock": pts(card),
         "map": ground_rect((CORNER[0], CORNER[1] + SLIDE / 2), 0.17, 0.2),
         "dot": pts(w.dot),
     }
@@ -1749,8 +1788,8 @@ def key_seconds(t, shot):
         "kure": [ev["sphere1"][1]],
         "cember": [ev["sphere2"][1] + 0.6, ev["sphere3"][1] + 0.3, ev["twinOut"][1] + 0.1],
         "kayma": [ev["slide"][0], ev["slide"][1] + 0.3],
-        "dorduncu": [a + 0.13, ev["sphere4"][1], ev["shrink"][1] + 0.1],
-        "bulusma": [ev["meet"][1] + 0.2, ev["meet"][1] + 0.7, ev["land"]],
+        "dorduncu": [a + 0.13, ev["sphere4"][1] + 0.3, ev["shrink"][0] + 0.4, ev["shrink"][1] + 0.1],
+        "bulusma": [ev["meet"][0] + 0.2, ev["meet"][1] + 0.2, ev["meet"][1] + 0.7, ev["land"]],
         "final": [ev["cuts"]["final"] + 1.2],
     }.get(shot, [])
     cuts = [ev["cuts"][shot]] if shot in ev["cuts"] else []

@@ -62,8 +62,9 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - Kör izleme K2–K6 yoğun: Claude A 195 sn, GPT 130 sn (kota %22 → %23). Tur 0 raporları
         `izleme-tur0.md` ve `izleme-gpt-tur0.md` olarak saklandı.
       - **Dorduncu ölçütü tutmadı:** iki izleyici de "saat düzeliyor"u görüntüde tarif edemedi (A: değişen bir şey
-        yok; GPT: küçük değişim, anlamı yok). `CLOCK_BIAS = 0.25` yarıçapın ≈ %7'si. Öneri ≈ 0,9 + büzülmede kamera
-        durur (+ istenirse uzayda telefon saati kartı). ≈ 0,6 sa. **Karar video sahibinde.**
+        yok; GPT: küçük değişim, anlamı yok). `CLOCK_BIAS = 0.25` yarıçapın %12–16'sı (raporda ilk
+        "≈ %7" yazılmıştı, yanlış). Video sahibinin kararı (tur 2): büzülme ≈ %25, büzülmede kamera durur, kiyas'ın
+        telefon saati kartı "+1 µs" → "0".
       - Süre: çalışma 3 sa 36 dk, bekleme 59 dk; bütçe ≈ 10,75 sa.
     - Plan başlangıçları kareye oturtuldu (spec3d `onFrame`): 23,15 = 694,5. kare; Blender'ın Python'u aşağı, footage
       denetiminin JS'i yukarı yuvarlıyordu.
