@@ -1,0 +1,1273 @@
+{
+  "title": "Telefonun yerini nasıl biliyor?",
+  "lang": "tr",
+  "durationSec": 60.8,
+  "voiceover": {
+    "sections": [
+      {
+        "id": "kanca",
+        "window": [
+          0,
+          5.17
+        ],
+        "phrases": [
+          "Cebinde uydu alıcısı var,",
+          "ama uydular seni görmüyor.",
+          "Yerini nasıl biliyor?"
+        ]
+      },
+      {
+        "id": "uydular",
+        "window": [
+          5.51,
+          14.99
+        ],
+        "phrases": [
+          "Yirmi bin kilometre yukarıda",
+          "otuzdan fazla uydu dönüyor.",
+          "Her birinde bir atom saati var.",
+          "Hepsi durmadan fısıldıyor:",
+          "“Saat şu an bu, ben buradayım.”"
+        ]
+      },
+      {
+        "id": "uzaklik",
+        "window": [
+          15.34,
+          27.73
+        ],
+        "phrases": [
+          "Fısıltı ışık hızıyla geliyor;",
+          "sana yetmiş milisaniyede ulaşıyor.",
+          "Telefonun, fısıltıdaki saati",
+          "kendi saatiyle kıyaslıyor.",
+          "Şimşekle gök gürültüsü gibi:",
+          "fark ne kadar büyükse",
+          "uydu o kadar uzakta."
+        ]
+      },
+      {
+        "id": "kesisme",
+        "window": [
+          28.07,
+          47.03
+        ],
+        "phrases": [
+          "Tek bir uzaklık yetmez:",
+          "seni dev bir kürenin",
+          "yüzeyinde bir yere koyar.",
+          "İkinci uydu küreyi çembere,",
+          "üçüncüsü iki noktaya indirir.",
+          "Ama telefonundaki saat",
+          "atom saati değil.",
+          "Saniyenin milyonda biri şaşsa,",
+          "haritada üç yüz metre kayarsın.",
+          "Dördüncü uydu telefonunun",
+          "saatini de düzeltiyor."
+        ]
+      },
+      {
+        "id": "final",
+        "window": [
+          47.38,
+          59.23
+        ],
+        "phrases": [
+          "Dört küre tek noktada buluşuyor:",
+          "sen tam oradasın.",
+          "Yani telefonun yerini,",
+          "saatleri kıyaslayarak biliyor.",
+          "Adındaki konum seni yanıltmasın:",
+          "GPS aslında dev bir saat."
+        ]
+      }
+    ],
+    "tts": {
+      "provider": "voxcpm",
+      "voice": "anlatici-b4",
+      "tempo": 1.08
+    }
+  },
+  "marks": {
+    "rise": [
+      {
+        "cue": "Yirmi bin",
+        "offset": -0.6
+      },
+      {
+        "cue": "Yirmi bin",
+        "offset": 0.2
+      }
+    ],
+    "mapToSpace": [
+      {
+        "cue": "Yirmi bin",
+        "offset": -0.15
+      },
+      {
+        "cue": "Yirmi bin",
+        "offset": 0.35
+      }
+    ],
+    "space3d": [
+      {
+        "cue": "Yirmi bin",
+        "offset": -0.15
+      },
+      {
+        "cue": "Telefonun",
+        "offset": 0.2
+      }
+    ],
+    "climbEnd": {
+      "cue": "otuzdan",
+      "offset": 0.9
+    },
+    "lock": [
+      {
+        "cue": "Her birinde"
+      },
+      {
+        "cue": "Her birinde",
+        "offset": 1.4
+      }
+    ],
+    "signal": {
+      "cue": "Fısıltı",
+      "offset": -0.1
+    },
+    "descent": [
+      {
+        "cue": "Fısıltı",
+        "offset": 0.2
+      },
+      {
+        "cue": "Telefonun",
+        "offset": -0.15
+      }
+    ],
+    "spaceToMap": [
+      {
+        "cue": "Telefonun",
+        "offset": -1.3
+      },
+      {
+        "cue": "Telefonun",
+        "offset": -0.6
+      }
+    ],
+    "ringShrink": [
+      {
+        "cue": "Telefonun",
+        "offset": -1.2
+      },
+      {
+        "cue": "Telefonun",
+        "offset": -0.15
+      }
+    ],
+    "landed": {
+      "cue": "Telefonun",
+      "offset": -0.15
+    },
+    "toFlow": {
+      "cue": "Şimşekle",
+      "offset": 0.1
+    },
+    "toMap": {
+      "cue": "Saniyenin",
+      "offset": 0.25
+    },
+    "slide": [
+      {
+        "cue": "haritada",
+        "offset": 0.2
+      },
+      {
+        "cue": "haritada",
+        "offset": 0.9
+      }
+    ],
+    "toFlow2": {
+      "cue": "Dördüncü",
+      "offset": -0.35
+    },
+    "peak": {
+      "cue": "Dört küre"
+    },
+    "toFinal": {
+      "cue": "sen tam",
+      "offset": 0.7
+    },
+    "reveal": {
+      "cue": "GPS aslında"
+    }
+  },
+  "timeline": {
+    "unit": "km",
+    "keys": {
+      "yer": {
+        "value": 0,
+        "source": "yukseklik"
+      },
+      "yukseklik": {
+        "value": 20200,
+        "source": "yukseklik"
+      }
+    }
+  },
+  "layout": {
+    "noteBackdrop": true
+  },
+  "captions": {
+    "y": 0.6224,
+    "size": 56,
+    "maxWidth": 680
+  },
+  "layers": [
+    {
+      "type": "footage",
+      "id": "kanca3d",
+      "src": "videos/gps-3d/blender/kanca.mp4",
+      "start": 0,
+      "visible": [
+        {
+          "out": [
+            5.4,
+            5.4
+          ]
+        }
+      ],
+      "elements": [
+        "phone",
+        "screen",
+        "dot",
+        "city",
+        "light"
+      ],
+      "say": {
+        "phone": [
+          "Cebinde"
+        ],
+        "light": [
+          "uydular seni"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "uydu3d",
+      "src": "videos/gps-3d/blender/uydu.mp4",
+      "start": 5.4,
+      "visible": [
+        {
+          "in": [
+            5.4,
+            5.4
+          ],
+          "out": [
+            9.2,
+            9.2
+          ]
+        }
+      ],
+      "elements": [
+        "satellite",
+        "earth",
+        "constellation"
+      ],
+      "say": {
+        "satellite": [
+          "kilometre yukarıda"
+        ],
+        "constellation": [
+          "otuzdan fazla uydu"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "saat3d",
+      "src": "videos/gps-3d/blender/saat.mp4",
+      "start": 9.2,
+      "visible": [
+        {
+          "in": [
+            9.2,
+            9.2
+          ],
+          "out": [
+            15.3,
+            15.3
+          ]
+        }
+      ],
+      "elements": [
+        "satellite",
+        "clock",
+        "shells"
+      ],
+      "say": {
+        "clock": [
+          "atom saati var"
+        ],
+        "shells": [
+          "durmadan fısıldıyor"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "isik3d",
+      "src": "videos/gps-3d/blender/isik.mp4",
+      "start": 15.3,
+      "visible": [
+        {
+          "in": [
+            15.3,
+            15.3
+          ],
+          "out": [
+            19.45,
+            19.45
+          ]
+        }
+      ],
+      "elements": [
+        "shell",
+        "city",
+        "phone"
+      ],
+      "say": {
+        "shell": [
+          "Fısıltı ışık"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "kiyas3d",
+      "src": "videos/gps-3d/blender/kiyas.mp4",
+      "start": 19.45,
+      "visible": [
+        {
+          "in": [
+            19.45,
+            19.45
+          ],
+          "out": [
+            23.15,
+            23.15
+          ]
+        }
+      ],
+      "elements": [
+        "phone",
+        "card",
+        "quartz"
+      ],
+      "say": {
+        "phone": [
+          "Telefonun fısıltıdaki"
+        ],
+        "card": [
+          "fısıltıdaki saati"
+        ],
+        "quartz": [
+          "kendi saatiyle"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "simsek3d",
+      "src": "videos/gps-3d/blender/simsek.mp4",
+      "start": 23.15,
+      "visible": [
+        {
+          "in": [
+            23.15,
+            23.15
+          ],
+          "out": [
+            28.2,
+            28.2
+          ]
+        }
+      ],
+      "elements": [
+        "lightning",
+        "ring",
+        "phone",
+        "near",
+        "far"
+      ],
+      "say": {
+        "lightning": [
+          "Şimşekle"
+        ],
+        "near": [
+          "uydu o kadar"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "kure3d",
+      "src": "videos/gps-3d/blender/kure.mp4",
+      "start": 28.2,
+      "visible": [
+        {
+          "in": [
+            28.2,
+            28.2
+          ],
+          "out": [
+            33.2,
+            33.2
+          ]
+        }
+      ],
+      "elements": [
+        "sphere1",
+        "earth",
+        "you"
+      ],
+      "say": {
+        "sphere1": [
+          "dev bir kürenin",
+          "yüzeyinde"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "cember3d",
+      "src": "videos/gps-3d/blender/cember.mp4",
+      "start": 33.2,
+      "visible": [
+        {
+          "in": [
+            33.2,
+            33.2
+          ],
+          "out": [
+            37.5,
+            37.5
+          ]
+        }
+      ],
+      "elements": [
+        "sphere1",
+        "sphere2",
+        "sphere3",
+        "circle",
+        "points"
+      ],
+      "say": {
+        "sphere2": [
+          "İkinci uydu"
+        ],
+        "circle": [
+          "küreyi çembere"
+        ],
+        "points": [
+          "iki noktaya"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "kayma3d",
+      "src": "videos/gps-3d/blender/kayma.mp4",
+      "start": 37.5,
+      "visible": [
+        {
+          "in": [
+            37.5,
+            37.5
+          ],
+          "out": [
+            44.05,
+            44.05
+          ]
+        }
+      ],
+      "elements": [
+        "phone",
+        "quartz",
+        "atomic",
+        "map",
+        "dot",
+        "corner"
+      ],
+      "say": {
+        "phone": [
+          "Ama telefonundaki"
+        ],
+        "atomic": [
+          "atom saati değil"
+        ],
+        "map": [
+          "haritada"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "dorduncu3d",
+      "src": "videos/gps-3d/blender/dorduncu.mp4",
+      "start": 44.05,
+      "visible": [
+        {
+          "in": [
+            44.05,
+            44.05
+          ],
+          "out": [
+            47.45,
+            47.45
+          ]
+        }
+      ],
+      "elements": [
+        "spheres",
+        "sphere4"
+      ],
+      "say": {
+        "sphere4": [
+          "Dördüncü uydu"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "bulusma3d",
+      "src": "videos/gps-3d/blender/bulusma.mp4",
+      "start": 47.45,
+      "visible": [
+        {
+          "in": [
+            47.45,
+            47.45
+          ],
+          "out": [
+            51.3,
+            51.3
+          ]
+        }
+      ],
+      "elements": [
+        "spheres",
+        "point",
+        "map",
+        "dot"
+      ],
+      "say": {
+        "spheres": [
+          "Dört küre"
+        ],
+        "point": [
+          "tek noktada"
+        ]
+      }
+    },
+    {
+      "type": "footage",
+      "id": "final3d",
+      "src": "videos/gps-3d/blender/final.mp4",
+      "start": 51.3,
+      "visible": [
+        {
+          "in": [
+            51.3,
+            51.3
+          ]
+        }
+      ],
+      "elements": [
+        "phone",
+        "clocks",
+        "earth",
+        "constellation"
+      ],
+      "say": {
+        "phone": [
+          "Yani telefonun"
+        ],
+        "clocks": [
+          "dev bir saat"
+        ]
+      }
+    }
+  ],
+  "titles": [
+    {
+      "top": "CEBİNDE",
+      "bottom": "UYDU ALICISI VAR",
+      "from": 0,
+      "to": {
+        "cue": "ama uydular"
+      },
+      "y": 280
+    },
+    {
+      "top": "AMA UYDULAR",
+      "bottom": "SENİ GÖRMÜYOR",
+      "from": {
+        "cue": "ama uydular"
+      },
+      "to": {
+        "cue": "Yerini"
+      },
+      "y": 280
+    },
+    {
+      "top": "YERİNİ NASIL",
+      "bottom": "BİLİYOR?",
+      "from": {
+        "cue": "Yerini"
+      },
+      "to": {
+        "cue": "Yirmi bin",
+        "offset": -0.6
+      },
+      "y": 280
+    }
+  ],
+  "labels": [
+    {
+      "text": "30+ UYDU",
+      "at": {
+        "cue": "otuzdan",
+        "offset": 0.14
+      },
+      "until": {
+        "cue": "otuzdan",
+        "offset": 1.64
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    },
+    {
+      "text": "ATOM SAATİ",
+      "at": {
+        "cue": "Her birinde",
+        "offset": 0.87
+      },
+      "until": {
+        "cue": "Her birinde",
+        "offset": 2.37
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "pointTo": "saat3d.clock"
+    },
+    {
+      "text": "SAAT ŞU AN BU",
+      "at": {
+        "cue": "“Saat",
+        "offset": 0.05
+      },
+      "until": {
+        "cue": "“Saat",
+        "offset": 1.55
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary"
+    },
+    {
+      "text": "BEN BURADAYIM",
+      "at": {
+        "cue": "“Saat",
+        "offset": 1.75
+      },
+      "until": {
+        "cue": "“Saat",
+        "offset": 3.25
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary"
+    },
+    {
+      "text": "≈ 70 MİLİSANİYE",
+      "at": {
+        "cue": "sana yetmiş",
+        "offset": 0.35
+      },
+      "until": {
+        "cue": "sana yetmiş",
+        "offset": 1.98
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    },
+    {
+      "text": "FISILTIDAKİ SAAT",
+      "at": {
+        "cue": "Telefonun,",
+        "offset": 0.28
+      },
+      "until": {
+        "cue": "Telefonun,",
+        "offset": 1.78
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary",
+      "pointTo": "kiyas3d.card"
+    },
+    {
+      "text": "KENDİ SAATİN",
+      "at": {
+        "cue": "kendi saatiyle",
+        "offset": 0.24
+      },
+      "until": {
+        "cue": "kendi saatiyle",
+        "offset": 1.74
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "you",
+      "pointTo": "kiyas3d.quartz"
+    },
+    {
+      "text": "FARK",
+      "at": {
+        "cue": "fark ne",
+        "offset": 0.12
+      },
+      "until": {
+        "cue": "fark ne",
+        "offset": 1.62
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    },
+    {
+      "text": "UZAKLIK",
+      "at": {
+        "cue": "uydu o kadar",
+        "offset": 0.72
+      },
+      "until": {
+        "cue": "uydu o kadar",
+        "offset": 2.22
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary"
+    },
+    {
+      "text": "KÜRE",
+      "at": {
+        "cue": "seni dev",
+        "offset": 0.6
+      },
+      "until": {
+        "cue": "seni dev",
+        "offset": 2.87
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary",
+      "pointTo": "kure3d.sphere1"
+    },
+    {
+      "text": "ÇEMBER",
+      "at": {
+        "cue": "İkinci uydu",
+        "offset": 0.96
+      },
+      "until": {
+        "cue": "İkinci uydu",
+        "offset": 2.46
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary",
+      "pointTo": "cember3d.circle"
+    },
+    {
+      "text": "İKİ NOKTA",
+      "at": {
+        "cue": "üçüncüsü",
+        "offset": 0.86
+      },
+      "until": {
+        "cue": "üçüncüsü",
+        "offset": 2.36
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "secondary",
+      "pointTo": "cember3d.points"
+    },
+    {
+      "text": "ATOM SAATİ DEĞİL",
+      "at": {
+        "cue": "atom saati değil",
+        "offset": 0.07
+      },
+      "until": {
+        "cue": "atom saati değil",
+        "offset": 1.57
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "danger",
+      "pointTo": "kayma3d.quartz"
+    },
+    {
+      "text": "SANİYENİN MİLYONDA BİRİ",
+      "at": {
+        "cue": "Saniyenin",
+        "offset": 0.32
+      },
+      "until": {
+        "cue": "Saniyenin",
+        "offset": 1.82
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    },
+    {
+      "text": "≈ 300 METRE",
+      "at": {
+        "cue": "haritada",
+        "offset": 0.49
+      },
+      "until": {
+        "cue": "haritada",
+        "offset": 1.99
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "danger",
+      "pointTo": "kayma3d.dot"
+    },
+    {
+      "text": "SAAT DÜZELİYOR",
+      "at": {
+        "cue": "saatini",
+        "offset": 0.2
+      },
+      "until": {
+        "cue": "saatini",
+        "offset": 1.7
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    },
+    {
+      "text": "TEK NOKTA",
+      "at": {
+        "cue": "Dört küre",
+        "offset": 0.5
+      },
+      "until": {
+        "cue": "Dört küre",
+        "offset": 2
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "pointTo": "bulusma3d.point"
+    },
+    {
+      "text": "SEN TAM ORADASIN",
+      "at": {
+        "cue": "sen tam",
+        "offset": 0.8
+      },
+      "until": {
+        "cue": "sen tam",
+        "offset": 2.3
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    },
+    {
+      "text": "SAATLERİ KIYASLAYARAK",
+      "at": {
+        "cue": "saatleri kıyaslayarak",
+        "offset": 0.16
+      },
+      "until": {
+        "cue": "saatleri kıyaslayarak",
+        "offset": 1.66
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em",
+      "color": "you"
+    },
+    {
+      "text": "ADINDA KONUM VAR",
+      "at": {
+        "cue": "Adındaki",
+        "offset": 0.2
+      },
+      "until": {
+        "cue": "Adındaki",
+        "offset": 1.81
+      },
+      "top": 330,
+      "font": "sans",
+      "size": 56,
+      "letterSpacing": "0.01em"
+    }
+  ],
+  "notes": [
+    {
+      "text": "ÖLÇEKLİ DEĞİL",
+      "at": {
+        "cue": "otuzdan",
+        "offset": 1.84
+      },
+      "until": {
+        "cue": "otuzdan",
+        "offset": 2.84
+      },
+      "top": 1290,
+      "size": 40,
+      "align": "left",
+      "font": "sans"
+    },
+    {
+      "text": "SADELEŞTİRİLDİ, ÖLÇEKLİ DEĞİL",
+      "at": {
+        "cue": "Şimşekle",
+        "offset": 0.06
+      },
+      "until": {
+        "cue": "Şimşekle",
+        "offset": 1.56
+      },
+      "top": 1290,
+      "size": 40,
+      "align": "left",
+      "font": "sans"
+    },
+    {
+      "text": "SADELEŞTİRİLDİ, ÖLÇEKLİ DEĞİL",
+      "at": {
+        "cue": "Dördüncü",
+        "offset": 0.08
+      },
+      "until": {
+        "cue": "Dördüncü",
+        "offset": 1.48
+      },
+      "top": 1290,
+      "size": 40,
+      "align": "left",
+      "font": "sans"
+    }
+  ],
+  "concept": {
+    "at": "@reveal",
+    "kicker": "GPS ASLINDA",
+    "name": "DEV BİR SAAT",
+    "color": "you",
+    "top": 300
+  },
+  "sound": {
+    "beds": [
+      {
+        "id": "room",
+        "at": 0,
+        "loop": true,
+        "duck": 0,
+        "fadeIn": [
+          0,
+          0.3
+        ],
+        "fadeOut": [
+          "@end-0.5",
+          "@end"
+        ]
+      },
+      {
+        "id": "city",
+        "at": 0,
+        "loop": true,
+        "fadeIn": [
+          0,
+          0.4
+        ],
+        "fadeOut": [
+          5.1,
+          5.4
+        ]
+      },
+      {
+        "id": "city",
+        "at": 18.25,
+        "loop": true,
+        "fadeIn": [
+          18.25,
+          18.65
+        ],
+        "fadeOut": [
+          24.9,
+          25.2
+        ]
+      },
+      {
+        "id": "city",
+        "at": 37.5,
+        "loop": true,
+        "fadeIn": [
+          37.5,
+          37.9
+        ],
+        "fadeOut": [
+          43.75,
+          44.05
+        ]
+      },
+      {
+        "id": "city",
+        "at": 50.3,
+        "loop": true,
+        "fadeIn": [
+          50.3,
+          50.7
+        ],
+        "fadeOut": [
+          54.6,
+          54.9
+        ]
+      }
+    ],
+    "hits": [
+      {
+        "id": "ping",
+        "at": 0.2
+      },
+      {
+        "id": "thunder",
+        "at": 24.3
+      },
+      {
+        "id": "land",
+        "at": 50.4
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "yukseklik",
+      "claim": "GPS uyduları yaklaşık 20.200 km yükseklikte dönüyor",
+      "value": "20.200 km",
+      "url": "https://archive.gps.gov/systems/gps/space/",
+      "accessed": "2026-11-28",
+      "status": "verified",
+      "quantity": "uzaklık",
+      "note": "Seslendirme 'yirmi bin kilometre' diye yuvarlıyor; sayaç kaynaktaki 20.200 km'yi gösteriyor."
+    },
+    {
+      "id": "uydu-sayisi",
+      "claim": "Takımyıldızda otuzdan fazla çalışan uydu var",
+      "value": "31 (30+)",
+      "url": "https://archive.gps.gov/systems/gps/space/",
+      "accessed": "2026-11-28",
+      "status": "verified",
+      "quantity": "diğer",
+      "note": "gps.gov: en az 24 uydu taahhüt ediliyor; on yılı aşkın süredir 31 çalışan uydu uçuyor."
+    },
+    {
+      "id": "atom-saati",
+      "claim": "Uydular konumlarını ve atom saatlerinden gelen kesin zamanı yayınlıyor; her uyduda birden çok atom saati var",
+      "value": "atom saati",
+      "url": "https://www.gps.gov/sites/default/files/2025-08/Educational_Poster.pdf",
+      "accessed": "2026-11-28",
+      "status": "verified",
+      "note": "Ayrıca archive.gps.gov/applications/timing: 'Each GPS satellite contains multiple atomic clocks'."
+    },
+    {
+      "id": "isik-hizi",
+      "claim": "Sinyal ışık hızıyla yayılır (≈ 300.000 km/s)",
+      "value": "299.792,458 km/s",
+      "url": "https://physics.nist.gov/cgi-bin/cuu/Value?c",
+      "accessed": "2026-11-18",
+      "status": "verified",
+      "quantity": "hız"
+    },
+    {
+      "id": "gecikme",
+      "claim": "Sinyal telefona yaklaşık 70 milisaniyede ulaşıyor",
+      "value": "≈ 70 ms",
+      "url": "https://physics.nist.gov/cgi-bin/cuu/Value?c",
+      "accessed": "2026-11-18",
+      "status": "simplified",
+      "quantity": "süre",
+      "note": "20.200 km / 299.792 km/s ≈ 67 ms (tepedeki uydu); ufka yakın uydularda ~85 ms'ye çıkar. Ekranda YAKLAŞIK."
+    },
+    {
+      "id": "kure-cember",
+      "claim": "Bir uzaklık alıcıyı bir kürenin üstüne koyar; ikincisi çembere, üçüncüsü iki noktaya indirir",
+      "value": "küre → çember → 2 nokta",
+      "url": "https://usq.pressbooks.pub/gpsandgnss/chapter/4-2-point-positioning/",
+      "accessed": "2026-11-27",
+      "status": "simplified",
+      "note": "SEOS (seos-project.uni-oldenburg.de/GPS/GPS-c01-p02.html) de aynı kurguyu düzlemde çemberlerle gösteriyor; ekrandaki şema 2B, ölçeksiz."
+    },
+    {
+      "id": "saat-hatasi",
+      "claim": "Alıcının saatindeki 1 mikrosaniyelik hata ≈ 300 m uzaklık hatası",
+      "value": "≈ 300 m",
+      "url": "https://physics.nist.gov/cgi-bin/cuu/Value?c",
+      "accessed": "2026-11-18",
+      "status": "simplified",
+      "quantity": "uzaklık",
+      "note": "c × 1 µs = 299,8 m uzaklık hatası; haritadaki konum hatası uydu geometrisine göre değişir. Ekranda YAKLAŞIK."
+    },
+    {
+      "id": "dorduncu-uydu",
+      "claim": "Dördüncü uydunun ölçümü alıcının saat hatasını düzeltir; alıcı konumu ve zamanı birlikte çözer",
+      "value": "en az 4 uydu",
+      "url": "https://www.seos-project.uni-oldenburg.de/GPS/GPS-c01-p02.html",
+      "accessed": "2026-11-28",
+      "status": "verified",
+      "note": "SEOS: 'a fourth runtime measurement is taken … to correct the clock error'. gps.gov Timing: alıcı uyduların atom saatlerine eşlenir."
+    },
+    {
+      "id": "zaman",
+      "claim": "GPS alıcıları uyduların atom saatlerine eşlenir ve zamanı 100 nanosaniye içinde verir",
+      "value": "100 ns",
+      "url": "https://archive.gps.gov/applications/timing/",
+      "accessed": "2026-11-28",
+      "status": "simplified",
+      "quantity": "süre",
+      "note": "'GPS aslında dev bir saat' bu işleve dayanan sadeleştirme; ekranda rakam yok."
+    },
+    {
+      "id": "gps-adi",
+      "claim": "GPS, Global Positioning System'in (Küresel Konum Belirleme Sistemi) kısaltması",
+      "value": "GPS",
+      "url": "https://archive.gps.gov/systems/gps/",
+      "accessed": "2026-11-28",
+      "status": "verified"
+    }
+  ],
+  "credits": [
+    {
+      "item": "Seslendirme: VoxCPM2 (yapay ses)",
+      "kind": "voice",
+      "author": "OpenBMB",
+      "license": "Apache-2.0"
+    },
+    {
+      "item": "Ses efektleri ve ambiyans (MOSS-SoundEffect-v2.0, yerelde üretildi): city, ping, land, thunder",
+      "kind": "sfx",
+      "author": "OpenMOSS",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
+    },
+    {
+      "item": "Inter (yazı tipi)",
+      "kind": "font",
+      "author": "Rasmus Andersson",
+      "license": "SIL Open Font License 1.1",
+      "url": "https://github.com/rsms/inter"
+    },
+    {
+      "item": "JetBrains Mono (yazı tipi)",
+      "kind": "font",
+      "author": "JetBrains",
+      "license": "SIL Open Font License 1.1",
+      "url": "https://github.com/JetBrains/JetBrainsMono"
+    },
+    {
+      "item": "Remotion",
+      "kind": "code",
+      "author": "Remotion AG",
+      "license": "Remotion License (3 kişiden büyük şirketler için şirket lisansı gerekir)",
+      "url": "https://www.remotion.dev/license"
+    },
+    {
+      "item": "Oda tonu (pembe gürültü, ffmpeg ile yerelde üretildi): room",
+      "kind": "sfx",
+      "author": "Bu proje (scripts/sfx.mjs, src/kit/audio/sfx-catalog.json)",
+      "license": "Projeye ait, prosedürel"
+    },
+    {
+      "item": "Dünya'nın kara şekilleri: Natural Earth 1:110m Land (v5.1.2)",
+      "kind": "image",
+      "author": "Natural Earth (naturalearthdata.com) — Made with Natural Earth",
+      "license": "Kamu malı (public domain; atıf gerekmez, verildi)",
+      "url": "https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/"
+    },
+    {
+      "item": "3D sahneler: minyatür gece şehri (cityMap \"coastal-strait\" yerleşiminden; gerçek harita verisi değil), telefon, uydular ve yörüngeleri, Dünya, sinyal kabukları, küreler, saatler, şimşek",
+      "kind": "model",
+      "author": "Bu proje (Blender, bpy: blender/gps-3d/scene.py ve stil kiti blender/kit)",
+      "license": "Projeye ait; marka ya da logo içermez"
+    },
+    {
+      "item": "Blender",
+      "kind": "code",
+      "author": "Blender Foundation",
+      "license": "GPL-2.0-or-later (render çıktısı lisansa tabi değil)",
+      "url": "https://www.blender.org/about/license/"
+    }
+  ],
+  "styleExceptions": [
+    "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): eşleşmeler ve iki dalış Blender'da kurulur, onaylı plan blender/gps-3d/PLAN.md \"Geçişler\"."
+  ],
+  "blindWatch": {
+    "dense": [
+      {
+        "from": 33.2,
+        "to": 37.5,
+        "fps": 10
+      },
+      {
+        "from": 44.05,
+        "to": 50.7,
+        "fps": 10
+      }
+    ]
+  }
+}

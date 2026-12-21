@@ -7,5 +7,14 @@
     "files": [
       { "path": "warm_bar_2k.exr", "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/warm_bar_2k.exr", "md5": "f73663226438175994a831e0977f77fa" }
     ]
+  },
+  "natural_earth_110m_land": {
+    "kind": "vector",
+    "page": "https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/",
+    "credit": "Natural Earth 1:110m Land (v5.1.2) — Made with Natural Earth",
+    "license": "Kamu malı (public domain; atıf gerekmez, verildi)",
+    "files": [
+      { "path": "ne_110m_land.geojson", "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_110m_land.geojson", "md5": "6b1e03c8420c6d093795a55a069e72a7" }
+    ]
   }
 }
