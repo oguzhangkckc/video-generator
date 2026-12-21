@@ -6,7 +6,17 @@ import { ColorToken, SfxId, type Kit } from "../../spec/primitives.ts";
  * subject needs the room below it (a data line between the title and the captions).
  */
 export const titleSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R>) =>
-  z.object({ top: z.string(), bottom: z.string(), from: k.time, to: k.time, y: z.number().default(560) }).strict();
+  z
+    .object({
+      top: z.string(),
+      bottom: z.string(),
+      from: k.time,
+      to: k.time,
+      y: z.number().default(560),
+      /** Opacity of a soft dark band behind the title, for a bright 3D picture there (it is ground: qa measures over it). */
+      shade: z.number().min(0).max(1).optional(),
+    })
+    .strict();
 
 /** Monospace data line, optionally typed out, with an accent bar or a check mark. */
 export const labelSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T, R>) =>
@@ -57,12 +67,27 @@ export const counterSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       label: z.string(),
       unit: z.string(),
       curve: z.string(),
+      /** Top of the counter, right-aligned. 150 sits in Reels' top band (STYLE "Reels arayüzü"). */
+      top: z.number().min(0).default(150),
       fadeIn: k.range,
       dim: z.object({ range: k.range, amount: z.number().min(0).max(1) }).strict().optional(),
       /** The curve's units per real second; when it runs slower or faster the counter says so ("×100 YAVAŞ"). */
       timeScale: z.object({ unitPerSec: z.number().positive() }).strict().optional(),
       /** Where the shown value may stand still for more than 3 s; anywhere else `npm run check` fails. */
       holds: z.array(k.range).default([]),
+      /** While the value stands still the counter dims and shows a pause mark, so it does not read as frozen. */
+      pause: z.boolean().default(false),
+      /**
+       * Notes under the number, styled as notes: `start` for `sec` once the counter appears, `pause` while the value
+       * holds, in place of the pause mark (needs `pause`).
+       */
+      notes: z
+        .object({
+          start: z.object({ text: z.string().min(1), sec: z.number().positive() }).strict().optional(),
+          pause: z.string().min(1).optional(),
+        })
+        .strict()
+        .default({}),
       /** Fades the counter out here (it also hides itself for the concept card). */
       until: k.time.optional(),
       format: z

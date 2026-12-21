@@ -156,6 +156,10 @@ test("a label must show what the voice-over says around it", async () => {
   assert.equal(sameWord("sağın", "sağ"), true);
   assert.equal(sameWord("karıncıklar", "odalar"), false);
   assert.equal(sameWord("sa", "sağ"), false);
+  assert.equal(sameWord("kalp", "kalbin"), true);
+  assert.equal(sameWord("renk", "rengi"), true);
+  assert.equal(sameWord("kalp", "kalın"), false);
+  assert.equal(sameWord("kat", "kadro"), false);
   const phrases = [
     { text: "Kalbinin kendi saati var:", start: 10, end: 11.2 },
     { text: "sağ üst köşede bir hücre kümesi.", start: 11.4, end: 13 },
@@ -200,8 +204,9 @@ test("a visual noun is bound when the phrase says an element's say alias that co
     { type: "trace", say: ["çizgi", "yazı"], parts: [{ say: ["tepe"] }] },
     { type: "cityMap", say: ["harita"] },
     { type: "globe", location: { say: [] }, hero: { say: ["uydu"] } },
+    { type: "footage", say: { screen: ["ekran", "monitör"], torso: ["göğüs"] } },
   ];
-  assert.deepEqual(sayAliases(layers), ["kalp", "düğme", "çizgi", "yazı", "tepe", "harita", "uydu"]);
+  assert.deepEqual(sayAliases(layers), ["kalp", "düğme", "çizgi", "yazı", "tepe", "harita", "uydu", "ekran", "monitör", "göğüs"]);
 });
 
 test("a spec's unbound visual nouns are warnings, and a spec can waive them", () => {

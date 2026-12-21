@@ -16,6 +16,7 @@ import { waveform, type Waveform } from "./waveform";
 const beepTimes = (layer: TraceLayer, clock: CurveFn, wave: Waveform, fps: number, frames: number) => {
   if (!layer.beep) return [];
   const { ranges } = layer.beep;
+  const from = layer.start ?? -Infinity;
   const times: number[] = [];
   for (const peak of wave.peaks) {
     const index = (t: number) => Math.floor((clock(t) - peak) / wave.period);
@@ -23,7 +24,8 @@ const beepTimes = (layer: TraceLayer, clock: CurveFn, wave: Waveform, fps: numbe
     for (let f = 1; f < frames; f++) {
       const t = f / fps;
       const i = index(t);
-      if (i > previous && ranges.some(([a, b]) => t >= a && t <= b)) times.push(t);
+      // Before `start` the paper is empty: no peak is drawn there to beep for.
+      if (i > previous && clock(t) >= from && ranges.some(([a, b]) => t >= a && t <= b)) times.push(t);
       previous = i;
     }
   }
@@ -43,7 +45,7 @@ export const Trace: React.FC<{ layer: TraceLayer; curve: (name: string) => Curve
   const framing = useFraming();
   const ground = useGround();
   const clock = curve(layer.clock);
-  const wave = useMemo(() => waveform(layer.waveform), [layer.waveform]);
+  const wave = useMemo(() => waveform(layer.waveform, layer.calibration), [layer.waveform, layer.calibration]);
   const beeps = useMemo(
     () => beepTimes(layer, clock, wave, fps, durationInFrames),
     [layer, clock, wave, fps, durationInFrames],
@@ -63,7 +65,7 @@ export const Trace: React.FC<{ layer: TraceLayer; curve: (name: string) => Curve
     ? { dx: 0, dy: 0, s: 1 }
     : adjustFor(framing, name, (u) => traceElements(traceState(layer, wave, clock, u), framing.spokenAt(u)), [CX, layer.anchorY], t);
   const st = traceState(layer, wave, clock, t, adjust);
-  const { pen, view, anchor, now, xAt, xFrom, points, parts, penScreen, reach, left, pxPerY } = st;
+  const { pen, view, anchor, now, xAt, xFrom, paperFrom, points, parts, penScreen, reach, left, pxPerY } = st;
   const { subject, line } = traceLine(st, area);
   const labels = traceLabels(st, line, area);
   const legend = traceLegend(layer, st, area);
@@ -94,7 +96,7 @@ export const Trace: React.FC<{ layer: TraceLayer; curve: (name: string) => Curve
 
   let minor = "";
   let major = "";
-  for (let j = Math.ceil(xFrom / minorX); ; j++) {
+  for (let j = Math.ceil(paperFrom / minorX); ; j++) {
     const x = xAt(j * minorX);
     if (x > right) break;
     const d = `M${x.toFixed(1)} ${top.toFixed(0)}V${bottom.toFixed(0)}`;

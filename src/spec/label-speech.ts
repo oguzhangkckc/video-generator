@@ -20,12 +20,20 @@ const NUMBER_WORDS =
 const norm = (w: string) => w.toLocaleLowerCase("tr").split(/['’]/)[0].replace(/[^\p{L}\p{N}]/gu, "");
 const wordsOf = (text: string) => text.split(/[^\p{L}\p{N}'’]+/u).map(norm).filter(Boolean);
 
-/** A label term said in a suffixed or narrowed form: "bekleme" ~ "bekliyor", "sağın" ~ "sağ"; short terms exactly. */
-export const sameWord = (term: string, said: string) => {
+const SOFT: Record<string, string[]> = { p: ["b"], ç: ["c"], t: ["d"], k: ["ğ", "g"] };
+
+/**
+ * A label term said in a suffixed or narrowed form: "bekleme" ~ "bekliyor", "sağın" ~ "sağ", and with its last
+ * consonant softened before a vowel: "kalp" ~ "kalbin"; short terms exactly.
+ */
+export const sameWord = (term: string, said: string): boolean => {
   if (term.length <= 2 || said.length <= 2) return term === said;
   let n = 0;
   while (n < term.length && n < said.length && term[n] === said[n]) n++;
-  return n >= 4 || n === Math.min(term.length, said.length);
+  if (n >= 4 || n === Math.min(term.length, said.length)) return true;
+  const stem = term.slice(0, -1);
+  const vowelAfter = /[aeıioöuü]/.test(said[stem.length + 1] ?? "");
+  return n === stem.length && vowelAfter && (SOFT[term.at(-1)!] ?? []).some((soft) => said.startsWith(stem + soft));
 };
 
 const contentTerms = (label: string) =>

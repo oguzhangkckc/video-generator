@@ -27,7 +27,7 @@ export const Footage: React.FC<{ layer: LayerOf<"footage">; name: string }> = ({
       opacity,
       shot: { kind: frame.shot, subject: frame.subject },
       subject: footageSubject(frame),
-      elements: footageElements(frame, layer.elements),
+      elements: footageElements(frame, layer.elements, layer.say),
       adjust: IDENTITY,
     });
   }

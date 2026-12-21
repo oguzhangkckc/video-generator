@@ -4,6 +4,7 @@ import type { Spec } from "../../spec/schema";
 import { useLayout } from "../layout";
 import { COLOR, SANS, TEXT_SHADOW } from "../theme";
 import { ramp, sec, useTime } from "../time";
+import { LINE } from "./geometry";
 
 type Props = Spec["titles"][number];
 
@@ -80,5 +81,42 @@ export const HookTitle: React.FC<Props> = ({ top, bottom, from, to, y }) => {
         {bottom}
       </div>
     </div>
+  );
+};
+
+const SHADE_REACH = 70;
+const rgba = (hex: string, alpha: number) =>
+  `rgba(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",")},${alpha.toFixed(3)})`;
+
+/**
+ * The titles' `shade`: a soft dark band across the frame behind a title, faded with it. Ground, not text: drawn in qa's
+ * text-free frame too, so qa measures the title against it.
+ */
+export const TitleShade: React.FC<{ titles: Spec["titles"] }> = ({ titles }) => {
+  const t = useTime();
+  const { contentWidth } = useLayout();
+  return (
+    <>
+      {titles.map((title, i) => {
+        if (!title.shade || t < title.from - 0.2 || t >= title.to) return null;
+        const alpha = title.shade * ramp(t, [title.from - 0.2, title.from]) * (1 - ramp(t, [title.to - 0.2, title.to]));
+        const height = titleHeight(titleBottomSize(title.bottom, contentWidth), LINE) + 2 * SHADE_REACH;
+        const f = SHADE_REACH;
+        const stops = [
+          [0, 0],
+          [0.5 * f, 0.5],
+          [f, 1],
+          [height - f, 1],
+          [height - 0.5 * f, 0.5],
+          [height, 0],
+        ].map(([at, k]) => `${rgba(COLOR.space, alpha * k)} ${Math.round(at)}px`);
+        return (
+          <div
+            key={`title-shade-${i}`}
+            style={{ position: "absolute", left: 0, right: 0, top: title.y - SHADE_REACH, height, background: `linear-gradient(to bottom, ${stops.join(", ")})` }}
+          />
+        );
+      })}
+    </>
   );
 };

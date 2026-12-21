@@ -3,7 +3,8 @@
 //   node scripts/blender.mjs smoke                       → one EEVEE frame, proves headless rendering works
 //   node scripts/blender.mjs <slug> <shot> [--frames a-b] [--preview]
 //     → out/<slug>/blender/<shot>/frames/f_####.png, boxes.json, render-time.json
-//     → public/videos/<slug>/blender/<shot>.mp4 and <shot>.boxes.json (whole shot only; Remotion reads public/)
+//     → public/videos/<slug>/blender/<shot>.mp4 and <shot>.boxes.json (whole shot only; Remotion reads public/);
+//       --preview (half size, 16 samples: an animatic) marks the clip <shot>.preview.json, for draft renders only
 //   node scripts/blender.mjs <slug> <shot> --keys   (a fix round, blender/kit/README.md)
 //     → only the shot's key frames, into out/<slug>/blender/<shot>/keys/; the clip in public/ holds each key frame
 //       until the next one, so `npm run stills` at the key frames shows them with the overlays. Marked by
@@ -111,8 +112,12 @@ const smoke = async () => {
   if (!(luma > 5)) process.exitCode = 1;
 };
 
-/** Graded H.264 of a shot's frames → public/videos/<slug>/blender/<name>.mp4; returns seconds taken. */
-const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
+/**
+ * Graded H.264 of a shot's frames → public/videos/<slug>/blender/<name>.mp4; returns seconds taken. A preview's
+ * half-size frames are scaled up and the clip is marked (<name>.preview.json): `npm run render` takes it only for a
+ * draft (an animatic).
+ */
+const encode = (slug, name, dir, frames = path.join(dir, "frames"), { preview = false } = {}) => {
   const postFile = path.join(dir, "post.json");
   const post = existsSync(postFile) ? JSON.parse(readFileSync(postFile, "utf8")) : {};
   const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
@@ -121,12 +126,17 @@ const encode = (slug, name, dir, frames = path.join(dir, "frames")) => {
   // A shot later in the video is rendered at its own frame numbers (f_0183.png…); the clip starts with its first.
   const numbers = readdirSync(frames).flatMap((f) => /^f_(\d{4})\.png$/.exec(f)?.[1] ?? []).map(Number);
   const first = Math.min(...numbers);
-  ffmpeg("-framerate", String(FPS), "-start_number", String(first), "-i", path.join(frames, "f_%04d.png"), "-vf", grade(post), "-c:v", "libx264", "-crf", "14", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
+  const vf = preview ? `scale=1080:1920:flags=lanczos,${grade(post)}` : grade(post);
+  const quality = preview ? ["-crf", "20", "-preset", "fast"] : ["-crf", "14", "-preset", "slow"];
+  // Marked before the clip is replaced: a failure after the encode must not leave a preview passing for the full clip.
+  if (preview) writeFileSync(previewMarker(clip), `${JSON.stringify({ at: new Date().toISOString() })}\n`);
+  ffmpeg("-framerate", String(FPS), "-start_number", String(first), "-i", path.join(frames, "f_%04d.png"), "-vf", vf, "-c:v", "libx264", ...quality, "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
   // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
   copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
   ground(slug, clip);
   if (path.basename(frames) === "frames") rmSync(keysMarker(clip), { force: true });
-  console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes, ground`);
+  if (!preview) rmSync(previewMarker(clip), { force: true });
+  console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes, ground${preview ? " (preview)" : ""}`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
 };
 
@@ -149,9 +159,10 @@ const remeasure = (slug, name) => {
 };
 
 const keysMarker = (clip) => clip.replace(/\.mp4$/, ".keys.json");
+const previewMarker = (clip) => clip.replace(/\.mp4$/, ".preview.json");
 
 /** A fix round's clip: every frame of the shot shows the last key frame at or before it (the first key before that). */
-const encodeKeys = (slug, name, dir) => {
+const encodeKeys = (slug, name, dir, { preview = false } = {}) => {
   const keys = readdirSync(path.join(dir, "keys")).map((f) => /^f_(\d{4})\.png$/.exec(f)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
   const { frames } = JSON.parse(readFileSync(path.join(dir, "boxes.json"), "utf8"));
   const held = path.join(dir, "held");
@@ -161,7 +172,7 @@ const encodeKeys = (slug, name, dir) => {
     const key = keys.filter((k) => k <= frame).at(-1) ?? keys[0];
     symlinkSync(path.join("..", "keys", `f_${String(key).padStart(4, "0")}.png`), path.join(held, `f_${String(frame - frames[0].frame).padStart(4, "0")}.png`));
   }
-  const seconds = encode(slug, name, dir, held);
+  const seconds = encode(slug, name, dir, held, { preview });
   const clip = path.join(publicDir(slug), "blender", `${name}.mp4`);
   writeFileSync(keysMarker(clip), `${JSON.stringify({ keys, at: new Date().toISOString() })}\n`);
   console.log(`fix round: key frames ${keys.join(", ")} → npm run stills -- ${slug} ${keys.join(" ")} --out <dir>`);
@@ -174,7 +185,7 @@ const reencode = (slug, name) => {
   const timingFile = path.join(dir, "render-time.json");
   if (!existsSync(timingFile)) throw new Error(`no full render yet: npm run blender -- ${slug} ${name}`);
   const timing = JSON.parse(readFileSync(timingFile, "utf8"));
-  timing.encodeSeconds = encode(slug, name, dir);
+  timing.encodeSeconds = encode(slug, name, dir, undefined, { preview: Boolean(timing.preview) });
   writeFileSync(timingFile, `${JSON.stringify(timing, null, 2)}\n`);
 };
 
@@ -185,6 +196,8 @@ const shot = async (slug, name, flags) => {
   const dir = path.join(outDir(slug), "blender", name);
   const frames = path.join(dir, "frames");
   const range = flags.frames ? flags.frames.split("-").map(Number) : null;
+  // A range is written among the full render's frames, which --encode codes at full quality.
+  if (range && flags.preview) throw new Error("--frames re-renders part of the full-quality frames: not with --preview");
   const keys = Boolean(flags.keys);
   if (keys) rmSync(path.join(dir, "keys"), { recursive: true, force: true });
   else if (!range) rmSync(frames, { recursive: true, force: true });
@@ -203,8 +216,8 @@ const shot = async (slug, name, flags) => {
       ? { mean: Number((frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length).toFixed(2)), max: Math.max(...frameTimes) }
       : null,
   };
-  if (keys) timing.encodeSeconds = encodeKeys(slug, name, dir);
-  else if (!range && !config.preview) timing.encodeSeconds = encode(slug, name, dir);
+  if (keys) timing.encodeSeconds = encodeKeys(slug, name, dir, { preview: config.preview });
+  else if (!range) timing.encodeSeconds = encode(slug, name, dir, frames, { preview: config.preview });
   const timingFile = keys ? "render-time.keys.json" : range ? "render-time.partial.json" : "render-time.json";
   writeFileSync(path.join(dir, timingFile), `${JSON.stringify(timing, null, 2)}\n`);
   console.log(`render: ${timing.frames} frames in ${timing.wallSeconds} s (mean ${timing.perFrame?.mean ?? "?"} s/frame)`);

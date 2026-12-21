@@ -25,8 +25,10 @@ export const visualNounsIn = (text: string): string[] =>
   VISUAL_NOUNS.filter((noun) => text.split(/\s+/).some((w) => isFormOf(w, noun)));
 
 type Said = { say?: readonly string[] };
-type SceneLayer = Said & {
+type SceneLayer = {
   type: string;
+  // A footage layer keys its `say` by the rendered element's id.
+  say?: readonly string[] | Readonly<Record<string, readonly string[]>>;
   regions?: Said[];
   paths?: Said[];
   nodes?: Said[];
@@ -35,11 +37,16 @@ type SceneLayer = Said & {
   hero?: Said;
 };
 
+const isList = (say: NonNullable<SceneLayer["say"]>): say is readonly string[] => Array.isArray(say);
+const layerAliases = (say: SceneLayer["say"]): readonly string[] =>
+  say === undefined ? [] : isList(say) ? say : Object.values(say).flat();
+
 /** Every `say` alias of a spec's layers: the words the narration uses for its scene elements. */
 export const sayAliases = (layers: readonly SceneLayer[]): string[] =>
-  layers.flatMap((l) =>
-    [l, ...(l.regions ?? []), ...(l.paths ?? []), ...(l.nodes ?? []), ...(l.parts ?? []), l.location ?? {}, l.hero ?? {}].flatMap((e) => e.say ?? []),
-  );
+  layers.flatMap((l) => [
+    ...layerAliases(l.say),
+    ...[...(l.regions ?? []), ...(l.paths ?? []), ...(l.nodes ?? []), ...(l.parts ?? []), l.location ?? {}, l.hero ?? {}].flatMap((e) => e.say ?? []),
+  ]);
 
 /**
  * The visual nouns a phrase says that no scene element is tied to: an element is tied when one of its `say` aliases

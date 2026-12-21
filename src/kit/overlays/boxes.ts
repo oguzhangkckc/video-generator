@@ -6,6 +6,7 @@ import type { Layout } from "../layout";
 import { ramp, windowAlpha } from "../time";
 import { COLOR, MONO, SANS } from "../theme";
 import { counterOpacity, counterText, speedLabel } from "./Counter";
+import { COUNTER_NOTE_FONT, COUNTER_NOTE_MARGIN, counterNote } from "./counter-note";
 import { captionHidden, titleBottomSize, titleHeight } from "./HookTitle";
 import { LINE, labelBox, noteSpacing, textWidth as width, type Box } from "./geometry";
 
@@ -67,7 +68,14 @@ export const overlayBoxes = (video: Video, t: number, layout: Layout, when: When
       const text = counterText(c, value, t, s.lang);
       const speed = speedLabel(c, s.curves[c.curve], t, s.lang);
       const w = Math.max(width(c.label, MONO, 24, 500, "0.22em"), width(text, MONO, 76, 700), speed ? width(speed, MONO, 42, 700) * 1.18 : 0);
-      add("counter", "counter", text, WIDTH - rightInset - w, 150, w, 24 * LINE + 76 * 1.05 + (speed ? 42 * 1.1 : 0));
+      add("counter", "counter", text, WIDTH - rightInset - w, c.top, w, 24 * LINE + 76 * 1.05 + (speed ? 42 * 1.1 : 0));
+      const note = counterNote(c, value, t);
+      if (note && note.amount > 0.5) {
+        const nw = width(note.text, SANS, COUNTER_NOTE_FONT, 800, noteSpacing("sans"));
+        const below = c.top + 24 * LINE + 76 * 1.05 + (speed ? 42 * 1.1 : 0) + COUNTER_NOTE_MARGIN;
+        add("note", "counter.note", note.text, WIDTH - rightInset - nw, below, nw, COUNTER_NOTE_FONT * LINE);
+        Object.assign(out[out.length - 1], { color: COLOR.secondary, plate: COLOR.notePlate });
+      }
     }
   }
   if (s.countdown) {

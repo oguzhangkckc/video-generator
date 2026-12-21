@@ -52,6 +52,22 @@ test("a drop's leader target stays off the slope of the cycle next to it, as the
   for (const run of runs) assert.ok(run.every(([, y]) => Math.abs(y - 1000) < 1), JSON.stringify(run.slice(-3)));
 });
 
+import { waveform } from "../../src/kit/scenes/trace/waveform.ts";
+
+test("a calibration pulse: a square step at an absolute clock position, outside the periodic shape", () => {
+  const spec = { preset: "ecg", bpm: 72, p: { mv: 0.15 }, qrs: { q: -0.1, r: 1.2, s: -0.3 }, t: { mv: 0.3 }, noise: 0 };
+  const plain = waveform(spec);
+  assert.deepEqual(plain.marks, []);
+  assert.equal(plain.value, plain.periodic);
+  const cal = waveform(spec, { at: -9300, mv: 1, width: 200 });
+  assert.deepEqual(cal.marks, [-9300, -9100]);
+  assert.equal(cal.value(-9200) - cal.periodic(-9200), 1);
+  assert.equal(cal.value(-9100), cal.periodic(-9100));
+  assert.equal(cal.value(-9300.001), cal.periodic(-9300.001));
+  // The same moment one period later carries no pulse: it does not repeat.
+  assert.equal(cal.value(-9200 + cal.period), cal.periodic(-9200 + cal.period));
+});
+
 import { sideWeight, squeezeLevel, warpPoint } from "../../src/kit/scenes/flow/squeeze.ts";
 
 test("a squeeze contracts its group toward the centre and relaxes, only below its line", () => {

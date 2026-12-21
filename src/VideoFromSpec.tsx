@@ -6,7 +6,7 @@ import { ConceptCard } from "./kit/overlays/ConceptCard";
 import { Countdown } from "./kit/overlays/Countdown";
 import { Counter } from "./kit/overlays/Counter";
 import { DataLabel, NoteLabel } from "./kit/overlays/DataLabel";
-import { HookTitle } from "./kit/overlays/HookTitle";
+import { HookTitle, TitleShade } from "./kit/overlays/HookTitle";
 import { CX, CY } from "./kit/format";
 import { FramingContext, adjustFor, logReport, markPointed, type Framing, type SceneReport } from "./kit/framing";
 import { LabelPointers } from "./kit/overlays/LabelPointers";
@@ -95,6 +95,7 @@ export const VideoFromSpec: React.FC<z.input<typeof VideoProps>> = ({ spec, timi
             {qa?.labels === false ? null : <LabelPointers labels={s.labels} />}
             {qa?.labels === false ? null : s.labels.map((label, i) => <DataLabel key={`label-${i}`} label={label} />)}
             {qa?.text === false ? null : s.notes.map((note, i) => <NoteLabel key={`note-${i}`} note={note} />)}
+            <TitleShade titles={s.titles} />
             {qa?.text === false ? null : s.titles.map((title, i) => <HookTitle key={`title-${i}`} {...title} />)}
             {s.darken ? <Darken darken={s.darken} /> : null}
             {s.countdown ? <Countdown countdown={s.countdown} /> : null}

@@ -63,8 +63,8 @@ Her cümleyi şu kurallarla sına; bir cümlede birden fazla sorun varsa ayrı s
   olmasa da yakala; listeye girmesi gerekeni "listeye ekle" diye işaretle.
 - **Geçiş çeşitliliği:** en fazla 2 bölüm "Peki…?" ile açılır; diğerleri doğrudan iddia, beklenmedik rakam ya da
   "ama" ile ters köşe. Tekdüze açılışları işaretle.
-- **Kavram adı:** ad izleyicinin bildiği bir şeyse (EKG, GPS…) final adı yalnızca söylüyor mu, yoksa ad üzerinden
-  (kökeni ya da anlamı) bir şaşırtma veriyor mu?
+- **Bitiş:** video asıl keşifle mi bitiyor? Ad, açılım gibi ek bilgi keşiften sonra geliyorsa işaretle (önce
+  gelmeli ya da hiç gelmemeli).
 - **Özet ve genelleme:** "Yani her…", "hepsi…", "her zaman…" gibi bir özet ya da genelleme cümlesini önceki
   cümlelerle tek tek karşılaştır. Söylediği her şey için önceki bir cümleyi göster; bir istisna varsa (ör. "her
   tepe bir oda" denirken son tepe bir hazırlık anlatıyorsa) işaretle.

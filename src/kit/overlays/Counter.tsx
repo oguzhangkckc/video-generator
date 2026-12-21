@@ -2,8 +2,10 @@ import type { Spec } from "../../spec/schema";
 import type { CurveFn } from "../curves";
 import { formatCounter, niceFactor } from "../format";
 import { useLayout } from "../layout";
-import { COLOR, MONO, TEXT_SHADOW } from "../theme";
+import { COLOR, MONO, SANS, TEXT_SHADOW } from "../theme";
 import { ramp, useTime } from "../time";
+import { COUNTER_NOTE_FONT, COUNTER_NOTE_MARGIN, counterNote, pausedAmount } from "./counter-note";
+import { LINE, noteSpacing } from "./geometry";
 
 type CounterSpec = NonNullable<Spec["counter"]>;
 type Curve = Spec["curves"][string];
@@ -52,6 +54,8 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
   const opacity = counterOpacity(counter, t, conceptAt);
   if (opacity <= 0) return null;
   const speed = speedLabel(counter, curve, t, locale);
+  const paused = counter.pause ? pausedAmount(value, t) : 0;
+  const note = counterNote(counter, value, t);
   let pop = 0;
   if (speed) {
     for (let dt = 1 / 30; dt <= HIGHLIGHT; dt += 1 / 30) {
@@ -63,7 +67,7 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
   }
 
   return (
-    <div style={{ position: "absolute", top: 150, right: rightInset, textAlign: "right", opacity }}>
+    <div style={{ position: "absolute", top: counter.top, right: rightInset, textAlign: "right", opacity }}>
       <div
         style={{
           fontFamily: MONO,
@@ -76,8 +80,16 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
       >
         {counter.label}
       </div>
-      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 76, lineHeight: 1.05, color: COLOR.you, textShadow: TEXT_SHADOW }}>
-        {counterText(counter, value, t, locale)}
+      <div style={{ position: "relative", fontFamily: MONO, fontWeight: 700, fontSize: 76, lineHeight: 1.05, color: COLOR.you, textShadow: TEXT_SHADOW }}>
+        <span style={{ opacity: 1 - 0.55 * paused }}>{counterText(counter, value, t, locale)}</span>
+        {paused > 0 && !counter.notes.pause ? (
+          // Drawn, not a glyph: the mono font has no pause sign and an emoji would not match the counter.
+          <span style={{ position: "absolute", right: "100%", top: "50%", transform: "translate(-22px, -50%)", display: "flex", gap: 9, opacity: paused }}>
+            {[0, 1].map((i) => (
+              <span key={i} style={{ width: 11, height: 46, borderRadius: 2, background: COLOR.you, boxShadow: TEXT_SHADOW }} />
+            ))}
+          </span>
+        ) : null}
       </div>
       {speed ? (
         <div
@@ -93,6 +105,26 @@ export const Counter: React.FC<Props> = ({ counter, value, curve, locale, concep
           }}
         >
           {speed}
+        </div>
+      ) : null}
+      {note ? (
+        <div
+          style={{
+            marginTop: COUNTER_NOTE_MARGIN,
+            whiteSpace: "nowrap",
+            opacity: note.amount,
+            fontFamily: SANS,
+            fontWeight: 800,
+            fontSize: COUNTER_NOTE_FONT,
+            lineHeight: LINE,
+            letterSpacing: noteSpacing("sans"),
+            color: COLOR.secondary,
+            textShadow: TEXT_SHADOW,
+          }}
+        >
+          <span style={{ display: "inline-block", padding: "6px 14px", margin: "-6px -14px", borderRadius: 10, background: COLOR.notePlate }}>
+            {note.text}
+          </span>
         </div>
       ) : null}
     </div>

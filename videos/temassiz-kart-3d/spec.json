@@ -1209,7 +1209,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "alan3d.coil"
     },
     {
@@ -1221,7 +1220,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "alan3d.field"
     },
     {
@@ -1233,7 +1231,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "alan3d.field"
     },
     {
@@ -1245,7 +1242,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "halka3d.antenna"
     },
     {
@@ -1257,7 +1253,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "halka3d.antenna"
     },
     {
@@ -1269,7 +1264,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sarj3d.padCoil"
     },
     {
@@ -1281,7 +1275,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "cip3d.chip"
     },
     {
@@ -1293,7 +1286,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.line"
     },
     {
@@ -1305,7 +1297,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "soru3d.coil"
     },
     {
@@ -1317,7 +1308,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "fener3d.flashlight"
     },
     {
@@ -1329,7 +1319,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:KARARMALAR"
     },
     {
@@ -1341,7 +1330,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "cevap3d.card"
     },
     {
@@ -1353,7 +1341,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "kullan3d.field"
     },
     {
@@ -1365,7 +1352,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "dugme3d.switch"
     },
     {
@@ -1377,7 +1363,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "basinca3d.antenna"
     },
     {
@@ -1389,7 +1374,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:OKUYUCUYA YÜK"
     },
     {
@@ -1401,7 +1385,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "utu3d.lamp"
     },
     {
@@ -1413,7 +1396,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "mors3d.switch"
     },
     {
@@ -1425,7 +1407,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "hisset3d.coil"
     },
     {
@@ -1437,7 +1418,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:CEVAP"
     },
     {
@@ -1449,7 +1429,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "dinle3d.readerChip"
     },
     {
@@ -1461,7 +1440,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "son3d.card"
     },
     {
@@ -1473,7 +1451,6 @@
       "font": "sans",
       "size": 56,
       "letterSpacing": "0.01em",
-      "sound": "tick",
       "pointTo": "sinyal.part:YÜK · YÜKSÜZ"
     }
   ],
@@ -1529,27 +1506,13 @@
     "kicker": "BUNUN ADI",
     "name": "YÜK MODÜLASYONU",
     "color": "you",
-    "top": 180,
-    "sound": "land"
+    "top": 180
   },
   "darken": { "range": [{ "cue": "Bunun adı", "offset": -0.35 }, { "cue": "Bunun adı", "offset": 0.1 }], "alpha": 0.6 },
   "sound": {
-    "beds": [],
-    "music": {
-      "file": "kit/music/calm-ambient-1.mp3",
-      "gain": 0.5,
-      "duck": 0.5,
-      "fadeIn": [0, 2],
-      "fadeOut": ["@end-2", "@end"]
-    },
+    "beds": [{ "id": "room", "at": 0, "loop": true, "duck": 0, "fadeIn": [0, 0.3], "fadeOut": ["@end-0.5", "@end"] }],
     "hits": [
-      { "id": "ping", "at": 0.05 },
-      { "id": "pulse", "at": { "cue": "Bobin, mıknatıs", "offset": 0.1 }, "gain": 0.6 },
-      { "id": "confirm", "at": { "cue": "Çip bu elektrikle", "offset": 0.3 } },
       { "id": "monitor-beep", "at": { "cue": "Kart okuyucuya", "offset": -0.26 } },
-      { "id": "tick", "at": 50.34, "gain": 0.7 },
-      { "id": "tick", "at": 59.34, "gain": 0.7 },
-      { "id": "tick", "at": 60.66, "gain": 0.7 },
       { "id": "monitor-beep", "at": { "cue": "bir hafifleyerek", "offset": 0.86 } }
     ]
   },
@@ -1645,18 +1608,17 @@
       "url": "https://github.com/openai/whisper"
     },
     {
-      "item": "Ses efektleri (MOSS-SoundEffect-v2.0, yerelde üretildi): ping, pulse, confirm, typing, tick, land",
+      "item": "Ses efekti (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep",
       "kind": "sfx",
       "author": "OpenMOSS",
       "license": "Apache-2.0",
       "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
-      "item": "Calm Ambient 1 (Synthwave 4k) (müzik)",
-      "kind": "music",
-      "author": "cynicmusic (The Cynic Project)",
-      "license": "CC0 1.0 Universal (kamu malı adanması; atıf gerekmez, verilmesi önerilir)",
-      "url": "https://opengameart.org/content/calm-ambient-1-synthwave-4k"
+      "item": "Oda tonu (pembe gürültü, ffmpeg ile yerelde üretildi): room",
+      "kind": "sfx",
+      "author": "Bu proje (scripts/sfx.mjs, src/kit/audio/sfx-catalog.json)",
+      "license": "Projeye ait, prosedürel"
     },
     {
       "item": "Inter (yazı tipi)",

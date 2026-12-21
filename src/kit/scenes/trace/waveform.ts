@@ -11,7 +11,11 @@ export type Waveform = {
   peaks: number[];
   /** Sharp corners inside a period; sampling must hit them exactly or spikes get clipped. */
   corners: number[];
+  /** Sharp corners at absolute positions (the calibration pulse), sampled like `corners`. */
+  marks: number[];
   value: (x: number) => number;
+  /** `value` without the calibration pulse: what one period looks like, for tips and the strip's scale. */
+  periodic: (x: number) => number;
 };
 
 const hump = (x: number, [a, b]: [number, number], amp: number) =>
@@ -29,7 +33,7 @@ const polyline = (points: [number, number][]) => (x: number) => {
 /** Deterministic baseline wander, so the line looks recorded rather than drawn. */
 const wander = (x: number) => Math.sin(x * 0.031) * 0.6 + Math.sin(x * 0.0117 + 1.3) * 0.4 + Math.sin(x * 0.173 + 0.4) * 0.25;
 
-const shape = (w: WaveformSpec): Omit<Waveform, "value"> & { local: (x: number) => number } => {
+const shape = (w: WaveformSpec): Pick<Waveform, "period" | "peaks" | "corners"> & { local: (x: number) => number } => {
   switch (w.preset) {
     case "ecg": {
       const [q0, q1] = w.qrs.range ?? ECG_DEFAULTS.qrs;
@@ -79,12 +83,17 @@ const shape = (w: WaveformSpec): Omit<Waveform, "value"> & { local: (x: number) 
   }
 };
 
-export const waveform = (w: WaveformSpec): Waveform => {
+export const waveform = (w: WaveformSpec, calibration?: LayerOf<"trace">["calibration"]): Waveform => {
   const { period, peaks, corners, local } = shape(w);
+  const periodic = (x: number) => local(((x % period) + period) % period) + w.noise * wander(x);
+  if (!calibration) return { period, peaks, corners, marks: [], value: periodic, periodic };
+  const { at, width, mv } = calibration;
   return {
     period,
     peaks,
     corners,
-    value: (x) => local(((x % period) + period) % period) + w.noise * wander(x),
+    marks: [at, at + width],
+    value: (x) => periodic(x) + (x >= at && x < at + width ? mv : 0),
+    periodic,
   };
 };

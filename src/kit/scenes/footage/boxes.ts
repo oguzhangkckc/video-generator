@@ -34,9 +34,9 @@ export const footageSubject = (frame: FootageBoxes["frames"][number]) =>
 /**
  * The shot's objects named in the layer's `elements` as scene elements: a label's leader (`pointTo`) ends on the
  * outline, and qa measures it as in a 2D scene. Only what the shot names may be pointed to; an object not on the frame
- * is left out.
+ * is left out. `say`: the words the narration uses for an object, as a 2D element's `say`.
  */
-export const footageElements = (frame: FootageBoxes["frames"][number], ids: string[]): SceneElement[] =>
+export const footageElements = (frame: FootageBoxes["frames"][number], ids: string[], say: Record<string, string[]> = {}): SceneElement[] =>
   ids.flatMap((id) => {
     const box = frame.boxes[id];
     if (!box) return [];
@@ -47,7 +47,7 @@ export const footageElements = (frame: FootageBoxes["frames"][number], ids: stri
         id,
         kind: "footage",
         important: false,
-        say: [],
+        say: say[id] ?? [],
         ...box,
         ...(lines ? { drawn: lines } : {}),
         ...(frame.hidden?.includes(id) ? { hidden: true } : {}),

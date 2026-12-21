@@ -21,14 +21,14 @@ import {
   transcriptMarkdown,
   withoutImages,
 } from "../lib/izle.mjs";
-import { ROOT, allSlugs, loadSpec, videoDir } from "../lib/video.mjs";
+import { ROOT, allSlugs, denseStretches, loadSpec, videoDir } from "../lib/video.mjs";
 
 const SHA = "0".repeat(64);
 // Everything the viewer is given besides the frames and what Whisper hears in the audio.
 const sent = [
   FIRST_QUESTION,
   WATCH,
-  ...Object.keys(RUNS).flatMap((run) => [questionsMarkdown(30, run), runDir(SHA, run)]),
+  ...Object.keys(RUNS).flatMap((run) => [questionsMarkdown(30, run, [{ from: 43, to: 47, fps: 10, sheets: 5 }]), runDir(SHA, run)]),
   transcriptMarkdown([]),
   JSON.stringify(PACKAGE),
   path.relative(ROOT, packageDir(ROOT, SHA)),
@@ -111,6 +111,23 @@ test("run B is given no transcript", () => {
   assert.equal(RUNS.b.transcript, false);
   assert.ok(!questionsMarkdown(30, "b").includes(PACKAGE.transcript));
   assert.ok(questionsMarkdown(30, "a").includes(PACKAGE.transcript));
+});
+
+test("a dense stretch adds its sheets and question h; without one there is no h", () => {
+  const md = questionsMarkdown(30, "a", [{ from: 43, to: 47, fps: 10, sheets: 2 }]);
+  assert.match(md, /^## h\) Yoğun bakış\n`yogun-1\/` \(00:43–00:47\):/m);
+  assert.match(md, /10 kare\/sn/);
+  assert.match(md, /^- `yogun-1\/sayfa-02\.png`$/m);
+  assert.ok(!questionsMarkdown(30, "a").includes("## h)"));
+});
+
+test("from a spec the package takes only the dense stretches' numbers", () => {
+  for (const slug of allSlugs()) {
+    for (const d of denseStretches(slug)) {
+      assert.deepEqual(Object.keys(d), ["from", "to", "fps"], slug);
+      assert.ok(Object.values(d).every(Number.isFinite), `${slug}: ${JSON.stringify(d)}`);
+    }
+  }
 });
 
 test("the frame rate is 2–4 frames a second", () => {
