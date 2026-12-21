@@ -525,8 +525,8 @@
             44.07
           ],
           "out": [
-            47.47,
-            47.47
+            47.43,
+            47.43
           ]
         }
       ],
@@ -544,16 +544,16 @@
       "type": "footage",
       "id": "bulusma3d",
       "src": "videos/gps-3d/blender/bulusma.mp4",
-      "start": 47.47,
+      "start": 47.43,
       "visible": [
         {
           "in": [
-            47.47,
-            47.47
+            47.43,
+            47.43
           ],
           "out": [
-            51.3,
-            51.3
+            51.27,
+            51.27
           ]
         }
       ],
@@ -576,12 +576,12 @@
       "type": "footage",
       "id": "final3d",
       "src": "videos/gps-3d/blender/final.mp4",
-      "start": 51.3,
+      "start": 51.27,
       "visible": [
         {
           "in": [
-            51.3,
-            51.3
+            51.27,
+            51.27
           ]
         }
       ],
@@ -898,11 +898,11 @@
       "text": "TEK NOKTA",
       "at": {
         "cue": "Dört küre",
-        "offset": 0.5
+        "offset": 0.51
       },
       "until": {
         "cue": "Dört küre",
-        "offset": 2
+        "offset": 2.01
       },
       "top": 330,
       "font": "sans",
@@ -914,11 +914,11 @@
       "text": "SEN TAM ORADASIN",
       "at": {
         "cue": "sen tam",
-        "offset": 0.8
+        "offset": 0.82
       },
       "until": {
         "cue": "sen tam",
-        "offset": 2.3
+        "offset": 2.32
       },
       "top": 330,
       "font": "sans",
@@ -929,11 +929,11 @@
       "text": "SAATLERİ KIYASLAYARAK",
       "at": {
         "cue": "saatleri kıyaslayarak",
-        "offset": 0.16
+        "offset": 0.19
       },
       "until": {
         "cue": "saatleri kıyaslayarak",
-        "offset": 1.66
+        "offset": 1.69
       },
       "top": 330,
       "font": "sans",
@@ -945,11 +945,11 @@
       "text": "ADINDA KONUM VAR",
       "at": {
         "cue": "Adındaki",
-        "offset": 0.2
+        "offset": 0.27
       },
       "until": {
         "cue": "Adındaki",
-        "offset": 1.81
+        "offset": 1.88
       },
       "top": 330,
       "font": "sans",
@@ -1068,15 +1068,15 @@
       },
       {
         "id": "city",
-        "at": 50.3,
+        "at": 50.27,
         "loop": true,
         "fadeIn": [
-          50.3,
-          50.7
+          50.27,
+          50.67
         ],
         "fadeOut": [
-          54.6,
-          54.9
+          54.53,
+          54.83
         ]
       }
     ],
@@ -1087,7 +1087,7 @@
       },
       {
         "id": "land",
-        "at": 50.4
+        "at": 50.39
       }
     ]
   },
@@ -1262,7 +1262,7 @@
       },
       {
         "from": 44.07,
-        "to": 50.7,
+        "to": 50.69,
         "fps": 10
       }
     ]

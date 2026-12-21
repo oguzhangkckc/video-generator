@@ -1,6 +1,6 @@
 {
   "source": "voxcpm:anlatici-b4 ×1.08",
-  "audio": "videos/gps/vo.wav",
+  "audio": "videos/gps-3d/vo.wav",
   "phrases": [
     {
       "text": "Cebinde uydu alıcısı var,",
@@ -134,33 +134,33 @@
     },
     {
       "text": "Dört küre tek noktada buluşuyor:",
-      "start": 47.59,
-      "end": 49.26
+      "start": 47.58,
+      "end": 49.25
     },
     {
       "text": "sen tam oradasın.",
-      "start": 49.6,
-      "end": 50.71
+      "start": 49.58,
+      "end": 50.69
     },
     {
       "text": "Yani telefonun yerini,",
-      "start": 51.39,
-      "end": 52.61
+      "start": 51.36,
+      "end": 52.57
     },
     {
       "text": "saatleri kıyaslayarak biliyor.",
-      "start": 52.8,
-      "end": 54.42
+      "start": 52.77,
+      "end": 54.36
     },
     {
       "text": "Adındaki konum seni yanıltmasın:",
-      "start": 55.04,
-      "end": 56.76
+      "start": 54.97,
+      "end": 56.7
     },
     {
       "text": "GPS aslında dev bir saat.",
-      "start": 57.15,
-      "end": 59.08
+      "start": 57.13,
+      "end": 59.06
     }
   ],
   "words": [
@@ -873,163 +873,163 @@
     },
     {
       "text": "Dört",
-      "startMs": 47590,
-      "endMs": 47832,
-      "timestampMs": 47711,
+      "startMs": 47580,
+      "endMs": 47830,
+      "timestampMs": 47705,
       "confidence": null
     },
     {
       "text": "küre",
-      "startMs": 47850,
-      "endMs": 48091,
-      "timestampMs": 47971,
+      "startMs": 47848,
+      "endMs": 48087,
+      "timestampMs": 47968,
       "confidence": null
     },
     {
       "text": "tek",
-      "startMs": 48184,
-      "endMs": 48313,
-      "timestampMs": 48248,
+      "startMs": 48179,
+      "endMs": 48308,
+      "timestampMs": 48244,
       "confidence": null
     },
     {
       "text": "noktada",
-      "startMs": 48387,
-      "endMs": 48702,
-      "timestampMs": 48545,
+      "startMs": 48382,
+      "endMs": 48694,
+      "timestampMs": 48538,
       "confidence": null
     },
     {
       "text": "buluşuyor:",
-      "startMs": 48739,
-      "endMs": 49665,
-      "timestampMs": 49202,
+      "startMs": 48731,
+      "endMs": 49650,
+      "timestampMs": 49191,
       "confidence": null
     },
     {
       "text": "sen",
-      "startMs": 49702,
-      "endMs": 49832,
-      "timestampMs": 49767,
+      "startMs": 49687,
+      "endMs": 49816,
+      "timestampMs": 49752,
       "confidence": null
     },
     {
       "text": "tam",
-      "startMs": 49980,
-      "endMs": 50109,
-      "timestampMs": 50045,
+      "startMs": 49963,
+      "endMs": 50092,
+      "timestampMs": 50027,
       "confidence": null
     },
     {
       "text": "oradasın.",
-      "startMs": 50184,
-      "endMs": 50702,
-      "timestampMs": 50443,
+      "startMs": 50165,
+      "endMs": 50680,
+      "timestampMs": 50423,
       "confidence": null
     },
     {
       "text": "Yani",
-      "startMs": 51496,
-      "endMs": 51626,
-      "timestampMs": 51561,
+      "startMs": 51469,
+      "endMs": 51598,
+      "timestampMs": 51533,
       "confidence": null
     },
     {
       "text": "telefonun",
-      "startMs": 51885,
-      "endMs": 52181,
-      "timestampMs": 52033,
+      "startMs": 51855,
+      "endMs": 52149,
+      "timestampMs": 52002,
       "confidence": null
     },
     {
       "text": "yerini,",
-      "startMs": 52237,
-      "endMs": 52681,
-      "timestampMs": 52459,
+      "startMs": 52205,
+      "endMs": 52646,
+      "timestampMs": 52425,
       "confidence": null
     },
     {
       "text": "saatleri",
-      "startMs": 52959,
-      "endMs": 53329,
-      "timestampMs": 53144,
+      "startMs": 52922,
+      "endMs": 53290,
+      "timestampMs": 53106,
       "confidence": null
     },
     {
       "text": "kıyaslayarak",
-      "startMs": 53348,
-      "endMs": 53959,
-      "timestampMs": 53654,
+      "startMs": 53308,
+      "endMs": 53915,
+      "timestampMs": 53611,
       "confidence": null
     },
     {
       "text": "biliyor.",
-      "startMs": 54089,
-      "endMs": 54404,
-      "timestampMs": 54246,
+      "startMs": 54044,
+      "endMs": 54356,
+      "timestampMs": 54200,
       "confidence": null
     },
     {
       "text": "Adındaki",
-      "startMs": 55041,
-      "endMs": 55448,
-      "timestampMs": 55245,
+      "startMs": 54989,
+      "endMs": 55394,
+      "timestampMs": 55191,
       "confidence": null
     },
     {
       "text": "konum",
-      "startMs": 55578,
-      "endMs": 55800,
-      "timestampMs": 55689,
+      "startMs": 55523,
+      "endMs": 55743,
+      "timestampMs": 55633,
       "confidence": null
     },
     {
       "text": "seni",
-      "startMs": 55948,
-      "endMs": 56078,
-      "timestampMs": 56013,
+      "startMs": 55890,
+      "endMs": 56019,
+      "timestampMs": 55955,
       "confidence": null
     },
     {
       "text": "yanıltmasın:",
-      "startMs": 56171,
-      "endMs": 57245,
-      "timestampMs": 56708,
+      "startMs": 56111,
+      "endMs": 57196,
+      "timestampMs": 56653,
       "confidence": null
     },
     {
       "text": "GPS",
-      "startMs": 57189,
-      "endMs": 57634,
-      "timestampMs": 57411,
+      "startMs": 57196,
+      "endMs": 58024,
+      "timestampMs": 57610,
       "confidence": null
     },
     {
       "text": "aslında",
-      "startMs": 57782,
-      "endMs": 58208,
-      "timestampMs": 57995,
+      "startMs": 58024,
+      "endMs": 58152,
+      "timestampMs": 58088,
       "confidence": null
     },
     {
       "text": "dev",
-      "startMs": 58356,
-      "endMs": 58486,
-      "timestampMs": 58421,
+      "startMs": 58336,
+      "endMs": 58465,
+      "timestampMs": 58401,
       "confidence": null
     },
     {
       "text": "bir",
-      "startMs": 58541,
-      "endMs": 58671,
-      "timestampMs": 58606,
+      "startMs": 58538,
+      "endMs": 58667,
+      "timestampMs": 58603,
       "confidence": null
     },
     {
       "text": "saat.",
-      "startMs": 58800,
-      "endMs": 59097,
-      "timestampMs": 58948,
+      "startMs": 58796,
+      "endMs": 59072,
+      "timestampMs": 58934,
       "confidence": null
     }
   ]
