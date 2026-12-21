@@ -9,8 +9,12 @@ import { ROOT, videoDir } from "../../scripts/lib/video.mjs";
 const FPS = 30;
 const SLUG = "gps-3d";
 const src = JSON.parse(readFileSync(path.join(videoDir("gps"), "spec.json"), "utf8"));
-// No new reading (decision 3): the 2D voice-over, copied, until a blind watch asks for one sentence again.
-const timing = JSON.parse(readFileSync(path.join(videoDir("gps"), "timing.json"), "utf8"));
+// No new reading (decision 3): the 2D voice-over, copied, until a blind watch asks for one sentence again. Then
+// `npm run voiceover -- build gps-3d` makes this video's own from the same cache (2026-12-21: GPS read "ge pe se"),
+// and that timing is read and kept.
+const OWN_TIMING = path.join(videoDir(SLUG), "timing.json");
+const ownVoice = existsSync(OWN_TIMING) && JSON.parse(readFileSync(OWN_TIMING, "utf8")).audio === `videos/${SLUG}/vo.wav`;
+const timing = JSON.parse(readFileSync(ownVoice ? OWN_TIMING : path.join(videoDir("gps"), "timing.json"), "utf8"));
 
 const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
 const phrase = (cue) => {
@@ -274,7 +278,7 @@ const spec = {
 const dir = videoDir(SLUG);
 mkdirSync(dir, { recursive: true });
 writeFileSync(path.join(dir, "spec.json"), JSON.stringify(spec, null, 2) + "\n");
-copyFileSync(path.join(videoDir("gps"), "timing.json"), path.join(dir, "timing.json"));
+if (!ownVoice) copyFileSync(path.join(videoDir("gps"), "timing.json"), OWN_TIMING);
 const out = path.join(ROOT, "out", SLUG, "blender");
 mkdirSync(out, { recursive: true });
 // shots: scene.py keeps none of its own seconds; it reads them here and refuses a shot this file does not list.
