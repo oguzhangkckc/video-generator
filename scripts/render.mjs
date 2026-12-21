@@ -44,6 +44,15 @@ const picture = soundOnly ? output : raw;
 const target = soundOnly ? path.join(outDir(slug), "render-ses.mp4") : output;
 
 execFileSync("npx", ["remotion", "render", slug, raw, soundOnly ? "--codec=wav" : "--codec=h264-mkv"], { cwd: ROOT, stdio: "inherit" });
+if (soundOnly) {
+  // The picture stays the old render's: a sound of another length would end before it or play over no frames.
+  const [seen, heard] = [duration(output), duration(raw)];
+  if (Math.abs(seen - heard) > 0.05) {
+    rmSync(raw);
+    console.error(`ses ${heard.toFixed(2)} sn, görüntü ${seen.toFixed(2)} sn: video süresi değişmiş, --ses değil tam render gerekir`);
+    process.exit(1);
+  }
+}
 
 const hasAudio = execFileSync("ffprobe", ["-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", raw], {
   encoding: "utf8",
@@ -60,18 +69,17 @@ if (!hasAudio) {
   );
   console.log(`mix ${before.lufs.toFixed(1)} LUFS → gain ${gain >= 0 ? "+" : ""}${gain.toFixed(1)} dB`);
 }
-if (soundOnly) {
-  renameSync(target, output);
-  rmSync(raw);
-}
-
-const frames = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", output], {
+const frames = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames", "-of", "csv=p=0", target], {
   encoding: "utf8",
 }).trim();
-const after = hasAudio ? loudness(output) : null;
-console.log(`${path.relative(ROOT, output)}: ${frames} frames, ${duration(output).toFixed(2)} s`);
-if (after) {
-  const ok = Math.abs(after.lufs - TARGET_LUFS) <= 0.5 && after.truePeak <= -1;
-  console.log(`audio ${after.lufs.toFixed(1)} LUFS, true peak ${after.truePeak.toFixed(1)} dBTP → ${ok ? "OK" : "CHECK"}`);
-  if (!ok) process.exitCode = 1;
+const after = hasAudio ? loudness(target) : null;
+console.log(`${path.relative(ROOT, output)}: ${frames} frames, ${duration(target).toFixed(2)} s`);
+const ok = !after || (Math.abs(after.lufs - TARGET_LUFS) <= 0.5 && after.truePeak <= -1);
+if (after) console.log(`audio ${after.lufs.toFixed(1)} LUFS, true peak ${after.truePeak.toFixed(1)} dBTP → ${ok ? "OK" : "CHECK"}`);
+if (soundOnly) {
+  rmSync(raw);
+  // Measured before the move: a mix that fails the check leaves the old video in place.
+  if (ok) renameSync(target, output);
+  else console.error(`eski video yerinde; yeni miks ${path.relative(ROOT, target)}`);
 }
+if (!ok) process.exitCode = 1;

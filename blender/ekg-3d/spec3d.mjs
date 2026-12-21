@@ -209,6 +209,12 @@ const labels = [
   { text: "ELEKTRİK · KALP · YAZI", at: near("kalbin elektrikle", 63.1), until: "@end+0.4", top: 530, ...FILM, size: 40, align: "center", color: "secondary" },
 ].map((l) => JSON.parse(JSON.stringify(l)));
 const ROOM_TONE = { id: "room", at: 0, loop: true, duck: 0, fadeIn: [0, 0.3], fadeOut: ["@end-0.5", "@end"] };
+const ROOM_CREDIT = {
+  item: "Oda tonu (pembe gürültü, ffmpeg ile yerelde üretildi): room",
+  kind: "sfx",
+  author: "Bu proje (scripts/sfx.mjs, src/kit/audio/sfx-catalog.json)",
+  license: "Projeye ait, prosedürel",
+};
 const NOTE = { top: 1290, size: 40, align: "left", font: "sans" };
 const notes = [
   { text: "SADELEŞTİRİLDİ, YAVAŞLATILDI", at: near("Onu kalbin", 9.15), until: near("Onu kalbin", 10.65), ...NOTE },
@@ -232,7 +238,8 @@ const spec = {
   titles: src.titles.map((t, i) => ({ ...t, y: 280, ...(i > 0 ? { shade: 0.85 } : {}) })),
   labels,
   notes,
-  concept: { ...src.concept, top: 300 },
+  // Without the 2D card's "land" hit: of the effects only the monitor's beep stays (STYLE "Ses").
+  concept: { ...Object.fromEntries(Object.entries(src.concept).filter(([k]) => k !== "sound")), top: 300 },
   // No speed factor: the note "YAVAŞLATILDI" says the beat is slowed; a held beat shows as paused, not frozen.
   ...(COUNTER_TOP === undefined
     ? {}
@@ -250,6 +257,7 @@ const spec = {
   sources: src.sources,
   credits: [
     ...src.credits.filter((c) => !["image", "music"].includes(c.kind)).map((c) => (c.kind === "sfx" ? { ...c, item: "Ses efekti (MOSS-SoundEffect-v2.0, yerelde üretildi): monitor-beep" } : c)),
+    ROOM_CREDIT,
     {
       item: "EKG izi (şerit)",
       kind: "image",
@@ -277,7 +285,9 @@ const spec = {
       url: "https://polyhaven.com/a/warm_bar",
     },
   ],
-  styleExceptions: [],
+  styleExceptions: [
+    "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): 18,12'de kalp silüeti eşleşmesi, 43,39 / 51,38 / 58,60'ta kesme, onaylı plan blender/ekg-3d/PLAN-KISA.md \"Geçişler\".",
+  ],
   // The squeeze is under a second: at 3 frames a second a blind viewer saw no movement.
   blindWatch: { dense: [{ from: 43, to: 47, fps: 10 }] },
 };
@@ -289,7 +299,8 @@ const out = path.join(ROOT, "out", SLUG, "blender");
 mkdirSync(out, { recursive: true });
 writeFileSync(
   path.join(out, "beat.json"),
-  JSON.stringify({ fps: FPS, period: PERIOD, keys, rPeak, fire: FIRE, beat: perFrame }) + "\n",
+  // shots: scene.py keeps its own seconds and refuses to render when they differ (kesit moves with the voice).
+  JSON.stringify({ fps: FPS, period: PERIOD, keys, rPeak, fire: FIRE, shots: Object.fromEntries(SHOTS.map(([s, a, b]) => [s, [a, b]])), beat: perFrame }) + "\n",
 );
 console.log(
   `spec → ${path.relative(ROOT, dir)}/spec.json (${spec.counter ? `counter top ${spec.counter.top}` : "no counter"}); beat → ${path.relative(ROOT, out)}/beat.json; ` +

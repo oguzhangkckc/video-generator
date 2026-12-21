@@ -16,6 +16,7 @@ import { waveform, type Waveform } from "./waveform";
 const beepTimes = (layer: TraceLayer, clock: CurveFn, wave: Waveform, fps: number, frames: number) => {
   if (!layer.beep) return [];
   const { ranges } = layer.beep;
+  const from = layer.start ?? -Infinity;
   const times: number[] = [];
   for (const peak of wave.peaks) {
     const index = (t: number) => Math.floor((clock(t) - peak) / wave.period);
@@ -23,7 +24,8 @@ const beepTimes = (layer: TraceLayer, clock: CurveFn, wave: Waveform, fps: numbe
     for (let f = 1; f < frames; f++) {
       const t = f / fps;
       const i = index(t);
-      if (i > previous && ranges.some(([a, b]) => t >= a && t <= b)) times.push(t);
+      // Before `start` the paper is empty: no peak is drawn there to beep for.
+      if (i > previous && clock(t) >= from && ranges.some(([a, b]) => t >= a && t <= b)) times.push(t);
       previous = i;
     }
   }

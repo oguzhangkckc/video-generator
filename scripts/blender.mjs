@@ -128,13 +128,14 @@ const encode = (slug, name, dir, frames = path.join(dir, "frames"), { preview = 
   const first = Math.min(...numbers);
   const vf = preview ? `scale=1080:1920:flags=lanczos,${grade(post)}` : grade(post);
   const quality = preview ? ["-crf", "20", "-preset", "fast"] : ["-crf", "14", "-preset", "slow"];
+  // Marked before the clip is replaced: a failure after the encode must not leave a preview passing for the full clip.
+  if (preview) writeFileSync(previewMarker(clip), `${JSON.stringify({ at: new Date().toISOString() })}\n`);
   ffmpeg("-framerate", String(FPS), "-start_number", String(first), "-i", path.join(frames, "f_%04d.png"), "-vf", vf, "-c:v", "libx264", ...quality, "-pix_fmt", "yuv420p", "-movflags", "+faststart", clip);
   // qa reads what Blender measured on each frame next to the clip (src/kit/scenes/footage/boxes.ts).
   copyFileSync(path.join(dir, "boxes.json"), clip.replace(/\.mp4$/, ".boxes.json"));
   ground(slug, clip);
   if (path.basename(frames) === "frames") rmSync(keysMarker(clip), { force: true });
-  if (preview) writeFileSync(previewMarker(clip), `${JSON.stringify({ at: new Date().toISOString() })}\n`);
-  else rmSync(previewMarker(clip), { force: true });
+  if (!preview) rmSync(previewMarker(clip), { force: true });
   console.log(`${path.relative(ROOT, clip)}: ${numbers.length} frames from ${first}, boxes, ground${preview ? " (preview)" : ""}`);
   return Number(((performance.now() - started) / 1000).toFixed(1));
 };
@@ -195,6 +196,8 @@ const shot = async (slug, name, flags) => {
   const dir = path.join(outDir(slug), "blender", name);
   const frames = path.join(dir, "frames");
   const range = flags.frames ? flags.frames.split("-").map(Number) : null;
+  // A range is written among the full render's frames, which --encode codes at full quality.
+  if (range && flags.preview) throw new Error("--frames re-renders part of the full-quality frames: not with --preview");
   const keys = Boolean(flags.keys);
   if (keys) rmSync(path.join(dir, "keys"), { recursive: true, force: true });
   else if (!range) rmSync(frames, { recursive: true, force: true });

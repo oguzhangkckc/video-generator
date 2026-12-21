@@ -1,5 +1,5 @@
 // Blind watch, from out/<slug>.mp4 alone (out/<slug>.draft.mp4 while the voice is the placeholder, or with --draft for
-// an animatic; every form below takes it):
+// an animatic; every form below but --yazisiz takes it):
 //   npm run izle -- <slug>          → out/kor-izleme/<id>/: contact sheets (3 frames/s, time-stamped), Whisper's transcript
 //   npm run izle -- <slug> --izlet [--kosu a,b] [--model opus] [--yeniden]
 //                                   → run A (sheets + transcript) and B (sheets alone), each a headless claude session in
@@ -11,7 +11,7 @@
 // Auto mode runs A alone before Durak 2 and lists what it found; nothing in it starts a fix round. Not part of qa.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "./lib/args.mjs";
 import {
@@ -34,7 +34,7 @@ import {
   transcriptMarkdown,
   withoutImages,
 } from "./lib/izle.mjs";
-import { ROOT, denseStretches, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
+import { ROOT, denseChanged, denseStretches, ffmpeg, isPlaceholderVoice, loadTiming, outDir, renderFile, requireSlug } from "./lib/video.mjs";
 import { DEFAULT_WHISPER_MODEL, transcribeWords } from "./lib/whisper.mjs";
 
 const TIMEOUT_MIN = 30;
@@ -65,6 +65,12 @@ const sha256 = createHash("sha256").update(readFileSync(video)).digest("hex");
 const dir = packageDir(ROOT, sha256);
 
 const build = async () => {
+  // The same video gives the same folder: building again (a dense stretch changed) would delete the runs' logs.
+  const logs = existsSync(dir) ? readdirSync(dir).filter((f) => /^oturum-.+\.jsonl$/.test(f)) : [];
+  if (logs.length && !flags.yeniden) {
+    console.error(`${rel(dir)}: ${logs.join(", ")} var (raporlar bunlardan kurulur); paketi yeniden kurmak onları siler: --yeniden`);
+    process.exit(1);
+  }
   rmSync(dir, { recursive: true, force: true });
   const work = path.join(dir, ".gecici");
   const frames = path.join(work, "kareler");
@@ -96,8 +102,10 @@ const build = async () => {
     const [first, last] = [Math.round(d.from * rate), Math.round(d.to * rate)];
     const every = Math.max(1, Math.round(rate / d.fps));
     ffmpeg("-i", video, "-vf", `select='between(n\\,${first}\\,${last})*not(mod(n-${first}\\,${every}))',scale=${SHEET.width}:-2`, "-fps_mode", "passthrough", path.join(at, "k%04d.png"));
+    if (!readdirSync(at).length) throw new Error(`yoğun aralık ${d.from}–${d.to} sn videoda kare vermedi (sıra ya da süre)`);
     const [count, pages] = sheetsOf(at, path.join(dir, denseDir(k + 1)), every / rate, first / rate);
-    return { from: d.from, to: d.to, fps: d.fps, frames: count, sheets: pages };
+    // Every `every`-th frame: at 30 fps an asked 20 is 15 a second, and the viewer is told 15.
+    return { from: d.from, to: d.to, fps: Math.round((rate / every) * 10) / 10, asked: d.fps, frames: count, sheets: pages };
   });
 
   // No script prompt and no language from the spec: the transcript is what a listener would make of the audio.
@@ -230,6 +238,8 @@ const ozet = () => {
 
 const izlet = async () => {
   const info = ready();
+  const changed = denseChanged(slug, info);
+  if (changed) throw new Error(`${changed}: önce npm run izle -- ${slug} --yeniden`);
   const runs = (flags.kosu ?? "a,b").split(",").map((r) => r.trim().toLowerCase());
   const unknown = runs.filter((r) => !RUNS[r]);
   if (unknown.length) throw new Error(`--kosu: ${unknown.join(", ")} yok (a, b)`);

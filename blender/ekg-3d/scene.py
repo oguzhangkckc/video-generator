@@ -1004,6 +1004,18 @@ def build_room(scene, cfg, w):
     for i in range(0, 721):
         ms = span * i / 720
         trace_pts.append(Vector((-0.095 + 0.175 * i / 720, -0.022 + 0.030 * ecg_mv(ms % PERIOD), 0.0008)))
+    # The tube's u runs along its length, the beat clock along x: the QRS is long, so a time fraction used as u put
+    # the cursor on each R tip ≈ 90 ms after its beep.
+    run = [0.0]
+    for a, b in zip(trace_pts, trace_pts[1:]):
+        run.append(run[-1] + (b - a).length)
+
+    def trace_u(frac):
+        x = min(max(frac, 0.0), 1.0) * 720
+        i = min(int(x), 719)
+        return (run[i] + (x - i) * (run[i + 1] - run[i])) / run[-1]
+
+    w.trace_u = trace_u
     w.trace_mat = sweep_material("trace", COLORS["trace"], 3.2)
     trace = c.tube("trace", trace_pts, 0.0007, w.trace_mat, sides=6, closed=False)
     trace.parent = glass
@@ -1082,8 +1094,14 @@ def build_studio(scene, cfg, w):
 
 def timeline(cfg):
     fps = cfg["fps"]
-    with open(os.path.join(cfg["root"], "out", SLUG, "blender", "beat.json"), encoding="utf8") as fh:
+    beat_file = os.path.join(cfg["root"], "out", SLUG, "blender", "beat.json")
+    if not os.path.exists(beat_file):
+        raise FileNotFoundError(f"no {beat_file}: node blender/{SLUG}/spec3d.mjs writes it (out/ is not in git)")
+    with open(beat_file, encoding="utf8") as fh:
         beat = json.load(fh)
+    for k, (a, b) in beat.get("shots", {}).items():
+        if (round(a * fps), round(b * fps)) != (round(SHOTS[k][0] * fps), round(SHOTS[k][1] * fps)):
+            raise ValueError(f"{k}: spec3d.mjs puts it at {a}–{b} s, SHOTS here at {SHOTS[k][0]}–{SHOTS[k][1]} s")
     voice = Voice(cfg["root"], SLUG, fps)
     frames = {k: (round(a * fps), round(b * fps) - 1) for k, (a, b) in SHOTS.items()}
     return SimpleNamespace(fps=fps, beat=beat["beat"], keys=beat["keys"], fire=round(beat["fire"] * fps), frames=frames, voice=voice, f=lambda sec: round(sec * fps))
@@ -1199,7 +1217,7 @@ def animate(shot, t, w, frames, cam):
         sec = f / t.fps
         if shot in SET_A:
             key_heart(w, f, st, waves=8.93 <= sec <= 12.9, paths=False)
-            c.key_socket(w.trace_mat, "sweep", f, (ms % (SWEEP_BEATS * PERIOD)) / (SWEEP_BEATS * PERIOD))
+            c.key_socket(w.trace_mat, "sweep", f, w.trace_u((ms % (SWEEP_BEATS * PERIOD)) / (SWEEP_BEATS * PERIOD)))
         elif shot == "saat":
             # Until the SA node fires, a small resting beat: held still, the heart read as stopped.
             on = f >= t.fire
@@ -1412,7 +1430,8 @@ def framing(shot, t, w, frames, cam, focus):
     else:
         keys = studio_keys(GOGUS_END)[shot]
     for sec, k in keys:
-        key_cam(cam, focus, t.f(sec) if sec < SHOTS[shot][1] else frames[1] + 1, k)
+        # The shot's own last frame, not the range asked for: a partial render (--frames) moves as the whole shot does.
+        key_cam(cam, focus, t.f(sec) if sec < SHOTS[shot][1] else t.frames[shot][1] + 1, k)
     cam.data.clip_start = 0.002 if shot not in SET_A else 0.01
 
     def pts(obj, local=None):
@@ -1438,7 +1457,7 @@ def framing(shot, t, w, frames, cam, focus):
         "emir": lambda: {"av": pts(w.av.obj), "valve": lambda dg: [w.root.matrix_world @ h3(p, 0.004) for p in VALVE_2D], "his": lambda dg: [w.root.matrix_world @ p for p in w.paths["his"].points], "section": section(OUTLINE)},
         "kasilma": lambda: {"heart": heart, "ventricles": section(vent), "outflow": lambda dg: [w.root.matrix_world @ p for p, _ in w.outlets]},
         "ozet": lambda: {"section": section(OUTLINE), "atria": section(atria), "av": pts(w.av.obj), "ventricles": section(vent)},
-        "final": lambda: {"monitor": pts(w.monitor), "screen": pts(w.screen), "torso": lambda dg: w.torso_points},
+        "final": lambda: {"monitor": pts(w.monitor), "screen": pts(w.screen), "torso": lambda dg: w.torso_points, "heart": heart},
     }[shot]()
 
     def sec(f):

@@ -109,5 +109,6 @@ for (const id of todo.filter((id) => SOUNDS[id].noise)) makeNoise(id);
 const prompted = todo.filter((id) => !SOUNDS[id].noise);
 if (prompted.length) generate(prompted);
 console.log(`processing → ${path.relative(ROOT, OUT_DIR)}`);
-for (const id of Object.keys(SOUNDS)) processSound(id);
+// Every sound with a raw take is processed again (one shape for all); a clean clone has only the ones just made.
+for (const id of Object.keys(SOUNDS).filter((id) => existsSync(path.join(RAW_DIR, `${id}.wav`)))) processSound(id);
 writeIndex();

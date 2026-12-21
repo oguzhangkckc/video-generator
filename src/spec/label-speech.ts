@@ -32,7 +32,8 @@ export const sameWord = (term: string, said: string): boolean => {
   while (n < term.length && n < said.length && term[n] === said[n]) n++;
   if (n >= 4 || n === Math.min(term.length, said.length)) return true;
   const stem = term.slice(0, -1);
-  return n === stem.length && (SOFT[term.at(-1)!] ?? []).some((soft) => said.startsWith(stem + soft));
+  const vowelAfter = /[aeıioöuü]/.test(said[stem.length + 1] ?? "");
+  return n === stem.length && vowelAfter && (SOFT[term.at(-1)!] ?? []).some((soft) => said.startsWith(stem + soft));
 };
 
 const contentTerms = (label: string) =>

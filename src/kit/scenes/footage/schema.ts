@@ -23,4 +23,6 @@ export const footageSchema = <T extends z.ZodType, R extends z.ZodType>(k: Kit<T
       /** Words the narration uses for an element (as a 2D element's `say`), so qa checks it is on screen when said. */
       say: z.record(z.string(), z.array(z.string()).min(1)).default({}),
     })
-    .strict();
+    .strict()
+    // A key not in `elements` would pass the text check as bound and be measured by no qa check.
+    .refine((l) => Object.keys(l.say).every((id) => l.elements.includes(id)), { error: "every say key must be one of elements", path: ["say"] });

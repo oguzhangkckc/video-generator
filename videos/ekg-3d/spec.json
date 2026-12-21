@@ -1220,8 +1220,7 @@
     "kicker": "BUNUN ADI",
     "name": "ELEKTROKARDİYOGRAM",
     "color": "you",
-    "top": 300,
-    "sound": "land"
+    "top": 300
   },
   "sound": {
     "beds": [
@@ -1485,6 +1484,12 @@
       "url": "https://www.remotion.dev/license"
     },
     {
+      "item": "Oda tonu (pembe gürültü, ffmpeg ile yerelde üretildi): room",
+      "kind": "sfx",
+      "author": "Bu proje (scripts/sfx.mjs, src/kit/audio/sfx-catalog.json)",
+      "license": "Projeye ait, prosedürel"
+    },
+    {
       "item": "EKG izi (şerit)",
       "kind": "image",
       "author": "Bu proje (trace verisi)",
@@ -1511,7 +1516,9 @@
       "url": "https://polyhaven.com/a/warm_bar"
     }
   ],
-  "styleExceptions": [],
+  "styleExceptions": [
+    "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): 18,12'de kalp silüeti eşleşmesi, 43,39 / 51,38 / 58,60'ta kesme, onaylı plan blender/ekg-3d/PLAN-KISA.md \"Geçişler\"."
+  ],
   "blindWatch": {
     "dense": [
       {

@@ -182,7 +182,12 @@ const buildSpec = <T extends z.ZodType, R extends z.ZodType, N extends z.ZodType
       blindWatch: z
         .object({
           dense: z
-            .array(z.object({ from: z.number().min(0), to: z.number().positive(), fps: z.number().int().min(4).max(30).default(10) }).strict())
+            .array(
+              z
+                .object({ from: z.number().min(0), to: z.number().positive(), fps: z.number().int().min(4).max(30).default(10) })
+                .strict()
+                .refine((d) => d.to > d.from, { error: "to must be after from" }),
+            )
             .default([]),
         })
         .strict()

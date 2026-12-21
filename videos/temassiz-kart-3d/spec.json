@@ -1615,6 +1615,12 @@
       "url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0"
     },
     {
+      "item": "Oda tonu (pembe gürültü, ffmpeg ile yerelde üretildi): room",
+      "kind": "sfx",
+      "author": "Bu proje (scripts/sfx.mjs, src/kit/audio/sfx-catalog.json)",
+      "license": "Projeye ait, prosedürel"
+    },
+    {
       "item": "Inter (yazı tipi)",
       "kind": "font",
       "author": "Rasmus Andersson",

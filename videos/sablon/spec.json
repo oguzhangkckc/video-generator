@@ -95,6 +95,7 @@
   ],
   "credits": [
     { "item": "Seslendirme: VoxCPM2 (yapay ses)", "kind": "voice", "author": "OpenBMB", "license": "Apache-2.0" },
+    { "item": "Oda tonu (pembe gürültü, ffmpeg ile yerelde üretildi): room", "kind": "sfx", "author": "Bu proje (scripts/sfx.mjs, src/kit/audio/sfx-catalog.json)", "license": "Projeye ait, prosedürel" },
     { "item": "Inter (yazı tipi)", "kind": "font", "author": "Rasmus Andersson", "license": "SIL Open Font License 1.1", "url": "https://github.com/rsms/inter" },
     { "item": "JetBrains Mono (yazı tipi)", "kind": "font", "author": "JetBrains", "license": "SIL Open Font License 1.1", "url": "https://github.com/JetBrains/JetBrainsMono" },
     { "item": "Remotion", "kind": "code", "author": "Remotion AG", "license": "Remotion License (3 kişiden büyük şirketler için şirket lisansı gerekir)", "url": "https://www.remotion.dev/license" }
