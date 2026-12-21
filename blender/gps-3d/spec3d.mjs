@@ -244,7 +244,7 @@ const spec = {
   marks: src.marks,
   timeline: src.timeline,
   layout: { noteBackdrop: true },
-  captions: { y: 0.6224, size: 56, maxWidth: 680 },
+  captions: { y: 0.6224, size: 48, maxWidth: 680 },
   layers: footage,
   titles: src.titles.map((t) => ({ ...t, y: 280 })),
   labels,
@@ -257,6 +257,7 @@ const spec = {
   credits,
   styleExceptions: [
     "Planlar arası geçişler transitions'ta değil (check/qa iki footage katmanı arasını ölçemiyor): eşleşmeler ve iki dalış Blender'da kurulur, onaylı plan blender/gps-3d/PLAN.md \"Geçişler\".",
+    "Altyazı 48 px (STYLE Reels düzeni 56): metin ve ses 2D GPS'ten aynen geliyor (video sahibinin kararı 3), 3 kelimelik beş cümle 56 px'te 680 px'lik satıra da 2+2'lik iki sayfaya da sığmıyor (52'de 3, 50'de 2 cümle; 48'de hepsi sığıyor). Video sahibi 56 px'i iki satırla korumayı istedi, şablonun altyazısı (Karaoke) tek satır olduğu için kararındaki ikinci yol: bu videoya özel 48 px (2026-12-21).",
   ],
   // Tur 0 (PLAN.md "Kritik anlar"): K4 sphere → circle → two points, K6 four spheres shrinking to one point.
   blindWatch: {
