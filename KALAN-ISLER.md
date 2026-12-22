@@ -1,10 +1,10 @@
 # Kalan işler
 
 Son güncelleme: 2026-12-22. **GPS 3D main'de (PR #21, `98dc83a`, merge commit; tur 3 dahil), yayın paketi
-`~/Desktop/gps-3d-yayin/` (başlık 1. seçenek). EKG "Önce" seed 6 + 0,1 sn sönüm ve kesmede ilk kare düzeltmesi PR
-#20'de, açık: video sahibi "Önce"yi dinleyip onaylayınca birleşir, sonra `npm run yayin -- ekg-3d --yeniden` +
-masaüstündeki `ekg-3d-son.mp4`. Gök gürültüsü: video sahibi "hazır" deyince simsek'e katılır, K3 iki izleyiciyle
-yeniden ölçülür, gps yayın paketi `--yeniden` ile güncellenir.**
+`~/Desktop/gps-3d-yayin/` (başlık 1. seçenek). EKG "Önce" (seed 6 + 0,1 sn sönüm) video sahibince onaylandı; PR #20
+main'de (`e6a8f36`, merge commit; kesmede ilk kare düzeltmesi dahil), `~/Desktop/ekg-3d-yayin/` ve
+`~/Desktop/ekg-3d-son.mp4` yeni videoyla (`911b3f9c4e44`). Tek açık iş: gök gürültüsü; video sahibi "hazır" deyince
+simsek'e katılır, K3 iki izleyiciyle yeniden ölçülür, gps yayın paketi `--yeniden` ile güncellenir.**
 EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
@@ -92,7 +92,8 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       "SAAT HATASI +1 µs" → "0"ı yazdı. A: "telefonun kendi saati olmalı". GPT: kiyas'ta önce "ikinci bir konum
       işareti" sandı, sonra saat olduğunu anladı; final'de iki şeklin saat olduğunu önceki sahnelerden hatırlaması
       gerekti. Raporlar `out/gps-3d/izleme.md`, `izleme-gpt.md` (tur 2'ninkiler `izleme-tur2.md`, `izleme-gpt-tur2.md`).
-      `OFL.txt`'de orijinaldeki tek bir satır sonu boşluğu yok (araç siliyor); metin aynı.
+      `OFL.txt` PR #22'de resmi zip'ten `cp` ile kopyalandı (Write satır sonu boşluğunu siliyordu); sha256
+      `30f0c136…c4ad`, zip'tekiyle aynı.
   - **Kit/qa işleri (GPS incelemesinden):**
     - G1: kısmi render (`--frames`) bütün planın `boxes.json`'ını kısmi kutularla eziyor; `check` uyuşmazlığı reddediyor
       ama kutular ancak tam render'la düzelir. ekg-3d ve temassiz-kart-3d de aynı (kit).
@@ -138,7 +139,7 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       - 4–6'dan biri seçilirse: `voiceover pick` yalnız 0–`takes` (3) kabul ediyor. Build de işaretli bir cümlede
         `takes`'ten büyük seçimi aday listesine almıyor (`seedsOf`). Küçük bir kod değişikliği gerekir, ayrı dalda.
         Sonra yalnız `yayilma` planı render, ardından `yayin --yeniden`.
-    - **Karar uygulandı (2026-12-21), dal `fix/ekg-once`, PR #20 açık (merge edilmedi):** seed 4/5/6'dan seçimi video
+    - **Karar uygulandı (2026-12-21), dal `fix/ekg-once`, PR #20 (2026-12-22'de video sahibinin onayıyla merge commit, `e6a8f36`):** seed 4/5/6'dan seçimi video
       sahibi yapacak; seçim gelmediği için seed 6. Alınışın son düşüşü `picks[].release` ile 0,1 sn uzatıldı
       (`slowRelease`, atempo; perde aynı). Çalınan seste sönüm: seed 4 0,105, seed 5 0,075 (100 ms'ye çıkmıyor),
       seed 6 0,115 sn. 90 ms'de Whisper "tepeye" duydu, 80 ve 100 ms'de "tepe". voice-check temiz (tını 0,918, seed 0
