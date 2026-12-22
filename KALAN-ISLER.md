@@ -92,7 +92,8 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
       "SAAT HATASI +1 µs" → "0"ı yazdı. A: "telefonun kendi saati olmalı". GPT: kiyas'ta önce "ikinci bir konum
       işareti" sandı, sonra saat olduğunu anladı; final'de iki şeklin saat olduğunu önceki sahnelerden hatırlaması
       gerekti. Raporlar `out/gps-3d/izleme.md`, `izleme-gpt.md` (tur 2'ninkiler `izleme-tur2.md`, `izleme-gpt-tur2.md`).
-      `OFL.txt`'de orijinaldeki tek bir satır sonu boşluğu yok (araç siliyor); metin aynı.
+      `OFL.txt` PR #22'de resmi zip'ten `cp` ile kopyalandı (Write satır sonu boşluğunu siliyordu); sha256
+      `30f0c136…c4ad`, zip'tekiyle aynı.
   - **Kit/qa işleri (GPS incelemesinden):**
     - G1: kısmi render (`--frames`) bütün planın `boxes.json`'ını kısmi kutularla eziyor; `check` uyuşmazlığı reddediyor
       ama kutular ancak tam render'la düzelir. ekg-3d ve temassiz-kart-3d de aynı (kit).
