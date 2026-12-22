@@ -3,6 +3,7 @@
 // styleExceptions. The third rule of the group (a said element shows at most ~1 s before its sentence) needs what the
 // render draws and lives with the other drawn checks (scripts/lib/composition.mjs). Shared by the bundle and the Node
 // tests (type stripping), so it imports only pure modules.
+import { pointTargets } from "../kit/overlays/pointer.ts";
 import { AFTER, BEFORE } from "./label-speech.ts";
 import type { Spec } from "./schema.ts";
 import { mentions } from "./sentences.ts";
@@ -25,7 +26,7 @@ export const graphFindings = (spec: Spec, phrases: Timed[]): Reveal[] =>
     const at = l.visible[0].in?.[0] ?? 0;
     const near = (from: number, to: number) => to >= at - BEFORE && from <= at + AFTER;
     const said = phrases.some((p) => near(p.start, p.end) && l.say.some((a) => mentions(p.text, a)));
-    const pointed = spec.labels.some((x) => x.pointTo === `${name}.line` && near(x.at, x.until));
+    const pointed = spec.labels.some((x) => pointTargets(x.pointTo).includes(`${name}.line`) && near(x.at, x.until));
     if (said || pointed) return [];
     const why = l.say.length ? `seslendirme onu ("${l.say.join('", "')}") anmıyor` : "`say`'i yok, seslendirme onu anamaz";
     return [{ rule: "grafik-tanitimi", at, message: `${at.toFixed(2)} s'de ${name} beliriyor ama ${BEFORE} sn önce ile ${AFTER} sn sonrası arasında tanıtılmıyor: ${why} ve bütününü gösteren bir etiket (pointTo "${name}.line") yok` }];

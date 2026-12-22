@@ -14,7 +14,7 @@ export const LEXICON: Record<string, string> = {
   SA: "se a",
   AV: "a ve",
   EKG: "e ka ge",
-  GPS: "ce pe se",
+  GPS: "ge pe se",
   // Units. One-letter ones (V, A, s, m) are left out: as a word they are as likely a letter, so write them out.
   mV: "milivolt",
   kV: "kilovolt",

@@ -1,6 +1,10 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21. **EKG tamam (süre ≈ 9,5 sa / 24), sıradaki: GPS 3D planı.** Tur 3 kararları
+Son güncelleme: 2026-12-21. **GPS 3D tur 2 bitti (`feat/gps-3d`), PR ve yayın paketi video sahibinin onayını
+bekliyor; G3/G10/G14 kararları açık. EKG "Önce" seed 6 + 0,1 sn sönüm, PR #20 açık: video sahibi "Önce"yi dinleyip
+onaylayınca birleşir, sonra `npm run yayin -- ekg-3d --yeniden` + masaüstündeki `ekg-3d-son.mp4`. Gök gürültüsü:
+video sahibi "hazır" deyince simsek'e katılır, K3 iki izleyiciyle yeniden ölçülür.**
+EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
 (`2db65b8`; merge commit, 27 commit). Kör izleme, tur 12 ve qa'nın etiket zemini kontrolü de main'de:
@@ -15,6 +19,86 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     Sayaç ve müzik yok; metin ve `timing.json` aynı.
   - Bütçe ≈ 10,75 sa (9–12): aktif ≈ 7,6 sa, makine ≈ 3,15 sa. Ölçü EKG'nin gerçek süreleri.
   - Turlar: tur 0 (animatik, yazısız kanca testi, Claude A + GPT sesli) → Durak 0 → tur 1 + tam render → Durak 1.
+  - Plan PR #19 ile main'de (`4260cd0`). `feat/gps-3d` (2026-12-21): altyapı + modelleme commit `d058deb`.
+    - Natural Earth 1:110m (v5.1.2, kamu malı) `blender/assets.json`'da ve spec kredilerinde.
+    - Nesne kör testi `out/gps-3d/nesne-testi.md`: Dünya, uydu, telefon, şehir; dördü de ilk denemede bilindi.
+    - Kısa test, 12 plandan birer kare: `--frames` ile render'da set değişimi bozuktu (`swap` tek anahtar → bütün
+      plan gizli). Düzeltildi.
+    - **Gök gürültüsü (MOSS): makine boşken.** MOSS'un tepe kullanımı ≈ 22 GB; 24 GB'lik makinede 23 GB dolu, swap
+      30,5 GB (2026-12-21). Video sahibinin kararı 2'deki yedek yol uygulandı: `spec3d.mjs` `thunder.wav` yoksa vuruşu
+      ve kredi satırını koymuyor, geçici olarak yalnız flaş var. Sırası: `node scripts/sfx.mjs thunder` (≈ 6 dk), sonra
+      `node blender/gps-3d/spec3d.mjs`; gök gürültüsü 24,3 sn'ye, flaştan 1,0 sn sonraya geri gelir, görüntü değişmez.
+    - **Altyazı 48 px (bu videoya özel, `c078b2e`):** reels satırında (56 px, 680 px) 5 cümle tek satıra da 2+2
+      sayfaya da sığmıyordu; beşi de 3 kelimelik ("Hepsi durmadan fısıldıyor:", "Telefonun, fısıltıdaki saati",
+      "kendi saatiyle kıyaslıyor.", "Dördüncü uydu telefonunun", "saatleri kıyaslayarak biliyor."). 52 px'te 3, 50'de
+      2 cümle sığmıyor; 48'de hepsi sığıyor. Video sahibi 56 px'i iki satırla korumayı istedi (2026-12-21); şablonun
+      altyazısı (`Karaoke`) tek satır çizdiği için kararındaki ikinci yol uygulandı: 48 px, gerekçesi
+      `styleExceptions`'ta. İki satırlı altyazı şablona ileride eklenecekse ayrı iş.
+    - Yazısız kanca testi `out/gps-3d/kanca-testi/sonuc.md`: test 1 kısmen, düzeltme, test 2 geçti; başlıklar aynı.
+    - **Durak 0 `out/gps-3d/durak-0-claude/00-OKU-BENI.md` (2026-12-21):**
+      - İçerik: sesli animatik `out/gps-3d.draft.mp4`, Claude A + GPT sesli kör izleme ve karşılaştırma tablosu,
+        kontaklar, K4/K5/K6 şeritleri, kanca ve nesne testleri, qa, sapmalar, bütçe.
+      - qa: yerleşim 4 hata, 12 uyarı; ses OK, 2 uyarı (2D'den gelen iki kesik cümle sonu).
+      - En güçlü ortak bulgu: "saat düzeliyor"da ekranda bir şey değişmiyor (`CLOCK_BIAS = 0.14` görünmüyor). Tur 1
+        önerisi raporda, kapsam kararı video sahibinde.
+      - Süre: onaydan bu yana ≈ 2 sa 20 dk.
+      - Claude'a iletmek için paket `~/Desktop/gps-3d-durak-0/`: 19 düz dosya (claude.ai'de mesaj başına en çok 20 ek).
+        Görseller ≤ 1568 px'e göre dizildi; şeritler 10 kare/sn, satır = 1 sn, K6 iki dosya. Sıfır bağlamlı okuyucu
+        için `00-OKU-BENI.md`. Video `video/animatik.mp4`'te.
+    - **Sözlük düzeltildi (2026-12-21, `790b507`, `d67285f`):** `GPS: "ge pe se"`; STYLE.md'de kanal kuralı
+      "kısaltmalar Türkçe harf adlarıyla okunur". Sözlükteki öbür kısaltmalar (P, Q, R, S, T, PR, QRS, SA, AV, EKG)
+      kurala uyuyor. gps-3d'nin kendi sesi var (`public/videos/gps-3d/vo.wav`), yalnız son cümle yeniden üretildi;
+      Whisper "GPS aslında dev bir saat." duydu. 2D gps'e dokunulmadı.
+    - Gök gürültüsü komutu (yeniden başlatmadan sonra, VS Code'dan önce Terminal'de; ≈ 6–10 dk):
+      `cd /Volumes/KINGSTON/Projects/video-generator && export NVM_DIR=/Volumes/KINGSTON/DevTools/NodeJS/nvm && . "$NVM_DIR/nvm.sh" && nvm use >/dev/null && caffeinate -i node scripts/sfx.mjs thunder && ls -la public/kit/sfx/thunder.wav && echo tamam || echo "HATA: gök gürültüsü üretilmedi"`
+      Sonra `node blender/gps-3d/spec3d.mjs` + `npm run render -- gps-3d` (görüntü değişmez, yalnız miks).
+    - Eski kayıt — **GPS sözlük hatası:** `src/spec/lexicon.ts` `GPS: "ce pe se"`, G'nin adı "ge" (EKG "e ka ge").
+      GPT ve Whisper finaldeki "GPS aslında dev bir saat." cümlesini "ce-pe-se" duydu.
+      - Karar 3'e göre yalnız o cümle yeniden üretilir. GPS 3D'nin sesi 2D'nin `videos/gps/vo.wav`'ı; tek cümle değişince
+        gps-3d'nin kendi `vo.wav`'ı olur.
+      - Sorular: okunuş "ge pe se" mi, "ci pi es" mi; 2D GPS de düzeltilsin mi?
+    - **Durak 1 `out/gps-3d/durak-1-claude/00-OKU-BENI.md` (2026-12-21, tur 1 `0ad9265` + `3ceb89c`):**
+      - Bitmiş video `out/gps-3d.mp4`: 60,07 sn, son sözden 1,01 sn sonra biter; −14,2 LUFS, −2,0 dBTP. Gök gürültüsü
+        yok, MOSS bekleniyor.
+      - qa: 0 hata, 14 uyarı (8 kenar, 3 erken, 2 not süresi, 1 tonlama 2D'den).
+      - Kör izleme K2–K6 yoğun: Claude A 195 sn, GPT 130 sn (kota %22 → %23). Tur 0 raporları
+        `izleme-tur0.md` ve `izleme-gpt-tur0.md` olarak saklandı.
+      - **Dorduncu ölçütü tutmadı:** iki izleyici de "saat düzeliyor"u görüntüde tarif edemedi (A: değişen bir şey
+        yok; GPT: küçük değişim, anlamı yok). `CLOCK_BIAS = 0.25` yarıçapın %12–16'sı (raporda ilk
+        "≈ %7" yazılmıştı, yanlış). Video sahibinin kararı (tur 2): büzülme ≈ %25, büzülmede kamera durur, kiyas'ın
+        telefon saati kartı "+1 µs" → "0".
+      - Süre: çalışma 3 sa 36 dk, bekleme 59 dk; bütçe ≈ 10,75 sa.
+    - Plan başlangıçları kareye oturtuldu (spec3d `onFrame`): 23,15 = 694,5. kare; Blender'ın Python'u aşağı, footage
+      denetiminin JS'i yukarı yuvarlıyordu.
+    - **Tur 2 (2026-12-21, `6230709`):** büzülme yarıçapın %25'i (bias ≈ 0,54), büzülmede kamera durur (46,07–47,43),
+      kiyas'ın telefon saati kartı "+1 µs" → "0" büzülmeyle eş zamanlı. qa 0 hata, 14 uyarı (aynı), donma yok, muafiyet
+      gerekmedi. K6 kör izleme: iki izleyici de düzeltmeyi görüntüden tarif etti (ölçüt tuttu). Çekinceler: A "hareket
+      küçük, yarım saniyede bitiyor"; GPT normal hızda karta baktı; ikisi de "dördüncü uydu neden düzeltebiliyor"u
+      metinde açık buldu (metin kesin). A: kart başlığı "TELEFON SAATİ" artık bir hata değeri gösteriyor.
+    - **K2 (kabuk telefona varınca zaman kartına dönüşsün) bırakıldı:** kart ve kabuk Blender nesneleri
+      (`w.card`, `card_b`, kabuk küreleri); yalnız Remotion işi değil, video sahibinin kararına göre not edildi.
+    - **GPT kod incelemesi (`out/inceleme/feat/gps-3d.md`, 18 bulgu):** G2, G4, G7, G8, G11, G13, G15–G18 düzeltildi;
+      G9, G12 istisna; G1, G5 ret; G6 elle ölçüldü; G17 kısmen (çizim testi yok). saat, isik, simsek, bulusma ve
+      final yeniden render edildi (22 dk). Son qa: 0 hata, 9 uyarı (8 kenar, 1 tonlama 2D'den), 5 muaf. Süre: çalışma
+      4 sa 44 dk, bekleme 59 dk; bütçe ≈ 10,75 sa.
+    - **Tur 3 (2026-12-22, video sahibinin PR #21 kararları):** başlık 1. seçenek; G3 kuvars saati görünür (hayalet
+      telefonun ekranı da saydam, `SCREEN_GHOST = 0.2`; 0,45'te hücre kayboluyordu), ATOM SAATİ DEĞİL kılavuzu hücrede
+      bitiyor; K6 kartı "SAAT HATASI"; G14 JetBrains Mono Medium 2.304 (JetBrains GitHub sürümü, `blender/fonts/` +
+      `OFL.txt`, kredilerde; DejaVu çıktı); G10 videolara dokunulmadı, STYLE.md'ye "koyu panel kullanılabilir" eklendi.
+      kiyas, kayma, dorduncu, bulusma ve final yeniden render edildi (≈ 31 dk). qa 0 hata, 9 uyarı, 5 muaf (aynı).
+      Kör izleme yalnız bu planlar (kiyas, kayma, K6, final'in telefon kısmı; A 163 sn, GPT 148 sn, kota %0 → %15):
+      ikisi de saydam telefonun içindeki turuncu hücreyi üç planda gördü, ATOM SAATİ DEĞİL kılavuzunun ona indiğini ve
+      "SAAT HATASI +1 µs" → "0"ı yazdı. A: "telefonun kendi saati olmalı". GPT: kiyas'ta önce "ikinci bir konum
+      işareti" sandı, sonra saat olduğunu anladı; final'de iki şeklin saat olduğunu önceki sahnelerden hatırlaması
+      gerekti. Raporlar `out/gps-3d/izleme.md`, `izleme-gpt.md` (tur 2'ninkiler `izleme-tur2.md`, `izleme-gpt-tur2.md`).
+      `OFL.txt`'de orijinaldeki tek bir satır sonu boşluğu yok (araç siliyor); metin aynı.
+  - **Kit/qa işleri (GPS incelemesinden):**
+    - G1: kısmi render (`--frames`) bütün planın `boxes.json`'ını kısmi kutularla eziyor; `check` uyuşmazlığı reddediyor
+      ama kutular ancak tam render'la düzelir. ekg-3d ve temassiz-kart-3d de aynı (kit).
+    - G4 ekg-3d'de de var: kesit3d 33,24 ve ozet3d 51,38 kesmelerinde ilk kare görünmüyor (`windowAlpha` 0). GPS'teki
+      `onFrame` düzeltmesi ekg-3d'ye taşınmalı; `check-footage.test.mjs`'deki test şimdilik yalnız gps-3d'yi sınıyor.
+    - G6: qa etiketin `mark` rengindeki kelimenin karşıtlığını ölçmüyor (yalnız ana renk). GPS'te elle ölçüldü:
+      KONUM 9,5:1.
 
 - **`docs/ekg-3d-kisa` (2026-12-17/18, main `20e2d6a`'dan; main'e PR ile, merge commit):**
   - EKG 3D'nin uygulanacak planı `blender/ekg-3d/PLAN-KISA.md`: kısa sürüm + iki ekleme (18–58 sn üç kurulum;
@@ -36,8 +120,29 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     - G27: şablonun finali yeni kurala göre (ad cümlesi cevaptan önce); SKILL.md'ye not. G28: 3D öğeler `say` ile
       bağlı; qa bağlam uyarıları 7 → 0.
     - qa 0 hata, 8 uyarı (5 kenar, 3 erken).
-    - GPT odaklı izleme (22–28 sn, "Önce") kota açılınca: `npm run izle -- ekg-3d --izleyici gpt --odak 22-28
-      --kelime Önce` (`feat/gpt-denetci`).
+    - GPT odaklı izleme (22–28 sn, "Önce") yapıldı (2026-12-21, `out/ekg-3d/izleme-gpt-odak.md`): **temiz değil.**
+      GPT kelimeyi "Ance" diye yazdı. Hemen önünde kısa bir nefes var, "Ö" ona "a" ile "ı" arası geldi; iç boşluk ya
+      da fazladan hece yok. Whisper dökümünde "Önce" geçiyor ama dil modeli düzelttiği için bulguyu çürütmüyor. **EKG
+      yayına hazır sayılmadı.**
+    - 6 yeni seed istendi (2026-12-21). Ölçüt: Whisper'da ilk kelime "Önce", başta nefes yok, sönüm ≥ 100 ms.
+      - Seed 4, 5 ve 6 üretildi. 7–9 üretilirken VoxCPM bellek yüzünden takıldı ve durduruldu.
+      - **Elemeyi geçen yok.** 4, 5 ve 6'nın "Önce"si temiz, ama sönümleri 45, 35 ve 55 ms. Seed 0–3 ilk kelimede ya da
+        nefeste de kalıyor.
+      - Bu sesin cümle sonlarında ortanca sönüm 110 ms; 19 cümlenin 10'u ≥ 100 ms.
+      - GPT'ye dinletilmedi. `out/ekg-3d/review.html`: 0, 4, 5, 6.
+      - Karar video sahibinde: makine boşken 7–9 mu üretilsin, eşik bu cümle için gevşetilip 4/5/6'dan biri mi seçilsin,
+        yoksa olduğu gibi mi kalsın.
+      - 4–6'dan biri seçilirse: `voiceover pick` yalnız 0–`takes` (3) kabul ediyor. Build de işaretli bir cümlede
+        `takes`'ten büyük seçimi aday listesine almıyor (`seedsOf`). Küçük bir kod değişikliği gerekir, ayrı dalda.
+        Sonra yalnız `yayilma` planı render, ardından `yayin --yeniden`.
+    - **Karar uygulandı (2026-12-21), dal `fix/ekg-once`, PR #20 açık (merge edilmedi):** seed 4/5/6'dan seçimi video
+      sahibi yapacak; seçim gelmediği için seed 6. Alınışın son düşüşü `picks[].release` ile 0,1 sn uzatıldı
+      (`slowRelease`, atempo; perde aynı). Çalınan seste sönüm: seed 4 0,105, seed 5 0,075 (100 ms'ye çıkmıyor),
+      seed 6 0,115 sn. 90 ms'de Whisper "tepeye" duydu, 80 ve 100 ms'de "tepe". voice-check temiz (tını 0,918, seed 0
+      0,916). `pick` 3'ten büyük seed'i kabul ediyor, başarısız build'de seçimi geri alıyor. `out/ekg-3d/review.html`
+      4/5/6 düğmeleriyle (seçilirse `npm run review -- ekg-3d`). yayilma tam kalite render, qa 0 hata 11 uyarı (3'ü
+      dokunulmamış cümlelerde ilk kez ölçülen tonlama), `yayin --yeniden` yapıldı. **`~/Desktop/ekg-3d-son.mp4` eski;**
+      yeni video `~/Desktop/ekg-3d-yayin/`'da.
   - Durak klasörleri:
     - tur 0: `out/ekg-3d/durak-c-claude/`;
     - tur 0b: `out/ekg-3d/durak-0b-claude/`;

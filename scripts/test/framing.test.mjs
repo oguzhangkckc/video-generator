@@ -4,6 +4,7 @@ import { IDENTITY, circlePoints, moveBox, nearestDrawn, overlaps, smoothAdjust, 
 import { pointerLine, rowsInTheWay } from "../../src/kit/overlays/pointer.ts";
 import { footageElements } from "../../src/kit/scenes/footage/boxes.ts";
 import { filmTextFindings } from "../../src/spec/film-text.ts";
+import { sceneFindings } from "../../src/spec/scenes.ts";
 import { splitPage } from "../../src/spec/timing.ts";
 import { holdTitles } from "../../src/spec/titles.ts";
 import { composition, coverFindings, textFindings } from "../lib/composition.mjs";
@@ -135,6 +136,25 @@ test("composition: a pointer's element must be on screen and its leader may not 
   assert.deepEqual(run(node(700, 700)), []);
   assert.ok(run(node(700, 700, { hidden: true }))[0]?.includes("ekranda değil"));
   assert.ok(run(node(540, 1700))[0]?.includes("altyazının üstünden"));
+});
+
+test("composition: a label that names a pair checks a leader to each", () => {
+  const label = { kind: "label", id: "labels[0]", text: "İKİ NOKTA", x1: 80, y1: 400, x2: 300, y2: 460 };
+  const caption = { kind: "caption", id: "captions", text: "iki noktaya", x1: 120, y1: 1430, x2: 960, y2: 1526 };
+  const point = (id, x, y, over = {}) => ({ id, kind: "node", important: true, say: [], ...box(x, y, 30), ...over });
+  const run = (b) =>
+    composition({
+      samples: [0, 0.25, 0.5].map((t) => sample(t, [scene({ layer: "cember", elements: [point("p0", 700, 700), b] })], { boxes: [label, caption] })),
+      step: 0.25,
+      labelAlign: () => "left",
+      labelPointTo: () => ["cember.p0", "cember.p1"],
+      phrases: [],
+    }).errors.filter((e) => e.startsWith("kılavuz"));
+  assert.deepEqual(run(point("p1", 800, 900)), []);
+  const hidden = run(point("p1", 800, 900, { hidden: true }));
+  assert.equal(hidden.length, 1);
+  assert.ok(hidden[0].includes("cember.p1") && hidden[0].includes("ekranda değil"), hidden.join("\n"));
+  assert.ok(run(point("p1", 540, 1700))[0]?.includes("altyazının üstünden"));
 });
 
 test("composition: a leader goes into the strip whose part it names, not across another strip", () => {
@@ -394,4 +414,10 @@ test("hook titles: a title stays until the sentence begun under it ends, unless 
   assert.ok(Math.abs(carried[1].to - 4.7) < 1e-9, "a sentence begun under one title holds the next one it runs into");
   const tie = holdTitles(titles.slice(1), [page(4, 5.3)], 30);
   assert.ok(Math.abs(tie[1].to - 5.5) < 1e-9, "a sentence starting as a title begins is that title's");
+});
+
+test("a label's mark must be part of its text", () => {
+  const spec = (mark) => ({ layers: [], transitions: [], durationSec: 10, labels: [{ text: "KONUM BURADA", at: 1, until: 3, mark }] });
+  assert.deepEqual(sceneFindings(spec({ text: "KONUM", color: "you" })), []);
+  assert.deepEqual(sceneFindings(spec({ text: "SAAT", color: "you" })), ['labels[0].mark: "SAAT" is not in "KONUM BURADA"']);
 });

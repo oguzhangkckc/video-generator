@@ -1,0 +1,1036 @@
+{
+  "source": "voxcpm:anlatici-b4 ×1.08",
+  "audio": "videos/gps-3d/vo.wav",
+  "phrases": [
+    {
+      "text": "Cebinde uydu alıcısı var,",
+      "start": 0.2,
+      "end": 1.64
+    },
+    {
+      "text": "ama uydular seni görmüyor.",
+      "start": 2.02,
+      "end": 3.47
+    },
+    {
+      "text": "Yerini nasıl biliyor?",
+      "start": 4,
+      "end": 4.99
+    },
+    {
+      "text": "Yirmi bin kilometre yukarıda",
+      "start": 5.73,
+      "end": 7.16
+    },
+    {
+      "text": "otuzdan fazla uydu dönüyor.",
+      "start": 7.16,
+      "end": 8.66
+    },
+    {
+      "text": "Her birinde bir atom saati var.",
+      "start": 9.33,
+      "end": 10.92
+    },
+    {
+      "text": "Hepsi durmadan fısıldıyor:",
+      "start": 11.44,
+      "end": 12.87
+    },
+    {
+      "text": "“Saat şu an bu, ben buradayım.”",
+      "start": 13.22,
+      "end": 14.83
+    },
+    {
+      "text": "Fısıltı ışık hızıyla geliyor;",
+      "start": 15.56,
+      "end": 17.07
+    },
+    {
+      "text": "sana yetmiş milisaniyede ulaşıyor.",
+      "start": 17.27,
+      "end": 19.16
+    },
+    {
+      "text": "Telefonun, fısıltıdaki saati",
+      "start": 19.67,
+      "end": 21.35
+    },
+    {
+      "text": "kendi saatiyle kıyaslıyor.",
+      "start": 21.41,
+      "end": 22.83
+    },
+    {
+      "text": "Şimşekle gök gürültüsü gibi:",
+      "start": 23.29,
+      "end": 24.85
+    },
+    {
+      "text": "fark ne kadar büyükse",
+      "start": 25.33,
+      "end": 26.43
+    },
+    {
+      "text": "uydu o kadar uzakta.",
+      "start": 26.43,
+      "end": 27.56
+    },
+    {
+      "text": "Tek bir uzaklık yetmez:",
+      "start": 28.41,
+      "end": 30.08
+    },
+    {
+      "text": "seni dev bir kürenin",
+      "start": 30.27,
+      "end": 31.43
+    },
+    {
+      "text": "yüzeyinde bir yere koyar.",
+      "start": 31.43,
+      "end": 32.78
+    },
+    {
+      "text": "İkinci uydu küreyi çembere,",
+      "start": 33.34,
+      "end": 34.85
+    },
+    {
+      "text": "üçüncüsü iki noktaya indirir.",
+      "start": 35.14,
+      "end": 36.78
+    },
+    {
+      "text": "Ama telefonundaki saat",
+      "start": 37.27,
+      "end": 38.56
+    },
+    {
+      "text": "atom saati değil.",
+      "start": 38.63,
+      "end": 39.51
+    },
+    {
+      "text": "Saniyenin milyonda biri şaşsa,",
+      "start": 40.08,
+      "end": 41.8
+    },
+    {
+      "text": "haritada üç yüz metre kayarsın.",
+      "start": 42.06,
+      "end": 43.67
+    },
+    {
+      "text": "Dördüncü uydu telefonunun",
+      "start": 44.17,
+      "end": 45.54
+    },
+    {
+      "text": "saatini de düzeltiyor.",
+      "start": 45.66,
+      "end": 46.88
+    },
+    {
+      "text": "Dört küre tek noktada buluşuyor:",
+      "start": 47.58,
+      "end": 49.25
+    },
+    {
+      "text": "sen tam oradasın.",
+      "start": 49.58,
+      "end": 50.69
+    },
+    {
+      "text": "Yani telefonun yerini,",
+      "start": 51.36,
+      "end": 52.57
+    },
+    {
+      "text": "saatleri kıyaslayarak biliyor.",
+      "start": 52.77,
+      "end": 54.36
+    },
+    {
+      "text": "Adındaki konum seni yanıltmasın:",
+      "start": 54.97,
+      "end": 56.7
+    },
+    {
+      "text": "GPS aslında dev bir saat.",
+      "start": 57.13,
+      "end": 59.06
+    }
+  ],
+  "words": [
+    {
+      "text": "Cebinde",
+      "startMs": 200,
+      "endMs": 604,
+      "timestampMs": 402,
+      "confidence": null
+    },
+    {
+      "text": "uydu",
+      "startMs": 678,
+      "endMs": 919,
+      "timestampMs": 798,
+      "confidence": null
+    },
+    {
+      "text": "alıcısı",
+      "startMs": 956,
+      "endMs": 1363,
+      "timestampMs": 1159,
+      "confidence": null
+    },
+    {
+      "text": "var,",
+      "startMs": 1456,
+      "endMs": 1715,
+      "timestampMs": 1585,
+      "confidence": null
+    },
+    {
+      "text": "ama",
+      "startMs": 2048,
+      "endMs": 2178,
+      "timestampMs": 2113,
+      "confidence": null
+    },
+    {
+      "text": "uydular",
+      "startMs": 2196,
+      "endMs": 2641,
+      "timestampMs": 2419,
+      "confidence": null
+    },
+    {
+      "text": "seni",
+      "startMs": 2733,
+      "endMs": 2863,
+      "timestampMs": 2798,
+      "confidence": null
+    },
+    {
+      "text": "görmüyor.",
+      "startMs": 2993,
+      "endMs": 3456,
+      "timestampMs": 3224,
+      "confidence": null
+    },
+    {
+      "text": "Yerini",
+      "startMs": 4000,
+      "endMs": 4304,
+      "timestampMs": 4152,
+      "confidence": null
+    },
+    {
+      "text": "nasıl",
+      "startMs": 4396,
+      "endMs": 4526,
+      "timestampMs": 4461,
+      "confidence": null
+    },
+    {
+      "text": "biliyor?",
+      "startMs": 4711,
+      "endMs": 4989,
+      "timestampMs": 4850,
+      "confidence": null
+    },
+    {
+      "text": "Yirmi",
+      "startMs": 5775,
+      "endMs": 5979,
+      "timestampMs": 5877,
+      "confidence": null
+    },
+    {
+      "text": "bin",
+      "startMs": 6053,
+      "endMs": 6182,
+      "timestampMs": 6118,
+      "confidence": null
+    },
+    {
+      "text": "kilometre",
+      "startMs": 6442,
+      "endMs": 6682,
+      "timestampMs": 6562,
+      "confidence": null
+    },
+    {
+      "text": "yukarıda",
+      "startMs": 6701,
+      "endMs": 7127,
+      "timestampMs": 6914,
+      "confidence": null
+    },
+    {
+      "text": "otuzdan",
+      "startMs": 7201,
+      "endMs": 7553,
+      "timestampMs": 7377,
+      "confidence": null
+    },
+    {
+      "text": "fazla",
+      "startMs": 7756,
+      "endMs": 7886,
+      "timestampMs": 7821,
+      "confidence": null
+    },
+    {
+      "text": "uydu",
+      "startMs": 7960,
+      "endMs": 8201,
+      "timestampMs": 8081,
+      "confidence": null
+    },
+    {
+      "text": "dönüyor.",
+      "startMs": 8182,
+      "endMs": 8701,
+      "timestampMs": 8442,
+      "confidence": null
+    },
+    {
+      "text": "Her",
+      "startMs": 9339,
+      "endMs": 9468,
+      "timestampMs": 9403,
+      "confidence": null
+    },
+    {
+      "text": "birinde",
+      "startMs": 9487,
+      "endMs": 9820,
+      "timestampMs": 9653,
+      "confidence": null
+    },
+    {
+      "text": "bir",
+      "startMs": 9876,
+      "endMs": 10005,
+      "timestampMs": 9940,
+      "confidence": null
+    },
+    {
+      "text": "atom",
+      "startMs": 10190,
+      "endMs": 10320,
+      "timestampMs": 10255,
+      "confidence": null
+    },
+    {
+      "text": "saati",
+      "startMs": 10394,
+      "endMs": 10672,
+      "timestampMs": 10533,
+      "confidence": null
+    },
+    {
+      "text": "var.",
+      "startMs": 10727,
+      "endMs": 10913,
+      "timestampMs": 10820,
+      "confidence": null
+    },
+    {
+      "text": "Hepsi",
+      "startMs": 11465,
+      "endMs": 11761,
+      "timestampMs": 11613,
+      "confidence": null
+    },
+    {
+      "text": "durmadan",
+      "startMs": 11817,
+      "endMs": 12224,
+      "timestampMs": 12020,
+      "confidence": null
+    },
+    {
+      "text": "fısıldıyor:",
+      "startMs": 12243,
+      "endMs": 13243,
+      "timestampMs": 12743,
+      "confidence": null
+    },
+    {
+      "text": "“Saat",
+      "startMs": 13215,
+      "endMs": 13557,
+      "timestampMs": 13386,
+      "confidence": null
+    },
+    {
+      "text": "şu",
+      "startMs": 13557,
+      "endMs": 13594,
+      "timestampMs": 13576,
+      "confidence": null
+    },
+    {
+      "text": "an",
+      "startMs": 13594,
+      "endMs": 13909,
+      "timestampMs": 13752,
+      "confidence": null
+    },
+    {
+      "text": "bu,",
+      "startMs": 13946,
+      "endMs": 14224,
+      "timestampMs": 14085,
+      "confidence": null
+    },
+    {
+      "text": "ben",
+      "startMs": 14224,
+      "endMs": 14354,
+      "timestampMs": 14289,
+      "confidence": null
+    },
+    {
+      "text": "buradayım.”",
+      "startMs": 14409,
+      "endMs": 14817,
+      "timestampMs": 14613,
+      "confidence": null
+    },
+    {
+      "text": "Fısıltı",
+      "startMs": 15555,
+      "endMs": 15971,
+      "timestampMs": 15763,
+      "confidence": null
+    },
+    {
+      "text": "ışık",
+      "startMs": 15971,
+      "endMs": 16249,
+      "timestampMs": 16110,
+      "confidence": null
+    },
+    {
+      "text": "hızıyla",
+      "startMs": 16231,
+      "endMs": 16620,
+      "timestampMs": 16425,
+      "confidence": null
+    },
+    {
+      "text": "geliyor;",
+      "startMs": 16823,
+      "endMs": 17323,
+      "timestampMs": 17073,
+      "confidence": null
+    },
+    {
+      "text": "sana",
+      "startMs": 17348,
+      "endMs": 17478,
+      "timestampMs": 17413,
+      "confidence": null
+    },
+    {
+      "text": "yetmiş",
+      "startMs": 17589,
+      "endMs": 17922,
+      "timestampMs": 17756,
+      "confidence": null
+    },
+    {
+      "text": "milisaniyede",
+      "startMs": 17996,
+      "endMs": 18589,
+      "timestampMs": 18293,
+      "confidence": null
+    },
+    {
+      "text": "ulaşıyor.",
+      "startMs": 18608,
+      "endMs": 19126,
+      "timestampMs": 18867,
+      "confidence": null
+    },
+    {
+      "text": "Telefonun,",
+      "startMs": 19692,
+      "endMs": 20377,
+      "timestampMs": 20034,
+      "confidence": null
+    },
+    {
+      "text": "fısıltıdaki",
+      "startMs": 20303,
+      "endMs": 20914,
+      "timestampMs": 20608,
+      "confidence": null
+    },
+    {
+      "text": "saati",
+      "startMs": 21006,
+      "endMs": 21284,
+      "timestampMs": 21145,
+      "confidence": null
+    },
+    {
+      "text": "kendi",
+      "startMs": 21525,
+      "endMs": 21655,
+      "timestampMs": 21590,
+      "confidence": null
+    },
+    {
+      "text": "saatiyle",
+      "startMs": 21729,
+      "endMs": 22155,
+      "timestampMs": 21942,
+      "confidence": null
+    },
+    {
+      "text": "kıyaslıyor.",
+      "startMs": 22192,
+      "endMs": 22784,
+      "timestampMs": 22488,
+      "confidence": null
+    },
+    {
+      "text": "Şimşekle",
+      "startMs": 23290,
+      "endMs": 23802,
+      "timestampMs": 23546,
+      "confidence": null
+    },
+    {
+      "text": "gök",
+      "startMs": 23858,
+      "endMs": 24080,
+      "timestampMs": 23969,
+      "confidence": null
+    },
+    {
+      "text": "gürültüsü",
+      "startMs": 24061,
+      "endMs": 24580,
+      "timestampMs": 24321,
+      "confidence": null
+    },
+    {
+      "text": "gibi:",
+      "startMs": 24654,
+      "endMs": 25376,
+      "timestampMs": 25015,
+      "confidence": null
+    },
+    {
+      "text": "fark",
+      "startMs": 25413,
+      "endMs": 25543,
+      "timestampMs": 25478,
+      "confidence": null
+    },
+    {
+      "text": "ne",
+      "startMs": 25561,
+      "endMs": 25691,
+      "timestampMs": 25626,
+      "confidence": null
+    },
+    {
+      "text": "kadar",
+      "startMs": 25839,
+      "endMs": 25969,
+      "timestampMs": 25904,
+      "confidence": null
+    },
+    {
+      "text": "büyükse",
+      "startMs": 26098,
+      "endMs": 26395,
+      "timestampMs": 26247,
+      "confidence": null
+    },
+    {
+      "text": "uydu",
+      "startMs": 26469,
+      "endMs": 26710,
+      "timestampMs": 26589,
+      "confidence": null
+    },
+    {
+      "text": "o",
+      "startMs": 26747,
+      "endMs": 26876,
+      "timestampMs": 26811,
+      "confidence": null
+    },
+    {
+      "text": "kadar",
+      "startMs": 26913,
+      "endMs": 27043,
+      "timestampMs": 26978,
+      "confidence": null
+    },
+    {
+      "text": "uzakta.",
+      "startMs": 27117,
+      "endMs": 27543,
+      "timestampMs": 27330,
+      "confidence": null
+    },
+    {
+      "text": "Tek",
+      "startMs": 28527,
+      "endMs": 28657,
+      "timestampMs": 28592,
+      "confidence": null
+    },
+    {
+      "text": "bir",
+      "startMs": 28712,
+      "endMs": 28842,
+      "timestampMs": 28777,
+      "confidence": null
+    },
+    {
+      "text": "uzaklık",
+      "startMs": 28897,
+      "endMs": 29268,
+      "timestampMs": 29083,
+      "confidence": null
+    },
+    {
+      "text": "yetmez:",
+      "startMs": 29323,
+      "endMs": 30268,
+      "timestampMs": 29796,
+      "confidence": null
+    },
+    {
+      "text": "seni",
+      "startMs": 30386,
+      "endMs": 30516,
+      "timestampMs": 30451,
+      "confidence": null
+    },
+    {
+      "text": "dev",
+      "startMs": 30683,
+      "endMs": 30812,
+      "timestampMs": 30747,
+      "confidence": null
+    },
+    {
+      "text": "bir",
+      "startMs": 30886,
+      "endMs": 31016,
+      "timestampMs": 30951,
+      "confidence": null
+    },
+    {
+      "text": "kürenin",
+      "startMs": 30997,
+      "endMs": 31423,
+      "timestampMs": 31210,
+      "confidence": null
+    },
+    {
+      "text": "yüzeyinde",
+      "startMs": 31442,
+      "endMs": 31942,
+      "timestampMs": 31692,
+      "confidence": null
+    },
+    {
+      "text": "bir",
+      "startMs": 32034,
+      "endMs": 32164,
+      "timestampMs": 32099,
+      "confidence": null
+    },
+    {
+      "text": "yere",
+      "startMs": 32257,
+      "endMs": 32386,
+      "timestampMs": 32321,
+      "confidence": null
+    },
+    {
+      "text": "koyar.",
+      "startMs": 32479,
+      "endMs": 32812,
+      "timestampMs": 32646,
+      "confidence": null
+    },
+    {
+      "text": "İkinci",
+      "startMs": 33361,
+      "endMs": 33713,
+      "timestampMs": 33537,
+      "confidence": null
+    },
+    {
+      "text": "uydu",
+      "startMs": 33732,
+      "endMs": 33972,
+      "timestampMs": 33852,
+      "confidence": null
+    },
+    {
+      "text": "küreyi",
+      "startMs": 33991,
+      "endMs": 34380,
+      "timestampMs": 34185,
+      "confidence": null
+    },
+    {
+      "text": "çembere,",
+      "startMs": 34343,
+      "endMs": 34991,
+      "timestampMs": 34667,
+      "confidence": null
+    },
+    {
+      "text": "üçüncüsü",
+      "startMs": 35157,
+      "endMs": 35657,
+      "timestampMs": 35407,
+      "confidence": null
+    },
+    {
+      "text": "iki",
+      "startMs": 35787,
+      "endMs": 35917,
+      "timestampMs": 35852,
+      "confidence": null
+    },
+    {
+      "text": "noktaya",
+      "startMs": 35991,
+      "endMs": 36343,
+      "timestampMs": 36167,
+      "confidence": null
+    },
+    {
+      "text": "indirir.",
+      "startMs": 36380,
+      "endMs": 36787,
+      "timestampMs": 36583,
+      "confidence": null
+    },
+    {
+      "text": "Ama",
+      "startMs": 37313,
+      "endMs": 37443,
+      "timestampMs": 37378,
+      "confidence": null
+    },
+    {
+      "text": "telefonundaki",
+      "startMs": 37684,
+      "endMs": 38184,
+      "timestampMs": 37934,
+      "confidence": null
+    },
+    {
+      "text": "saat",
+      "startMs": 38406,
+      "endMs": 38536,
+      "timestampMs": 38471,
+      "confidence": null
+    },
+    {
+      "text": "atom",
+      "startMs": 38739,
+      "endMs": 38869,
+      "timestampMs": 38804,
+      "confidence": null
+    },
+    {
+      "text": "saati",
+      "startMs": 38943,
+      "endMs": 39221,
+      "timestampMs": 39082,
+      "confidence": null
+    },
+    {
+      "text": "değil.",
+      "startMs": 39369,
+      "endMs": 39573,
+      "timestampMs": 39471,
+      "confidence": null
+    },
+    {
+      "text": "Saniyenin",
+      "startMs": 40103,
+      "endMs": 40677,
+      "timestampMs": 40390,
+      "confidence": null
+    },
+    {
+      "text": "milyonda",
+      "startMs": 40751,
+      "endMs": 41047,
+      "timestampMs": 40899,
+      "confidence": null
+    },
+    {
+      "text": "biri",
+      "startMs": 41140,
+      "endMs": 41269,
+      "timestampMs": 41205,
+      "confidence": null
+    },
+    {
+      "text": "şaşsa,",
+      "startMs": 41307,
+      "endMs": 42103,
+      "timestampMs": 41705,
+      "confidence": null
+    },
+    {
+      "text": "haritada",
+      "startMs": 42066,
+      "endMs": 42436,
+      "timestampMs": 42251,
+      "confidence": null
+    },
+    {
+      "text": "üç",
+      "startMs": 42547,
+      "endMs": 42677,
+      "timestampMs": 42612,
+      "confidence": null
+    },
+    {
+      "text": "yüz",
+      "startMs": 42677,
+      "endMs": 42807,
+      "timestampMs": 42742,
+      "confidence": null
+    },
+    {
+      "text": "metre",
+      "startMs": 42955,
+      "endMs": 43084,
+      "timestampMs": 43019,
+      "confidence": null
+    },
+    {
+      "text": "kayarsın.",
+      "startMs": 43195,
+      "endMs": 43677,
+      "timestampMs": 43436,
+      "confidence": null
+    },
+    {
+      "text": "Dördüncü",
+      "startMs": 44165,
+      "endMs": 44622,
+      "timestampMs": 44394,
+      "confidence": null
+    },
+    {
+      "text": "uydu",
+      "startMs": 44678,
+      "endMs": 44919,
+      "timestampMs": 44798,
+      "confidence": null
+    },
+    {
+      "text": "telefonunun",
+      "startMs": 45122,
+      "endMs": 45474,
+      "timestampMs": 45298,
+      "confidence": null
+    },
+    {
+      "text": "saatini",
+      "startMs": 45789,
+      "endMs": 46104,
+      "timestampMs": 45946,
+      "confidence": null
+    },
+    {
+      "text": "de",
+      "startMs": 46085,
+      "endMs": 46215,
+      "timestampMs": 46150,
+      "confidence": null
+    },
+    {
+      "text": "düzeltiyor.",
+      "startMs": 46215,
+      "endMs": 46845,
+      "timestampMs": 46530,
+      "confidence": null
+    },
+    {
+      "text": "Dört",
+      "startMs": 47580,
+      "endMs": 47830,
+      "timestampMs": 47705,
+      "confidence": null
+    },
+    {
+      "text": "küre",
+      "startMs": 47848,
+      "endMs": 48087,
+      "timestampMs": 47968,
+      "confidence": null
+    },
+    {
+      "text": "tek",
+      "startMs": 48179,
+      "endMs": 48308,
+      "timestampMs": 48244,
+      "confidence": null
+    },
+    {
+      "text": "noktada",
+      "startMs": 48382,
+      "endMs": 48694,
+      "timestampMs": 48538,
+      "confidence": null
+    },
+    {
+      "text": "buluşuyor:",
+      "startMs": 48731,
+      "endMs": 49650,
+      "timestampMs": 49191,
+      "confidence": null
+    },
+    {
+      "text": "sen",
+      "startMs": 49687,
+      "endMs": 49816,
+      "timestampMs": 49752,
+      "confidence": null
+    },
+    {
+      "text": "tam",
+      "startMs": 49963,
+      "endMs": 50092,
+      "timestampMs": 50027,
+      "confidence": null
+    },
+    {
+      "text": "oradasın.",
+      "startMs": 50165,
+      "endMs": 50680,
+      "timestampMs": 50423,
+      "confidence": null
+    },
+    {
+      "text": "Yani",
+      "startMs": 51469,
+      "endMs": 51598,
+      "timestampMs": 51533,
+      "confidence": null
+    },
+    {
+      "text": "telefonun",
+      "startMs": 51855,
+      "endMs": 52149,
+      "timestampMs": 52002,
+      "confidence": null
+    },
+    {
+      "text": "yerini,",
+      "startMs": 52205,
+      "endMs": 52646,
+      "timestampMs": 52425,
+      "confidence": null
+    },
+    {
+      "text": "saatleri",
+      "startMs": 52922,
+      "endMs": 53290,
+      "timestampMs": 53106,
+      "confidence": null
+    },
+    {
+      "text": "kıyaslayarak",
+      "startMs": 53308,
+      "endMs": 53915,
+      "timestampMs": 53611,
+      "confidence": null
+    },
+    {
+      "text": "biliyor.",
+      "startMs": 54044,
+      "endMs": 54356,
+      "timestampMs": 54200,
+      "confidence": null
+    },
+    {
+      "text": "Adındaki",
+      "startMs": 54989,
+      "endMs": 55394,
+      "timestampMs": 55191,
+      "confidence": null
+    },
+    {
+      "text": "konum",
+      "startMs": 55523,
+      "endMs": 55743,
+      "timestampMs": 55633,
+      "confidence": null
+    },
+    {
+      "text": "seni",
+      "startMs": 55890,
+      "endMs": 56019,
+      "timestampMs": 55955,
+      "confidence": null
+    },
+    {
+      "text": "yanıltmasın:",
+      "startMs": 56111,
+      "endMs": 57196,
+      "timestampMs": 56653,
+      "confidence": null
+    },
+    {
+      "text": "GPS",
+      "startMs": 57196,
+      "endMs": 58024,
+      "timestampMs": 57610,
+      "confidence": null
+    },
+    {
+      "text": "aslında",
+      "startMs": 58024,
+      "endMs": 58152,
+      "timestampMs": 58088,
+      "confidence": null
+    },
+    {
+      "text": "dev",
+      "startMs": 58336,
+      "endMs": 58465,
+      "timestampMs": 58401,
+      "confidence": null
+    },
+    {
+      "text": "bir",
+      "startMs": 58538,
+      "endMs": 58667,
+      "timestampMs": 58603,
+      "confidence": null
+    },
+    {
+      "text": "saat.",
+      "startMs": 58796,
+      "endMs": 59072,
+      "timestampMs": 58934,
+      "confidence": null
+    }
+  ]
+}

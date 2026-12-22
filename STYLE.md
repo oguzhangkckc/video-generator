@@ -114,6 +114,9 @@ kullanılır.
 - **Telaffuz sözlüğü** (`src/spec/lexicon.ts`) projede tektir: kısaltma, birim ve sembolün nasıl okunacağı orada
   yazılır (QRS → "kü re se"). Seslendirmeye okunuş, altyazıya yazılış gider. Sözlükte olmayan kısaltma, rakam ya da
   sembol seslendirmeye giremez (`npm run check` hatası): sözlüğe eklenir ya da yazıyla yazılır.
+- **Kısaltmalar Türkçe harf adlarıyla okunur** (kanal kuralı, 2026-12-21): GPS → "ge pe se", PR → "pe re"; İngilizce
+  okunuş ("ci pi es") ya da yanlış harf adı ("ce pe se") kullanılmaz. Türk alfabesinde olmayan harf yerleşik Türkçe
+  adıyla okunur (Q → "kü").
 - **Seslendirmedeki büyüklük, ekrandaki etiketle aynı fiziksel niceliktir.** Etiket "≈ 1 mV" (gerilim) gösterirken
   seslendirme "akım" demez; gerilim, akım, süre, hız birbirine karışmaz (`src/spec/quantities.ts`, qa uyarısı).
 - **Kelime bütçesi** = (pencere − duraklamalar) × 2,8. 30 sn ≈ 65 kelime, 45 sn ≈ 95, 60 sn ≈ 125.
@@ -345,7 +348,8 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
   ve ekrandaki notta söylenir.
 - **Footage üstünde yazılar tek tek gelir; resim anlatır:**
   - Film etiketi Inter, kalın, büyük harf, ~56 px, kutusuz (hafif gölge), nesnenin yanında; kılavuzu nesnenin
-    çizgisinde biter (çizgi gibi nesnelerde çizginin kendisinde).
+    çizgisinde biter (çizgi gibi nesnelerde çizginin kendisinde). Film etiketlerinin arkasında, kontrast
+    gerektiğinde koyu panel kullanılabilir.
   - Aynı anda tek yazı: etiket ya da not. Her etiket en az 1,5 sn kalır; iki yazı arasında en az 0,2 sn boşluk olur.
   - Dürüstlük notu ("SADELEŞTİRİLDİ", "YAVAŞLATILDI") etiketle aynı anda gelmez. Nitelediği etiketin hemen
     ardından, en çok 1 sn sonra gelir.
