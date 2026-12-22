@@ -34,7 +34,10 @@ const SUMMARY = round(phraseStart("Yani küçük"));
 // "çizgide ilk küçük tepe": the strip's zoom and its label "ÜST" go with it (a new take of its sentence moved it 0.65 s).
 const SMALL_P = round(phraseStart("çizgide ilk"));
 // "saniyenin onda biri kadar": the whole section cuts into the gate's close-up (wide → close → wide).
-const KESIT = [round(phraseStart("saniyenin onda")), round(phraseStart("saniyenin onda") + 1.5)];
+// A cut between two frames: its Sequence starts on the rounded frame, where a window in seconds still hides the shot
+// (33.24 → frame 997 = 33.233 s). Two decimals taken down to the frame's own time show it there (as gps-3d does).
+const onFrame = (t) => Math.floor((Math.round(t * FPS) / FPS) * 100 + 1e-6) / 100;
+const KESIT = [onFrame(phraseStart("saniyenin onda")), round(phraseStart("saniyenin onda") + 1.5)];
 const KASILMA = 43.39;
 const SHOTS = [
   ["oda", 0, 6.9, ["monitor", "screen", "torso", "electrode", "cable"]],
@@ -44,8 +47,8 @@ const SHOTS = [
   ["kapi", 28.6, 37.86, ["av", "valve"]],
   ["kesit", ...KESIT, ["section", "av"]],
   ["emir", 37.86, 43.39, ["av", "his", "section"]],
-  ["kasilma", KASILMA, 51.38, ["heart", "ventricles", "outflow"]],
-  ["ozet", 51.38, 58.6, ["section", "atria", "av", "ventricles"]],
+  ["kasilma", KASILMA, onFrame(51.38), ["heart", "ventricles", "outflow"]],
+  ["ozet", onFrame(51.38), 58.6, ["section", "atria", "av", "ventricles"]],
   ["final", 58.6, END, ["monitor", "screen", "torso"]],
 ];
 /** A shot's windows on screen: from its start to its end, less the shots cut into it. */

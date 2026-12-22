@@ -1,9 +1,10 @@
 # Kalan işler
 
-Son güncelleme: 2026-12-21. **GPS 3D tur 2 bitti (`feat/gps-3d`), PR ve yayın paketi video sahibinin onayını
-bekliyor; G3/G10/G14 kararları açık. EKG "Önce" seed 6 + 0,1 sn sönüm, PR #20 açık: video sahibi "Önce"yi dinleyip
-onaylayınca birleşir, sonra `npm run yayin -- ekg-3d --yeniden` + masaüstündeki `ekg-3d-son.mp4`. Gök gürültüsü:
-video sahibi "hazır" deyince simsek'e katılır, K3 iki izleyiciyle yeniden ölçülür.**
+Son güncelleme: 2026-12-22. **GPS 3D main'de (PR #21, `98dc83a`, merge commit; tur 3 dahil), yayın paketi
+`~/Desktop/gps-3d-yayin/` (başlık 1. seçenek). EKG "Önce" seed 6 + 0,1 sn sönüm ve kesmede ilk kare düzeltmesi PR
+#20'de, açık: video sahibi "Önce"yi dinleyip onaylayınca birleşir, sonra `npm run yayin -- ekg-3d --yeniden` +
+masaüstündeki `ekg-3d-son.mp4`. Gök gürültüsü: video sahibi "hazır" deyince simsek'e katılır, K3 iki izleyiciyle
+yeniden ölçülür, gps yayın paketi `--yeniden` ile güncellenir.**
 EKG süresi ≈ 9,5 sa / 24. Tur 3 kararları
 uygulandı; fon müziği bütün videolardan kalktı, temassiz-kart-3d'nin sesi yenilendi.
 Blender + Remotion hibrit görsel hattı main'de: `feat/blender-pilot` PR #12
@@ -95,8 +96,10 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
   - **Kit/qa işleri (GPS incelemesinden):**
     - G1: kısmi render (`--frames`) bütün planın `boxes.json`'ını kısmi kutularla eziyor; `check` uyuşmazlığı reddediyor
       ama kutular ancak tam render'la düzelir. ekg-3d ve temassiz-kart-3d de aynı (kit).
-    - G4 ekg-3d'de de var: kesit3d 33,24 ve ozet3d 51,38 kesmelerinde ilk kare görünmüyor (`windowAlpha` 0). GPS'teki
-      `onFrame` düzeltmesi ekg-3d'ye taşınmalı; `check-footage.test.mjs`'deki test şimdilik yalnız gps-3d'yi sınıyor.
+    - G4 ekg-3d'de de vardı (kesit3d 33,24, ozet3d 51,38: ilk kare görünmüyordu). Düzeldi (2026-12-22, PR #20):
+      `onFrame` → 33,23 ve 51,36; Blender kare aralıkları aynı (997, 1541), klipler değişmedi, yalnız video yeniden
+      render edildi. `check-footage.test.mjs`'deki test artık bütün footage videolarını sınıyor (düzeltmesiz
+      kesit3d'de düşüyor).
     - G6: qa etiketin `mark` rengindeki kelimenin karşıtlığını ölçmüyor (yalnız ana renk). GPS'te elle ölçüldü:
       KONUM 9,5:1.
 
