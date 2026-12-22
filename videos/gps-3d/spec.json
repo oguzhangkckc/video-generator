@@ -1266,11 +1266,11 @@
       "url": "https://www.blender.org/about/license/"
     },
     {
-      "item": "DejaVu Sans Mono (yazı tipi, 3D saat kartlarının rakamları; Blender'la geliyor)",
+      "item": "JetBrains Mono Medium 2.304 (yazı tipi, 3D saat kartlarının rakamları ve ≈ 70 ms; blender/fonts/, JetBrains GitHub sürümünden)",
       "kind": "font",
-      "author": "DejaVu fonts",
-      "license": "Bitstream Vera Fonts License (DejaVu değişiklikleri kamu malı)",
-      "url": "https://dejavu-fonts.github.io/License.html"
+      "author": "The JetBrains Mono Project Authors",
+      "license": "SIL Open Font License 1.1 (blender/fonts/OFL.txt)",
+      "url": "https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304"
     },
     {
       "item": "whisper.cpp (seslendirmenin kelime zamanları)",
@@ -1309,6 +1309,21 @@
       {
         "from": 44.06,
         "to": 50.69,
+        "fps": 10
+      },
+      {
+        "from": 19.46,
+        "to": 23.16,
+        "fps": 10
+      },
+      {
+        "from": 37.5,
+        "to": 44.06,
+        "fps": 10
+      },
+      {
+        "from": 51.26,
+        "to": 54.83,
         "fps": 10
       }
     ]

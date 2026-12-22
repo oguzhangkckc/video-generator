@@ -28,6 +28,8 @@ from kit import core as c  # noqa: E402
 from kit import style as s  # noqa: E402
 
 SLUG = "gps-3d"
+# STYLE: digits and units in JetBrains Mono (OFL, blender/fonts/OFL.txt); Blender ships no copy of it.
+MONO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts", "JetBrainsMono-Medium.ttf")
 SET_A = {"kanca", "kiyas", "kayma"}
 SET_B = {"uydu", "saat", "kure", "cember", "dorduncu"}
 # isik, simsek, bulusma, final hold both sets: a dive or a cut between them inside the shot.
@@ -76,6 +78,8 @@ YOU_DIR = Vector((-0.25, -0.6, 0.76)).normalized()
 OMEGA = math.radians(2.5)
 # Tur 2: the spheres lose about a quarter of their radius on "düzeltiyor" (tur 1's 0.25, 12–16 %, was not seen).
 CLOCK_SHRINK = 0.25
+# Tur 3 (G3): the ghost phone's screen opacity; the map still reads, the quartz cell under it shows.
+SCREEN_GHOST = 0.2
 # The four measuring satellites' colours: their spheres, their fronts, their whispers in saat.
 SAT_COLS = ("#3FD8E6", "#8FB8FF", "#7FF0C8", "#FFD08A")
 
@@ -435,7 +439,15 @@ def screen_material(image, zoom=2.6):
     boost.name = "boost"
     boost.outputs[0].default_value = 1.0
     links.new(math_node(nodes, links, "MULTIPLY", boost.outputs[0], 1.15), em.inputs["Strength"])
-    links.new(em.outputs[0], out.inputs[0])
+    # Value "alpha" (1 opaque): the ghost phone lets its quartz cell, under the screen, show through.
+    alpha = nodes.new("ShaderNodeValue")
+    alpha.name = "alpha"
+    alpha.outputs[0].default_value = 1.0
+    see = nodes.new("ShaderNodeMixShader")
+    links.new(alpha.outputs[0], see.inputs["Fac"])
+    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], see.inputs[1])
+    links.new(em.outputs[0], see.inputs[2])
+    links.new(see.outputs[0], out.inputs[0])
     mat["zoom"] = zoom
     return mat
 
@@ -967,7 +979,7 @@ def time_card(name, title, time, col, rot, centre, px):
     edge = c.tube(f"{name}Edge", c.rounded_rect(200, 75, 22, z=1.2), 2.6, mats[1], sides=6)
     edge.parent = root
     flat_text(f"{name}Title", title, 34, mats[2], c.font(), root, 36)
-    flat_text(f"{name}Time", time, 60, mats[3], c.font("DejaVuSansMono.woff2"), root, -24)
+    flat_text(f"{name}Time", time, 60, mats[3], c.font(MONO), root, -24)
     return panel, mats
 
 
@@ -998,6 +1010,8 @@ def ghost_phone(w, f0, f1):
     c.key_socket(w.body_mat, "ghost", f0, 0.0)
     c.key_socket(w.body_mat, "alpha", f1, 0.18)
     c.key_socket(w.body_mat, "ghost", f1, 1.0)
+    c.key_socket(w.screen_mat, "alpha", f0, 1.0)
+    c.key_socket(w.screen_mat, "alpha", f1, SCREEN_GHOST)
 
 
 def dock_card(w, f):
@@ -1327,7 +1341,7 @@ def shot_kiyas(t, w, frames, cam, focus):
     c.tube("gapR", [at(625, 655), at(790, 655), at(790, 612)], 2.2 * px, gap_mat, sides=6, closed=False)
     label = c.link(bpy.data.objects.new("gapText", None))
     label.location, label.rotation_mode, label.rotation_quaternion, label.scale = at(540, 655), "QUATERNION", rot, (px,) * 3
-    flat_text("gapValue", "≈ 70 ms", 44, gap_ink, c.font(), label, 0)
+    flat_text("gapValue", "≈ 70 ms", 44, gap_ink, c.font(MONO), label, 0)
     for mats, sec in ((sat_mats, sat_in), (phone_mats, phone_in), ([gap_mat, gap_ink], gap_in)):
         for m in mats:
             for at_s, v in ((a, 0.0), (sec, 0.0), (sec + 0.25, 1.0)):
@@ -1623,10 +1637,10 @@ def fix_card(t, cam, lens):
     ev = t.ev
     px = FIX_CARD_DEPTH * (s.SENSOR / 2) / lens / 960
     centre = Vector(((FIX_CARD_AT[0] - 540) * px, (960 - FIX_CARD_AT[1]) * px, -FIX_CARD_DEPTH))
-    panel, mats = time_card("phoneClock", "TELEFON SAATİ", "+1 µs", COL["you"], Quaternion(), centre, px)
+    panel, mats = time_card("phoneClock", "SAAT HATASI", "+1 µs", COL["you"], Quaternion(), centre, px)
     panel.parent.parent = cam
     zero = s.emission("phoneClockZero", c.linear(COL["white"]), 1.6)
-    flat_text("phoneClockZero", "0", 60, zero, c.font("DejaVuSansMono.woff2"), panel.parent, -24)
+    flat_text("phoneClockZero", "0", 60, zero, c.font(MONO), panel.parent, -24)
     shown = ev["sphere4"][1]
     a, b = ev["shrink"]
     mid = (a + b) / 2

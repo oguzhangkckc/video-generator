@@ -348,7 +348,8 @@ Blender sahneleri (`footage`) `blender/kit/style.py`'den başlar; değerler orad
   ve ekrandaki notta söylenir.
 - **Footage üstünde yazılar tek tek gelir; resim anlatır:**
   - Film etiketi Inter, kalın, büyük harf, ~56 px, kutusuz (hafif gölge), nesnenin yanında; kılavuzu nesnenin
-    çizgisinde biter (çizgi gibi nesnelerde çizginin kendisinde).
+    çizgisinde biter (çizgi gibi nesnelerde çizginin kendisinde). Film etiketlerinin arkasında, kontrast
+    gerektiğinde koyu panel kullanılabilir.
   - Aynı anda tek yazı: etiket ya da not. Her etiket en az 1,5 sn kalır; iki yazı arasında en az 0,2 sn boşluk olur.
   - Dürüstlük notu ("SADELEŞTİRİLDİ", "YAVAŞLATILDI") etiketle aynı anda gelmez. Nitelediği etiketin hemen
     ardından, en çok 1 sn sonra gelir.

@@ -207,7 +207,8 @@ const SOURCE_NOTES = {
   "kure-cember": "SEOS (seos-project.uni-oldenburg.de/GPS/GPS-c01-p02.html) aynı kurguyu düzlemde çemberlerle gösteriyor; ekranda 3D küreler, ölçeksiz, uydular Dünya'ya yakın.",
 };
 // The critical moments the next blind watch sees at 10 frames a second (blindWatch below).
-const WATCH = ["K6"];
+// Tur 3: only the shots that changed (quartz through the ghost screen, SAAT HATASI, JetBrains Mono digits).
+const WATCH = ["kiyas", "kayma", "K6", "final"];
 const ROOM_TONE = { id: "room", at: 0, loop: true, duck: 0, fadeIn: [0, 0.3], fadeOut: ["@end-0.5", "@end"] };
 // The city is heard only while set A is on screen; in space only the room tone. Tur 1: it leaves over 1.5 s across the
 // cut into space (0.3 s before it read as switched off).
@@ -265,11 +266,11 @@ const credits = [
     url: "https://www.blender.org/about/license/",
   },
   {
-    item: "DejaVu Sans Mono (yazı tipi, 3D saat kartlarının rakamları; Blender'la geliyor)",
+    item: "JetBrains Mono Medium 2.304 (yazı tipi, 3D saat kartlarının rakamları ve ≈ 70 ms; blender/fonts/, JetBrains GitHub sürümünden)",
     kind: "font",
-    author: "DejaVu fonts",
-    license: "Bitstream Vera Fonts License (DejaVu değişiklikleri kamu malı)",
-    url: "https://dejavu-fonts.github.io/License.html",
+    author: "The JetBrains Mono Project Authors",
+    license: "SIL Open Font License 1.1 (blender/fonts/OFL.txt)",
+    url: "https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304",
   },
   {
     item: "whisper.cpp (seslendirmenin kelime zamanları)",
@@ -334,6 +335,9 @@ const spec = {
       ["K4", { from: events.shots.cember[0], to: events.shots.cember[1], fps: 10 }],
       ["K5", { from: CUTS.kayma, to: events.shots.kayma[1], fps: 10 }],
       ["K6", { from: events.shots.dorduncu[0], to: round(LAND + 0.3), fps: 10 }],
+      ["kiyas", { from: events.shots.kiyas[0], to: events.shots.kiyas[1], fps: 10 }],
+      ["kayma", { from: events.shots.kayma[0], to: events.shots.kayma[1], fps: 10 }],
+      ["final", { from: events.shots.final[0], to: CUTS.final, fps: 10 }],
     ]
       .filter(([k]) => WATCH.includes(k))
       .map(([, d]) => d),

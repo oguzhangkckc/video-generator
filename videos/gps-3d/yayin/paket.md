@@ -1,15 +1,16 @@
 # Yayın paketi: GPS
 
-Durum (2026-12-21):
+Durum (2026-12-22):
 
-- Tur 2 (video sahibinin Durak 1 kararları). Gök gürültüsü henüz yok; MOSS sesi gelince simsek planına katılır, video
+- Tur 3 (video sahibinin PR #21 kararları: kuvars saati hayalet ekrandan görünür, K6 kartı "SAAT HATASI", kart
+  rakamları JetBrains Mono). Gök gürültüsü henüz yok; MOSS sesi gelince simsek planına katılır, video
   yeniden üretilir ve paket `--yeniden` ile güncellenir. Yayınlama kararı video sahibinde.
-- İnsan anlama testi yapılmadı. İki kör izleyicinin (Claude A, GPT) raporları: `out/gps-3d/durak-1-claude/` ve tur 2'nin
-  K6 ölçümü.
+- İnsan anlama testi yapılmadı. İki kör izleyicinin (Claude A, GPT) raporları: `out/gps-3d/durak-1-claude/`, tur 2'nin
+  K6 ölçümü ve tur 3'ün değişen planlar ölçümü.
 
 ## Dosyalar
 
-- **Video:** tur 2; 60,07 sn, 1080×1920, 30 kare/sn, −14,2 LUFS.
+- **Video:** tur 3; 60,07 sn, 1080×1920, 30 kare/sn, −14,2 LUFS.
   - Repoda yok, çünkü `out/` gitignore'da. Üretmek için: `npm run render -- gps-3d` → `out/gps-3d.mp4`.
   - Blender klipleri gerekir: README, "Blender kliplerini yeniden üretme".
 - **Kapaklar:** f0000 ve f1779 ("Kapak" bölümündeki liste).
@@ -27,7 +28,9 @@ Durum (2026-12-21):
 
 > GPS uyduları seni görmüyor. Telefon yerini nasıl biliyor?
 
-Yedekler (ikisi de editörden geçti):
+Video sahibinin seçimi (2026-12-22): 1. seçenek. Bu başlık 57 karakter; YouTube'un sınırı 100.
+
+Seçilmeyenler (ikisi de editörden geçti; yayın metnine girmez):
 
 - GPS aslında dev bir saat: telefon yerini saatleri kıyaslayarak buluyor
 - Saniyenin milyonda biri kadar bir saat hatası haritada yaklaşık 300 metre. GPS bunu nasıl düzeltiyor?

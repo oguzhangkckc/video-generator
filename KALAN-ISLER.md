@@ -80,12 +80,18 @@ denetçi PR #18 (`68cde4a`) de main'de, ikisi de merge commit.
     - **GPT kod incelemesi (`out/inceleme/feat/gps-3d.md`, 18 bulgu):** G2, G4, G7, G8, G11, G13, G15–G18 düzeltildi;
       G9, G12 istisna; G1, G5 ret; G6 elle ölçüldü; G17 kısmen (çizim testi yok). saat, isik, simsek, bulusma ve
       final yeniden render edildi (22 dk). Son qa: 0 hata, 9 uyarı (8 kenar, 1 tonlama 2D'den), 5 muaf. Süre: çalışma
-      4 sa 44 dk, bekleme 59 dk; bütçe ≈ 10,75 sa. Video sahibine kalan kararlar:
-      - G3: kuvars saati telefonun opak ekranının arkasında; kiyas, kayma ve finalde hiç görünmüyor (ATOM SAATİ DEĞİL
-        kılavuzu ekranın ortasında bitiyor). Düzeltme görsel, 3 plan yeniden render.
-      - G10: film etiketlerinin arkasında koyu panel (`labelBackdrop` varsayılanı); STYLE "kutusuz" diyor. ekg-3d de
-        aynı.
-      - G14: saat kartı rakamları DejaVu Sans Mono, STYLE JetBrains Mono diyor; font dosyası indirmek onay ister.
+      4 sa 44 dk, bekleme 59 dk; bütçe ≈ 10,75 sa.
+    - **Tur 3 (2026-12-22, video sahibinin PR #21 kararları):** başlık 1. seçenek; G3 kuvars saati görünür (hayalet
+      telefonun ekranı da saydam, `SCREEN_GHOST = 0.2`; 0,45'te hücre kayboluyordu), ATOM SAATİ DEĞİL kılavuzu hücrede
+      bitiyor; K6 kartı "SAAT HATASI"; G14 JetBrains Mono Medium 2.304 (JetBrains GitHub sürümü, `blender/fonts/` +
+      `OFL.txt`, kredilerde; DejaVu çıktı); G10 videolara dokunulmadı, STYLE.md'ye "koyu panel kullanılabilir" eklendi.
+      kiyas, kayma, dorduncu, bulusma ve final yeniden render edildi (≈ 31 dk). qa 0 hata, 9 uyarı, 5 muaf (aynı).
+      Kör izleme yalnız bu planlar (kiyas, kayma, K6, final'in telefon kısmı; A 163 sn, GPT 148 sn, kota %0 → %15):
+      ikisi de saydam telefonun içindeki turuncu hücreyi üç planda gördü, ATOM SAATİ DEĞİL kılavuzunun ona indiğini ve
+      "SAAT HATASI +1 µs" → "0"ı yazdı. A: "telefonun kendi saati olmalı". GPT: kiyas'ta önce "ikinci bir konum
+      işareti" sandı, sonra saat olduğunu anladı; final'de iki şeklin saat olduğunu önceki sahnelerden hatırlaması
+      gerekti. Raporlar `out/gps-3d/izleme.md`, `izleme-gpt.md` (tur 2'ninkiler `izleme-tur2.md`, `izleme-gpt-tur2.md`).
+      `OFL.txt`'de orijinaldeki tek bir satır sonu boşluğu yok (araç siliyor); metin aynı.
   - **Kit/qa işleri (GPS incelemesinden):**
     - G1: kısmi render (`--frames`) bütün planın `boxes.json`'ını kısmi kutularla eziyor; `check` uyuşmazlığı reddediyor
       ama kutular ancak tam render'la düzelir. ekg-3d ve temassiz-kart-3d de aynı (kit).
