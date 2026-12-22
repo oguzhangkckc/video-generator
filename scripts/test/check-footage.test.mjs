@@ -60,12 +60,14 @@ test("check passes with a warning when a video's Blender clips are missing; the 
   }
 });
 
-test("gps-3d: every Blender clip is visible on the frame its Sequence starts", () => {
+test("every Blender clip is visible on the frame its Sequence starts", () => {
   // A cut time between two frames rounds its Sequence down to a frame where windowAlpha is still 0.
-  for (const layer of loadSpec("gps-3d").spec.layers.filter((l) => l.type === "footage")) {
-    const first = Math.round(layer.start * FPS) / FPS;
-    const from = layer.visible[0].in?.[0] ?? 0;
-    assert.ok(first >= from, `${layer.id}: first frame ${first.toFixed(3)} s, visible from ${from} s`);
+  for (const slug of footage) {
+    for (const layer of loadSpec(slug).spec.layers.filter((l) => l.type === "footage")) {
+      const first = Math.round(layer.start * FPS) / FPS;
+      const from = layer.visible[0].in?.[0] ?? 0;
+      assert.ok(first >= from, `${slug} ${layer.id}: first frame ${first.toFixed(3)} s, visible from ${from} s`);
+    }
   }
 });
 

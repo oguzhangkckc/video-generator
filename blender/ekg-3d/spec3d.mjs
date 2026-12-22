@@ -34,7 +34,10 @@ const SUMMARY = round(phraseStart("Yani küçük"));
 // "çizgide ilk küçük tepe": the strip's zoom and its label "ÜST" go with it (a new take of its sentence moved it 0.65 s).
 const SMALL_P = round(phraseStart("çizgide ilk"));
 // "saniyenin onda biri kadar": the whole section cuts into the gate's close-up (wide → close → wide).
-const KESIT = [round(phraseStart("saniyenin onda")), round(phraseStart("saniyenin onda") + 1.5)];
+// A cut between two frames: its Sequence starts on the rounded frame, where a window in seconds still hides the shot
+// (33.24 → frame 997 = 33.233 s). Two decimals taken down to the frame's own time show it there (as gps-3d does).
+const onFrame = (t) => Math.floor((Math.round(t * FPS) / FPS) * 100 + 1e-6) / 100;
+const KESIT = [onFrame(phraseStart("saniyenin onda")), round(phraseStart("saniyenin onda") + 1.5)];
 const KASILMA = 43.39;
 const SHOTS = [
   ["oda", 0, 6.9, ["monitor", "screen", "torso", "electrode", "cable"]],
@@ -44,8 +47,8 @@ const SHOTS = [
   ["kapi", 28.6, 37.86, ["av", "valve"]],
   ["kesit", ...KESIT, ["section", "av"]],
   ["emir", 37.86, 43.39, ["av", "his", "section"]],
-  ["kasilma", KASILMA, 51.38, ["heart", "ventricles", "outflow"]],
-  ["ozet", 51.38, 58.6, ["section", "atria", "av", "ventricles"]],
+  ["kasilma", KASILMA, onFrame(51.38), ["heart", "ventricles", "outflow"]],
+  ["ozet", onFrame(51.38), 58.6, ["section", "atria", "av", "ventricles"]],
   ["final", 58.6, END, ["monitor", "screen", "torso"]],
 ];
 /** A shot's windows on screen: from its start to its end, less the shots cut into it. */
@@ -237,10 +240,13 @@ const spec = {
   title: src.title,
   lang: src.lang,
   durationSec: END,
-  // Take 1 (the 2D video's, chosen for its clean end) has a 0.34 s gap inside "Önce", heard as two words; take 2 starts
-  // clipped (a 30 ms "Ö", heard as "üçönce"); the main reading (take 0) has neither. Longer by 0.35 s, it still fits
-  // its section's window, so nothing after 28.7 s moves.
-  voiceover: { ...src.voiceover, picks: [...(src.voiceover.picks ?? []), { sentence: "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.", seed: 0 }] },
+  // "Önce" (2026-12-21): take 1 has a gap inside it, take 2 starts clipped, takes 0 and 3 were heard "Anca" / with a
+  // breath before. Takes 4–6, made for it, start clean; 6 is used (the owner's default), its stopped end let go over
+  // 0.1 s more (0.09 made Whisper hear "tepeye"). It still fits its section's window, so nothing after 28.7 s moves.
+  voiceover: {
+    ...src.voiceover,
+    picks: [...(src.voiceover.picks ?? []), { sentence: "Önce üst odalara yayılıyor; çizgide ilk küçük tepe.", seed: 6, release: 0.1 }],
+  },
   marks: src.marks,
   timeline: src.timeline,
   curves: { beat },

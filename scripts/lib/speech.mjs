@@ -201,6 +201,49 @@ export const trimToSound = (pcm, a, lastWordEnd) => {
   return { pcm: out, from };
 };
 
+/**
+ * A take whose last syllable stops dead (prosody "decay"), let go of instead: its fall, from the last level peak
+ * within 15 dB of the final `PROSODY.window`'s loudest (where scripts/prosody.py starts the decay) to the end of the
+ * sound, is slowed by atempo (pitch kept) to last `seconds` longer. The words before it are untouched; the silence
+ * after it is kept.
+ */
+export const slowRelease = (pcm, a, seconds) => {
+  const span = soundSpan(a);
+  if (!span || seconds <= 0) return pcm;
+  const endK = Math.min(a.levels.length - 1, Math.floor((span.offset * SAMPLE_RATE - WIN) / HOP));
+  const firstK = Math.max(1, endK - Math.round((PROSODY.window * SAMPLE_RATE) / HOP));
+  let loudest = -Infinity;
+  for (let k = firstK; k <= endK; k++) loudest = Math.max(loudest, a.levels[k]);
+  let k = endK - 1;
+  while (k > firstK && !(a.levels[k] >= a.levels[k - 1] && a.levels[k] >= a.levels[k + 1] && a.levels[k] >= loudest - 15)) k--;
+  const from = Math.round((k2t(k) + WIN_S / 2) * SAMPLE_RATE);
+  const to = Math.round(span.offset * SAMPLE_RATE);
+  const fall = (to - from) / SAMPLE_RATE;
+  // atempo takes 0.5–2 per stage.
+  const stages = [];
+  for (let tempo = fall / (fall + seconds); ; tempo /= 0.5) {
+    if (tempo >= 0.5) {
+      stages.push(`atempo=${tempo.toFixed(4)}`);
+      break;
+    }
+    stages.push("atempo=0.5");
+  }
+  // atempo drops its last window: fed 0.1 s past the end, then cut to the length asked for.
+  const fed = new Float32Array(to - from + Math.round(0.1 * SAMPLE_RATE));
+  fed.set(pcm.subarray(from, Math.min(pcm.length, from + fed.length)));
+  const slow = readPcm(fed, { filter: stages.join(",") }).subarray(0, Math.round((fall + seconds) * SAMPLE_RATE));
+  const join = Math.min(Math.round(0.01 * SAMPLE_RATE), slow.length);
+  const close = Math.min(Math.round(0.02 * SAMPLE_RATE), slow.length);
+  const out = new Float32Array(from + slow.length + (pcm.length - to));
+  out.set(pcm.subarray(0, from));
+  for (let j = 0; j < slow.length; j++) {
+    const gain = Math.min(1, (slow.length - j) / close);
+    out[from + j] = (j < join ? pcm[from + j] * (1 - j / join) + slow[j] * (j / join) : slow[j]) * gain;
+  }
+  out.set(pcm.subarray(to), from + slow.length);
+  return out;
+};
+
 /** Word ranges [first, end) of each phrase, counting written words. */
 export const phraseRanges = (phrases) => {
   let cursor = 0;
