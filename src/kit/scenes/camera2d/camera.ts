@@ -1,5 +1,5 @@
 import type { EasingName } from "../../time";
-import { EASING, ramp } from "../../time";
+import { EASING, ramp } from "../../time.ts";
 
 export type Vec = [number, number];
 

@@ -15,6 +15,10 @@ export const splitPointer = (pointTo: string): [string, string] => {
   return [pointTo.slice(0, i), pointTo.slice(i + 1)];
 };
 
+/** A label's `pointTo` as a list: one leader per element named. */
+export const pointTargets = (pointTo: string | readonly string[] | undefined): string[] =>
+  pointTo === undefined ? [] : typeof pointTo === "string" ? [pointTo] : [...pointTo];
+
 export type Pointer = { from: Vec; to: Vec; side: "left" | "right" | "top" | "bottom" };
 
 /**

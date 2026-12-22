@@ -2,7 +2,7 @@
 // what each scene reported (QaProbe QA_SCENE), the overlay boxes (QA_BOXES) and how empty each frame looked.
 // Pure, so it can be tested with made-up samples.
 import { covered as coveredShare, isArea, nearestDrawn } from "../../src/kit/framing.ts";
-import { pointerLine, rowsInTheWay, splitPointer } from "../../src/kit/overlays/pointer.ts";
+import { pointerLine, pointTargets, rowsInTheWay, splitPointer } from "../../src/kit/overlays/pointer.ts";
 import { mentions } from "../../src/spec/sentences.ts";
 
 export const LIMITS = {
@@ -230,7 +230,7 @@ const mainScene = (sample, withFootage = false) => {
 
 /**
  * samples: [{ t, boxes, scene: { zones, layers }, empty }] at `step` s apart; labelAlign(id) → the label's align;
- * labelPointTo(id) → its "layer.element" or undefined; phrases: [{ text, start, end }]; spoken: every phrase of the
+ * labelPointTo(id) → its "layer.element" (or a list of them) or undefined; phrases: [{ text, start, end }]; spoken: every phrase of the
  * video, when `phrases` covers only part of it; sections: the voice-over sections [{ id, window }].
  * Returns { errors, warnings, stats }.
  */
@@ -324,12 +324,12 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
       if (c.size !== undefined && !captionSizes.has(c.size)) captionSizes.set(c.size, s.t);
       if (s.band && c.x2 - c.x1 > s.band.x2 - s.band.x1 + 1) captionWide.add(c.text, s.t, `"${c.text}" altyazı satırına sığmıyor`);
     }
-    for (const b of s.boxes.filter((x) => x.kind === "label" && labelPointTo(x.id))) {
-      const target = labelPointTo(b.id);
+    const leaders = s.boxes.filter((x) => x.kind === "label").flatMap((b) => pointTargets(labelPointTo(b.id)).map((target) => ({ b, target })));
+    for (const { b, target } of leaders) {
       const [name, id] = splitPointer(target);
       const e = s.scene.layers.find((l) => l.layer === name && l.opacity >= 0.5)?.elements.find((x) => x.id === id);
       if (!e || e.hidden || !onScreen(e)) {
-        pointing.add(`${b.id}:target`, s.t, `"${b.text}" ${target} öğesini gösteriyor ama öğe ekranda değil`);
+        pointing.add(`${b.id}:${target}:target`, s.t, `"${b.text}" ${target} öğesini gösteriyor ama öğe ekranda değil`);
         continue;
       }
       const own = `etiket paneli (${labelAlign(b.id)})`;
@@ -337,17 +337,17 @@ export const composition = ({ samples, step, labelAlign, labelPointTo = () => un
       const pointer = panel && pointerLine(b, panel, e);
       // The leader must land on what the scene draws for the element, not on an empty middle or an invisible stand-in.
       if (e.drawn && !e.drawn.length) {
-        pointing.add(`${b.id}:drawn`, s.t, `"${b.text}" ${target} öğesini gösteriyor ama öğe hiçbir şey çizmiyor (dolgusuz, kenarsız)`);
+        pointing.add(`${b.id}:${target}:drawn`, s.t, `"${b.text}" ${target} öğesini gösteriyor ama öğe hiçbir şey çizmiyor (dolgusuz, kenarsız)`);
       } else if (pointer && e.drawn) {
         const hit = nearestDrawn(pointer.to, e.drawn);
-        if (hit && hit.d > LIMITS.pointerEnd) pointing.add(`${b.id}:end`, s.t, `"${b.text}" kılavuz ucu ${target} öğesinin çizilen bir noktasında değil (${Math.round(hit.d)} px uzakta)`);
+        if (hit && hit.d > LIMITS.pointerEnd) pointing.add(`${b.id}:${target}:end`, s.t, `"${b.text}" kılavuz ucu ${target} öğesinin çizilen bir noktasında değil (${Math.round(hit.d)} px uzakta)`);
       }
       const others = s.boxes.filter((x) => x.kind === "label" && x.id !== b.id && labelAlign(x.id) === labelAlign(b.id));
       if (!pointer || rowsInTheWay(pointer, b, others).length) continue;
       for (const c of cover) {
         // A part of a strip is named by a film label: its leader has to go into that strip's panel.
         if (c.id === own || (c.kind === b.kind && c.id === b.id) || (c.kind === "strip" && c.id === name)) continue;
-        if (crosses(pointer.from, pointer.to, c)) pointing.add(`${b.id}|${c.id}`, s.t, `"${b.text}" kılavuz çizgisi ${c.kind === "caption" ? "altyazının" : `"${c.text || c.id}"`} üstünden geçiyor`);
+        if (crosses(pointer.from, pointer.to, c)) pointing.add(`${b.id}|${target}|${c.id}`, s.t, `"${b.text}" kılavuz çizgisi ${c.kind === "caption" ? "altyazının" : `"${c.text || c.id}"`} üstünden geçiyor`);
       }
     }
     // A data line part that means an amplitude change (a gap, a load dip) is drawn with it (trace `drop`).

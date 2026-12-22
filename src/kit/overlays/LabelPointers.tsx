@@ -6,7 +6,7 @@ import { tokenColor } from "../theme";
 import { EASING, ramp, useTime } from "../time";
 import { PANEL_PAD } from "./boxes";
 import { labelAlpha, labelBox, type Box } from "./geometry";
-import { pointerLine, rowsInTheWay, splitPointer } from "./pointer";
+import { pointerLine, pointTargets, rowsInTheWay, splitPointer } from "./pointer";
 
 const DOT_R = 5;
 
@@ -27,9 +27,9 @@ export const LabelPointers: React.FC<{ labels: Spec["labels"] }> = ({ labels }) 
     panels.set(l.align, g ? { x1: Math.min(g.x1, box.x1), y1: Math.min(g.y1, box.y1), x2: Math.max(g.x2, box.x2), y2: Math.max(g.y2, box.y2) } : box);
   }
 
-  const lines = shown.flatMap(({ l, alpha, box }) => {
-    if (!l.pointTo) return [];
-    const [layer, id] = splitPointer(l.pointTo);
+  const targets = shown.flatMap((s) => pointTargets(s.l.pointTo).map((pointTo) => ({ ...s, pointTo })));
+  const lines = targets.flatMap(({ l, alpha, box, pointTo }) => {
+    const [layer, id] = splitPointer(pointTo);
     const scene = board.get(layer);
     if (!scene || Math.abs(scene.t - t) > 1e-6 || scene.opacity <= 0) return [];
     const target = scene.elements.find((e) => e.id === id);
@@ -44,7 +44,7 @@ export const LabelPointers: React.FC<{ labels: Spec["labels"] }> = ({ labels }) 
     const { from: [x1, y1], to: [x2, y2] } = pointer;
     return [
       {
-        key: `${l.text}-${l.at}`,
+        key: `${l.text}-${l.at}-${pointTo}`,
         x1,
         y1,
         x2: x1 + (x2 - x1) * grow,

@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
+import { FPS } from "../../src/kit/format.ts";
 import { clipSkips, footageClips } from "../lib/footage-clips.mjs";
 import { ROOT, allSlugs, loadSpec } from "../lib/video.mjs";
 
@@ -56,6 +57,15 @@ test("check passes with a warning when a video's Blender clips are missing; the 
     } else {
       assert.ok(listed, `${slug} was not checked`);
     }
+  }
+});
+
+test("gps-3d: every Blender clip is visible on the frame its Sequence starts", () => {
+  // A cut time between two frames rounds its Sequence down to a frame where windowAlpha is still 0.
+  for (const layer of loadSpec("gps-3d").spec.layers.filter((l) => l.type === "footage")) {
+    const first = Math.round(layer.start * FPS) / FPS;
+    const from = layer.visible[0].in?.[0] ?? 0;
+    assert.ok(first >= from, `${layer.id}: first frame ${first.toFixed(3)} s, visible from ${from} s`);
   }
 });
 
